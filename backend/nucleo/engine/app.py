@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
 from weakref import WeakValueDictionary
@@ -123,7 +123,14 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
         """Abre a requisição e a sessão, roda `tratar` e grava a sessão."""
         cookie = request.cookies.get(COOKIE)
         with escopo_requisicao(
-            params, dict(request.headers), str(request.base_url), request.url.query, request.method
+            params,
+            dict(request.headers),
+            str(request.base_url),
+            request.url.query,
+            request.method,
+            # nunca o X-Forwarded-For direto, que qualquer um inventa: o uvicorn só troca este valor quando
+            # o pedido vem de um proxy de confiança (--forwarded-allow-ips)
+            request.client.host if request.client else "",
         ) as requisicao:
             try:
                 with travas.da_sessao(cookie):
@@ -228,16 +235,30 @@ def _so_o_permitido(casca: dict[str, Any]) -> dict[str, Any]:
         acao = acao or {}
         return AdiantiCoreApplication.pode_executar(acao.get("class") or "", acao.get("method") or "")
 
-    menu = [
-        {**grupo, "items": [item for item in grupo.get("items") or () if pode(item.get("action"))]}
-        for grupo in casca.get("menu") or ()
-    ]
-    casca["menu"] = [grupo for grupo in menu if grupo["items"]]
+    def filtrar(itens: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+        """Em qualquer nível. Fica o item com ação permitida, com endereço externo ou com algo dentro."""
+        ficam = []
+        for item in itens:
+            dentro = filtrar(item.get("items") or ())
+            acao = item.get("action") if pode(item.get("action")) else None
+            if acao or dentro or item.get("url"):
+                resto = {k: v for k, v in item.items() if k not in ("action", "items")}
+                ficam.append(
+                    {**resto, **({"action": acao} if acao else {}), **({"items": dentro} if dentro else {})}
+                )
+        return ficam
+
+    casca["menu"] = filtrar(casca.get("menu") or ())
     if not pode(casca.get("home")):
-        casca["home"] = (
-            casca["menu"][0]["items"][0]["action"] if casca["menu"] else {"class": classe_de_login()}
-        )
+        casca["home"] = _primeira_acao(casca["menu"]) or {"class": classe_de_login()}
     return casca
+
+
+def _primeira_acao(menu: Iterable[Mapping[str, Any]]) -> Any:
+    for item in menu:
+        if acao := item.get("action") or _primeira_acao(item.get("items") or ()):
+            return acao
+    return None
 
 
 def _json(corpo: Any, status: int = 200) -> JSONResponse:

@@ -19,7 +19,7 @@ from exemplo.dados import preparar
 from nucleo.control import TPage
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
 from nucleo.core.arquivos import assinar_envio, consumir_envio, novo_arquivo_de_saida
-from nucleo.core.contexto import devolver_dados
+from nucleo.core.contexto import devolver_dados, requisicao_atual
 from nucleo.engine import criar_app
 from nucleo.registry import MemorySessionHandler, TSession
 
@@ -177,6 +177,39 @@ def test_casca_mostra_so_o_permitido(cliente: TestClient) -> None:
     fechada = cliente.get("/engine/shell")
     assert fechada.status_code == 200
     assert fechada.json()["menu"] == [] and fechada.json()["home"] == {"class": "LoginForm"}
+
+
+def test_menu_filtrado_em_qualquer_nivel(cliente: TestClient) -> None:
+    from nucleo.core.contexto import escopo_requisicao
+    from nucleo.engine.app import _so_o_permitido
+
+    pode, nega = {"class": "AssinanteList"}, {"class": "OutraPage"}
+    permitido = {"label": "y", "action": pode}
+    menu = [
+        {"label": "Direto", "action": pode},
+        {"label": "Negado", "action": nega},
+        {"label": "Site", "url": "https://exemplo.com.br"},
+        {"label": "Vazio", "items": [{"label": "x", "items": [{"label": "y", "action": nega}]}]},
+        {"label": "Fundo", "items": [{"label": "x", "items": [permitido, {"label": "z"}]}]},
+    ]
+    with escopo_requisicao():
+        casca = _so_o_permitido({"menu": menu, "home": nega})
+        assert [item["label"] for item in casca["menu"]] == ["Direto", "Site", "Fundo"]
+        assert casca["menu"][2]["items"] == [{"label": "x", "items": [{"label": "y", "action": pode}]}]
+        assert casca["home"] == pode
+        assert _so_o_permitido({"menu": menu[4:], "home": nega})["home"] == pode
+
+
+def test_ip_de_quem_pediu(cliente: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from nucleo.engine import app as engine
+
+    vistos = []
+    original = engine._so_o_permitido
+    monkeypatch.setattr(
+        engine, "_so_o_permitido", lambda casca: vistos.append(requisicao_atual().ip) or original(casca)
+    )
+    cliente.get("/engine/shell", headers={"X-Forwarded-For": "6.6.6.6"})
+    assert vistos == ["testclient"], "o cabeçalho inventado não vale"
 
 
 def _enviar(cliente: TestClient, assinado: str, nome: str = "foto.png", campo: str = "foto") -> Any:
