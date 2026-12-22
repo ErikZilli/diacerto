@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from nucleo.database import TRecord
 
 
-class SystemUnit(TRecord):
+class SystemUnit(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_unit"
     PRIMARYKEY = "id"
     IDPOLICY = "max"

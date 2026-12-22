@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from nucleo.database import TRecord
 
 
-class SystemUserRole(TRecord):
+class SystemUserRole(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_user_role"
     PRIMARYKEY = "id"
     IDPOLICY = "max"

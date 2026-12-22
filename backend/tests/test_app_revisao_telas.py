@@ -265,6 +265,63 @@ def test_6_gestora_tambem(gestora: Navegador) -> None:
     assert not erros(gestora("SystemUnitUserForm", "on_save", **dados))
 
 
+# --- 7. log de alterações ---------------------------------------------------------------------------------
+
+
+def mudancas() -> list[tuple[Any, ...]]:
+    with TTransaction.open("log"):
+        return [
+            (m.login, m.tablename, m.columnname, m.operation, m.oldvalue or "", m.newvalue or "")
+            for m in SystemChangeLog.order_by("id").load()
+        ]
+
+
+def test_7_registra_quem_deu_acesso_a_quem(admin: Navegador) -> None:
+    bia = criar("bia")
+    antes = len(mudancas())
+    dados = {"id": bia, "name": "Bia", "login": "bia", "email": "b@exemplo.com.br", **SENHAS}
+    dados |= {"system_unit_id": "1", "unit_list": ["1"], "group_list": ["1", "2"], "program_list": ["7"]}
+    assert not erros(admin("SystemUserForm", "on_save", **dados))
+    novas = mudancas()[antes:]
+    assert ("admin", "system_users", "email", "changed", "bia@exemplo.com.br", "b@exemplo.com.br") in novas
+    assert ("admin", "system_user_group", "system_group_id", "created", "", "1") in novas
+    assert ("admin", "system_user_program", "system_program_id", "created", "", "7") in novas
+    assert [m[4:] for m in novas if m[2] == "password"] == [("[REDACTED]", "[REDACTED]")]
+    # o grupo 2 e a unidade 1 já eram dela: gravar de novo não é mudança
+    assert not [m for m in novas if m[1] == "system_user_unit" or m[3] == "deleted"]
+
+    antes = len(mudancas())
+    dados = {**dados, "group_list": ["2"], "password": "", "repassword": ""}
+    assert not erros(admin("SystemUserForm", "on_save", **dados))
+    tirou = [m for m in mudancas()[antes:] if m[2] == "system_group_id"]
+    assert tirou == [("admin", "system_user_group", "system_group_id", "deleted", "1", "")]
+
+
+def test_7_grupos_programas_e_exclusao(admin: Navegador) -> None:
+    bia = criar("bia")
+    antes = len(mudancas())
+    dados = {"id": "3", "name": "Aplicação", "program_list": ["7"], "user_list": [str(bia)]}
+    assert not erros(admin("SystemGroupForm", "on_save", **dados))
+    novas = {m[1:4] for m in mudancas()[antes:]}
+    assert ("system_group_program", "system_program_id", "created") in novas
+    assert ("system_user_group", "system_user_id", "created") in novas
+    antes = len(mudancas())
+    assert not erros(admin("SystemUserList", "delete", id=bia, key=bia))
+    novas = {m[1:4] for m in mudancas()[antes:]}
+    assert ("system_users", "login", "deleted") in novas
+    assert ("system_user_group", "system_group_id", "deleted") in novas
+
+
+def test_7_preferencia_secreta_nao_aparece(admin: Navegador) -> None:
+    admin("SystemPreferenceForm", "on_save", mail_support="s@exemplo.com.br", smtp_pass="muito-secreta")
+    valores = [m for m in mudancas() if m[1] == "system_preference"]
+    assert "s@exemplo.com.br" in {m[5] for m in valores}
+    with TTransaction.open("permission"):
+        cifrada = SystemPreference.get_preference("smtp_pass")
+    assert cifrada and "[REDACTED]" in {m[5] for m in valores}
+    assert not [m for m in valores if m[5] in (cifrada, "muito-secreta")]
+
+
 # --- 10. e-mail ------------------------------------------------------------------------------------------
 
 

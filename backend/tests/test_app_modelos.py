@@ -90,10 +90,10 @@ def test_hash_antigo_e_refeito_na_entrada(monkeypatch: pytest.MonkeyPatch) -> No
     import app.lib.util.senha as senha
 
     with TTransaction.open("permission"):
-        monkeypatch.setattr(senha, "_P", 1)
-        monkeypatch.setattr(senha, "_PREFIXO", "$scrypt$16384$8$1$")
-        fraco = senha.gerar_hash("Certa#1")
-        monkeypatch.undo()
+        with monkeypatch.context() as antigo:  # `undo` desfaria também os bancos do teste
+            antigo.setattr(senha, "_P", 1)
+            antigo.setattr(senha, "_PREFIXO", "$scrypt$16384$8$1$")
+            fraco = senha.gerar_hash("Certa#1")
         ana = usuario(password=fraco)
         SystemUser.authenticate("ana", "Certa#1")
         novo = SystemUser(ana.id).password

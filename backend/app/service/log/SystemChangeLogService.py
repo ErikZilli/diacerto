@@ -7,7 +7,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from app.model.apoio import transacao
@@ -28,6 +28,7 @@ class SystemChangeLogService:
         last_state: Mapping[str, Any] | None,
         current_state: Mapping[str, Any],
         operation: str | None = None,
+        secret_columns: Collection[str] = (),
     ) -> None:
         """Uma linha por coluna. Senha e token entram como alterados, sem o valor."""
         antes = last_state or {}
@@ -58,7 +59,9 @@ class SystemChangeLogService:
         }
         with transacao("log"):
             for coluna, operacao, antigo, novo in mudancas:
-                if literal_para_log(coluna, "x") != "'x'":  # mesma regra do log de SQL do Núcleo
+                if (
+                    coluna in secret_columns or literal_para_log(coluna, "x") != "'x'"
+                ):  # mesma regra do log de SQL do Núcleo
                     antigo, novo = (valor and "[REDACTED]" for valor in (antigo, novo))
                 SystemChangeLog.create(
                     {

@@ -12,8 +12,11 @@ from typing import Any
 from app.control.admin.cadastro import CadastroDoTemplate, codigo, lista_de_marcar, marcados, texto
 from app.control.lista import caminho_no_menu
 from app.lib.util.ApplicationTranslator import _t
+from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUser import SystemUser
+from app.model.admin.SystemUserGroup import SystemUserGroup
+from app.model.ligacoes import sincronizar
 from nucleo.database import TTransaction
 from nucleo.widget.dialog import TAlert
 from nucleo.widget.form import TLabel
@@ -52,11 +55,10 @@ class SystemGroupForm(CadastroDoTemplate):
         self._botoes()
 
     def _ligar(self, grupo: Any, dados: Any) -> None:
-        grupo.clear_parts()
-        for id in marcados(self._programas):
-            grupo.add_system_program(SystemProgram(id))
-        for id in marcados(self._usuarios):
-            grupo.add_system_user(SystemUser(id))
+        dono = {"system_group_id": grupo.id}
+        programas, usuarios = marcados(self._programas), marcados(self._usuarios)
+        sincronizar(SystemGroupProgram, dono, [{"system_program_id": id} for id in programas])
+        sincronizar(SystemUserGroup, dono, [{"system_user_id": id} for id in usuarios])
 
     def on_edit(self, param: Any = None) -> Any:
         grupo = super().on_edit(param)

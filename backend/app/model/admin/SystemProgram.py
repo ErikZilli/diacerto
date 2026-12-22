@@ -14,10 +14,12 @@ from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
 from app.model.admin.SystemUserProgram import SystemUserProgram
 from app.model.apoio import onde
+from app.model.ligacoes import apagar
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from nucleo.database import TRecord
 
 
-class SystemProgram(TRecord):
+class SystemProgram(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_program"
     PRIMARYKEY = "id"
     IDPOLICY = "max"
@@ -49,11 +51,11 @@ class SystemProgram(TRecord):
 
     def clear_parts(self) -> None:
         """Não mexe nos usuários que têm o programa direto: isso é da tela de usuário."""
-        onde(SystemGroupProgram, system_program_id=self.id).delete()
-        onde(SystemProgramMethodRole, system_program_id=self.id).delete()
+        apagar(SystemGroupProgram, system_program_id=self.id)
+        apagar(SystemProgramMethodRole, system_program_id=self.id)
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
         for ligacao in (SystemGroupProgram, SystemUserProgram, SystemProgramMethodRole):
-            onde(ligacao, system_program_id=id).delete()
+            apagar(ligacao, system_program_id=id)
         return super().delete(id)

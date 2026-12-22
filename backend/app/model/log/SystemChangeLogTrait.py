@@ -24,7 +24,22 @@ class SystemChangeLogTrait:
         self._antes = gravado.to_array() if gravado else {}
 
     def on_after_store(self, objeto: Any) -> None:
-        SystemChangeLogService.register(self, self._antes, dict(objeto))
+        secretas = self.get_secret_columns()
+        SystemChangeLogService.register(self, self._antes, dict(objeto), secret_columns=secretas)
 
-    def on_after_delete(self, objeto: Any) -> None:
-        SystemChangeLogService.register(self, dict(objeto), {}, "delete")
+    def get_secret_columns(self) -> set[str]:
+        """Colunas para esconder no log, além das que o próprio nome já entrega."""
+        return set()
+
+    def delete(self, id: Any = None) -> int:
+        """Lê a linha antes: quem chama pode ter só a chave."""
+        registro: Any = self
+        chave = id or dict(registro.to_array()).get(registro.get_primary_key())
+        gravado = registro.load(chave) if chave else None
+        antes = gravado.to_array() if gravado else {}
+        # o nome da preferência some do objeto depois de apagar
+        secretas = gravado.get_secret_columns() if gravado else set()
+        apagadas: int = super().delete(id)  # type: ignore[misc]
+        if apagadas:
+            SystemChangeLogService.register(self, antes, {}, "delete", secretas)
+        return apagadas

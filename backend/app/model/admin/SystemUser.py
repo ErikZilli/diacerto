@@ -26,6 +26,8 @@ from app.model.admin.SystemUserProgram import SystemUserProgram
 from app.model.admin.SystemUserRole import SystemUserRole
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
+from app.model.ligacoes import apagar
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TFilter, TRecord, TRepository
 
@@ -33,7 +35,7 @@ _DA_PESSOA = ("email", "password", "otp_secret", "otp_last_step", "session_hash"
 _LIGACOES = (SystemUserGroup, SystemUserUnit, SystemUserProgram, SystemUserRole)
 
 
-class SystemUser(TRecord):
+class SystemUser(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_users"
     PRIMARYKEY = "id"
     IDPOLICY = "max"
@@ -116,12 +118,14 @@ class SystemUser(TRecord):
 
     def clear_parts(self) -> None:
         for ligacao in _LIGACOES:
-            onde(ligacao, system_user_id=self.id).delete()
+            apagar(ligacao, system_user_id=self.id)
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
-        for ligacao in (*_LIGACOES, SystemUserOldPassword, SystemPasswordReset):
-            onde(ligacao, system_user_id=id).delete()
+        for ligacao in _LIGACOES:
+            apagar(ligacao, system_user_id=id)
+        for tabela in (SystemUserOldPassword, SystemPasswordReset):
+            onde(tabela, system_user_id=id).delete()
         return super().delete(id)
 
     # --- grupos, unidades, papéis e programas --------------------------------------------------------

@@ -22,16 +22,17 @@ from nucleo.database import TTransaction
 
 def preparar() -> str | None:
     """Migra os três bancos e semeia o de permissão. Devolve a senha do administrador só na primeira vez."""
-    senha = None
     for banco in BANCOS:
         with TTransaction.open(banco):
             TTransaction.set_logger(None)  # com `slog` ligado, a tabela do log de SQL ainda não existe
             for arquivo in migrar(banco):
                 print(f"{banco}: {arquivo}")
-            if banco == "permission":
-                if cifrados := SystemTwoFactorService.encrypt_stored():
-                    print(f"permission: {cifrados} chave(s) do segundo fator cifrada(s)")
-                senha = semear()
+    # só com os três prontos: gravar um usuário escreve também no log de alterações
+    with TTransaction.open("permission"):
+        TTransaction.set_logger(None)
+        if cifrados := SystemTwoFactorService.encrypt_stored():
+            print(f"permission: {cifrados} chave(s) do segundo fator cifrada(s)")
+        senha = semear()
     return senha
 
 

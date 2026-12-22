@@ -12,8 +12,10 @@ from typing import Any
 
 from app.control.admin.cadastro import CadastroDoTemplate, codigo, marcados, texto
 from app.lib.util.ApplicationTranslator import _t
-from app.model.admin.SystemGroup import SystemGroup
+from app.model.admin.SystemGroupProgram import SystemGroupProgram
+from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
+from app.model.ligacoes import sincronizar
 from app.service.system.SystemProgramService import SystemProgramService
 from nucleo.control import TAction
 from nucleo.core.excecoes import NucleoError
@@ -88,14 +90,16 @@ class SystemProgramForm(CadastroDoTemplate):
 
     def _ligar(self, programa: Any, dados: Any) -> None:
         aceitos = _metodos(str(programa.controller))
-        programa.clear_parts()
-        for id in marcados(self._grupos):
-            programa.add_system_group(SystemGroup(id))
+        dono = {"system_program_id": programa.id}
+        sincronizar(SystemGroupProgram, dono, [{"system_group_id": id} for id in marcados(self._grupos)])
+        regras = []
         for linha in self._restricoes.get_post_data():
             if linha.method_name and linha.granted_role:
                 if linha.method_name not in aceitos:
                     raise NucleoError(_t("Method ^1 not found", linha.method_name))
-                programa.add_system_method_role(linha.method_name, SystemRole(linha.granted_role))
+                papel = SystemRole(linha.granted_role)
+                regras.append({"method_name": linha.method_name, "system_role_id": papel.id})
+        sincronizar(SystemProgramMethodRole, dono, regras)
 
     def on_edit(self, param: Any = None) -> Any:
         programa = super().on_edit(param)

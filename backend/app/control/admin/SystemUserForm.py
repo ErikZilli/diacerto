@@ -13,11 +13,14 @@ from app.control.admin.cadastro import lista_de_marcar, marcados
 from app.control.admin.usuarios import CadastroDeUsuario
 from app.control.lista import caminho_no_menu
 from app.lib.util.ApplicationTranslator import _t
-from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
-from app.model.admin.SystemRole import SystemRole
-from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
+from app.model.admin.SystemUserGroup import SystemUserGroup
+from app.model.admin.SystemUserProgram import SystemUserProgram
+from app.model.admin.SystemUserRole import SystemUserRole
+from app.model.admin.SystemUserUnit import SystemUserUnit
+from app.model.apoio import onde
+from app.model.ligacoes import sincronizar
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 from nucleo.widget.dialog import TAlert
@@ -74,22 +77,20 @@ class SystemUserForm(CadastroDeUsuario):
         geridas = marcados(self._geridas)
         if set(geridas) - set(marcados(self._listas["unit"])):
             raise NucleoError(_t("Who manages a unit must also be in it"))
-        usuario.clear_parts()
-        for id in marcados(self._listas["group"]):
-            usuario.add_system_user_group(SystemGroup(id))
-        for id in marcados(self._listas["unit"]):
-            usuario.add_system_user_unit(SystemUnit(id), id in geridas)
-        for id in marcados(self._listas["role"]):
-            usuario.add_system_user_role(SystemRole(id))
+        dono = {"system_user_id": usuario.id}
+        grupos, papeis = marcados(self._listas["group"]), marcados(self._listas["role"])
+        sincronizar(SystemUserGroup, dono, [{"system_group_id": id} for id in grupos])
+        sincronizar(SystemUserRole, dono, [{"system_role_id": id} for id in papeis])
+        unidades = [
+            {"system_unit_id": id, "manager": "Y" if id in geridas else None}
+            for id in marcados(self._listas["unit"])
+        ]
+        sincronizar(SystemUserUnit, dono, unidades)
         # as unidades geridas mandam nos dois programas do gestor, marcados na lista ou não
-        for id in marcados(self._programas):
-            programa = SystemProgram(id)
-            if programa.controller not in DO_GESTOR:
-                usuario.add_system_user_program(programa)
-        if geridas:
-            for classe in DO_GESTOR:
-                if do_gestor := SystemProgram.find_by_controller(classe):
-                    usuario.add_system_user_program(do_gestor)
+        do_gestor = {linha.id for linha in onde(SystemProgram, controller=DO_GESTOR).load()}
+        programas = [id for id in marcados(self._programas) if id not in do_gestor]
+        programas += sorted(do_gestor) if geridas else []
+        sincronizar(SystemUserProgram, dono, [{"system_program_id": id} for id in programas])
 
     def _mostrar_ligacoes(self, usuario: SystemUser) -> None:
         programas = usuario.get_system_user_programs()

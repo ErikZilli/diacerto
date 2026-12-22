@@ -13,10 +13,12 @@ from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUserGroup import SystemUserGroup
 from app.model.apoio import onde
+from app.model.ligacoes import apagar
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from nucleo.database import TRecord
 
 
-class SystemGroup(TRecord):
+class SystemGroup(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_group"
     PRIMARYKEY = "id"
     IDPOLICY = "max"
@@ -58,8 +60,8 @@ class SystemGroup(TRecord):
 
     @staticmethod
     def _apagar_partes(id: Any) -> None:
-        onde(SystemGroupProgram, system_group_id=id).delete()
-        onde(SystemUserGroup, system_group_id=id).delete()
+        apagar(SystemGroupProgram, system_group_id=id)
+        apagar(SystemUserGroup, system_group_id=id)
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
+from nucleo.core.sigilo import nome_secreto
 from nucleo.database import TRecord
 
 
-class SystemPreference(TRecord):
+class SystemPreference(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_preference"
     PRIMARYKEY = "id"
     IDPOLICY = "max"
@@ -21,6 +23,10 @@ class SystemPreference(TRecord):
         super().__init__(id, call_object_load)
         for coluna in ("value",):
             self.add_attribute(coluna)
+
+    def get_secret_columns(self) -> set[str]:
+        """Aqui o segredo está em `value`, e quem conta isso é o nome da preferência."""
+        return {"value"} if nome_secreto(str(self.id or "")) else set()
 
     @classmethod
     def get_preference(cls, id: str) -> str | None:
