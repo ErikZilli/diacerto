@@ -1,0 +1,1421 @@
+[
+ {
+  "type": "TVBox",
+  "children": [
+   {
+    "type": "TAlert",
+    "props": {
+     "kind": "info",
+     "closable": true
+    },
+    "children": [
+     "Um aviso"
+    ]
+   },
+   {
+    "type": "TFrame",
+    "props": {
+     "legend": "Moldura"
+    },
+    "children": [
+     "dentro da moldura"
+    ]
+   },
+   {
+    "type": "TExpander",
+    "props": {
+     "label": "Mais filtros"
+    },
+    "children": [
+     "dentro do expansor"
+    ]
+   },
+   {
+    "type": "TNotebook",
+    "props": {
+     "pages": [
+      {
+       "title": "Aba um",
+       "children": [
+        "conteúdo um"
+       ]
+      },
+      {
+       "title": "Aba dois",
+       "children": [
+        "conteúdo dois"
+       ]
+      }
+     ],
+     "direction": "left",
+     "divisions": [
+      3,
+      9
+     ]
+    }
+   },
+   {
+    "type": "TModalForm",
+    "props": {
+     "name": "form_central",
+     "title": "Entrar no sistema",
+     "rows": [
+      {
+       "kind": "field",
+       "label": "Usuário",
+       "field": {
+        "type": "TEntry",
+        "props": {
+         "name": "login"
+        }
+       },
+       "floating": true
+      },
+      {
+       "kind": "content",
+       "children": [
+        "Esqueceu a senha?"
+       ]
+      }
+     ],
+     "actions": [
+      {
+       "type": "TButton",
+       "props": {
+        "name": "btn_continuar",
+        "label": "Continuar",
+        "icon": "fa:save",
+        "action": {
+         "class": "ExemploF3",
+         "method": "on_ver",
+         "params": {},
+         "static": false,
+         "post": true
+        },
+        "form": "form_central"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "TForm",
+    "props": {
+     "name": "form_rapido"
+    },
+    "children": [
+     {
+      "type": "TTable",
+      "props": {
+       "width": "100%"
+      },
+      "children": [
+       {
+        "type": "TTableRow",
+        "props": {
+         "section": "tbody",
+         "class": "tformtitle"
+        },
+        "children": [
+         {
+          "type": "TTableCell",
+          "props": {
+           "tag": "td",
+           "colspan": 2
+          },
+          "children": [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Formulário rápido"
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "TTableRow",
+        "props": {
+         "section": "tbody",
+         "class": "tformrow"
+        },
+        "children": [
+         {
+          "type": "TTableCell",
+          "props": {
+           "tag": "td",
+           "width": "30%"
+          },
+          "children": [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Apelido",
+             "color": "#FF0000",
+             "for": "form_rapido_apelido"
+            }
+           }
+          ]
+         },
+         {
+          "type": "TTableCell",
+          "props": {
+           "tag": "td"
+          },
+          "children": [
+           {
+            "type": "TEntry",
+            "props": {
+             "name": "apelido",
+             "label": "Apelido",
+             "required": true,
+             "size": 200
+            }
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "TTableRow",
+        "props": {
+         "section": "tbody",
+         "class": "tformaction"
+        },
+        "children": [
+         {
+          "type": "TTableCell",
+          "props": {
+           "tag": "td",
+           "colspan": 2
+          },
+          "children": [
+           {
+            "type": "THBox",
+            "children": [
+             {
+              "type": "TButton",
+              "props": {
+               "name": "btn_gravar_rápido",
+               "label": "Gravar rápido",
+               "icon": "fa:save",
+               "action": {
+                "class": "ExemploF3",
+                "method": "on_ver",
+                "params": {},
+                "static": false,
+                "post": true
+               },
+               "form": "form_rapido"
+              }
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "THidden",
+      "props": {
+       "name": "escondido",
+       "label": "Escondido"
+      }
+     }
+    ]
+   },
+   {
+    "type": "TPanelGroup",
+    "props": {
+     "title": "Painel da grade",
+     "footer": [
+      {
+       "type": "TPageNavigation",
+       "props": {
+        "count": 45,
+        "limit": 10,
+        "page": 1,
+        "action": {
+         "class": "ExemploF3",
+         "method": "on_ver",
+         "params": {},
+         "static": false,
+         "post": false
+        }
+       }
+      }
+     ]
+    },
+    "children": [
+     {
+      "type": "BootstrapDatagridWrapper",
+      "id": "grade_f3",
+      "props": {
+       "id": "grade_f3",
+       "columns": [
+        {
+         "name": "cliente",
+         "label": "Cliente",
+         "align": "left",
+         "searchable": true
+        },
+        {
+         "name": "valor",
+         "label": "Valor",
+         "align": "right"
+        }
+       ],
+       "actions": [
+        {
+         "kind": "group",
+         "label": "Mais",
+         "icon": "fas:bars",
+         "items": [
+          {
+           "header": "Registro"
+          },
+          {
+           "label": "Abrir"
+          },
+          {
+           "separator": true
+          },
+          {
+           "label": "Duplicar"
+          },
+          {
+           "separator": true
+          }
+         ]
+        }
+       ],
+       "action_side": "left",
+       "rows": [
+        {
+         "kind": "group",
+         "level": 0,
+         "label": "Estado: SC"
+        },
+        {
+         "cells": {
+          "cliente": "Ana <b>",
+          "valor": 1000
+         },
+         "actions": [
+          [
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Ana <b>",
+             "cliente": "Ana <b>"
+            },
+            "static": false,
+            "post": false
+           },
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Ana <b>",
+             "cliente": "Ana <b>"
+            },
+            "static": false,
+            "post": false
+           },
+           null
+          ]
+         ],
+         "popover": {
+          "title": "Cliente",
+          "content": [
+           "Mora em SC"
+          ]
+         }
+        },
+        {
+         "cells": {
+          "cliente": "Bia",
+          "valor": "234.5"
+         },
+         "actions": [
+          [
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Bia",
+             "cliente": "Bia"
+            },
+            "static": false,
+            "post": false
+           },
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Bia",
+             "cliente": "Bia"
+            },
+            "static": false,
+            "post": false
+           },
+           null
+          ]
+         ],
+         "popover": {
+          "title": "Cliente",
+          "content": [
+           "Mora em SC"
+          ]
+         }
+        },
+        {
+         "kind": "subtotal",
+         "level": 0,
+         "cells": {
+          "cliente": "Estado: SC",
+          "valor": "Soma: R$ 1.234,50"
+         }
+        },
+        {
+         "kind": "group",
+         "level": 0,
+         "label": "Estado: RS"
+        },
+        {
+         "cells": {
+          "cliente": "Caio",
+          "valor": 1
+         },
+         "actions": [
+          [
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Caio",
+             "cliente": "Caio"
+            },
+            "static": false,
+            "post": false
+           },
+           null,
+           {
+            "class": "ExemploF3",
+            "method": "on_ver",
+            "params": {
+             "key": "Caio",
+             "cliente": "Caio"
+            },
+            "static": false,
+            "post": false
+           },
+           null
+          ]
+         ],
+         "popover": {
+          "title": "Cliente",
+          "content": [
+           "Mora em RS"
+          ]
+         }
+        },
+        {
+         "kind": "subtotal",
+         "level": 0,
+         "cells": {
+          "cliente": "Estado: RS",
+          "valor": "Soma: R$ 1,00"
+         }
+        }
+       ],
+       "footer": {
+        "cliente": "Total",
+        "valor": "Soma: R$ 1.235,50"
+       },
+       "height": 300
+      }
+     }
+    ]
+   },
+   {
+    "type": "BootstrapFormBuilder",
+    "props": {
+     "name": "form_f3",
+     "title": "Todos os campos",
+     "expandable": {
+      "label": "Recolher",
+      "icon": "fa:search",
+      "start_hidden": false
+     },
+     "header_actions": [
+      {
+       "type": "TButton",
+       "props": {
+        "name": "btn_header_on_ver_0",
+        "label": "Voltar",
+        "icon": "fa:arrow-left",
+        "action": {
+         "class": "ExemploF3",
+         "method": "on_ver",
+         "params": {},
+         "static": false,
+         "post": false
+        },
+        "form": "form_f3"
+       }
+      }
+     ],
+     "pages": [
+      {
+       "title": "Campos",
+       "rows": [
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Combo"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TCombo",
+            "props": {
+             "name": "combo",
+             "value": "a",
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Várias"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TSelect",
+            "props": {
+             "name": "varias",
+             "value": [
+              "a"
+             ],
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Várias fechada"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TMultiCombo",
+            "props": {
+             "name": "varias_fechada",
+             "value": [
+              "a"
+             ],
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Busca de um"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TUniqueSearch",
+            "props": {
+             "name": "busca_um",
+             "value": "a",
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ],
+             "min_length": 3
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Busca de vários"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TMultiSearch",
+            "props": {
+             "name": "busca_varios",
+             "value": [
+              "a"
+             ],
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ],
+             "min_length": 3
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Rádio"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TRadioGroup",
+            "props": {
+             "name": "radio",
+             "value": "a",
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ],
+             "layout": "vertical"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Marcar"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TCheckGroup",
+            "props": {
+             "name": "marcar",
+             "value": [
+              "a"
+             ],
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ],
+             "layout": "vertical"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Ordenar"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TSortList",
+            "props": {
+             "name": "ordenar",
+             "value": [
+              "a"
+             ],
+             "items": [
+              [
+               "a",
+               "Azul"
+              ]
+             ],
+             "orientation": "vertical"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Etapas"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TArrowStep",
+            "props": {
+             "name": "etapas",
+             "value": "a",
+             "size": "100%",
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ],
+             "filled_color": "#6c757d",
+             "filled_font_color": "#ffffff",
+             "unfilled_color": "#e8e8e8",
+             "unfilled_font_color": "#333333",
+             "height": 50
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Escala"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TLikertScale",
+            "props": {
+             "name": "escala",
+             "value": "a",
+             "items": [
+              [
+               "a",
+               "Azul"
+              ],
+              [
+               "b",
+               "Bege"
+              ]
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Data"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TDate",
+            "props": {
+             "name": "data",
+             "value": "22/12/2026",
+             "mask": "dd/mm/yyyy"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Data e hora"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TDateTime",
+            "props": {
+             "name": "data_hora",
+             "mask": "dd/mm/yyyy hh:ii"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Hora"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TTime",
+            "props": {
+             "name": "hora",
+             "mask": "hh:ii"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Senha"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TPassword",
+            "props": {
+             "name": "senha"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Texto longo"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TText",
+            "props": {
+             "name": "texto",
+             "value": "Duas\nlinhas",
+             "height": 100,
+             "vertical_resize": false
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Conteúdo"
+            }
+           }
+          ],
+          [
+           {
+            "type": "THtmlEditor",
+            "props": {
+             "name": "html",
+             "value": "<p>Olá</p>"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Cor"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TColor",
+            "props": {
+             "name": "cor"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Ícone"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TIcon",
+            "props": {
+             "name": "icone",
+             "value": ""
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Quantidade"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TSpinner",
+            "props": {
+             "name": "quantidade",
+             "min": 0,
+             "max": 10,
+             "step": 1,
+             "stepper": false
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Percentual"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TSlider",
+            "props": {
+             "name": "percentual",
+             "value": 0,
+             "min": 0,
+             "max": 100,
+             "step": 5
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Etiquetas"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TMultiEntry",
+            "props": {
+             "name": "etiquetas",
+             "value": [
+              "um",
+              "dois"
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Arquivo"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TFile",
+            "props": {
+             "name": "arquivo",
+             "service": {
+              "class": "AdiantiUploaderService",
+              "params": {
+               "signed": "WyJBZGlhbnRpVXBsb2FkZXJTZXJ2aWNlIiwiIiwiYXJxdWl2byIsbnVsbCxudWxsLHsicGFnZSI6IiIsImV4dCI6bnVsbCwibWIiOm51bGx9XQ.2L5Ey36frbbKIYlA0UOEI4XIxTDKCWOTPJfM8FSqfyI"
+              }
+             },
+             "limit_size": 10
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Arquivos"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TMultiFile",
+            "props": {
+             "name": "arquivos",
+             "value": [],
+             "service": {
+              "class": "AdiantiUploaderService",
+              "params": {
+               "signed": "WyJBZGlhbnRpVXBsb2FkZXJTZXJ2aWNlIiwiIiwiYXJxdWl2b3MiLG51bGwsbnVsbCx7InBhZ2UiOiIiLCJleHQiOm51bGwsIm1iIjpudWxsfV0.4--YO09T4tLGubL9Pie1obdUr6O-RGiw588QnX9Y0LE"
+              }
+             },
+             "limit_size": 10
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Aceito"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TCheckButton",
+            "props": {
+             "name": "aceito",
+             "value": "",
+             "index_value": "on"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Avulso"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TRadioGroup",
+            "props": {
+             "name": "avulso",
+             "value": "",
+             "items": [
+              [
+               "",
+               ""
+              ]
+             ]
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TLabel",
+            "props": {
+             "value": "Pessoa"
+            }
+           }
+          ],
+          [
+           {
+            "type": "TSeekButton",
+            "props": {
+             "name": "pessoa",
+             "size": "100%",
+             "action": {
+              "class": "ExemploF3",
+              "method": "on_ver",
+              "params": {
+               "field_name": "pessoa",
+               "form_name": "form_f3"
+              },
+              "static": false,
+              "post": true
+             }
+            }
+           }
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Itens",
+       "rows": [
+        {
+         "kind": "content",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TFormSeparator",
+            "props": {
+             "text": "Produtos",
+             "font_size": 16,
+             "separator_color": "#eeeeee"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TFieldList",
+            "props": {
+             "name": "itens",
+             "fields": [
+              {
+               "label": "Código",
+               "uniqid": true,
+               "field": {
+                "type": "THidden",
+                "props": {
+                 "name": "codigo",
+                 "label": "Código"
+                }
+               }
+              },
+              {
+               "label": "Produto",
+               "width": "60%",
+               "field": {
+                "type": "TEntry",
+                "props": {
+                 "name": "produto",
+                 "label": "Produto",
+                 "required": true
+                }
+               }
+              },
+              {
+               "label": "Valor",
+               "sum": true,
+               "field": {
+                "type": "TNumeric",
+                "props": {
+                 "name": "valor",
+                 "label": "Valor",
+                 "numeric_mask": {
+                  "decimals": 2,
+                  "decimal_separator": ",",
+                  "thousand_separator": ".",
+                  "allow_negative": true
+                 }
+                }
+               }
+              }
+             ],
+             "rows": [
+              {
+               "codigo": "a",
+               "produto": "Tapete",
+               "valor": "1200.50"
+              },
+              {
+               "codigo": "b",
+               "produto": "Faixa",
+               "valor": "10"
+              }
+             ],
+             "sortable": true,
+             "removable": true,
+             "clonable": true,
+             "header": true,
+             "row_actions": [
+              {
+               "title": "Conferir item",
+               "icon": "fas:eye",
+               "action": {
+                "class": "ExemploF3",
+                "method": "on_mudar",
+                "params": {},
+                "static": true,
+                "post": true
+               }
+              }
+             ],
+             "clone_action": {
+              "class": "ExemploF3",
+              "method": "on_mudar",
+              "params": {},
+              "static": true,
+              "post": true
+             }
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "kind": "fields",
+         "layout": null,
+         "slots": [
+          [
+           {
+            "type": "TCheckList",
+            "props": {
+             "name": "clientes",
+             "value": [
+              "2"
+             ],
+             "size": "100%",
+             "columns": [
+              {
+               "name": "id",
+               "label": "Código",
+               "align": "left"
+              },
+              {
+               "name": "nome",
+               "label": "Cliente",
+               "align": "left"
+              }
+             ],
+             "rows": [
+              {
+               "id": "1",
+               "cells": {
+                "id": 1,
+                "nome": "Ana"
+               }
+              },
+              {
+               "id": "2",
+               "cells": {
+                "id": 2,
+                "nome": "Bia"
+               }
+              }
+             ]
+            }
+           }
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "actions": [
+      {
+       "type": "TButton",
+       "props": {
+        "name": "btn_on_ver_0",
+        "label": "Salvar",
+        "icon": "fa:save",
+        "action": {
+         "class": "ExemploF3",
+         "method": "on_ver",
+         "params": {},
+         "static": false,
+         "post": true
+        },
+        "form": "form_f3"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+]

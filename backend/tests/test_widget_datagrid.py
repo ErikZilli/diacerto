@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from nucleo.base.adianti_standard_list_export_trait import AdiantiStandardListExportTrait
 from nucleo.control import TPage
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
 from nucleo.core.contexto import escopo_requisicao
@@ -305,3 +307,29 @@ def test_lista_de_marcar_so_devolve_id_da_lista() -> None:
         assert lista().get_post_data() == []
     campo.set_value("1,2")
     assert props(campo)["value"] == ["1", "2"]
+
+
+def test_pdf_da_lista_leva_grupos_e_totais(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from reportlab.platypus import SimpleDocTemplate
+
+    class Lista(AdiantiStandardListExportTrait):
+        datagrid = vendas()
+
+        def _carregar_tudo(self) -> list[Any]:
+            self.datagrid.clear()
+            self.datagrid.add_items(itens())
+            return itens()
+
+    linhas: list[list[str]] = []
+    montar = SimpleDocTemplate.build
+
+    def espiar(documento: Any, conteudo: Any) -> None:
+        textos = [[getattr(c, "text", c) for c in linha] for linha in conteudo[0]._cellvalues]
+        linhas.extend(textos)
+        montar(documento, conteudo)
+
+    monkeypatch.setattr(SimpleDocTemplate, "build", espiar)
+    Lista().export_to_pdf(tmp_path / "x.pdf")
+    assert (tmp_path / "x.pdf").read_bytes().startswith(b"%PDF")
+    assert linhas[1] == ["<b>Estado: SC</b>", ""]
+    assert linhas[4] == ["Estado: SC", "Soma: R$ 1.234,50"] and linhas[-1] == ["Total", "Soma: R$ 1.234,50"]
