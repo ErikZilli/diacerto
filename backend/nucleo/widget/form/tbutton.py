@@ -1,0 +1,54 @@
+"""Botão que executa uma ação com os dados do formulário. Mínimo da F2.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from nucleo.control.taction import TAction
+from nucleo.widget.form.tfield import TField
+
+
+class TButton(TField):
+    def __init__(self, name: str) -> None:
+        super().__init__(name)
+        self._action: TAction | None = None
+        self._icon: str | None = None
+        self._class: str | None = None
+        self._post = True
+
+    @classmethod
+    def create(cls, name: str, callback: Any, label: str, image: str | None = None) -> TButton:
+        botao = cls(name)
+        botao.set_action(TAction(callback), label)
+        botao.set_image(image)
+        return botao
+
+    def set_action(self, action: TAction, label: str | None = None, post: bool = True) -> None:
+        """`post=False` só navega, sem mandar o formulário (é o add_action_link)."""
+        self._action, self._post = action, post
+        if label is not None:
+            self._label = label
+
+    def get_action(self) -> TAction | None:
+        return self._action
+
+    def set_image(self, image: str | None) -> None:
+        self._icon = image
+
+    def add_style_class(self, class_name: str) -> None:
+        self._class = f"{self._class} {class_name}" if self._class else class_name
+
+    def _props(self) -> dict[str, Any]:
+        return {
+            "name": self._name,
+            "label": self._label,
+            "icon": self._icon,
+            "class": self._class,
+            "tip": self._tip,
+            "action": self._action.to_json(post=self._post) if self._action else None,
+        }
