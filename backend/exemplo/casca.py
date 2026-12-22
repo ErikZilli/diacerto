@@ -13,6 +13,7 @@ def casca() -> dict[str, Any]:
     relogio = TElement.tag("i", None, {"class": "fas fa-clock ico so-grande"})
     return {
         "app": {"name": "Diacerto"},
+        "public": ["user", "notifications", "toolbar"],  # o exemplo não tem login
         "company": {"name": "Estúdio Fôlego", "subtitle": "Pilates e ioga online"},
         "home": {"class": "AssinanteList"},
         "menu": [
