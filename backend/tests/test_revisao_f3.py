@@ -189,6 +189,61 @@ def test_1_anexo_apagado_sai_do_registro(tmp_path: Path) -> None:
     assert "url" not in _valor(caminho) and list((tmp_path / "files/.registro").iterdir()) == []
 
 
+# --- 4 -----------------------------------------------------------------------------------------------
+
+
+class FichaForm(TStandardForm):
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        self.set_database("teste")
+        self.set_active_record("Ficha")
+        self.form = BootstrapFormBuilder("ficha")
+        id_, self.nome, self.custo, unidade = (TEntry(n) for n in ("id", "nome", "custo", "unidade"))
+        self.custo.add_validation("Custo", TRequiredValidator())
+        unidade.set_value(9)
+        for campo in (id_, self.custo, unidade):
+            campo.set_editable(False)
+        self.form.add_fields([id_], [self.nome], [self.custo], [unidade])
+
+
+def _gravar(**dados: Any) -> FichaForm:
+    requisicao_atual().params.clear()
+    requisicao_atual().params.update(dados)
+    pagina = FichaForm()
+    pagina.on_save(dados)
+    return pagina
+
+
+def _ler(id_: int) -> tuple[Any, ...]:
+    with TTransaction.open("teste"):
+        ficha = Ficha(id_)
+        return ficha.nome, ficha.custo, ficha.unidade
+
+
+def test_4_campo_travado_mantem_o_valor_do_banco() -> None:
+    _gravar(id="1", nome="Nova", custo="1", unidade="2")
+    assert _ler(1) == ("Nova", 10, 1), "a chave travada ainda diz qual é o registro"
+    _gravar(id="", nome="Quarta", custo="1", unidade="2")
+    assert _ler(4) == ("Quarta", None, 9), "registro novo leva o que a página pôs, nunca o que veio"
+
+
+def test_4_objeto_simples_e_opcao_de_aceitar() -> None:
+    requisicao_atual().params.update({"id": "1", "nome": "x", "custo": "1", "unidade": "2"})
+    pagina = FichaForm()
+    assert vars(pagina.form.get_data()) == {"id": "1", "nome": "x"}
+    pagina.custo.enable_post_when_locked()
+    assert pagina.form.get_data().custo == "1"
+
+
+def test_4_tela_que_volta_mostra_o_campo_travado() -> None:
+    requisicao_atual().params.update({"id": "1", "nome": "x", "custo": "30", "unidade": "1"})
+    form = FichaForm().form
+    form.set_data(form.get_data())
+    assert form.get_field("custo").get_value() is None, "o programa não recebe o valor do navegador"
+    form.show()
+    assert [form.get_field(n).get_value() for n in ("custo", "unidade")] == ["30", "1"]
+
+
 # --- 5 -----------------------------------------------------------------------------------------------
 
 

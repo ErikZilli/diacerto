@@ -11,7 +11,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.contexto import emitir_comando, estado_requisicao
+from nucleo.core.contexto import emitir_comando, estado_requisicao, requisicao_atual
 from nucleo.core.excecoes import NucleoError, ValidacaoError
 from nucleo.util.std_class import StdClass, ler_propriedade, to_text
 from nucleo.widget.base.telement import TElement
@@ -27,6 +27,8 @@ class TForm(TElement):
         self.set_name(name)
         self._virtual_properties: dict[str, Any] = {}
         self._fields: dict[str, TField] = {}
+        self._chave = "id"
+        self._travados: dict[str, Any] = {}  # não lidos do pedido, com o valor que a página tinha posto
         self._silent_fields: set[str] = set()
 
     def set_name(self, name: str) -> None:
@@ -114,12 +116,40 @@ class TForm(TElement):
                 campo.set_value(valor)
 
     def get_data(self, class_name: Any = StdClass) -> Any:
-        """Objeto com o que foi enviado. Só entram os campos deste formulário, nunca um parâmetro a mais."""
+        """Objeto com o que foi enviado. Só entram os campos deste formulário, nunca um parâmetro a mais.
+
+        Campo travado (`set_editable(False)`) não é lido do pedido e fica fora do objeto: ao gravar, o banco
+        mantém o valor. Em registro novo entra o valor que a página pôs no campo. A chave (`id`, se a classe
+        não for um TRecord) é lida mesmo travada, porque é ela que diz qual registro é.
+        """
         objeto = _criar(class_name)
+        if callable(getattr(type(objeto), "get_primary_key", None)):
+            self._chave = objeto.get_primary_key()
+        chave = self._chave
+        novo = requisicao_atual().params.get(chave) in (None, "")
         for campo in self._campos():
-            if campo.get_name() not in self._silent_fields:
-                setattr(objeto, campo.get_name(), campo.get_post_data())
+            nome = campo.get_name()
+            if nome in self._silent_fields:
+                continue
+            if nome == chave or campo.accepts_post():
+                setattr(objeto, nome, campo.get_post_data())
+                continue
+            valor = self._travados.setdefault(nome, campo.get_value())
+            if novo and valor is not None:
+                setattr(objeto, nome, valor)
         return objeto
+
+    def _mostrar_travados(self) -> None:
+        """Se a tela volta com o que foi enviado, o campo travado também mostra o que tinha."""
+        enviados = requisicao_atual().params
+        for campo in self._campos():
+            nome = campo.get_name()
+            if nome in self._travados and nome in enviados and campo.get_value() == self._travados[nome]:
+                campo.set_value(campo.get_post_data())
+
+    def show(self, param: Any = None) -> dict[str, Any] | None:
+        self._mostrar_travados()
+        return super().show(param)
 
     def get_values(self, class_name: Any = StdClass, with_options: bool = False) -> Any:
         """O que está nos campos, sem olhar o que foi enviado.
@@ -143,6 +173,8 @@ class TForm(TElement):
         self.set_data(self.get_data())
         erros: dict[str, list[str]] = {}
         for campo in self._campos():
+            if campo.get_name() in self._travados:  # a pessoa não tem como corrigir
+                continue
             try:
                 campo.validate()
             except ValidacaoError as erro:

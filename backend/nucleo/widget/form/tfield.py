@@ -27,6 +27,7 @@ class TField(TElement):
         self._label: str | None = None
         self._form_name = ""
         self._editable = True
+        self._post_when_locked = False
         self._size: Any = None
         self._tip: str | None = None
         self._validations: list[tuple[str, TFieldValidator, Any]] = []
@@ -75,7 +76,21 @@ class TField(TElement):
         self._tip = tip
 
     def set_editable(self, editable: bool) -> None:
+        """Campo travado: o que vier do navegador é ignorado pelo `get_data`, e o banco mantém o valor.
+
+        A chave do registro é a exceção. Ver `enable_post_when_locked`.
+        """
         self._editable = editable
+
+    def enable_post_when_locked(self) -> None:
+        """Lê o que o navegador mandar mesmo com o campo travado.
+
+        Para campo que outra ação preenche na tela (`send_data`). A pessoa pode trocar o valor: confira.
+        """
+        self._post_when_locked = True
+
+    def accepts_post(self) -> bool:
+        return self._editable or self._post_when_locked
 
     def get_editable(self) -> bool:
         return self._editable
