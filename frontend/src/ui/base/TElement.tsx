@@ -42,5 +42,8 @@ export function TElement({ no }: { no: No }) {
       </button>
     );
   }
+  if (tag === 'a' && /^(https?:)?\/\//i.test(String(atributos.href ?? '').trim())) {
+    Object.assign(atributos, { target: '_blank', rel: 'noopener noreferrer' }); // o outro site não sabe de onde a pessoa veio
+  }
   return createElement(tag, { ...atributos, id: no.id }, <Filhos nos={no.children} />);
 }

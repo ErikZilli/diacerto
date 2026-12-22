@@ -602,6 +602,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Condensado",
         "Condensado",
     ),
+    "Image from another site: ^1": (
+        "Imagem de outro site: ^1",
+        "Imagen de otro sitio: ^1",
+    ),
     "Extension not found: ^1": (
         "Extensão não encontrada: ^1",
         "Extensión no encontrada: ^1",

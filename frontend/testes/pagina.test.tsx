@@ -78,6 +78,15 @@ describe('recipientes', () => {
     expect(link.getAttributeNames()).toEqual(['title']);
     expect(container.querySelector('script')).toBeNull();
   });
+  it('link de outro site abre em outra aba e não conta de onde veio', async () => {
+    abrir(pagina([
+      no('TElement', { tag: 'a', attributes: { href: 'https://fora.com/x.png' } }, ['fora']),
+      no('TElement', { tag: 'a', attributes: { href: '/engine/download?signed=x' } }, ['daqui']),
+    ]));
+    expect(await screen.findByText('fora')).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByText('fora')).toHaveAttribute('target', '_blank');
+    expect(screen.getByText('daqui')).not.toHaveAttribute('target');
+  });
 });
 
 describe('comandos', () => {
