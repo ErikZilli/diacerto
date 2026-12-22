@@ -176,6 +176,7 @@
   { "en": "Create", "pt": "Criar", "es": "Crear" },
   { "en": "Record deleted", "pt": "Registro excluído", "es": "Registro eliminado" },
   { "en": "Edit", "pt": "Editar", "es": "Editar" },
+  { "en": "Files of ^1", "pt": "Arquivos de ^1", "es": "Archivos de ^1" },
   { "en": "Account security", "pt": "Segurança da sua conta", "es": "Seguridad de su cuenta" },
   { "en": "Two factor authentication was turned on in your account at ^1", "pt": "A verificação em duas etapas foi ligada na sua conta em ^1", "es": "La verificación en dos pasos fue activada en su cuenta en ^1" },
   { "en": "Two factor authentication was turned off in your account at ^1", "pt": "A verificação em duas etapas foi desligada na sua conta em ^1", "es": "La verificación en dos pasos fue desactivada en su cuenta en ^1" },
@@ -388,5 +389,10 @@
   { "en": "Public pages", "pt": "Páginas públicas", "es": "Páginas públicas" },
   { "en": "Concurrent sessions", "pt": "Sessões simultâneas", "es": "Sesiones simultáneas" },
   { "en": "Table", "pt": "Tabela", "es": "Tabla" },
-  { "en": "No records found", "pt": "Nenhum registro encontrado", "es": "Ningún registro encontrado" }
+  { "en": "No records found", "pt": "Nenhum registro encontrado", "es": "Ningún registro encontrado" },
+  { "en": "Table opened", "pt": "Tabela aberta", "es": "Tabla abierta" },
+  { "en": "Detail", "pt": "Detalhe", "es": "Detalle" },
+  { "en": "The content of the communication tables is private", "pt": "O conteúdo das tabelas de Comunicação é particular. Aqui aparecem só as colunas e a quantidade", "es": "El contenido de las tablas de Comunicación es privado. Aquí aparecen solo las columnas y la cantidad" },
+  { "en": "^1 records", "pt": "^1 registros", "es": "^1 registros" },
+  { "en": "The database ^1 did not respond", "pt": "O banco ^1 não respondeu", "es": "La base ^1 no respondió" }
 ]

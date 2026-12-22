@@ -19,6 +19,7 @@ EVENTOS = {
     AuthEvent.EMAIL_CHANGED: ("E-mail changed", "info"),
     AuthEvent.TWO_FACTOR_ON: ("Two factor authentication turned on", "success"),
     AuthEvent.TWO_FACTOR_OFF: ("Two factor authentication turned off", "warning"),
+    AuthEvent.TABLE_OPENED: ("Table opened", "warning"),
 }
 
 
@@ -46,6 +47,7 @@ class SystemAuthLogList(ListaDeLog):
         self._coluna("event", _t("Event"), transformador=_evento)
         self._coluna("system_user_id", _t("Account"), transformador=self._login)
         self._coluna("by_user_id", _t("Done by"), some_em=820, transformador=self._quem_fez)
+        self._coluna("detail", _t("Detail"), some_em=820)
         self._coluna("access_ip", "IP", "center", some_em=820)
         self._montar()
 

@@ -27,5 +27,6 @@ class SystemAuthLog(TRecord):
             "by_user_id",
             "access_ip",
             "impersonated_by",
+            "detail",
         ):
             self.add_attribute(coluna)

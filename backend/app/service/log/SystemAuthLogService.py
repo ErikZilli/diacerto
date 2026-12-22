@@ -20,11 +20,12 @@ class AuthEvent(StrEnum):
     EMAIL_CHANGED = "email_changed"
     TWO_FACTOR_ON = "two_factor_on"
     TWO_FACTOR_OFF = "two_factor_off"
+    TABLE_OPENED = "table_opened"
 
 
 class SystemAuthLogService:
     @staticmethod
-    def register(event: AuthEvent, user_id: Any) -> None:
+    def register(event: AuthEvent, user_id: Any, detail: str | None = None) -> None:
         with transacao("log"):
             SystemAuthLog.create(
                 {
@@ -34,6 +35,7 @@ class SystemAuthLogService:
                     "by_user_id": usuario_da_sessao(),
                     "access_ip": requisicao_atual().ip or None,
                     "impersonated_by": quem_personifica(),
+                    "detail": detail,
                 }
             )
 
