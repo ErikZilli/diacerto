@@ -316,3 +316,39 @@ def test_10_codigo_de_arquivo_inventado_e_recusado() -> None:
         assert Ficha(1).arquivo == caminho
 
 
+# --- 11 ----------------------------------------------------------------------------------------------
+
+
+def _buscar(valor: Any, minimo: int = 3) -> list[Any]:
+    assinado = AdiantiMultiSearchService.assinar("teste", Ficha, "id", "nome", min_length=minimo)
+    return [rotulo for _, rotulo in AdiantiMultiSearchService.on_search({"signed": assinado, "value": valor})]
+
+
+def test_11_busca_tem_limite_de_chaves_e_minimo_de_letras() -> None:
+    with pytest.raises(NucleoError):
+        _buscar([str(i) for i in range(1001)])
+    assert len(_buscar([str(i) for i in range(1000)])) == 3
+    assert _buscar("Fi") == [] and len(_buscar("Fic")) == 3
+    assert _buscar("", 1) == [] and len(_buscar("", 0)) == 3
+
+
+def test_11_porcento_e_sublinhado_sao_texto_comum() -> None:
+    with TTransaction.open("teste"):
+        Ficha.create({"id": 7, "nome": "Meta 100% da_casa!"})
+    assert _buscar("%", 1) == _buscar("_", 1) == _buscar("!", 1) == ["Meta 100% da_casa!"]
+    assert _buscar("%%%") == [] and _buscar("meta casa") == ["Meta 100% da_casa!"]
+    assert _buscar("0% da_") == ["Meta 100% da_casa!"]
+
+
+def test_11_filtro_com_escape_sobrevive_a_assinatura() -> None:
+    filtro = TFilter("nome", "like", "%!%%", literal=True, escape="!")
+    assert TFilter.from_dict(filtro.to_dict()).dump() == filtro.dump() == "nome like '%!%%' ESCAPE '!'"
+    for ruim in ("'", "ab", "", "\\"):
+        with pytest.raises(ValueError):
+            TFilter("nome", "like", "x", escape=ruim)
+
+
+def test_11_campo_com_chaves_demais_nao_quebra_o_banco() -> None:
+    campo = TDBMultiSearch("ficha", "teste", Ficha, "id", "nome")
+    campo.set_value([str(i) for i in range(1, 40_000)])
+    assert len((campo.show() or {})["props"]["items"]) == 3

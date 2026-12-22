@@ -132,6 +132,7 @@ def test_sugestoes_do_banco() -> None:
 
 def test_busca_no_banco() -> None:
     campo = TDBMultiSearch("c", "teste", Cidade, "id", "nome,uf", "nome", de_sc())
+    campo.set_min_length(1)
     campo.set_mask("{nome}/{uf}")
     campo.set_value([1, 3, "x"])
     p = props(campo, "TMultiSearch")

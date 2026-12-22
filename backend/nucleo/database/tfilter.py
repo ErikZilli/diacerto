@@ -18,14 +18,27 @@ from nucleo.database.valores import emitir, resolver_sessao, sql_cru
 
 class TFilter(TExpression):
     def __init__(
-        self, variable: str, operator: str, value: Any, value2: Any = None, *, literal: bool = False
+        self,
+        variable: str,
+        operator: str,
+        value: Any,
+        value2: Any = None,
+        *,
+        literal: bool = False,
+        escape: str | None = None,
     ) -> None:
-        """`literal=True` trata o valor sempre como dado, mesmo que comece com (SELECT ou NOESC:."""
+        """`literal=True` trata o valor sempre como dado, mesmo que comece com (SELECT ou NOESC:.
+
+        `escape` é a letra que, no LIKE, faz o `%` ou o `_` seguinte valer como texto.
+        """
+        if escape is not None and (len(escape) != 1 or escape in "'\\"):
+            raise ValueError("escape")
         self._variable = variable
         self._operator = operator
         self._value = value
         self._value2 = value2
         self._literal = literal
+        self._escape = escape
         self._prepared_vars: dict[str, Any] = {}
         self._case_insensitive = False
 
@@ -40,12 +53,18 @@ class TFilter(TExpression):
             "value": self._value,
             "value2": self._value2,
             "literal": self._literal,
+            "escape": self._escape,
         }
 
     @classmethod
     def from_dict(cls, dados: dict[str, Any]) -> TFilter:
         return cls(
-            dados["variable"], dados["operator"], dados["value"], dados["value2"], literal=dados["literal"]
+            dados["variable"],
+            dados["operator"],
+            dados["value"],
+            dados["value2"],
+            literal=dados["literal"],
+            escape=dados.get("escape"),
         )
 
     def _transformar(self, valor: Any, prepared: bool) -> str:
@@ -79,7 +98,8 @@ class TFilter(TExpression):
         if self._case_insensitive and "like" in operador.lower():
             variavel, valor = f"UPPER({variavel})", f"UPPER({valor})"
             operador = re.sub("ilike", "LIKE", operador, flags=re.IGNORECASE)
-        return f"{variavel} {operador} {valor}"
+        escape = f" ESCAPE '{self._escape}'" if self._escape else ""
+        return f"{variavel} {operador} {valor}{escape}"
 
     def set_case_insensitive(self, value: bool) -> None:
         self._case_insensitive = value

@@ -91,6 +91,10 @@ class TDBMultiSearch(AdiantiDatabaseWidgetTrait, TMultiSearch):
             valor = valor.split(self._separator) if valor else None
         return lista_de_textos(valor)
 
+    def _chaves_aceitas(self, escolhidas: set[str]) -> set[str]:
+        self.ler_rotulos([list(escolhidas)])
+        return {chave for chave in escolhidas if self._lidos.get(chave) is not None}
+
     def _rotulos(self) -> dict[str, str]:
         """Só do que está escolhido. O resto o cliente procura pelo serviço."""
         self.ler_rotulos([self._value])
@@ -101,6 +105,5 @@ class TDBMultiSearch(AdiantiDatabaseWidgetTrait, TMultiSearch):
         from nucleo.service import AdiantiMultiSearchService
 
         self._items = dict(self._rotulos())
-        minimo = 0 if self._min_search == 0 else 1
-        assinado = AdiantiMultiSearchService.assinar(**self._busca, min_length=minimo)
+        assinado = AdiantiMultiSearchService.assinar(**self._busca, min_length=self._min_search)
         return {**super()._props(), "service": acao_de_servico(self._service_class, assinado)}

@@ -6,6 +6,7 @@ Aqui tudo isso vai em um parâmetro assinado, e do navegador só se lê o que a 
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -26,11 +27,12 @@ def colunas_de(texto: str) -> list[str]:
 
 
 def filtro_de_texto(coluna: str, operador: str | None, valor: str) -> TFilter:
-    """Espaço vale "qualquer coisa no meio": `jo silva` acha João da Silva."""
+    """Espaço vale "qualquer coisa no meio": `jo silva` acha João da Silva. `%` e `_` são texto comum."""
     if not operador:
         operador = "ilike" if TTransaction.get_database_info().get("type") == "pgsql" else "like"
     if "like" in operador.lower():
-        valor = f"%{valor.replace(' ', '%')}%"
+        valor = f"%{re.sub('([!%_])', '!\\1', valor).replace(' ', '%')}%"
+        return TFilter(coluna, operador, valor, literal=True, escape="!")
     return TFilter(coluna, operador, valor, literal=True)
 
 

@@ -11,12 +11,14 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.assinatura import abrir, assinar
 from nucleo.core.contexto import devolver_dados
+from nucleo.core.excecoes import NucleoError
 from nucleo.core.permissao import metodo_web
 from nucleo.database import TCriteria, TFilter
 from nucleo.database.trecord import TRecord
-from nucleo.service.busca import colunas_de, filtro_de_texto, nome_do_modelo, procurar
+from nucleo.service.busca import LIMITE, colunas_de, filtro_de_texto, nome_do_modelo, procurar
 from nucleo.util.std_class import ler_propriedade, to_text
 
 _NOME = "AdiantiMultiSearchService"
@@ -42,8 +44,8 @@ class AdiantiMultiSearchService:
     ) -> str:
         """`params.signed` do serviço.
 
-        `column` aceita várias colunas separadas por vírgula. `id_text_search` é para chave em texto. Com
-        `min_length=0` a lista abre sem a pessoa digitar.
+        `min_length` é quantas letras a pessoa precisa digitar: com zero, a lista abre sem digitar. `column`
+        aceita várias colunas separadas por vírgula. `id_text_search` é para chave em texto.
         """
         regra = {
             "database": database,
@@ -74,10 +76,12 @@ class AdiantiMultiSearchService:
 
         def filtros(modelo: type[TRecord]) -> list[TFilter]:
             if isinstance(valor, list | tuple):
+                if len(valor) > LIMITE:
+                    raise NucleoError(AdiantiCoreTranslator.translate("Invalid request"))
                 chaves = [c for c in (_chave(item, regra, modelo) for item in valor) if c is not None]
                 return [TFilter(regra["key"], "in", chaves, literal=True)] if chaves else []
             texto = to_text(valor).strip()
-            if not texto:
+            if len(texto) < max(regra["min"], 1):  # o componente já não procura; aqui vale para todo pedido
                 return []
             colunas = [] if regra["id_only"] else colunas_de(regra["column"])
             lista = [filtro_de_texto(coluna, regra["operator"], texto) for coluna in colunas]
