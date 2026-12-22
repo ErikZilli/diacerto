@@ -30,3 +30,8 @@
   .coluna-lateral .lista-de-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .resumo .link { color: inherit; }
+.icones .icone-que-abre { display: grid; justify-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; text-decoration: none; cursor: pointer; }
+.icones .icone-que-abre .ico { font-size: 38px; } .nada-aqui { padding: 28px 0; text-align: center; color: var(--tinta-2); }
+.imagem-aberta { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+.painel-corpo > pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.painel-corpo > .icones { margin-top: 12px; }

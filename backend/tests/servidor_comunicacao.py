@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from app.model.communication.documents.SystemDocument import SystemDocument
+from app.model.communication.documents.SystemFolder import SystemFolder
+from app.model.communication.documents.SystemFolderBookmark import SystemFolderBookmark
+from app.model.communication.documents.SystemFolderUser import SystemFolderUser
 from app.model.communication.messages.SystemMessage import SystemMessage
 from app.model.communication.messages.SystemMessageTag import SystemMessageTag
 from app.model.communication.pages.SystemWikiPage import SystemWikiPage
@@ -128,6 +132,42 @@ with TTransaction.open("communication"):
                 "hour": "07",
                 "minute": "30",
                 "active": "Y",
+            }
+        )
+    _pastas = {}
+    for _dono, _nome, _mae in (
+        (1, "Contratos", None),
+        (1, "Modelos", None),
+        (1, "2026", "Contratos"),
+        (2, "Escalas", None),
+    ):
+        _pasta = {"system_user_id": _dono, "name": _nome, "in_trash": "N"}
+        _pastas[_nome] = SystemFolder.create({**_pasta, "system_folder_parent_id": _pastas.get(_mae)}).id
+    SystemFolderUser.create({"system_folder_id": _pastas["Escalas"], "system_user_id": 1})
+    SystemFolderBookmark.create({"system_folder_id": _pastas["Contratos"], "system_user_id": 1})
+    for _dono, _titulo, _formato, _texto, _nome, _lixo in (
+        (
+            1,
+            "Roteiro de abertura",
+            "html",
+            "<h3>Antes das 8h</h3><ul><li>Ligar o caixa</li></ul>",
+            None,
+            "N",
+        ),
+        (1, "Lista de compras", "text", "Papel\nCaneta\nFita", None, "N"),
+        (1, "Cláusulas padrão", "text", "Prazo de 30 dias.", "Contratos", "N"),
+        (1, "Rascunho antigo", "text", "Nada.", None, "Y"),
+        (2, "Escala de janeiro", "text", "Ana: manhã\nBruno: tarde", "Escalas", "N"),
+    ):
+        SystemDocument.create(
+            {
+                "system_user_id": _dono,
+                "title": _titulo,
+                "content_type": _formato,
+                "content": _texto,
+                "system_folder_id": _pastas.get(_nome),
+                "submission_date": _ha(300),
+                "in_trash": _lixo,
             }
         )
 

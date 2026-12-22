@@ -151,7 +151,7 @@ def test_lista_de_avisos(ana: Navegador) -> None:
 def test_enviar_para_dois_com_anexo(ana: Navegador) -> None:
     [campo] = nos(ana("SystemMessageForm", "on_clear")["page"], "TMultiFile")
     envio = ana.cliente.post(
-        "/engine/upload?class=SystemMessageForm",
+        f"/engine/upload?class={campo['props']['service']['class']}",
         files={"file": ("nota.txt", b"conteudo")},
         data={"name": "attachments", "params": json.dumps(campo["props"]["service"]["params"])},
         headers={"X-Requested-With": "nucleo", "X-CSRF-Token": ana.csrf},

@@ -194,7 +194,7 @@ def test_criar_conta(navegador: Navegador, config_do_app: dict[str, Any]) -> Non
     outro = {**dados, "email": "outra@exemplo.com.br", "login": "BIA"}
     assert "Já existe" in textos(navegador("SystemRegistrationForm", "on_save", **outro))
     assert destino(navegador.entrar("bia", "Certa#1234"))["class"] == "WelcomeView"
-    assert [g["label"] for g in navegador.casca()["menu"]] == ["Páginas comuns"]
+    assert [g["label"] for g in navegador.casca()["menu"]] == ["Comunicação", "Páginas comuns"]
 
 
 def test_paginas_publicas(navegador: Navegador, config_do_app: dict[str, Any]) -> None:

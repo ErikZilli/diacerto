@@ -546,6 +546,7 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `control/communication/pages` | `SystemWikiForm`, `SystemWikiList`, `SystemWikiPagePicker`, `SystemWikiSearchList`, `SystemWikiView` | pronto (com teste) |
 | `control/communication/posts` | `SystemPostCommentForm`, `SystemPostCommentList`, `SystemPostFeedView`, `SystemPostForm`, `SystemPostList` | pronto (com teste) |
 | `control/communication/schedule` | `SystemScheduleForm`, `SystemScheduleList` | pronto (com teste) |
+| `control/communication/documents` | `SystemDocumentFormWindow`, `SystemDocumentShareForm`, `SystemDriveDocumentCreateForm`, `SystemDriveDocumentUploadForm`, `SystemDriveList`, `SystemFolderForm`, `SystemFolderFormView`, `SystemFolderShareForm`, `SystemTextDocumentEditor` | pronto (com teste) |
 | `control/admin` | `SystemDatabaseExplorer`, `SystemTableList`, `SystemDataBrowser`, `SystemSQLPanel`, `SystemModulesCheckView`, `SystemFilesDiff`, `SystemInformationView`, `SystemPHPInfoView`, `SystemSupportForm` | não portado |
 
 Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `get_token` e `from_token` (entram com a API REST), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
@@ -559,6 +560,10 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - Páginas, notícias, curtidas e comentários: só do que está ativo e compartilhado com um grupo da pessoa. A origem abre e comenta qualquer uma pelo código. Quem administra a wiki vê todas.
 - `SystemPostForm` ganhou o campo Ativo: na origem a notícia nova fica sem valor e não aparece para ninguém.
 - `TCombo` corta a chave no `::`, como na origem. O cadastro de agendamento usa `Classe.metodo`, e o servidor confere a escolha: o `TCombo` não recusa opção inventada.
+- Documentos: abrir, baixar, favoritar e ver propriedades exigem acesso; mudar, mover, compartilhar e excluir são só do dono. A origem grava qualquer campo que vier no pedido, favorita e abre propriedades sem conferir e baixa por um código md5 do caminho.
+- Só se cria ou move para uma pasta própria. Na origem o documento posto na pasta de outra pessoa não aparece para a dona.
+- O PDF é baixado, não abre na tela. Texto, HTML e imagem abrem. A busca é uma só, e olha todas as pastas da visão aberta.
+- Restaurar algo cuja pasta também está na lixeira devolve para a raiz: na origem ele continua invisível.
 - Em produção, preencher `general.url`: é dele que sai o link de recuperação de senha e o `Host` aceito pelo servidor. Quem sobe o servidor chama `app.partida.iniciar()` antes de `criar_app`.
 - Configuração em `app/config/*.toml`, menus em `app/config/menu*.xml`, textos em `app/config/translations.json` (pt, en, es).
 

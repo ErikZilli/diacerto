@@ -16,10 +16,20 @@ from app.model.apoio import eh_o_usuario_da_sessao, onde
 from app.model.communication.documents.SystemDocumentBookmark import SystemDocumentBookmark
 from app.model.communication.documents.SystemDocumentGroup import SystemDocumentGroup
 from app.model.communication.documents.SystemDocumentUser import SystemDocumentUser
+from nucleo.core.arquivos import esquecer_anexo, nome_do_anexo
 from nucleo.core.excecoes import PermissaoNegadaError
 from nucleo.database import TRecord
 
 PASTA = Path("files/system/documents")
+
+
+def _no_disco(id: Any, nome: Any) -> Path | None:
+    """`filename` guarda o caminho inteiro, ou só o nome, como na origem. Nunca sai da pasta do documento."""
+    if not nome:
+        return None
+    pasta = (PASTA / str(id)).resolve()
+    arquivo = (pasta / str(nome) if Path(str(nome)).name == str(nome) else Path(str(nome))).resolve()
+    return arquivo if arquivo.parent == pasta else None
 
 
 class SystemDocument(TRecord):
@@ -74,12 +84,20 @@ class SystemDocument(TRecord):
         id, nome = documento.id, documento.filename
         self._apagar_partes(id)
         apagados = super().delete(id)
-        if nome:
-            pasta = (PASTA / str(id)).resolve()
-            arquivo = (pasta / str(nome)).resolve()
-            if arquivo.parent == pasta:  # um nome com ../ não alcança outra pasta
-                arquivo.unlink(missing_ok=True)
+        arquivo = _no_disco(id, nome)
+        if arquivo is not None:
+            esquecer_anexo(arquivo)
+            arquivo.unlink(missing_ok=True)
         return apagados
+
+    def get_file(self) -> Path | None:
+        """O arquivo enviado, ou None: o texto escrito na tela mora em `content`."""
+        arquivo = _no_disco(self.id, self.filename)
+        return arquivo if arquivo is not None and arquivo.is_file() else None
+
+    def get_file_name(self) -> str | None:
+        """O nome que o arquivo tinha ao ser enviado."""
+        return nome_do_anexo(str(self.filename)) if self.filename else None
 
     def get_system_groups(self) -> dict[Any, Any]:
         """`{id: id}` dos grupos com quem foi compartilhado."""

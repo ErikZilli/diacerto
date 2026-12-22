@@ -46,7 +46,7 @@ class SystemFolder(TRecord):
     def get_system_folder_parent(self) -> SystemFolder | None:
         return SystemFolder.find(self.system_folder_parent_id) if self.system_folder_parent_id else None
 
-    def _daqui_para_cima(self) -> Iterator[SystemFolder]:
+    def daqui_para_cima(self) -> Iterator[SystemFolder]:
         """Esta pasta, a de fora, a de fora dela... Para se achar uma repetida (pasta dentro de si mesma)."""
         vistas: set[Any] = set()
         pasta: SystemFolder | None = self
@@ -119,12 +119,12 @@ class SystemFolder(TRecord):
         """Dono ou compartilhada, aqui ou em uma pasta de fora."""
         return any(
             pasta.system_user_id == userid or pasta._compartilhada_aqui(userid, usergroupids)
-            for pasta in self._daqui_para_cima()
+            for pasta in self.daqui_para_cima()
         )
 
     def is_shared(self, userid: Any, usergroupids: list[Any]) -> bool:
         """Compartilhada, aqui ou em uma pasta de fora. Uma pasta na lixeira interrompe a procura."""
-        for pasta in self._daqui_para_cima():
+        for pasta in self.daqui_para_cima():
             if pasta.in_trash == "Y":
                 return False
             if pasta._compartilhada_aqui(userid, usergroupids):
@@ -133,7 +133,7 @@ class SystemFolder(TRecord):
 
     def is_trashed(self) -> bool:
         """Está na lixeira, ou dentro de uma pasta que está."""
-        return any(pasta.in_trash == "Y" for pasta in self._daqui_para_cima())
+        return any(pasta.in_trash == "Y" for pasta in self.daqui_para_cima())
 
     def has_user_access(self, userid: Any) -> bool:
         return onde(SystemFolderUser, system_user_id=userid, system_folder_id=self.id).count() > 0

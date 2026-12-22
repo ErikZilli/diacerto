@@ -90,6 +90,31 @@
             </menuitem>
         </menu>
     </menuitem>
+    <menuitem label="_t{Communication}">
+        <icon>far:comments</icon>
+        <menu>
+            <menuitem label="_t{Messages}">
+                <icon>far:envelope</icon>
+                <action>SystemMessageList</action>
+            </menuitem>
+            <menuitem label="_t{Contacts}">
+                <icon>far:address-card</icon>
+                <action>SystemContactsList</action>
+            </menuitem>
+            <menuitem label="_t{Documents}">
+                <icon>far:folder-open</icon>
+                <action>SystemDriveList</action>
+            </menuitem>
+            <menuitem label="_t{News}">
+                <icon>far:newspaper</icon>
+                <action>SystemPostFeedView</action>
+            </menuitem>
+            <menuitem label="_t{Search pages}">
+                <icon>fas:book-open</icon>
+                <action>SystemWikiSearchList</action>
+            </menuitem>
+        </menu>
+    </menuitem>
     <menuitem label="_t{Common pages}">
         <icon>fas:file</icon>
         <menu>

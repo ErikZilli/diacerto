@@ -35,6 +35,10 @@ const TELAS = [
   ['13-pagina', 'SystemWikiView&method=on_load&key=1'], ['14-noticias-cadastradas', 'SystemPostList'], ['15-noticias', 'SystemPostFeedView'],
   ['16-comentarios', 'SystemPostCommentList&method=on_reload&system_post_id=1'], ['17-agendamentos', 'SystemScheduleList'],
   ['18-agendamento-cadastro', 'SystemScheduleForm&method=on_edit&key=2'],
+  ['22-documentos', 'SystemDriveList&method=on_load&filter=my'], ['23-compartilhados', 'SystemDriveList&method=on_load&filter=shared'],
+  ['24-lixeira', 'SystemDriveList&method=on_load&filter=trash'], ['25-documento', 'SystemDriveList&method=on_view&id=1'],
+  ['26-compartilhar', 'SystemFolderShareForm&method=on_edit&id=1'], ['27-enviar-arquivo', 'SystemDriveDocumentUploadForm&method=on_new'],
+  ['28-propriedades', 'SystemDocumentFormWindow&method=on_edit&id=1'],
 ] as const;
 
 for (const [tamanho, sufixo] of [[{ width: 1440, height: 900 }, ''], [{ width: 390, height: 844 }, '-celular']] as const) {
@@ -46,7 +50,7 @@ for (const [tamanho, sufixo] of [[{ width: 1440, height: 900 }, ''], [{ width: 3
       await page.goto(`/?class=${endereco}`);
       await expect(page.locator('main, [role=dialog]').first()).toBeVisible();
       await foto(page, arquivo + sufixo);
-      await expect.soft(page.getByRole('alertdialog'), arquivo).toHaveCount(0);
+      await expect.soft(page.getByRole('dialog', { name: 'Erro' }), arquivo).toHaveCount(0);
     }
     expect(falhas).toEqual([]);
   });
@@ -109,5 +113,50 @@ test('põe o link de outra página, curte e comenta', async ({ page }) => {
   await page.locator('textarea').fill('Parabéns a todos');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(noticia.getByText('Comentários: 2')).toBeVisible();
+  expect(falhas).toEqual([]);
+});
+
+test('cria pasta, envia arquivo, move, edita e exclui', async ({ page }) => {
+  const falhas = vigiar(page);
+  await entrar(page);
+  await page.goto('/?class=SystemDriveList&method=on_load&filter=my');
+  const icones = page.locator('.icones');
+  const menu = async (nome: string, opcao: string) => {
+    await icones.locator('li').filter({ hasText: nome }).hover();
+    await icones.getByRole('button', { name: `Ações de ${nome}` }).click();
+    await page.getByRole('menuitem', { name: opcao, exact: true }).or(page.getByRole('button', { name: opcao, exact: true })).first().click();
+  };
+  await page.getByText('Nova pasta').click();
+  await page.getByRole('textbox', { name: 'Nome' }).fill('Fotos');
+  await page.getByRole('button', { name: 'Criar' }).click();
+  await expect(icones.getByText('Fotos')).toBeVisible();
+  await page.getByText('Enviar arquivo').first().click();
+  const janela = page.getByRole('dialog', { name: 'Enviar arquivo' });
+  const imagem = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await janela.locator('input[type=file]').setInputFiles({ name: 'vitrine.png', mimeType: 'image/png', buffer: imagem });
+  await expect(janela.getByText('vitrine.png').first()).toBeVisible();
+  await janela.getByRole('button', { name: 'Salvar' }).click();
+  await expect(janela).toHaveCount(0);
+  await icones.getByText('vitrine.png').click();
+  await expect.poll(() => page.locator('.imagem-aberta').evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBe(1);
+  await page.keyboard.press('Escape');
+  await icones.locator('li').filter({ hasText: 'vitrine.png' }).dragTo(icones.locator('li').filter({ hasText: 'Fotos' }));
+  await expect(icones.getByText('vitrine.png')).toHaveCount(0);
+  await icones.getByText('Fotos').click();
+  await expect(icones.getByText('vitrine.png')).toBeVisible();
+  await foto(page, '29-dentro-da-pasta');
+  await menu('vitrine.png', 'Mandar para a lixeira');
+  await expect(icones.getByText('vitrine.png')).toHaveCount(0);
+  await page.goto('/?class=SystemDriveList&method=on_load&filter=trash');
+  await menu('vitrine.png', 'Excluir de vez');
+  await page.getByRole('dialog', { name: 'Pergunta' }).getByRole('button', { name: 'Sim' }).click();
+  await expect(icones.getByText('vitrine.png')).toHaveCount(0);
+  await page.goto('/?class=SystemDriveList&method=on_load&filter=my');
+  await icones.getByText('Lista de compras').click();
+  await page.getByText('Editar', { exact: true }).click();
+  await page.getByRole('textbox', { name: 'Lista de compras' }).fill('Papel\nCola');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.locator('pre')).toContainText('Cola'); // só a versão nova: a antiga e o editor fecharam
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
   expect(falhas).toEqual([]);
 });
