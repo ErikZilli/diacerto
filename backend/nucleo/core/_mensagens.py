@@ -674,4 +674,24 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Driver não suportado",
         "Controlador no compatible",
     ),
+    "The file exceeds the upload limit": (
+        "O arquivo passa do tamanho permitido",
+        "El archivo supera el tamaño permitido",
+    ),
+    "This action can not be opened by a link": (
+        "Esta ação não pode ser aberta por um link",
+        "Esta acción no se puede abrir por un enlace",
+    ),
+    "Your session has expired": (
+        "Sua sessão expirou. Entre de novo",
+        "Su sesión ha expirado. Entre de nuevo",
+    ),
+    "Invalid request": (
+        "Pedido inválido",
+        "Solicitud inválida",
+    ),
+    "Invalid date": (
+        "Data inválida",
+        "Fecha inválida",
+    ),
 }

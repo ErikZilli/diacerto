@@ -21,6 +21,11 @@ from nucleo.registry import TSession
 App = AdiantiCoreApplication
 
 
+def liberar(*classes: str, **geral: str) -> None:
+    config = {"general": {"debug": "1", **geral}, "permission": {"public_classes": classes}}
+    AdiantiApplicationConfig.load(config)
+
+
 @pytest.fixture
 def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Aplicação de mentira em um pacote só deste teste."""
@@ -62,6 +67,7 @@ class Registro:
         (raiz / nome).parent.mkdir(parents=True, exist_ok=True)
         (raiz / nome).write_text(codigo, "utf-8")
     AdiantiApplicationLoader.set_root(raiz)
+    liberar("VendaList", "Venda", "Nada", "TRecord", "TTransaction", "TDatabase")
     yield raiz
     AdiantiApplicationLoader.set_root("app")
     for modulo in [m for m in sys.modules if m.startswith(raiz.name)]:
@@ -128,14 +134,13 @@ def test_execute_recusa(app: Path, classe: str, metodo: str) -> None:
 
 
 def test_strict_request(app: Path) -> None:
-    AdiantiApplicationConfig.load({"general": {"strict_request": "1"}})
+    liberar("VendaList", strict_request="1")
     with pytest.raises(NucleoError, match="AdiantiRestService"):
         App.execute("VendaList", "on_edit", {"id": 1}, "rest")
 
 
 def test_registro_de_requisicao(app: Path) -> None:
-    geral = {"request_log": "1", "request_log_service": "Registro", "request_log_types": "web,rest"}
-    AdiantiApplicationConfig.load({"general": geral})
+    liberar("VendaList", request_log="1", request_log_service="Registro", request_log_types="web,rest")
     App.execute("VendaList", "on_edit", {"id": 1}, "rest")
     assert App.get_request_id() == "log-1"
     App.execute("VendaList", "on_edit", {"id": 1}, "cli")
@@ -145,12 +150,14 @@ def test_registro_de_requisicao(app: Path) -> None:
 
 def test_run_mostra_a_pagina(app: Path) -> None:
     with escopo_requisicao({"class": "VendaList", "q": "ana"}):
-        assert App.run() == {"content": {"type": "TPage", "q": "ana"}, "commands": []}
+        envelope = App.run()
+    assert envelope["page"] == {"class": "VendaList", "title": None, "tree": {"type": "TPage", "q": "ana"}}
+    assert (envelope["version"], envelope["commands"], envelope["errors"]) == (1, [], None)
 
 
 def test_run_estatico_nao_devolve_pagina(app: Path) -> None:
     with escopo_requisicao({"class": "VendaList", "method": "on_change", "static": "1", "id": 1}):
-        assert App.run()["content"] is None
+        assert App.run()["page"] is None
 
 
 @pytest.mark.parametrize(("debug", "aparece"), [(True, True), (False, False)])

@@ -8,6 +8,27 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 _PACOTES: dict[str, dict[str, str]] = {
+    "base": {
+        "AdiantiFileSaveTrait": "adianti_file_save_trait",
+        "AdiantiMasterDetailTrait": "adianti_master_detail_trait",
+        "AdiantiStandardCollectionTrait": "adianti_standard_collection_trait",
+        "AdiantiStandardControlTrait": "adianti_standard_control_trait",
+        "AdiantiStandardFormListTrait": "adianti_standard_form_list_trait",
+        "AdiantiStandardFormTrait": "adianti_standard_form_trait",
+        "AdiantiStandardListExportTrait": "adianti_standard_list_export_trait",
+        "AdiantiStandardListTrait": "adianti_standard_list_trait",
+        "TStandardForm": "tstandard_form",
+        "TStandardFormList": "tstandard_form_list",
+        "TStandardList": "tstandard_list",
+        "TStandardSeek": "tstandard_seek",
+    },
+    "control": {
+        "AdiantiController": "adianti_controller",
+        "AdiantiPageControlTrait": "adianti_page_control_trait",
+        "TAction": "taction",
+        "TPage": "tpage",
+        "TWindow": "twindow",
+    },
     "core": {
         "AdiantiApplicationConfig": "adianti_application_config",
         "AdiantiApplicationLoader": "adianti_application_loader",
@@ -52,6 +73,29 @@ _PACOTES: dict[str, dict[str, str]] = {
     "util": {
         "AdiantiStringConversion": "adianti_string_conversion",
         "AdiantiTemplateHandler": "adianti_template_handler",
+    },
+    "widget.base": {"TElement": "telement"},
+    "widget.container": {"TPanelGroup": "tpanel_group"},
+    "widget.datagrid": {
+        "TDataGrid": "tdatagrid",
+        "TDataGridAction": "tdatagrid_action",
+        "TDataGridColumn": "tdatagrid_column",
+        "TPageNavigation": "tpage_navigation",
+    },
+    "widget.dialog": {"TMessage": "tmessage", "TQuestion": "tquestion", "TToast": "ttoast"},
+    "widget.form": {
+        "TButton": "tbutton",
+        "TCombo": "tcombo",
+        "TDate": "tdate",
+        "TEntry": "tentry",
+        "TField": "tfield",
+        "TForm": "tform",
+        "THidden": "thidden",
+        "TLabel": "tlabel",
+    },
+    "wrapper": {
+        "BootstrapDatagridWrapper": "bootstrap_datagrid_wrapper",
+        "BootstrapFormBuilder": "bootstrap_form_builder",
     },
     "validator": {
         "TCNPJValidator": "tcnpj_validator",

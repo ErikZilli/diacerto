@@ -40,6 +40,13 @@ class Requisicao:
     query_string: str = ""
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     comandos: list[dict[str, Any]] = field(default_factory=list)
+    from_url: bool = False  # nasceu de um link: só pode ler
+    status: int = 200
+    erros: dict[str, Any] | None = None  # {"form": ..., "fields": {campo: [mensagem]}}
+    dados: Any = None  # resposta de serviço, vai em `data`
+    titulo: str | None = None
+    principal: Any = None  # a página pedida pelo navegador
+    manter_tela: bool = False  # responde sem página: só os comandos
 
 
 _requisicao = estado_requisicao("nucleo_requisicao")
@@ -79,6 +86,11 @@ def escopo_requisicao(
         finally:
             for variavel, token in tokens:
                 variavel.reset(token)
+
+
+def devolver_dados(valor: Any) -> None:
+    """Resposta de serviço (busca remota, por exemplo): vai em `data`, sem trocar a tela."""
+    requisicao_atual().dados = valor
 
 
 def emitir_comando(comando: str, **campos: Any) -> None:

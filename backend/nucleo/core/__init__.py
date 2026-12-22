@@ -8,8 +8,9 @@ from nucleo.core.adianti_core_loader import AdiantiCoreLoader
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.adianti_helpers import AdiantiHelpers, a_dump
 from nucleo.core.adianti_template_parser import AdiantiTemplateParser
-from nucleo.core.contexto import emitir_comando, escopo_requisicao, requisicao_atual
+from nucleo.core.contexto import devolver_dados, emitir_comando, escopo_requisicao, requisicao_atual
 from nucleo.core.excecoes import BancoError, NucleoError, ValidacaoError
+from nucleo.core.permissao import abre_por_link, metodo_web
 
 __all__ = [
     "AdiantiApplicationConfig",
@@ -24,7 +25,10 @@ __all__ = [
     "NucleoError",
     "ValidacaoError",
     "a_dump",
+    "abre_por_link",
+    "devolver_dados",
     "emitir_comando",
     "escopo_requisicao",
+    "metodo_web",
     "requisicao_atual",
 ]

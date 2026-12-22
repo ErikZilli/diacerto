@@ -18,12 +18,28 @@ from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.core.adianti_class_map import AdiantiClassMap
 from nucleo.core.adianti_core_loader import AdiantiCoreLoader
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.contexto import emitir_comando, estado_requisicao, requisicao_atual
-from nucleo.core.excecoes import BancoError, NucleoError
+from nucleo.core.contexto import Requisicao, emitir_comando, estado_requisicao, requisicao_atual
+from nucleo.core.excecoes import (
+    BancoError,
+    NaoAutenticadoError,
+    NaoEncontradoError,
+    NucleoError,
+    PermissaoNegadaError,
+    ValidacaoError,
+)
+from nucleo.core.json_contrato import para_json
+from nucleo.core.permissao import (
+    classe_de_login,
+    metodo_publico,
+    permissao_da_sessao,
+    permissao_exigida,
+    pode_abrir_por_link,
+)
 
 _log = logging.getLogger("nucleo.engine")
 _t = AdiantiCoreTranslator.translate
 _debug = estado_requisicao("nucleo_debug")
+VERSAO_DO_CONTRATO = 1
 _INTERFACES = {"web": "AdiantiController", "rest": "AdiantiRestService", "cli": "AdiantiJob"}
 
 Parametros = Mapping[str, Any] | None
@@ -37,39 +53,76 @@ class AdiantiCoreApplication:
 
     @classmethod
     def run(cls, debug: bool | None = None) -> dict[str, Any]:
-        """Atende a requisição web do contexto.
+        """Atende a requisição web do contexto e devolve o envelope do contrato JSON.
 
-        Com `static`, só chama o método e devolve os comandos. Sem, monta a página e devolve o que o
-        `show()` dela devolver. Erro vira comando `message`.
+        O código HTTP fica em `requisicao_atual().status`.
         """
         if debug is not None:
             _debug.set(debug)
         requisicao = requisicao_atual()
         cls.filter_input()
-        params = requisicao.params
-        nome = str(params.get("class") or "")
         inicio = time.perf_counter()
-        conteudo = None
+        pagina = None
         try:
-            if nome:
-                classe = cls._classe_executavel(nome)
-                cls._check_strict_request(classe, "web")
-                if params.get("static"):
-                    cls._chamar(classe, str(params.get("method") or ""), params)
-                else:
-                    conteudo = classe(params).show(params)
+            pagina = cls._atender(requisicao)
         except Exception as erro:
-            conteudo = None
-            emitir_comando("message", kind="error", text=cls._texto_do_erro(erro))
+            cls._responder_erro(erro)
+        if requisicao.erros or requisicao.status != 200 or requisicao.manter_tela:
+            # a tela atual fica, com o título dela e o que o usuário digitou
+            pagina = requisicao.titulo = None
         cls._registrar_requisicao("web", time.perf_counter() - inicio)
-        return {"content": conteudo, "commands": requisicao.comandos}
+        return cls.envelope(pagina)
+
+    @classmethod
+    def envelope(cls, pagina: dict[str, Any] | None = None) -> dict[str, Any]:
+        requisicao = requisicao_atual()
+        if pagina is None and requisicao.titulo is not None:
+            emitir_comando("script", function="set_page_title", args=[requisicao.titulo])
+        envelope = {
+            "version": VERSAO_DO_CONTRATO,
+            "request_id": requisicao.request_id,
+            "page": pagina,
+            "commands": para_json(requisicao.comandos),
+            "errors": para_json(requisicao.erros),
+        }
+        if requisicao.dados is not None:
+            envelope["data"] = para_json(requisicao.dados)
+        return envelope
+
+    @classmethod
+    def _atender(cls, requisicao: Requisicao) -> dict[str, Any] | None:
+        params = requisicao.params
+        nome, metodo = str(params.get("class") or ""), str(params.get("method") or "")
+        # a permissão vem antes de procurar a classe: quem não pode nem descobre se ela existe
+        cls.exigir_permissao(nome, metodo)
+        classe = cls._classe_executavel(nome)
+        cls._check_strict_request(classe, "web")
+        if metodo:
+            cls._exigir_metodo(classe, metodo)
+        if requisicao.from_url and not pode_abrir_por_link(classe, metodo):
+            raise PermissaoNegadaError(_t("This action can not be opened by a link"))
+        if params.get("static"):
+            cls._chamar(classe, metodo, params)
+            return None
+        objeto = classe(params)
+        if not callable(getattr(objeto, "show", None)):
+            raise NaoEncontradoError(_t("Method ^1 not found", f"{nome}.show"))
+        requisicao.principal = objeto
+        arvore = objeto.show(params)
+        informacoes = objeto.get_page_info() if hasattr(objeto, "get_page_info") else {}
+        return para_json({"class": nome, "title": requisicao.titulo, **informacoes, "tree": arvore})
 
     @classmethod
     def execute(
         cls, class_name: str, method: str, request: Mapping[str, Any], endpoint: str | None = None
     ) -> Any:
-        """Chama o método e devolve o retorno dele. Usado pelo REST e pela linha de comando."""
+        """Chama o método e devolve o retorno dele. Usado pelo REST e pela linha de comando.
+
+        Só a linha de comando (`cli`) dispensa permissão: quem está nela já tem acesso ao servidor.
+        """
         inicio = time.perf_counter()
+        if endpoint != "cli":
+            cls.exigir_permissao(class_name, method)
         classe = cls._classe_executavel(class_name)
         cls._check_strict_request(classe, endpoint)
         resposta = cls._chamar(classe, method, request)
@@ -83,20 +136,47 @@ class AdiantiCoreApplication:
 
         classe = AdiantiCoreLoader.autoload(nome)
         if classe is None:
-            raise NucleoError(_t("Class ^1 not found", nome))
+            raise NaoEncontradoError(_t("Class ^1 not found", nome))
         interna = classe.__module__.split(".")[0] == "nucleo"
         if (interna and nome not in AdiantiClassMap.get_allowed_classes()) or issubclass(classe, TRecord):
-            raise NucleoError(_t("The internal class ^1 can not be executed", nome))
+            raise NaoEncontradoError(_t("The internal class ^1 can not be executed", nome))
         return classe
 
-    @staticmethod
-    def _chamar(classe: type[Any], metodo: str, request: Mapping[str, Any]) -> Any:
-        definido = None if metodo.startswith("_") else inspect.getattr_static(classe, metodo, None)
-        if isinstance(definido, staticmethod | classmethod):
+    @classmethod
+    def _exigir_metodo(cls, classe: type[Any], metodo: str) -> None:
+        if not metodo_publico(classe, metodo):
+            raise NaoEncontradoError(_t("Method ^1 not found", f"{classe.__name__}.{metodo}"))
+        # delete pede a permissão de on_delete
+        exigida = permissao_exigida(classe, metodo)
+        if exigida:
+            cls.exigir_permissao(classe.__name__, exigida)
+
+    @classmethod
+    def _chamar(cls, classe: type[Any], metodo: str, request: Mapping[str, Any]) -> Any:
+        if not metodo_publico(classe, metodo):
+            raise NaoEncontradoError(_t("Method ^1 not found", f"{classe.__name__}.{metodo}"))
+        if isinstance(inspect.getattr_static(classe, metodo), staticmethod | classmethod):
             return getattr(classe, metodo)(request)
-        if not inspect.isfunction(definido):
-            raise NucleoError(_t("Method ^1 not found", f"{classe.__name__}.{metodo}"))
         return getattr(classe(request), metodo)(request)
+
+    # --- permissão -----------------------------------------------------------------------------------
+
+    @classmethod
+    def pode_executar(cls, class_name: str, method: str = "") -> bool:
+        """Regra registrada em set_action_verification ou, sem ela, a da sessão. Na dúvida, não pode."""
+        regra = cls._action_verification or permissao_da_sessao
+        return bool(regra(class_name, method))
+
+    @classmethod
+    def exigir_permissao(cls, class_name: str, method: str = "") -> None:
+        if class_name and cls.pode_executar(class_name, method):
+            return
+        from nucleo.registry.tsession import TSession
+
+        if not TSession.get_value("logged"):
+            raise NaoAutenticadoError(_t("Your session has expired"))
+        _log.warning("Permissão negada: %s.%s", class_name, method)
+        raise PermissaoNegadaError(_t("Permission denied"))
 
     @staticmethod
     def _check_strict_request(classe: type[Any], endpoint: str | None) -> None:
@@ -121,6 +201,36 @@ class AdiantiCoreApplication:
         requisicao_atual().request_id = servico.register(endpoint, duracao)
 
     @classmethod
+    def _responder_erro(cls, erro: Exception) -> None:
+        requisicao = requisicao_atual()
+        requisicao.dados = None
+        if isinstance(erro, ValidacaoError) and erro.campos:
+            requisicao.erros = {"form": erro.form, "fields": erro.campos}
+            return
+        if isinstance(erro, NaoAutenticadoError):
+            requisicao.status = 401
+            emitir_comando("load_page", action=_acao(classe_de_login(), None, None))
+            return
+        if isinstance(erro, PermissaoNegadaError):
+            requisicao.status = 403
+        elif isinstance(erro, NaoEncontradoError):
+            requisicao.status = 404
+        elif not isinstance(erro, NucleoError) or isinstance(erro, BancoError):
+            requisicao.status = 500
+        emitir_comando("message", kind="error", text=cls._texto_do_erro(erro))
+
+    @classmethod
+    def mostrar_erro(cls, erro: Exception) -> None:
+        """Para o `except` de uma página: mostra o erro e deixa a tela seguir.
+
+        Erro de campo vai para baixo do campo. Detalhe do banco nunca aparece fora do modo debug.
+        """
+        if isinstance(erro, ValidacaoError) and erro.campos:
+            requisicao_atual().erros = {"form": erro.form, "fields": erro.campos}
+        else:
+            emitir_comando("message", kind="error", text=cls._texto_do_erro(erro))
+
+    @classmethod
     def _texto_do_erro(cls, erro: Exception) -> str:
         """Erro de negócio aparece inteiro. O inesperado vai para o log; na tela, só em modo debug."""
         if isinstance(erro, NucleoError) and not isinstance(erro, BancoError):
@@ -129,7 +239,8 @@ class AdiantiCoreApplication:
         _log.error("Erro na requisição %s", codigo, exc_info=erro)
         if cls.get_debug_mode():
             return f"{type(erro).__name__}: {erro}"
-        return f"{_t('Error')} ({codigo})"
+        # no 500 o próprio React acrescenta o código; aqui também, porque o erro pode vir com 200
+        return _t("Error") if requisicao_atual().status == 500 else f"{_t('Error')} ({codigo})"
 
     @staticmethod
     def filter_input() -> None:
@@ -150,7 +261,7 @@ class AdiantiCoreApplication:
 
     @classmethod
     def set_action_verification(cls, callback: Callable[..., bool] | None) -> None:
-        """Função que diz se o usuário pode executar uma ação. Os botões consultam ao desenhar."""
+        """Função `(classe, metodo) -> bool`. Bloqueia a execução e desabilita os botões."""
         cls._action_verification = callback
 
     @classmethod
@@ -172,6 +283,11 @@ class AdiantiCoreApplication:
     @staticmethod
     def load_page(class_name: str, method: str | None = None, parameters: Parametros = None) -> None:
         emitir_comando("load_page", action=_acao(class_name, method, parameters))
+
+    @staticmethod
+    def load_action(action: Any) -> None:
+        """Executa uma TAction no navegador, como se a pessoa tivesse clicado."""
+        emitir_comando("load_page", action=action.to_json())
 
     @staticmethod
     def load_page_simple(class_name: str, method: str | None = None, parameters: Parametros = None) -> None:
@@ -252,6 +368,7 @@ def _filtrar(valor: Any) -> Any:
         return {chave: _filtrar(item) for chave, item in valor.items()}
     if isinstance(valor, list):
         return [_filtrar(item) for item in valor]
-    if isinstance(valor, str) and valor.upper().startswith(("(SELECT", "NOESC:")):
-        return ""
+    if isinstance(valor, str):
+        valor = valor.replace("\x00", "")  # o PostgreSQL não aceita
+        return "" if valor.upper().startswith(("(SELECT", "NOESC:")) else valor
     return valor
