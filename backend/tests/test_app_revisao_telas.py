@@ -76,6 +76,29 @@ def exigir_fora_do_alcance(gestora: Navegador, id: int, login: str) -> None:
         assert SystemUser.new_from_login(f"{login}-clone") is None
 
 
+# --- 1. quem administra, por qualquer caminho --------------------------------------------------------------
+
+
+@pytest.mark.parametrize("caminho", ["direto", "outro grupo", "papel", "fora do grupo 1"])
+def test_1_gestor_nao_alcanca_quem_administra(gestora: Navegador, caminho: str) -> None:
+    diretor = criar("diretor")
+    with TTransaction.open("permission"):
+        pessoa, cadastro = SystemUser(diretor), programa("SystemUserForm")
+        if caminho == "direto":
+            pessoa.add_system_user_program(cadastro)
+        elif caminho == "outro grupo":
+            grupo = SystemGroup.create({"name": "Suporte"})
+            grupo.add_system_program(cadastro)
+            pessoa.add_system_user_group(grupo)
+        elif caminho == "papel":
+            cadastro.add_system_method_role("on_save", SystemRole(1))
+            pessoa.add_system_user_role(SystemRole(1))
+        else:  # o programa saiu do grupo 1, mas ainda dá acesso
+            pessoa.add_system_user_program(cadastro)
+            SystemGroup(1).clear_parts()
+    exigir_fora_do_alcance(gestora, diretor, "diretor")
+
+
 # --- 4. gestor de uma unidade, e não da outra -------------------------------------------------------------
 
 

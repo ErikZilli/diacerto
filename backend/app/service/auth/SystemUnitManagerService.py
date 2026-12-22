@@ -7,14 +7,35 @@ que ela pode: por isso conta cada acesso dela, venha de onde vier.
 
 from __future__ import annotations
 
+from typing import Any
+
 from app.lib.util.ApplicationTranslator import _t
+from app.model.admin.SystemGroupProgram import SystemGroupProgram
+from app.model.admin.SystemProgram import SystemProgram
+from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserGroup import SystemUserGroup
+from app.model.admin.SystemUserProgram import SystemUserProgram
+from app.model.admin.SystemUserRole import SystemUserRole
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde, transacao, usuario_da_sessao
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.excecoes import NucleoError
+from nucleo.database import TRecord
 from nucleo.registry import TSession
+
+# telas que mudam o acesso dos outros: contam como administração mesmo fora de `admin_groups`
+DAO_ACESSO = (
+    "SystemUserForm",
+    "SystemUserList",
+    "SystemGroupForm",
+    "SystemGroupList",
+    "SystemProgramForm",
+    "SystemProgramList",
+    "SystemRoleForm",
+    "SystemRoleList",
+    "SystemPreferenceForm",
+)
 
 
 class SystemUnitManagerService:
@@ -36,8 +57,8 @@ class SystemUnitManagerService:
     def get_reachable_user_ids(cls) -> list[int]:
         unidade = cls.get_unit()
         with transacao("permission"):
-            membros = {linha.system_user_id for linha in onde(SystemUserUnit, system_unit_id=unidade).load()}
-            principais = {pessoa.id for pessoa in onde(SystemUser, system_unit_id=unidade, id=membros).load()}
+            membros = _coluna(SystemUserUnit, "system_user_id", system_unit_id=unidade)
+            principais = _coluna(SystemUser, "id", system_unit_id=unidade, id=membros)
             return sorted(principais - _quem_administra())
 
     @classmethod
@@ -46,12 +67,39 @@ class SystemUnitManagerService:
             raise NucleoError(_t("Permission denied"))
 
 
+def _programas_de_administracao() -> set[int]:
+    """Os dos grupos de `admin_groups`, menos os que todo mundo recebe, e sempre os que dão acesso."""
+    de_admin = _coluna(SystemGroupProgram, "system_program_id", system_group_id=_config("admin_groups"))
+    comuns = _coluna(SystemGroupProgram, "system_program_id", system_group_id=_config("default_groups"))
+    return (de_admin - comuns) | _coluna(SystemProgram, "id", controller=DAO_ACESSO)
+
+
+def _grupos_que_administram(programas: set[int]) -> set[int]:
+    return _config("admin_groups") | _coluna(
+        SystemGroupProgram, "system_group_id", system_program_id=programas
+    )
+
+
+def _papeis_que_administram(programas: set[int]) -> set[int]:
+    """Papel que abre um método restrito de tela de administração."""
+    return _coluna(SystemProgramMethodRole, "system_role_id", system_program_id=programas)
+
+
 def _quem_administra() -> set[int]:
-    grupos = _da_configuracao("admin_groups")
-    return {ligacao.system_user_id for ligacao in onde(SystemUserGroup, system_group_id=grupos).load()}
+    """Por grupo, por programa dado direto à pessoa ou por papel."""
+    programas = _programas_de_administracao()
+    return (
+        _coluna(SystemUserGroup, "system_user_id", system_group_id=_grupos_que_administram(programas))
+        | _coluna(SystemUserProgram, "system_user_id", system_program_id=programas)
+        | _coluna(SystemUserRole, "system_user_id", system_role_id=_papeis_que_administram(programas))
+    )
 
 
-def _da_configuracao(nome: str) -> set[int]:
+def _coluna(modelo: type[TRecord], nome: str, **filtros: Any) -> set[int]:
+    return {linha[nome] for linha in onde(modelo, **filtros).load()}
+
+
+def _config(nome: str) -> set[int]:
     """Ids em lista ou em texto separado por vírgula."""
     valor = AdiantiApplicationConfig.get().get("permission", {}).get(nome) or ()
     partes = valor.split(",") if isinstance(valor, str) else valor

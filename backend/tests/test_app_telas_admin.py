@@ -299,14 +299,14 @@ def test_gestor_nao_vira_administrador(gestora: Navegador) -> None:
         assert 1 not in SystemUser(colega).get_system_user_group_ids()
 
 
-def test_gestor_nao_apaga_o_que_a_tela_nao_mostra(gestora: Navegador) -> None:
+def test_gestor_nao_apaga_o_que_a_tela_nao_mostra(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
+    config_do_app["permission"]["allowed_unit_groups"] = ["3"]
     colega = criar("colega")
     with TTransaction.open("permission"):
-        SystemUser(colega).add_system_user_unit(SystemUnit(2))
-        SystemUser(colega).add_system_user_program(SystemProgram(7))
+        SystemUser(colega).add_system_user_program(SystemProgram(30))
     feito = gestora("SystemUnitUserForm", "on_save", id=colega, name="C", login="colega", group_list=["3"])
     assert not erros(feito)
     with TTransaction.open("permission"):
         salvo = SystemUser(colega)
-        assert salvo.get_system_user_unit_ids() == [1, 2] and salvo.get_system_user_group_ids() == [3]
-        assert [p.id for p in salvo.get_system_user_programs()] == [7]
+        assert salvo.get_system_user_unit_ids() == [1] and salvo.get_system_user_group_ids() == [2, 3]
+        assert [p.id for p in salvo.get_system_user_programs()] == [30]
