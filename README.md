@@ -11,7 +11,7 @@ Plataforma de assinaturas brasileira (multiempresa, Pix Automático simulado, r�
 | Núcleo F2: TPage, TAction, TStandardList/Form, engine, permissão | pronta, 503 testes no total |
 | Núcleo F3: componentes de tela (95 classes) | React pronto, Python em andamento |
 | Núcleo F4: calendário, kanban, gráficos, árvore | em andamento |
-| Template (administração, logs, comunicação) | a fazer |
+| Template (administração, logs, comunicação) | dados prontos (41 modelos, migrações, menu, e-mail simulado); telas a fazer |
 | Diacerto (planos, assinantes, faturas, Pix, régua, simulador) | documentado, a fazer |
 
 Classe por classe: [`docs/framework/mapa-de-classes.md`](docs/framework/mapa-de-classes.md).
@@ -42,6 +42,7 @@ Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato
 cd backend && py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 sh testar.sh                         # testes em SQLite e PostgreSQL embutido
 .venv/Scripts/python demo/demo_f1.py # gera demo/demo_f1.html
+.venv/Scripts/python -m app.database # cria os bancos do template e mostra a senha do admin, uma vez
 
 # frontend
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5180

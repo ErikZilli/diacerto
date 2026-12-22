@@ -69,101 +69,101 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F2 | `TAction` | `control/TAction.php` | 19 | 438 | Python (nucleo.control) | pronto (com teste) |
 | F2 | `TPage` | `control/TPage.php` | 15 | 251 | Python (nucleo.control) | pronto (com teste) |
 | F2 | `TWindow` | `control/TWindow.php` | 30 | 319 | Python (nucleo.control) | pronto (com teste) |
-| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TScript` | `widget/base/TScript.php` | 2 | 54 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TStyle` | `widget/base/TStyle.php` | 11 | 173 | Python (nucleo.widget.base) + React (ui/base) | a fazer |
-| F3 | `TExpander` | `widget/container/TExpander.php` | 7 | 122 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TFrame` | `widget/container/TFrame.php` | 5 | 85 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `THBox` | `widget/container/THBox.php` | 4 | 72 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TJQueryDialog` | `widget/container/TJQueryDialog.php` | 27 | 355 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TNotebook` | `widget/container/TNotebook.php` | 13 | 280 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPageFrame` | `widget/container/TPageFrame.php` | 8 | 117 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPageWrapper` | `widget/container/TPageWrapper.php` | 8 | 126 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TPanel` | `widget/container/TPanel.php` | 5 | 93 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TScroll` | `widget/container/TScroll.php` | 5 | 90 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TTable` | `widget/container/TTable.php` | 6 | 180 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TTableCell` | `widget/container/TTableCell.php` | 1 | 27 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TTableRow` | `widget/container/TTableRow.php` | 4 | 82 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TVBox` | `widget/container/TVBox.php` | 4 | 73 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TDataGridActionGroup` | `widget/datagrid/TDataGridActionGroup.php` | 9 | 106 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TAlert` | `widget/dialog/TAlert.php` | 1 | 42 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TInputDialog` | `widget/dialog/TInputDialog.php` | 1 | 134 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `AdiantiFormInterface` | `widget/form/AdiantiFormInterface.php` | 12 | 28 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `AdiantiWidgetInterface` | `widget/form/AdiantiWidgetInterface.php` | 5 | 21 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TArrowStep` | `widget/form/TArrowStep.php` | 37 | 627 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | pronto (com teste) |
+| F3 | `TScript` | `widget/base/TScript.php` | 2 | 54 | Python (nucleo.widget.base) + React (ui/base) | pronto (com teste) |
+| F3 | `TStyle` | `widget/base/TStyle.php` | 11 | 173 | Python (nucleo.widget.base) + React (ui/base) | pronto (com teste) |
+| F3 | `TExpander` | `widget/container/TExpander.php` | 7 | 122 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TFrame` | `widget/container/TFrame.php` | 5 | 85 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `THBox` | `widget/container/THBox.php` | 4 | 72 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TJQueryDialog` | `widget/container/TJQueryDialog.php` | 27 | 355 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TNotebook` | `widget/container/TNotebook.php` | 13 | 280 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TPageFrame` | `widget/container/TPageFrame.php` | 8 | 117 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TPageWrapper` | `widget/container/TPageWrapper.php` | 8 | 126 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TPanel` | `widget/container/TPanel.php` | 5 | 93 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TScroll` | `widget/container/TScroll.php` | 5 | 90 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TTable` | `widget/container/TTable.php` | 6 | 180 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TTableCell` | `widget/container/TTableCell.php` | 1 | 27 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TTableRow` | `widget/container/TTableRow.php` | 4 | 82 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TVBox` | `widget/container/TVBox.php` | 4 | 73 | Python (nucleo.widget.container) + React (ui/container) | pronto (com teste) |
+| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | pronto (com teste) |
+| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | pronto (com teste) |
+| F3 | `TDataGridActionGroup` | `widget/datagrid/TDataGridActionGroup.php` | 9 | 106 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | pronto (com teste) |
+| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | pronto (com teste) |
+| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | pronto (com teste) |
+| F3 | `TAlert` | `widget/dialog/TAlert.php` | 1 | 42 | Python (nucleo.widget.dialog) + React (ui/dialog) | pronto (com teste) |
+| F3 | `TInputDialog` | `widget/dialog/TInputDialog.php` | 1 | 134 | Python (nucleo.widget.dialog) + React (ui/dialog) | pronto (com teste) |
+| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | pronto (com teste) |
+| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | pronto (com teste) |
+| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | pronto (com teste) |
+| F3 | `AdiantiFormInterface` | `widget/form/AdiantiFormInterface.php` | 12 | 28 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `AdiantiWidgetInterface` | `widget/form/AdiantiWidgetInterface.php` | 5 | 21 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TArrowStep` | `widget/form/TArrowStep.php` | 37 | 627 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
 | F3 | `TBarCodeInputReader` | `widget/form/TBarCodeInputReader.php` | 4 | 116 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TCheckButton` | `widget/form/TCheckButton.php` | 5 | 127 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TCheckGroup` | `widget/form/TCheckGroup.php` | 23 | 494 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TCheckList` | `widget/form/TCheckList.php` | 30 | 484 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TColor` | `widget/form/TColor.php` | 10 | 226 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TDateTime` | `widget/form/TDateTime.php` | 13 | 280 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste; voz depois), Python parcial (mínimo da F2) |
-| F3 | `TField` | `widget/form/TField.php` | 35 | 481 | Python (nucleo.widget.form) + React (ui/form) | Python parcial (mínimo da F2) |
-| F3 | `TFieldList` | `widget/form/TFieldList.php` | 37 | 905 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TFile` | `widget/form/TFile.php` | 21 | 403 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TFormSeparator` | `widget/form/TFormSeparator.php` | 4 | 78 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `THtmlEditor` | `widget/form/THtmlEditor.php` | 16 | 258 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TIcon` | `widget/form/TIcon.php` | 1 | 37 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TCheckButton` | `widget/form/TCheckButton.php` | 5 | 127 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TCheckGroup` | `widget/form/TCheckGroup.php` | 23 | 494 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TCheckList` | `widget/form/TCheckList.php` | 30 | 484 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TColor` | `widget/form/TColor.php` | 10 | 226 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TDateTime` | `widget/form/TDateTime.php` | 13 | 280 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste; voz depois) |
+| F3 | `TField` | `widget/form/TField.php` | 35 | 481 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TFieldList` | `widget/form/TFieldList.php` | 37 | 905 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TFile` | `widget/form/TFile.php` | 21 | 403 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TFormSeparator` | `widget/form/TFormSeparator.php` | 4 | 78 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `THtmlEditor` | `widget/form/THtmlEditor.php` | 16 | 258 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TIcon` | `widget/form/TIcon.php` | 1 | 37 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
 | F3 | `TImageCapture` | `widget/form/TImageCapture.php` | 1 | 26 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
 | F3 | `TImageCropper` | `widget/form/TImageCropper.php` | 21 | 460 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMultiCombo` | `widget/form/TMultiCombo.php` | 6 | 108 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMultiEntry` | `widget/form/TMultiEntry.php` | 10 | 237 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMultiFile` | `widget/form/TMultiFile.php` | 18 | 350 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMultiSearch` | `widget/form/TMultiSearch.php` | 16 | 316 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TNumeric` | `widget/form/TNumeric.php` | 2 | 32 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPassword` | `widget/form/TPassword.php` | 8 | 212 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TMultiCombo` | `widget/form/TMultiCombo.php` | 6 | 108 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TMultiEntry` | `widget/form/TMultiEntry.php` | 10 | 237 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TMultiFile` | `widget/form/TMultiFile.php` | 18 | 350 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TMultiSearch` | `widget/form/TMultiSearch.php` | 16 | 316 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TNumeric` | `widget/form/TNumeric.php` | 2 | 32 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TPassword` | `widget/form/TPassword.php` | 8 | 212 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
 | F3 | `TQRCodeInputReader` | `widget/form/TQRCodeInputReader.php` | 4 | 116 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TRadioButton` | `widget/form/TRadioButton.php` | 2 | 60 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TRadioGroup` | `widget/form/TRadioGroup.php` | 22 | 489 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TSeekButton` | `widget/form/TSeekButton.php` | 14 | 298 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TSelect` | `widget/form/TSelect.php` | 20 | 411 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TRadioButton` | `widget/form/TRadioButton.php` | 2 | 60 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TRadioGroup` | `widget/form/TRadioGroup.php` | 22 | 489 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TSeekButton` | `widget/form/TSeekButton.php` | 14 | 298 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TSelect` | `widget/form/TSelect.php` | 20 | 411 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
 | F3 | `TSignaturePad` | `widget/form/TSignaturePad.php` | 10 | 281 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TSlider` | `widget/form/TSlider.php` | 5 | 108 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TSortList` | `widget/form/TSortList.php` | 18 | 364 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TSpinner` | `widget/form/TSpinner.php` | 10 | 224 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TText` | `widget/form/TText.php` | 11 | 241 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste; voz depois), Python a fazer |
-| F3 | `TTime` | `widget/form/TTime.php` | 9 | 179 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TUniqueSearch` | `widget/form/TUniqueSearch.php` | 5 | 76 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMenu` | `widget/menu/TMenu.php` | 5 | 168 | Python (nucleo.widget.menu) + React (ui/menu) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMenuBar` | `widget/menu/TMenuBar.php` | 3 | 81 | Python (nucleo.widget.menu) + React (ui/menu) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMenuItem` | `widget/menu/TMenuItem.php` | 17 | 287 | Python (nucleo.widget.menu) + React (ui/menu) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TMenuParser` | `widget/menu/TMenuParser.php` | 5 | 195 | Python (nucleo.widget.menu) + React (ui/menu) | a fazer |
-| F3 | `AdiantiDatabaseWidgetTrait` | `widget/wrapper/AdiantiDatabaseWidgetTrait.php` | 2 | 163 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBArrowStep` | `widget/wrapper/TDBArrowStep.php` | 3 | 72 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBCheckGroup` | `widget/wrapper/TDBCheckGroup.php` | 2 | 64 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBCheckList` | `widget/wrapper/TDBCheckList.php` | 2 | 87 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBCombo` | `widget/wrapper/TDBCombo.php` | 2 | 65 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBEntry` | `widget/wrapper/TDBEntry.php` | 6 | 137 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBMultiCombo` | `widget/wrapper/TDBMultiCombo.php` | 7 | 127 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBMultiSearch` | `widget/wrapper/TDBMultiSearch.php` | 11 | 407 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBRadioGroup` | `widget/wrapper/TDBRadioGroup.php` | 2 | 64 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBSeekButton` | `widget/wrapper/TDBSeekButton.php` | 6 | 141 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBSelect` | `widget/wrapper/TDBSelect.php` | 2 | 65 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBSortList` | `widget/wrapper/TDBSortList.php` | 1 | 43 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TDBUniqueSearch` | `widget/wrapper/TDBUniqueSearch.php` | 5 | 129 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TQuickForm` | `widget/wrapper/TQuickForm.php` | 20 | 425 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TQuickGrid` | `widget/wrapper/TQuickGrid.php` | 2 | 74 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `TQuickNotebookForm` | `widget/wrapper/TQuickNotebookForm.php` | 6 | 111 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `BootstrapFormWrapper` | `wrapper/BootstrapFormWrapper.php` | 17 | 305 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `BootstrapNotebookWrapper` | `wrapper/BootstrapNotebookWrapper.php` | 6 | 149 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
+| F3 | `TSlider` | `widget/form/TSlider.php` | 5 | 108 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TSortList` | `widget/form/TSortList.php` | 18 | 364 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TSpinner` | `widget/form/TSpinner.php` | 10 | 224 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TText` | `widget/form/TText.php` | 11 | 241 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste; voz depois) |
+| F3 | `TTime` | `widget/form/TTime.php` | 9 | 179 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TUniqueSearch` | `widget/form/TUniqueSearch.php` | 5 | 76 | Python (nucleo.widget.form) + React (ui/form) | pronto (com teste) |
+| F3 | `TMenu` | `widget/menu/TMenu.php` | 5 | 168 | Python (nucleo.widget.menu) + React (ui/menu) | pronto (com teste) |
+| F3 | `TMenuBar` | `widget/menu/TMenuBar.php` | 3 | 81 | Python (nucleo.widget.menu) + React (ui/menu) | pronto (com teste) |
+| F3 | `TMenuItem` | `widget/menu/TMenuItem.php` | 17 | 287 | Python (nucleo.widget.menu) + React (ui/menu) | pronto (com teste) |
+| F3 | `TMenuParser` | `widget/menu/TMenuParser.php` | 5 | 195 | Python (nucleo.widget.menu) + React (ui/menu) | pronto (com teste) |
+| F3 | `AdiantiDatabaseWidgetTrait` | `widget/wrapper/AdiantiDatabaseWidgetTrait.php` | 2 | 163 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBArrowStep` | `widget/wrapper/TDBArrowStep.php` | 3 | 72 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBCheckGroup` | `widget/wrapper/TDBCheckGroup.php` | 2 | 64 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBCheckList` | `widget/wrapper/TDBCheckList.php` | 2 | 87 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBCombo` | `widget/wrapper/TDBCombo.php` | 2 | 65 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBEntry` | `widget/wrapper/TDBEntry.php` | 6 | 137 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBMultiCombo` | `widget/wrapper/TDBMultiCombo.php` | 7 | 127 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBMultiSearch` | `widget/wrapper/TDBMultiSearch.php` | 11 | 407 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBRadioGroup` | `widget/wrapper/TDBRadioGroup.php` | 2 | 64 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBSeekButton` | `widget/wrapper/TDBSeekButton.php` | 6 | 141 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBSelect` | `widget/wrapper/TDBSelect.php` | 2 | 65 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBSortList` | `widget/wrapper/TDBSortList.php` | 1 | 43 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TDBUniqueSearch` | `widget/wrapper/TDBUniqueSearch.php` | 5 | 129 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TQuickForm` | `widget/wrapper/TQuickForm.php` | 20 | 425 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TQuickGrid` | `widget/wrapper/TQuickGrid.php` | 2 | 74 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `TQuickNotebookForm` | `widget/wrapper/TQuickNotebookForm.php` | 6 | 111 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `BootstrapFormWrapper` | `wrapper/BootstrapFormWrapper.php` | 17 | 305 | Python (nucleo.wrapper) + React (ui/wrapper) | pronto (com teste) |
+| F3 | `BootstrapNotebookWrapper` | `wrapper/BootstrapNotebookWrapper.php` | 6 | 149 | Python (nucleo.wrapper) + React (ui/wrapper) | pronto (com teste) |
 | F4 | `AdiantiAutocompleteService` | `service/AdiantiAutocompleteService.php` | 1 | 112 | Python (nucleo.service) | pronto (com teste) |
 | F4 | `AdiantiJob` | `service/AdiantiJob.php` | 0 | 14 | Python (nucleo.service) | pronto (com teste) |
 | F4 | `AdiantiMultiSearchService` | `service/AdiantiMultiSearchService.php` | 1 | 172 | Python (nucleo.service) | pronto (com teste) |
@@ -273,6 +273,96 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 | `TAction` | `disableState` -> `disable_state`, `cloneWithParameters` -> `clone_with_parameters`, `getFieldParameters` -> `get_field_parameters`, `toString` -> `to_string`, `setParameter` -> `set_parameter`, `setParameters` -> `set_parameters`, `getParameter` -> `get_parameter`, `getParameters` -> `get_parameters`, `getAction` -> `get_action`, `setProperty` -> `set_property`, `getProperty` -> `get_property`, `prepare` -> `prepare`, `preserveRequestParameters` -> `preserve_request_parameters`, `serialize` -> `serialize`, `validate` -> `validate`, `isStatic` -> `is_static`, `usePopover` -> `use_popover`, `isPopover` -> `is_popover` |
 | `TPage` | `create` -> `create`, `setPageTitle` -> `set_page_title`, `setTargetContainer` -> `set_target_container`, `getTargetContainer` -> `get_target_container`, `include_js` -> não portado: o React carrega os próprios arquivos, `include_css` -> não portado: o React carrega os próprios arquivos, `register_css` -> não portado: o React carrega os próprios arquivos, `openFile` -> `open_file`, `openPage` -> `open_page`, `getLoadedCSS` -> não portado: o React carrega os próprios arquivos, `getLoadedJS` -> não portado: o React carrega os próprios arquivos, `isMobile` -> `is_mobile`, `setCurtainWidth` -> `set_curtain_width`, `show` -> `show` |
 | `TWindow` | `setTargetContainer` -> `set_target_container`, `enableMobileFullScreen` -> `enable_mobile_full_screen`, `getId` -> `get_id`, `create` -> `create`, `removePadding` -> `remove_padding`, `removeTitleBar` -> `remove_title_bar`, `setDialogClass` -> `set_dialog_class`, `setStackOrder` -> `set_stack_order`, `setTitle` -> `set_title`, `setModal` -> `set_modal`, `disableEscape` -> `disable_escape`, `disableScrolling` -> `disable_scrolling`, `enableScrolling` -> `enable_scrolling`, `setSize` -> `set_size`, `setWidth` -> `set_width`, `setHeight` -> `set_height`, `setMinWidth` -> `set_min_width`, `setMaxWidth` -> `set_max_width`, `setMaxHeight` -> `set_max_height`, `setPosition` -> `set_position`, `setProperty` -> `set_property`, `add` -> `add`, `setCloseAction` -> `set_close_action`, `blockUI` -> `block_ui`, `unBlockUI` -> `un_block_ui`, `closeWindow` -> `close_window`, `closeAll` -> `close_all`, `closeWindowByName` -> `close_window_by_name`, `show` -> `show` |
+| `TElement` | `enableVoidElement` -> não há HTML no servidor, `tag` -> `tag`, `hide` -> `hide`, `before` -> `before`, `after` -> `after`, `getBeforeElement` -> `get_before_element`, `getAfterElement` -> `get_after_element`, `setName` -> `set_name`, `getName` -> `get_name`, `setIsWrapped` -> `set_is_wrapped`, `getIsWrapped` -> `get_is_wrapped`, `setProperty` -> `set_property`, `setProperties` -> `set_properties`, `getProperty` -> `get_property`, `getProperties` -> `get_properties`, `add` -> `add`, `addMany` -> `add_many`, `insert` -> `insert`, `setUseLineBreaks` -> não há HTML no servidor, `setUseSingleQuotes` -> não há HTML no servidor, `del` -> `delete_child`, `getChildren` -> `get_children`, `find` -> `find`, `get` -> `get`, `openTag` -> não há HTML no servidor, `open` -> não há HTML no servidor, `show` -> `show`, `closeTag` -> não há HTML no servidor, `close` -> não há HTML no servidor, `getContents` -> `get_contents`, `clearChildren` -> `clear_children` |
+| `TScript` | `create` -> `create`, `importFromFile` -> o React carrega os próprios arquivos |
+| `TStyle` | `importFromFile` -> o React carrega os próprios arquivos, `getName` -> `get_name`, `findStyle` -> não há HTML no servidor, `hasContent` -> `has_content`, `getContent` -> `get_content`, `getInline` -> `get_inline`, `getContents` -> `get_contents`, `show` -> não há HTML no servidor |
+| `TExpander` | `setCaretSide` -> `set_caret_side`, `setPullSide` -> `set_pull_side`, `setButtonProperty` -> `set_button_property`, `setProperty` -> `set_property`, `add` -> `add`, `show` -> `show` |
+| `TFrame` | `getSize` -> `get_size`, `setLegend` -> `set_legend`, `getLegend` -> `get_legend`, `getId` -> `get_id` |
+| `THBox` | `add` -> `add`, `addRowSet` -> `add_row_set`, `pack` -> `pack` |
+| `TJQueryDialog` | `disableEscape` -> `disable_escape`, `disableScrolling` -> `disable_scrolling`, `enableScrolling` -> `enable_scrolling`, `enableMobileFullScreen` -> `enable_mobile_full_screen`, `setDialogClass` -> `set_dialog_class`, `setCloseAction` -> `set_close_action`, `setUseOKButton` -> `set_use_ok_button`, `setTitle` -> `set_title`, `setModal` -> `set_modal`, `setResizable` -> o React decide a aparência, `setDraggable` -> o React decide a aparência, `getId` -> `get_id`, `setSize` -> `set_size`, `setWidth` -> `set_width`, `setHeight` -> `set_height`, `setMinWidth` -> `set_min_width`, `setMaxWidth` -> `set_max_width`, `setMaxHeight` -> `set_max_height`, `setPosition` -> `set_position`, `addAction` -> `add_action`, `setStackOrder` -> `set_stack_order`, `show` -> `show`, `close` -> `close`, `closeById` -> `close_by_id`, `closeAll` -> `close_all`, `closeLatest` -> `close_latest` |
+| `TNotebook` | `setTabsVisibility` -> `set_tabs_visibility`, `setTabsSensibility` -> `set_tabs_sensibility`, `getId` -> `get_id`, `setSize` -> `set_size`, `getSize` -> `get_size`, `setCurrentPage` -> `set_current_page`, `getCurrentPage` -> `get_current_page`, `appendPage` -> `append_page`, `getPageCount` -> `get_page_count`, `setTabAction` -> `set_tab_action`, `render` -> `show`, `show` -> `show` |
+| `TPageFrame` | `setId` -> `set_id`, `setClass` -> `set_class`, `setMethod` -> `set_method`, `setSize` -> `set_size`, `setParameter` -> `set_parameter`, `preserveRequestParameters` -> `preserve_request_parameters`, `show` -> `show` |
+| `TPageWrapper` | `setId` -> `set_id`, `setClass` -> `set_class`, `setMethod` -> `set_method`, `setSize` -> `set_size`, `setParameter` -> `set_parameter`, `preserveRequestParameters` -> `preserve_request_parameters`, `show` -> `show` |
+| `TPanel` | `setSize` -> `set_size`, `getSize` -> `get_size`, `put` -> `put`, `show` -> `show` |
+| `TPanelGroup` | `pack` -> `pack`, `collapse` -> `collapse`, `setTitle` -> `set_title`, `addHeaderActionLink` -> `add_header_action_link`, `addHeaderWidget` -> `add_header_widget`, `add` -> `add`, `getHeader` -> `get_header`, `getBody` -> `get_body`, `getFooter` -> `get_footer`, `addFooter` -> `add_footer` |
+| `TScroll` | `setSize` -> `set_size`, `setMargin` -> `set_margin`, `setTransparency` -> `set_transparency`, `show` -> `show` |
+| `TTable` | `create` -> `create`, `addSection` -> `add_section`, `addRow` -> `add_row`, `addRowSet` -> `add_row_set`, `fromData` -> `from_data` |
+| `TTableCell` | só o construtor |
+| `TTableRow` | `addCell` -> `add_cell`, `addMultiCell` -> `add_multi_cell`, `clearChildren` -> `clear_children` |
+| `TVBox` | `add` -> `add`, `addColSet` -> `add_col_set`, `pack` -> `pack` |
+| `TDataGrid` | `setId` -> `set_id`, `setMutationAction` -> não portado: use `change_action` nos campos, `setActionSide` -> `set_action_side`, `generateHiddenFields` -> não precisa: a ação leva os parâmetros, `disableHtmlConversion` -> não precisa: texto nunca é HTML, `getOutputData` -> `get_output_data`, `enablePopover` -> `enable_popover`, `makeScrollable` -> `make_scrollable`, `isScrollable` -> `is_scrollable`, `setActionWidth` -> o React decide a aparência, `disableDefaultClick` -> não precisa: clicar na linha não executa ação, `setHeight` -> `set_height`, `getHeight` -> `get_height`, `addColumn` -> `add_column`, `getColumns` -> `get_columns`, `addAction` -> `add_action`, `setActions` -> `set_actions`, `prepareForPrinting` -> `prepare_for_printing`, `isPrinting` -> `is_printing`, `setPageSize` -> `set_page_size`, `getPageSize` -> `get_page_size`, `setPageOrientation` -> `set_page_orientation`, `getPageOrientation` -> `get_page_orientation`, `addActionGroup` -> `add_action_group`, `getTotalColumns` -> `get_total_columns`, `addGroup` -> `add_group`, `getGroups` -> `get_groups`, `setGroupColumn` -> `set_group_column`, `useGroupTotal` -> `use_group_total`, `remapGroupColumn` -> `remap_group_column`, `clear` -> `clear`, `createModel` -> `create_model`, `getHead` -> não há HTML no servidor, `getBody` -> não há HTML no servidor, `prependRow` -> não portado: `append_row` ou recarregar a lista, `insert` -> `insert`, `addItems` -> `add_items`, `addItem` -> `add_item`, `getColumnContent` -> `get_column_content`, `appendRow` -> `append_row`, `removeRowById` -> `remove_row_by_id`, `replaceRowById` -> `replace_row_by_id`, `getItems` -> `get_items`, `rebuild` -> `rebuild`, `getRowIndex` -> `get_row_index`, `getRow` -> `get_row`, `getWidth` -> `get_width`, `setPageNavigation` -> `set_page_navigation`, `getPageNavigation` -> `get_page_navigation`, `setSearchForm` -> `set_search_form`, `setEditForm` -> `set_edit_form`, `getSearchForm` -> `get_search_form`, `getEditForm` -> `get_edit_form`, `setMetadata` -> `set_metadata`, `getMetadata` -> `get_metadata`, `setSearchAttributes` -> `set_search_attributes`, `enableSearch` -> `enable_search`, `show` -> `show` |
+| `TDataGridAction` | `enablePost` -> `enable_post`, `setField` -> `set_field`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `fieldDefined` -> `field_defined`, `setImage` -> `set_image`, `getImage` -> `get_image`, `setLabel` -> `set_label`, `setTitle` -> `set_title`, `getLabel` -> `get_label`, `getTitle` -> `get_title`, `setButtonClass` -> `set_button_class`, `getButtonClass` -> `get_button_class`, `setUseButton` -> `set_use_button`, `getUseButton` -> `get_use_button`, `setDisplayCondition` -> `set_display_condition`, `getDisplayCondition` -> `get_display_condition`, `prepare` -> `prepare`, `serialize` -> `serialize` |
+| `TDataGridActionGroup` | `getLabel` -> `get_label`, `getIcon` -> `get_icon`, `addAction` -> `add_action`, `addSeparator` -> `add_separator`, `addHeader` -> `add_header`, `getActions` -> `get_actions`, `getHeaders` -> `get_headers`, `getSeparators` -> `get_separators` |
+| `TDataGridColumn` | `setVisibility` -> `set_visibility`, `enableAutoHide` -> `enable_auto_hide`, `disablePrinting` -> `disable_printing`, `enableSearch` -> `enable_search`, `enableHtmlConversion` -> não precisa: texto nunca é HTML, `disableHtmlConversion` -> não precisa: texto nunca é HTML, `hasHtmlConversionEnabled` -> não precisa: texto nunca é HTML, `getInputSearch` -> o React desenha o campo, `isSearchable` -> `is_searchable`, `isPrintable` -> `is_printable`, `isVisible` -> `is_visible`, `setProperty` -> não há HTML no servidor, `setDataProperty` -> não há HTML no servidor, `getProperty` -> não há HTML no servidor, `getDataProperty` -> não há HTML no servidor, `getProperties` -> não há HTML no servidor, `getDataProperties` -> não há HTML no servidor, `setName` -> `set_name`, `getName` -> `get_name`, `getLabel` -> `get_label`, `setLabel` -> `set_label`, `getAlign` -> `get_align`, `getWidth` -> `get_width`, `setAction` -> `set_action`, `getAction` -> `get_action`, `removeAction` -> `remove_action`, `setEditAction` -> `set_edit_action`, `getEditAction` -> `get_edit_action`, `setTransformer` -> `set_transformer`, `getTransformer` -> `get_transformer`, `enableTotal` -> `enable_total`, `setTotalFunction` -> `set_total_function`, `getTotalCallback` -> `get_total_callback`, `getTotalFunction` -> `get_total_function`, `getTotalMask` -> `get_total_mask`, `getTotalFunctionLabel` -> `get_total_function_label`, `totalTransformed` -> `total_transformed` |
+| `TPageNavigation` | `hide` -> `hide`, `enableCounters` -> `enable_counters`, `setLimit` -> `set_limit`, `getLimit` -> `get_limit`, `setWidth` -> o React decide a aparência, `setCount` -> `set_count`, `getCount` -> `get_count`, `setPage` -> `set_page`, `getPage` -> `get_page`, `setFirstPage` -> não precisa: o React mostra todas as páginas próximas, `setOrder` -> `set_order`, `setDirection` -> `set_direction`, `setProperties` -> `set_properties`, `setAction` -> `set_action`, `show` -> `show` |
+| `TAlert` | só o construtor |
+| `TInputDialog` | só o construtor |
+| `TMessage` | só o construtor |
+| `TQuestion` | só o construtor |
+| `TToast` | `show` -> `show` |
+| `AdiantiFormInterface` | `setName` -> `set_name`, `getName` -> `get_name`, `addField` -> `add_field`, `delField` -> `del_field`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `clear` -> `clear`, `setData` -> `set_data`, `getData` -> `get_data`, `validate` -> `validate`, `show` -> `show` |
+| `AdiantiWidgetInterface` | `setName` -> `set_name`, `getName` -> `get_name`, `setValue` -> `set_value`, `getValue` -> `get_value`, `show` -> `show` |
+| `TArrowStep` | `disableField` -> `disable_field`, `enableField` -> `enable_field`, `clearField` -> `clear_field`, `defineCurrent` -> `define_current`, `setEditable` -> `set_editable`, `getEditable` -> `get_editable`, `getPostData` -> `get_post_data`, `setFormName` -> `set_form_name`, `setName` -> `set_name`, `getName` -> `get_name`, `setValue` -> `set_value`, `getValue` -> `get_value`, `setHideText` -> `set_hide_text`, `setFontSize` -> o React decide a aparência, `setFilledColor` -> `set_filled_color`, `setFilledFontColor` -> `set_filled_font_color`, `setUnfilledColor` -> `set_unfilled_color`, `setUnfilledFontColor` -> `set_unfilled_font_color`, `setWidth` -> `set_width`, `getWidth` -> `get_width`, `setSize` -> `set_size`, `setHeight` -> `set_height`, `getHeight` -> `get_height`, `getSize` -> `get_size`, `addItem` -> `add_item`, `setColorItems` -> `set_color_items`, `setItems` -> `set_items`, `addItems` -> `add_items`, `getItems` -> `get_items`, `getItem` -> `get_item`, `setAction` -> `set_action`, `getAction` -> `get_action`, `setCurrentKey` -> `set_current_key`, `getCurrent` -> `get_current`, `setCurrent` -> `set_current`, `show` -> `show` |
+| `TButton` | `create` -> `create`, `addStyleClass` -> `add_style_class`, `setAction` -> `set_action`, `getAction` -> `get_action`, `setTagName` -> não há HTML no servidor, `setImage` -> `set_image`, `setLabel` -> `set_label`, `getLabel` -> `get_label`, `addFunction` -> `add_function`, `setProperty` -> `set_property`, `getProperty` -> `get_property`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TCheckButton` | `setUseSwitch` -> `set_use_switch`, `setIndexValue` -> `set_index_value`, `after` -> `after`, `show` -> `show` |
+| `TCheckGroup` | `checkAll` -> `check_all`, `setLayout` -> `set_layout`, `getLayout` -> `get_layout`, `setBreakItems` -> `set_break_items`, `setUseButton` -> `set_use_button`, `setUseSwitch` -> `set_use_switch`, `addItems` -> `add_items`, `reverse` -> `reverse`, `getItems` -> `get_items`, `getButtons` -> não há HTML no servidor, `getLabels` -> não há HTML no servidor, `setValueSeparator` -> `set_value_separator`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `reload` -> `reload`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `show` -> `show` |
+| `TCheckList` | `setSelectAction` -> `set_select_action`, `disableHtmlConversion` -> não precisa: texto nunca é HTML, `setSize` -> `set_size`, `getSize` -> `get_size`, `setId` -> `set_id`, `checkAll` -> `check_all`, `checkNone` -> `check_none`, `disableCheckAll` -> `disable_check_all`, `setName` -> `set_name`, `getName` -> `get_name`, `setValue` -> `set_value`, `getValue` -> `get_value`, `setIdColumn` -> `set_id_column`, `addColumn` -> `add_column`, `addItem` -> `add_item`, `addItems` -> `add_items`, `fillWith` -> `fill_with`, `clear` -> `clear`, `getFields` -> não precisa: a lista é um campo só, `setFormName` -> `set_form_name`, `getFormName` -> `get_form_name`, `setValueSeparator` -> `set_value_separator`, `getPostData` -> `get_post_data`, `addValidation` -> `add_validation`, `getValidations` -> `get_validations`, `validate` -> `validate`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TColor` | `setOption` -> o React decide a aparência, `getOptions` -> o React decide a aparência, `getOption` -> o React decide a aparência, `setTheme` -> o React decide a aparência, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `setChangeFunction` -> `set_change_function`, `setChangeAction` -> `set_change_action`, `show` -> `show` |
+| `TCombo` | `setBooleanMode` -> `set_boolean_mode`, `setValue` -> `set_value`, `getValue` -> `get_value`, `clear` -> `clear`, `addItems` -> `add_items`, `reverse` -> `reverse`, `getItems` -> `get_items`, `enableSearch` -> `enable_search`, `getPostData` -> `get_post_data`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `reload` -> `reload`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `setDefaultOption` -> `set_default_option`, `renderItems` -> não há HTML no servidor, `show` -> `show` |
+| `TDate` | `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `convertToMask` -> `convert_to_mask`, `setMask` -> `set_mask`, `getMask` -> `get_mask`, `setDatabaseMask` -> `set_database_mask`, `getDatabaseMask` -> `get_database_mask`, `setOption` -> o React decide a aparência, `setExitAction` -> `set_exit_action`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `date2us` -> `date2us`, `date2br` -> `date2br`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TDateTime` | `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `convertToMask` -> `convert_to_mask`, `setChangeFunction` -> `set_change_function`, `setExitAction` -> `set_exit_action`, `setChangeAction` -> `set_change_action`, `setMask` -> `set_mask`, `setDatabaseMask` -> `set_database_mask`, `setOption` -> o React decide a aparência, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TEntry` | `enableToggleVisibility` -> `enable_toggle_visibility`, `setInputType` -> `set_input_type`, `setInnerIcon` -> `set_inner_icon`, `exitOnEnter` -> `exit_on_enter`, `setMask` -> `set_mask`, `setNumericMask` -> `set_numeric_mask`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `setMaxLength` -> `set_max_length`, `setCompletion` -> `set_completion`, `setExitAction` -> `set_exit_action`, `setExitFunction` -> `set_exit_function`, `disableAutoComplete` -> `disable_auto_complete`, `forceLowerCase` -> `force_lower_case`, `forceUpperCase` -> `force_upper_case`, `setDelimiter` -> `set_delimiter`, `setMinLength` -> `set_min_length`, `reloadCompletion` -> `reload_completion`, `changeMask` -> `change_mask`, `enableSpeechRecognition` -> depois (voz), `show` -> `show` |
+| `TField` | `setTagName` -> não há HTML no servidor, `setValueCallback` -> `set_value_callback`, `setLabel` -> `set_label`, `getLabel` -> `get_label`, `setName` -> `set_name`, `getName` -> `get_name`, `setId` -> `set_id`, `getId` -> `get_id`, `setValue` -> `set_value`, `getValue` -> `get_value`, `setFormName` -> `set_form_name`, `getFormName` -> `get_form_name`, `setTip` -> `set_tip`, `getPostData` -> `get_post_data`, `setEditable` -> `set_editable`, `getEditable` -> `get_editable`, `setProperty` -> `set_property`, `getPropertiesAsString` -> não há HTML no servidor, `getProperty` -> `get_property`, `setSize` -> `set_size`, `getSize` -> `get_size`, `addValidation` -> `add_validation`, `getValidations` -> `get_validations`, `isRequired` -> `is_required`, `validate` -> `validate`, `getContents` -> `get_contents`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field` |
+| `TFieldList` | `disablePostEmptyRow` -> `disable_post_empty_row`, `getPostData` -> `get_post_data`, `getRowCount` -> `get_row_count`, `disableRemoveButton` -> `disable_remove_button`, `enableSorting` -> `enable_sorting`, `generateAria` -> não precisa: o React liga rótulo e campo sozinho, `setSortAction` -> `set_sort_action`, `setRemoveFunction` -> `set_remove_action`, `setRemoveAction` -> `set_remove_action`, `setCloneFunction` -> `set_clone_action`, `addButtonFunction` -> `add_button_function`, `addButtonAction` -> `add_button_action`, `setTotalUpdateAction` -> `set_total_update_action`, `setFieldPrefix` -> `set_field_prefix`, `getFieldPrefix` -> `get_field_prefix`, `addField` -> `add_field`, `addHeader` -> `add_header`, `enableEmptyRows` -> `enable_empty_rows`, `enableCloneButton` -> `enable_clone_button`, `addDetail` -> `add_detail`, `setCloneAction` -> `set_clone_action`, `addCloneAction` -> `add_clone_action`, `addTotalFields` -> `sum` nas propriedades de `add_field`, `clear` -> `clear_rows`, `clearRows` -> `clear_rows`, `addRows` -> `add_rows`, `makeScrollable` -> `make_scrollable`, `getHead` -> não há HTML no servidor, `getFoot` -> não há HTML no servidor, `getBody` -> não há HTML no servidor, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `setMetadata` -> `set_metadata`, `getMetadata` -> `get_metadata`, `sendData` -> `send_data`, `show` -> `show` |
+| `TFile` | `enableImageGallery` -> `enable_image_gallery`, `enablePopover` -> `enable_popover`, `setLimitUploadSize` -> `set_limit_upload_size`, `enablePHPFileUploadLimit` -> o limite é o de `application.toml`, `setDisplayMode` -> o React decide a aparência, `setService` -> `set_service`, `setAllowedExtensions` -> `set_allowed_extensions`, `enableFileHandling` -> não precisa: o valor já é `{file_id, file_name}`, `disableFileHandling` -> não precisa: o valor já é `{file_id, file_name}`, `setPlaceHolder` -> o React decide a aparência, `setSize` -> `set_size`, `setHeight` -> o React decide a aparência, `getPostData` -> `get_post_data`, `setValue` -> `set_value`, `show` -> `show`, `setCompleteAction` -> `set_complete_action`, `setErrorAction` -> `set_error_action`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field` |
+| `TForm` | `setTagName` -> não há HTML no servidor, `silentField` -> `silent_field`, `setProperty` -> `set_property`, `setVirtualProperty` -> `set_virtual_property`, `getVirtualProperty` -> `get_virtual_property`, `unsetProperty` -> não há HTML no servidor, `getFormByName` -> `get_form_by_name`, `setName` -> `set_name`, `getName` -> `get_name`, `sendData` -> `send_data`, `setEditable` -> `set_editable`, `addField` -> `add_field`, `delField` -> `del_field`, `delFields` -> `del_fields`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `clear` -> `clear`, `setData` -> `set_data`, `getData` -> `get_data`, `getValues` -> `get_values`, `validate` -> `validate`, `add` -> `add`, `pack` -> `pack`, `getChild` -> `get_child`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TFormSeparator` | `setFontSize` -> `set_font_size`, `setFontColor` -> `set_font_color`, `setSeparatorColor` -> `set_separator_color` |
+| `THidden` | `getPostData` -> `get_post_data`, `show` -> `show` |
+| `THtmlEditor` | `setMaxLength` -> `set_max_length`, `setOption` -> o React decide a aparência, `addCustomButton` -> o React decide a aparência, `setSize` -> `set_size`, `getSize` -> `get_size`, `disableToolbar` -> `disable_toolbar`, `setCompletion` -> não portado, `disableXssProtection` -> não existe: o HTML é sempre limpo, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `reloadCompletion` -> não portado, `insertText` -> `insert_text`, `insertHTML` -> `insert_html`, `show` -> `show` |
+| `TIcon` | só o construtor |
+| `TLabel` | `enableToggleVisibility` -> `enable_toggle_visibility`, `setFontSize` -> `set_font_size`, `setFontStyle` -> `set_font_style`, `setFontFace` -> o React decide a aparência, `setFontColor` -> `set_font_color`, `setTextAlign` -> `set_text_align`, `setStyleProperty` -> o React decide a aparência, `add` -> `add`, `getValue` -> `get_value`, `show` -> `show` |
+| `TLikertScale` | `enableFullWidth` -> `enable_full_width`, `addItems` -> `add_items`, `getItems` -> `get_items`, `getButtons` -> não há HTML no servidor, `getLabels` -> não há HTML no servidor, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `reload` -> `reload`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `show` -> `show` |
+| `TModalForm` | `getId` -> `get_id`, `setFormTitle` -> `set_form_title`, `getFormTitle` -> `get_form_title`, `setName` -> `set_name`, `getName` -> `get_name`, `addField` -> `add_field`, `delField` -> `del_field`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `clear` -> `clear`, `setData` -> `set_data`, `getData` -> `get_data`, `getActions` -> `get_actions`, `validate` -> `validate`, `addRowField` -> `add_row_field`, `addRowContent` -> `add_row_content`, `addAction` -> `add_action`, `addFooterAction` -> `add_footer_action`, `addFooterActionLink` -> `add_footer_action_link`, `setModalClass` -> o React decide a aparência, `render` -> `show`, `show` -> `show` |
+| `TMultiCombo` | `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `reload` -> `reload`, `show` -> `show` |
+| `TMultiEntry` | `setSize` -> `set_size`, `setMaxSize` -> `set_max_size`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `setValueSeparator` -> `set_value_separator`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `show` -> `show` |
+| `TMultiFile` | `enableImageGallery` -> `enable_image_gallery`, `enableImageCapture` -> depois (câmera), `enablePopover` -> `enable_popover`, `setService` -> `set_service`, `setAllowedExtensions` -> `set_allowed_extensions`, `enableFileHandling` -> não precisa: o valor já é `{file_id, file_name}`, `disableFileHandling` -> não precisa: o valor já é `{file_id, file_name}`, `setSize` -> `set_size`, `setHeight` -> o React decide a aparência, `getPostData` -> `get_post_data`, `setLimitUploadSize` -> `set_limit_upload_size`, `enablePHPFileUploadLimit` -> o limite é o de `application.toml`, `setValue` -> `set_value`, `show` -> `show`, `setCompleteAction` -> `set_complete_action`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field` |
+| `TMultiSearch` | `disableMultiple` -> `disable_multiple`, `disableClear` -> `disable_clear`, `disableSearch` -> `disable_search`, `setSize` -> `set_size`, `getSize` -> `get_size`, `setMinLength` -> `set_min_length`, `setMaxSize` -> `set_max_size`, `setValueSeparator` -> `set_value_separator`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `setOption` -> o React decide a aparência, `show` -> `show` |
+| `TNumeric` | `setAllowNegative` -> `set_allow_negative` |
+| `TPassword` | `enableToggleVisibility` -> `enable_toggle_visibility`, `disableToggleVisibility` -> `disable_toggle_visibility`, `setExitAction` -> `set_exit_action`, `setMaxLength` -> `set_max_length`, `setInnerIcon` -> `set_inner_icon`, `setExitFunction` -> `set_exit_function`, `disableAutoComplete` -> `disable_auto_complete`, `show` -> `show` |
+| `TRadioButton` | `show` -> `show` |
+| `TRadioGroup` | `setBooleanMode` -> `set_boolean_mode`, `setValue` -> `set_value`, `getValue` -> `get_value`, `getPostData` -> `get_post_data`, `setLayout` -> `set_layout`, `getLayout` -> `get_layout`, `setBreakItems` -> `set_break_items`, `setUseButton` -> `set_use_button`, `addItems` -> `add_items`, `reverse` -> `reverse`, `getItems` -> `get_items`, `getButtons` -> não há HTML no servidor, `getLabels` -> não há HTML no servidor, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `reload` -> `reload`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `show` -> `show` |
+| `TSeekButton` | `createButton` -> não há HTML no servidor, `setSize` -> `set_size`, `setUseOutEvent` -> `set_use_out_event`, `setAction` -> `set_action`, `getAction` -> `get_action`, `setAuxiliar` -> `set_auxiliar`, `hasAuxiliar` -> `has_auxiliar`, `setExtraSize` -> o React decide a aparência, `getExtraSize` -> o React decide a aparência, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TSelect` | `enableSearch` -> `enable_search`, `disableMultiple` -> `disable_multiple`, `disableTitles` -> o React decide a aparência, `setDefaultOption` -> `set_default_option`, `addItems` -> `add_items`, `reverse` -> `reverse`, `getItems` -> `get_items`, `setSize` -> `set_size`, `getSize` -> `get_size`, `setValueSeparator` -> `set_value_separator`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `reload` -> `reload`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `show` -> `show` |
+| `TSlider` | `setRange` -> `set_range`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TSortList` | `setOrientation` -> `set_orientation`, `setLimit` -> `set_limit`, `setItemIcon` -> `set_item_icon`, `setSize` -> `set_size`, `setValueSeparator` -> `set_value_separator`, `setValue` -> `set_value`, `connectTo` -> `connect_to`, `addItems` -> `add_items`, `getItems` -> `get_items`, `getPostData` -> `get_post_data`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `reload` -> `reload`, `show` -> `show` |
+| `TSpinner` | `setRange` -> `set_range`, `getPostData` -> `get_post_data`, `setExitAction` -> `set_exit_action`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `setExitFunction` -> `set_exit_function`, `enableStepper` -> `enable_stepper`, `disableStepper` -> `disable_stepper`, `show` -> `show`, `setValue` -> `set_value` |
+| `TText` | `enableVerticalResize` -> `enable_vertical_resize`, `setSize` -> `set_size`, `getSize` -> `get_size`, `setMaxLength` -> `set_max_length`, `setExitAction` -> `set_exit_action`, `setExitFunction` -> `set_exit_function`, `forceLowerCase` -> `force_lower_case`, `forceUpperCase` -> `force_upper_case`, `getPostData` -> `get_post_data`, `enableSpeechRecognition` -> depois (voz), `show` -> `show` |
+| `TTime` | `setMask` -> `set_mask`, `setOption` -> o React decide a aparência, `setExitAction` -> `set_exit_action`, `setChangeAction` -> `set_change_action`, `setChangeFunction` -> `set_change_function`, `enableField` -> `enable_field`, `disableField` -> `disable_field`, `show` -> `show` |
+| `TUniqueSearch` | `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `getSize` -> `get_size`, `show` -> `show` |
+| `TMenu` | `addMenuItem` -> `add_menu_item`, `getMenuItems` -> `get_menu_items`, `parse` -> `parse`, `show` -> `show` |
+| `TMenuBar` | `newFromXML` -> `new_from_xml`, `show` -> `show` |
+| `TMenuItem` | `getAction` -> `get_action`, `setAction` -> `set_action`, `getLabel` -> `get_label`, `setLabel` -> `set_label`, `getImage` -> `get_image`, `setImage` -> `set_image`, `getMenu` -> `get_menu`, `getLevel` -> `get_level`, `getLink` -> não há HTML no servidor, `setLinkClass` -> o React decide a aparência, `setMenu` -> `set_menu`, `setItemClass` -> o React decide a aparência, `setClassIcon` -> o React decide a aparência, `setTagLabel` -> o React decide a aparência, `setRightWidget` -> `set_right_widget`, `show` -> `show` |
+| `TMenuParser` | `getIndexedPrograms` -> `get_indexed_programs`, `getPath` -> `get_path`, `moduleExists` -> `module_exists`, `getModules` -> `get_modules` |
+| `AdiantiDatabaseWidgetTrait` | `getItemsFromModel` -> `get_items_from_model`, `getObjectsFromModel` -> `get_objects_from_model` |
+| `TDBArrowStep` | `setColorColumn` -> `set_color_column`, `show` -> `show` |
+| `TDBCheckGroup` | `reloadFromModel` -> `reload_from_model` |
+| `TDBCheckList` | `show` -> `show` |
+| `TDBCombo` | `reloadFromModel` -> `reload_from_model` |
+| `TDBEntry` | `setDisplayMask` -> `set_display_mask`, `setService` -> `set_service`, `setMinLength` -> `set_min_length`, `setOperator` -> `set_operator`, `show` -> `show` |
+| `TDBMultiCombo` | `enableField` -> `enable_field`, `disableField` -> `disable_field`, `clearField` -> `clear_field`, `reloadFromModel` -> `reload_from_model`, `reload` -> `reload`, `show` -> `show` |
+| `TDBMultiSearch` | `setService` -> `set_service`, `disableIdSearch` -> `disable_id_search`, `enableIdTextualSearch` -> `enable_id_textual_search`, `setOperator` -> `set_operator`, `setMask` -> `set_mask`, `setFilterColumns` -> `set_filter_columns`, `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `setOption` -> o React decide a aparência, `show` -> `show` |
+| `TDBRadioGroup` | `reloadFromModel` -> `reload_from_model` |
+| `TDBSeekButton` | `setCriteria` -> `set_criteria`, `setOperator` -> `set_operator`, `setDisplayMask` -> `set_display_mask`, `setDisplayLabel` -> `set_display_label`, `setValue` -> `set_value` |
+| `TDBSelect` | `reloadFromModel` -> `reload_from_model` |
+| `TDBSortList` | só o construtor |
+| `TDBUniqueSearch` | `setValue` -> `set_value`, `getPostData` -> `get_post_data`, `getSize` -> `get_size`, `show` -> `show` |
+| `TQuickForm` | `setClientValidation` -> não precisa: quem valida é o servidor, `getActionsContainer` -> `get_actions_container`, `getTable` -> `get_table`, `setFieldsByRow` -> `set_fields_by_row`, `getFieldsByRow` -> `get_fields_by_row`, `getContainer` -> `get_container`, `setFormTitle` -> `set_form_title`, `getInputRows` -> `get_input_rows`, `addQuickField` -> `add_quick_field`, `addQuickFields` -> `add_quick_fields`, `addQuickAction` -> `add_quick_action`, `addQuickButton` -> `add_quick_button`, `delActions` -> `del_actions`, `getActionButtons` -> `get_action_buttons`, `detachActionButtons` -> `detach_action_buttons`, `addRow` -> `add_row`, `showField` -> `show_field`, `hideField` -> `hide_field` |
+| `TQuickGrid` | `addQuickColumn` -> `add_quick_column`, `addQuickAction` -> `add_quick_action` |
+| `TQuickNotebookForm` | `setNotebookWrapper` -> `set_notebook_wrapper`, `setFormTitle` -> `set_form_title`, `appendPage` -> `append_page`, `addQuickAction` -> `add_quick_action`, `show` -> `show` |
+| `BootstrapDatagridWrapper` | `show` -> `show` |
+| `BootstrapFormBuilder` | `setClientValidation` -> não precisa: quem valida é o servidor, `enableClientValidation` -> não precisa: quem valida é o servidor, `enableCSRFProtection` -> `enable_csrf_protection`, `addExpandButton` -> `add_expand_button`, `hide` -> `hide`, `generateAria` -> não precisa: o React liga rótulo e campo sozinho, `getId` -> `get_id`, `setFieldSizes` -> `set_field_sizes`, `setFormTitle` -> `set_form_title`, `getFormTitle` -> `get_form_title`, `setPadding` -> o React decide a aparência, `setCurrentPage` -> `set_current_page`, `setProperty` -> `set_property`, `setHeaderProperty` -> não há HTML no servidor, `setName` -> `set_name`, `getName` -> `get_name`, `addField` -> `add_field`, `delField` -> `del_field`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `clear` -> `clear`, `setData` -> `set_data`, `getData` -> `get_data`, `getActions` -> `get_actions`, `validate` -> `validate`, `validateCSRFToken` -> `validate_csrf_token`, `appendPage` -> `append_page`, `setTabFunction` -> `set_tab_action`, `setTabAction` -> `set_tab_action`, `addFields` -> `add_fields`, `addContent` -> `add_content`, `validateInlineArguments` -> dentro de `add_fields`, `addAction` -> `add_action`, `addActionLink` -> `add_action_link`, `addHeaderAction` -> `add_header_action`, `addHeaderWidget` -> `add_header_widget`, `addFooterWidget` -> `add_footer_widget`, `addHeaderActionLink` -> `add_header_action_link`, `addButton` -> `add_button`, `delActions` -> `del_actions`, `getActionButtons` -> `get_action_buttons`, `setColumnClasses` -> `set_column_classes`, `render` -> `show`, `show` -> `show`, `wrapField` -> não há HTML no servidor, `showField` -> `show_field`, `hideField` -> `hide_field`, `getContents` -> `get_contents` |
+| `BootstrapFormWrapper` | `setClientValidation` -> não precisa: quem valida é o servidor, `getElement` -> não há HTML no servidor, `setName` -> `set_name`, `getName` -> `get_name`, `addField` -> `add_field`, `delField` -> `del_field`, `setFields` -> `set_fields`, `getField` -> `get_field`, `getFields` -> `get_fields`, `clear` -> `clear`, `setData` -> `set_data`, `getData` -> `get_data`, `validate` -> `validate`, `show` -> `show` |
+| `BootstrapNotebookWrapper` | `enablePills` -> `enable_pills`, `setTabsDirection` -> `set_tabs_direction`, `show` -> `show` |
 
 ### Diferenças de comportamento na F1
 
@@ -341,6 +431,48 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - `TAPCache.set_backend(...)` troca a memória por Redis: a classe precisa de `get`, `set`, `delete` e `clear`.
 - Fora do modo debug, `general.seed` precisa ter 32 caracteres ou mais.
 
+### Diferenças de comportamento na F3
+
+**Geral**
+- Nenhum componente gera HTML nem JavaScript. Onde a origem aceita código em texto (`TScript`, `add_function`, `exit_function`), aqui vai só o nome de uma função registrada no React.
+- Classe criada no projeto a partir de um componente sai no JSON com o nome da classe do Núcleo.
+- Ação de campo, de lista e de linha manda os dados do formulário e precisa ser `@staticmethod` quando a origem também exige.
+
+**Campos**
+- `TFile` e `TMultiFile` só aceitam do navegador um arquivo já guardado ou recém-enviado, com código assinado. Caminho em texto é recusado.
+- `THtmlEditor` limpa o HTML ao receber e ao mostrar.
+- `TRadioButton` solto sai como `TRadioGroup` de um item.
+- `TCheckList` só devolve id que está na lista. Nos outros campos de escolha, confira a chave antes de gravar, como na origem.
+- `define_current` (`TArrowStep`), `reload_completion` e `change_mask` (`TEntry`) recebem o nome do formulário primeiro. Na troca de itens de grupo, só `value` vale em `options`.
+- `disable_field` e as outras funções de estado viram o comando `field_state`.
+
+**`TFieldList`**
+- O nome vai no construtor, e a lista entra no formulário como um campo só: `form.get_data().itens` é a lista de objetos. Os campos de dentro não entram no formulário e não levam `[]` no nome.
+- `set_value` troca todas as linhas, então `form.set_data` já preenche a lista. O erro de uma linha vem como `itens.0.valor`.
+- `add_clone_action` pode vir antes de `add_detail`, e `make_scrollable` não depende da ordem.
+
+**Datagrid**
+- O total de `enable_total` já sai no formato pedido. Na origem a máscara só valia para o JavaScript. Com transformador na coluna, é ele que formata.
+- O `Total` do rodapé e o nome do grupo no subtotal ficam na coluna antes do primeiro total.
+- Coluna `total=({qtd} * {valor})` usa uma calculadora própria, sem `eval`. Conta com valor vazio devolve `None`.
+- Ação sem permissão sai desligada; dentro de um grupo de ações, some.
+- `append_row` e `replace_row_by_id` recebem a linha devolvida por `add_item`. A exportação em PDF leva grupos, subtotais e rodapé.
+
+**Formulários**
+- `add_fields` recebe um argumento por coluna, cada um uma lista. `row.layout`, `row.id`, `row.class_name` e `row.hidden` são atributos da linha.
+- `enable_csrf_protection` usa um código por sessão e formulário, então duas abas abertas não se atrapalham. O engine já recusa pedido de outro site mesmo sem isso.
+- `TQuickForm`, `TQuickNotebookForm` e `BootstrapFormWrapper` saem como `TForm`.
+
+**Itens do banco (`TDB*`)**
+- Saem no JSON com o tipo da classe de base. Usam a transação aberta se for do mesmo banco.
+- O critério recebido não é alterado. `key` e `value` são colunas; `value` também pode ser um modelo com `{campo}`.
+- `TDBMultiSearch`, `TDBUniqueSearch` e `TDBSeekButton` só mostram a descrição de registro que passa no critério. Na origem, trocar a chave no navegador mostrava qualquer registro.
+- Banco, modelo e critério da busca vão em um parâmetro assinado.
+
+**Recipientes e menu**
+- `TPageWrapper` sai como `TPageFrame`. `menu.xml` com `DOCTYPE` é recusado.
+- Câmera, assinatura e leitura por voz ficam para depois.
+
 ### Diferenças de comportamento na F4
 
 **Peças (`widget/util`)**
@@ -368,3 +500,59 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - `AdiantiMultiSearchService` devolve `[[chave, rótulo]]`, e `value` em lista busca pelas chaves.
 - `AdiantiRecordService` só filtra, ordena e grava as colunas que mostra (`ATTRIBUTES` ou as do modelo), com operadores de uma lista fechada e valor sempre como dado. `delete_all` sem filtro e `PUT` sem `id` dão erro. `handle` exige a permissão do método que escolher.
 - `AdiantiUploaderService.show` virou `guardar`, usado por `/engine/upload`.
+
+## Template: classes de `app/`
+
+Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já foi feito.
+
+| Pasta | Classes | Status |
+|---|---|---|
+| `model/admin` | `SystemGroup`, `SystemGroupProgram`, `SystemPermission`, `SystemPreference`, `SystemProgram`, `SystemProgramMethodRole`, `SystemRole`, `SystemUnit`, `SystemUser`, `SystemUserGroup`, `SystemUserOldPassword`, `SystemUserProgram`, `SystemUserRole`, `SystemUserUnit` | pronto (com teste) |
+| `model/communication/documents` | `SystemDocument`, `SystemDocumentBookmark`, `SystemDocumentGroup`, `SystemDocumentUser`, `SystemFolder`, `SystemFolderBookmark`, `SystemFolderGroup`, `SystemFolderUser` | pronto (com teste) |
+| `model/communication/messages` | `SystemMessage`, `SystemMessageTag` | pronto (com teste) |
+| `model/communication/pages` | `SystemWikiPage`, `SystemWikiShareGroup`, `SystemWikiTag` | pronto (com teste) |
+| `model/communication/posts` | `SystemPost`, `SystemPostComment`, `SystemPostLike`, `SystemPostShareGroup`, `SystemPostTag` | pronto (com teste) |
+| `model/communication/schedule` | `SystemSchedule` | pronto (com teste) |
+| `model/communication` | `SystemNotification` | pronto (com teste) |
+| `model/log` | `SystemAccessLog`, `SystemAccessNotificationLog`, `SystemChangeLog`, `SystemChangeLogTrait`, `SystemRequestLog`, `SystemScheduleLog`, `SystemSqlLog` | pronto (com teste) |
+| `lib/menu` | `AdiantiMenuBuilder` (junta o `AdiantiNavBarParser`) | pronto (com teste) |
+| `lib/validator` | `TDateValidator`, `TStrongPasswordValidator` | pronto (com teste) |
+| `lib/util` | `ApplicationTranslator`, `MailService`, `TMail` | pronto (com teste) |
+| `service/log` | `SystemChangeLogService` (o `SystemChangeLogTrait` depende dele) | pronto (com teste) |
+
+### Banco e configuração
+
+- `python -m app.database`, na pasta `backend`, cria ou atualiza os três bancos. Na primeira vez mostra a senha do `admin`, uma única vez. `python -m app.database nova-senha LOGIN` troca a senha de alguém.
+- Migrações em `app/database/migracoes/<banco>/NNNN_nome.sql`. O mesmo arquivo serve ao PostgreSQL e ao SQLite. Migração aplicada não muda: o executor compara o hash e recusa. Cada banco migra dentro de uma transação.
+- Configuração em `app/config/*.toml`, menus em `app/config/menu*.xml`, textos em `app/config/translations.json` (pt, en, es).
+
+### Diferenças de comportamento no template (dados)
+
+**Entrada e senha**
+- Não existe senha padrão nem o usuário `user` da origem. Senhas usam scrypt, inclusive as anteriores (na origem, md5). Hash bcrypt ou md5 de um banco antigo não é aceito: a pessoa precisa de uma senha nova.
+- `SystemUser.authenticate` recusa também quem não está ativo, e só diz isso a quem acertou a senha. Login errado e senha errada têm a mesma mensagem e o mesmo tempo.
+- O login é único no banco. `clone_user` cria `login-clone`, sem senha, segundo fator nem aceite dos termos (a origem copia tudo, com o mesmo login).
+
+**Consultas**
+- Os modelos filtram com `onde(...)`, que trata o valor sempre como dado. Com `where`, um login digitado como `(SELECT ...` viraria SQL.
+- `get_in_groups` e `get_all_programs` não repetem quem está em dois grupos. Relação vazia devolve `None`, não um objeto em branco.
+- `SystemPreference.set_preference` cria a preferência que não existe.
+
+**Comunicação**
+- `SystemFolder.get_folders(userid, grupos)` filtra em todos os níveis. A origem mostrava as subpastas de todos, e tudo a quem não tem grupo.
+- `has_permission` de pasta e de documento funciona na raiz e olha os grupos em todos os níveis.
+- Apagar notícia, página e mensagem apaga junto curtidas, comentários e marcadores.
+- `SystemPostComment.get_html_content` ainda não mostra a foto: ela entra com a tela de perfil.
+
+**Log**
+- Senha, token e segredo aparecem como `[REDACTED]`. Os campos `access_ip` e `session_id` de `SystemChangeLog` ficam vazios por enquanto: a requisição ainda não traz o IP, e o código da sessão não deve ir para o banco.
+- `communication` e `log` numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id.
+- `system_sql_changes` virou a tabela `migracao`, em cada banco.
+
+**E-mail e validadores**
+- `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). Do anexo ficam nome e tamanho.
+- `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` também exige minúscula na mensagem, como já exigia na regra.
+
+**Configuração**
+- `debug` e o cadastro público (`user_register`) começam desligados. `general.seed` vem da variável `DIACERTO_SEED`.
+- "Logout" sai do `menu.xml` e vai para `user.menu` da casca. Os menus não têm as páginas de exemplo repetidas.
