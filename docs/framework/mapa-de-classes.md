@@ -4,54 +4,54 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 
 | Fase | Classe | Arquivo de origem | Métodos públicos | Linhas | Destino | Status |
 |---|---|---|---|---|---|---|
-| F1 | `AdiantiApplicationConfig` | `core/AdiantiApplicationConfig.php` | 5 | 104 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiApplicationLoader` | `core/AdiantiApplicationLoader.php` | 3 | 130 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiClassMap` | `core/AdiantiClassMap.php` | 4 | 231 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiCoreApplication` | `core/AdiantiCoreApplication.php` | 22 | 609 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiCoreLoader` | `core/AdiantiCoreLoader.php` | 5 | 131 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiCoreTranslator` | `core/AdiantiCoreTranslator.php` | 4 | 1143 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiHelpers` | `core/AdiantiHelpers.php` | 1 | 35 | Python (nucleo.core) | a fazer |
-| F1 | `AdiantiTemplateParser` | `core/AdiantiTemplateParser.php` | 1 | 82 | Python (nucleo.core) | a fazer |
-| F1 | `TConnection` | `database/TConnection.php` | 5 | 318 | Python (nucleo.database) | a fazer |
-| F1 | `TCriteria` | `database/TCriteria.php` | 13 | 275 | Python (nucleo.database) | a fazer |
-| F1 | `TDatabase` | `database/TDatabase.php` | 17 | 775 | Python (nucleo.database) | a fazer |
-| F1 | `TExpression` | `database/TExpression.php` | 1 | 21 | Python (nucleo.database) | a fazer |
-| F1 | `TFilter` | `database/TFilter.php` | 5 | 257 | Python (nucleo.database) | a fazer |
-| F1 | `TRecord` | `database/TRecord.php` | 85 | 2190 | Python (nucleo.database) | a fazer |
-| F1 | `TRepository` | `database/TRepository.php` | 43 | 1160 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlDelete` | `database/TSqlDelete.php` | 1 | 46 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlInsert` | `database/TSqlInsert.php` | 6 | 176 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlMultiInsert` | `database/TSqlMultiInsert.php` | 4 | 113 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlSelect` | `database/TSqlSelect.php` | 6 | 364 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlStatement` | `database/TSqlStatement.php` | 3 | 57 | Python (nucleo.database) | a fazer |
-| F1 | `TSqlUpdate` | `database/TSqlUpdate.php` | 4 | 211 | Python (nucleo.database) | a fazer |
-| F1 | `TTransaction` | `database/TTransaction.php` | 18 | 366 | Python (nucleo.database) | a fazer |
-| F1 | `AdiantiHttpClient` | `http/AdiantiHttpClient.php` | 1 | 118 | Python (nucleo.http) | a fazer |
-| F1 | `AdiantiLoggerInterface` | `log/AdiantiLoggerInterface.php` | 0 | 16 | Python (nucleo.log) | a fazer |
-| F1 | `TLogger` | `log/TLogger.php` | 1 | 36 | Python (nucleo.log) | a fazer |
-| F1 | `TLoggerHTML` | `log/TLoggerHTML.php` | 1 | 37 | Python (nucleo.log) | a fazer |
-| F1 | `TLoggerSTD` | `log/TLoggerSTD.php` | 1 | 31 | Python (nucleo.log) | a fazer |
-| F1 | `TLoggerTPL` | `log/TLoggerTPL.php` | 1 | 25 | Python (nucleo.log) | a fazer |
-| F1 | `TLoggerTXT` | `log/TLoggerTXT.php` | 1 | 33 | Python (nucleo.log) | a fazer |
-| F1 | `TLoggerXML` | `log/TLoggerXML.php` | 1 | 37 | Python (nucleo.log) | a fazer |
-| F1 | `AdiantiRegistryInterface` | `registry/AdiantiRegistryInterface.php` | 5 | 20 | Python (nucleo.registry) | a fazer |
-| F1 | `TAPCache` | `registry/TAPCache.php` | 5 | 60 | Python (nucleo.registry) | a fazer |
-| F1 | `TSession` | `registry/TSession.php` | 9 | 186 | Python (nucleo.registry) | a fazer |
-| F1 | `AdiantiStringConversion` | `util/AdiantiStringConversion.php` | 10 | 255 | Python (nucleo.util) | a fazer |
-| F1 | `AdiantiTemplateHandler` | `util/AdiantiTemplateHandler.php` | 4 | 268 | Python (nucleo.util) | a fazer |
-| F1 | `TCNPJValidator` | `validator/TCNPJValidator.php` | 1 | 109 | Python (nucleo.validator) | a fazer |
-| F1 | `TCPFValidator` | `validator/TCPFValidator.php` | 1 | 80 | Python (nucleo.validator) | a fazer |
-| F1 | `TEmailValidator` | `validator/TEmailValidator.php` | 1 | 47 | Python (nucleo.validator) | a fazer |
-| F1 | `TFieldValidator` | `validator/TFieldValidator.php` | 1 | 22 | Python (nucleo.validator) | a fazer |
-| F1 | `TMaxLengthValidator` | `validator/TMaxLengthValidator.php` | 1 | 33 | Python (nucleo.validator) | a fazer |
-| F1 | `TMaxValueValidator` | `validator/TMaxValueValidator.php` | 1 | 33 | Python (nucleo.validator) | a fazer |
-| F1 | `TMinLengthValidator` | `validator/TMinLengthValidator.php` | 1 | 34 | Python (nucleo.validator) | a fazer |
-| F1 | `TMinValueValidator` | `validator/TMinValueValidator.php` | 1 | 34 | Python (nucleo.validator) | a fazer |
-| F1 | `TNumericValidator` | `validator/TNumericValidator.php` | 1 | 32 | Python (nucleo.validator) | a fazer |
-| F1 | `TRequiredListValidator` | `validator/TRequiredListValidator.php` | 1 | 31 | Python (nucleo.validator) | a fazer |
-| F1 | `TRequiredValidator` | `validator/TRequiredValidator.php` | 1 | 38 | Python (nucleo.validator) | a fazer |
-| F1 | `TStrippedTextMaxLengthValidator` | `validator/TStrippedTextMaxLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | a fazer |
-| F1 | `TStrippedTextMinLengthValidator` | `validator/TStrippedTextMinLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | a fazer |
+| F1 | `AdiantiApplicationConfig` | `core/AdiantiApplicationConfig.php` | 5 | 104 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiApplicationLoader` | `core/AdiantiApplicationLoader.php` | 3 | 130 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiClassMap` | `core/AdiantiClassMap.php` | 4 | 231 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiCoreApplication` | `core/AdiantiCoreApplication.php` | 22 | 609 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiCoreLoader` | `core/AdiantiCoreLoader.php` | 5 | 131 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiCoreTranslator` | `core/AdiantiCoreTranslator.php` | 4 | 1143 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiHelpers` | `core/AdiantiHelpers.php` | 1 | 35 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `AdiantiTemplateParser` | `core/AdiantiTemplateParser.php` | 1 | 82 | Python (nucleo.core) | pronto (com teste) |
+| F1 | `TConnection` | `database/TConnection.php` | 5 | 318 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TCriteria` | `database/TCriteria.php` | 13 | 275 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TDatabase` | `database/TDatabase.php` | 17 | 775 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TExpression` | `database/TExpression.php` | 1 | 21 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TFilter` | `database/TFilter.php` | 5 | 257 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TRecord` | `database/TRecord.php` | 85 | 2190 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TRepository` | `database/TRepository.php` | 43 | 1160 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlDelete` | `database/TSqlDelete.php` | 1 | 46 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlInsert` | `database/TSqlInsert.php` | 6 | 176 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlMultiInsert` | `database/TSqlMultiInsert.php` | 4 | 113 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlSelect` | `database/TSqlSelect.php` | 6 | 364 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlStatement` | `database/TSqlStatement.php` | 3 | 57 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TSqlUpdate` | `database/TSqlUpdate.php` | 4 | 211 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `TTransaction` | `database/TTransaction.php` | 18 | 366 | Python (nucleo.database) | pronto (com teste) |
+| F1 | `AdiantiHttpClient` | `http/AdiantiHttpClient.php` | 1 | 118 | Python (nucleo.http) | pronto (com teste) |
+| F1 | `AdiantiLoggerInterface` | `log/AdiantiLoggerInterface.php` | 0 | 16 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLogger` | `log/TLogger.php` | 1 | 36 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLoggerHTML` | `log/TLoggerHTML.php` | 1 | 37 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLoggerSTD` | `log/TLoggerSTD.php` | 1 | 31 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLoggerTPL` | `log/TLoggerTPL.php` | 1 | 25 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLoggerTXT` | `log/TLoggerTXT.php` | 1 | 33 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `TLoggerXML` | `log/TLoggerXML.php` | 1 | 37 | Python (nucleo.log) | pronto (com teste) |
+| F1 | `AdiantiRegistryInterface` | `registry/AdiantiRegistryInterface.php` | 5 | 20 | Python (nucleo.registry) | pronto (com teste) |
+| F1 | `TAPCache` | `registry/TAPCache.php` | 5 | 60 | Python (nucleo.registry) | pronto (com teste) |
+| F1 | `TSession` | `registry/TSession.php` | 9 | 186 | Python (nucleo.registry) | pronto (com teste) |
+| F1 | `AdiantiStringConversion` | `util/AdiantiStringConversion.php` | 10 | 255 | Python (nucleo.util) | pronto (com teste) |
+| F1 | `AdiantiTemplateHandler` | `util/AdiantiTemplateHandler.php` | 4 | 268 | Python (nucleo.util) | pronto (com teste) |
+| F1 | `TCNPJValidator` | `validator/TCNPJValidator.php` | 1 | 109 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TCPFValidator` | `validator/TCPFValidator.php` | 1 | 80 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TEmailValidator` | `validator/TEmailValidator.php` | 1 | 47 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TFieldValidator` | `validator/TFieldValidator.php` | 1 | 22 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TMaxLengthValidator` | `validator/TMaxLengthValidator.php` | 1 | 33 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TMaxValueValidator` | `validator/TMaxValueValidator.php` | 1 | 33 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TMinLengthValidator` | `validator/TMinLengthValidator.php` | 1 | 34 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TMinValueValidator` | `validator/TMinValueValidator.php` | 1 | 34 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TNumericValidator` | `validator/TNumericValidator.php` | 1 | 32 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TRequiredListValidator` | `validator/TRequiredListValidator.php` | 1 | 31 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TRequiredValidator` | `validator/TRequiredValidator.php` | 1 | 38 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TStrippedTextMaxLengthValidator` | `validator/TStrippedTextMaxLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | pronto (com teste) |
+| F1 | `TStrippedTextMinLengthValidator` | `validator/TStrippedTextMinLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | pronto (com teste) |
 | F2 | `AdiantiFileSaveTrait` | `base/AdiantiFileSaveTrait.php` | 7 | 694 | Python (nucleo.base) | a fazer |
 | F2 | `AdiantiMasterDetailTrait` | `base/AdiantiMasterDetailTrait.php` | 2 | 124 | Python (nucleo.base) | a fazer |
 | F2 | `AdiantiStandardCollectionTrait` | `base/AdiantiStandardCollectionTrait.php` | 3 | 428 | Python (nucleo.base) | a fazer |
@@ -201,3 +201,88 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F4 | `TXMLBreadCrumb` | `widget/util/TXMLBreadCrumb.php` | 2 | 59 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
 
 Total: 195 classes.
+
+## Equivalência de métodos (origem -> Núcleo)
+
+Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma ordem. Só os métodos públicos aparecem aqui.
+
+| Classe | Métodos |
+|---|---|
+| `AdiantiApplicationConfig` | `start` -> `start`, `validateExtensions` -> `validate_extensions`, `load` -> `load`, `apply` -> `apply`, `get` -> `get` |
+| `AdiantiApplicationLoader` | `getLoadedClasses` -> `get_loaded_classes`, `isLoadedClass` -> `is_loaded_class`, `autoload` -> `autoload` |
+| `AdiantiClassMap` | `getMap` -> `get_map`, `getAllowedClasses` -> `get_allowed_classes`, `getInternalClasses` -> `get_internal_classes`, `getAliases` -> `get_aliases` |
+| `AdiantiCoreApplication` | `execute` -> `execute`, `filterInput` -> `filter_input`, `setRouter` -> `set_router`, `getRouter` -> `get_router`, `setActionVerification` -> `set_action_verification`, `getActionVerification` -> `get_action_verification`, `executeMethod` -> `execute_method`, `processRequest` -> `run` (o React monta a página), `gotoPage` -> `goto_page`, `loadPage` -> `load_page`, `postExec` -> `post_exec`, `loadPageSimple` -> `load_page_simple`, `loadPageURL` -> `load_page_url`, `postData` -> `post_data`, `buildHttpQuery` -> `build_http_query`, `reload` -> `reload`, `registerPage` -> não portado: o React cuida do histórico (`register_state` no `load_page`), `errorHandler` -> não portado: Python já lança exceção, `getHeaders` -> `get_headers`, `getRequestId` -> `get_request_id`, `getDebugMode` -> `get_debug_mode`, `getSystemURL` -> `get_system_url` |
+| `AdiantiCoreLoader` | `loadClassMap` -> `load_class_map`, `setClassPath` -> `set_class_path`, `autoload` -> `autoload`, `legacyAutoload` -> `legacy_autoload`, `globalScope` -> não portado: `import` do Python |
+| `AdiantiCoreTranslator` | `getInstance` -> não portado: estado por requisição em `contexto`, `setLanguage` -> `set_language`, `getLanguage` -> `get_language`, `translate` -> `translate` |
+| `AdiantiHelpers` | `register` -> `register`, `a_dump` -> `a_dump` (função do módulo) |
+| `AdiantiTemplateParser` | `parse` -> `parse` |
+| `TConnection` | `open` -> `open`, `setConfigPath` -> `set_config_path`, `openArray` -> `open_array`, `getDatabaseInfo` -> `get_database_info`, `setDatabaseInfo` -> `set_database_info` |
+| `TCriteria` | `__construct` -> `__init__`, `create` -> `create`, `__clone` -> `clone()`, `add` -> `add`, `mergeCriteria` -> `merge_criteria`, `isEmpty` -> `is_empty`, `getPreparedVars` -> `get_prepared_vars`, `dump` -> `dump`, `setProperty` -> `set_property`, `resetProperties` -> `reset_properties`, `setProperties` -> `set_properties`, `getProperty` -> `get_property`, `setCaseInsensitive` -> `set_case_insensitive`, `getCaseInsensitive` -> `get_case_insensitive` |
+| `TDatabase` | `createDatabase` -> `create_database`, `dropTable` -> `drop_table`, `createTable` -> `create_table`, `dropColumn` -> `drop_column`, `addColumn` -> `add_column`, `insertData` -> `insert_data`, `updateData` -> `update_data`, `clearData` -> `clear_data`, `execute` -> `execute`, `batchExecute` -> `batch_execute`, `getData` -> `get_data`, `getRowData` -> `get_row_data`, `countData` -> `count_data`, `copyData` -> `copy_data`, `copyQuery` -> `copy_query`, `importFromFile` -> `import_from_file`, `exportToFile` -> `export_to_file` |
+| `TExpression` | `dump` -> `dump` |
+| `TFilter` | `__construct` -> `__init__`, `getPreparedVars` -> `get_prepared_vars`, `dump` -> `dump`, `setCaseInsensitive` -> `set_case_insensitive`, `getCaseInsensitive` -> `get_case_insensitive` |
+| `TRecord` | `__construct` -> `__init__`, `getIterator` -> `__iter__`, `create` -> `create`, `__clone` -> `__copy__`, `__callStatic` -> `MetaRecord.__getattr__` (`Classe.find_in_transaction(banco, id)`, `Classe.where(...)`), `__get` -> `__getattr__`, `__set` -> `__setattr__`, `__isset` -> `__contains__`, `__unset` -> `__delattr__`, `getCacheControl` -> `get_cache_control`, `getEntity` -> `get_entity`, `getPrimaryKey` -> `get_primary_key`, `getPrimaryKeyValue` -> `get_primary_key_value`, `getCreatedAtColumn` -> `get_created_at_column`, `getUpdatedAtColumn` -> `get_updated_at_column`, `getDeletedAtColumn` -> `get_deleted_at_column`, `getPrefilters` -> `get_prefilters`, `hasSessionFilters` -> `has_session_filters`, `getCreatedByColumn` -> `get_created_by_column`, `getCreatedInColumn` -> `get_created_in_column`, `getUpdatedByColumn` -> `get_updated_by_column`, `getDeletedByColumn` -> `get_deleted_by_column`, `getUserByAttribute` -> `get_user_by_attribute`, `getByUserSessionIdentificator` -> `get_by_user_session_identificator`, `getByUnitSessionIdentificator` -> `get_by_unit_session_identificator`, `isCreatedBySessionUser` -> `is_created_by_session_user`, `mergeObject` -> `merge_object`, `fromArray` -> `from_array`, `toArray` -> `to_array`, `getVirtualData` -> `get_virtual_data`, `toJson` -> `to_json`, `render` -> `render`, `evaluate` -> `evaluate`, `addAttribute` -> `add_attribute`, `getAttributes` -> `get_attributes`, `getAttributeList` -> `get_attribute_list`, `store` -> `store`, `runReaders` -> `run_readers`, `exists` -> `exists`, `reload` -> `reload`, `load` -> `load`, `loadTrashed` -> `load_trashed`, `delete` -> `delete`, `restore` -> `restore`, `getFirstID` -> `get_first_id`, `getLastID` -> `get_last_id`, `getObjects` -> `get_objects`, `countObjects` -> `count_objects`, `checkDependencies` -> `check_dependencies`, `loadComposite` -> `load_composite`, `hasMany` -> `has_many`, `filterMany` -> `filter_many`, `findAggregationFor` -> `find_aggregation_for`, `findCompositionFor` -> `find_composition_for`, `findAssociationFor` -> `find_association_for`, `findDependencyFor` -> `find_dependency_for`, `deleteComposite` -> `delete_composite`, `saveComposite` -> `save_composite`, `loadAggregate` -> `load_aggregate`, `loadAggregatedClass` -> `load_aggregated_class`, `loadAggregateIds` -> `load_aggregate_ids`, `belongsToMany` -> `belongs_to_many`, `saveAggregate` -> `save_aggregate`, `first` -> `first`, `firstOrNew` -> `first_or_new`, `firstOrCreate` -> `first_or_create`, `last` -> `last`, `find` -> `find`, `initCache` -> não portado: interno do cache, `findCache` -> `find_cache`, `findCacheBy` -> `find_cache_by`, `preCache` -> `pre_cache`, `all` -> `all`, `save` -> `save`, `getIndexedArray` -> `get_indexed_array`, `select` -> `select`, `groupBy` -> `group_by`, `where` -> `where`, `set` -> `set`, `count` -> `count`, `orWhere` -> `or_where`, `orderBy` -> `order_by`, `take` -> `take`, `skip` -> `skip`, `withTrashed` -> `with_trashed` |
+| `TRepository` | `__construct` -> `__init__`, `newObject` -> `new_object`, `getJoins` -> `get_joins`, `setCriteria` -> `set_criteria`, `getCriteria` -> `get_criteria`, `withTrashed` -> `with_trashed`, `join` -> `join`, `getEntity` -> `get_entity`, `select` -> `select`, `where` -> `where`, `addFilter` -> `add_filter`, `set` -> `set`, `orWhere` -> `or_where`, `orderBy` -> `order_by`, `groupBy` -> `group_by`, `take` -> `take`, `skip` -> `skip`, `load` -> `load`, `loadStatic` -> `load_static`, `getIndexedArray` -> `get_indexed_array`, `update` -> `update`, `delete` -> `delete`, `count` -> `count`, `countDistinctBy` -> `count_distinct_by`, `countBy` -> `count_by`, `countByAnd` -> `count_by_and`, `sumBy` -> `sum_by`, `sumByAnd` -> `sum_by_and`, `avgBy` -> `avg_by`, `avgByAnd` -> `avg_by_and`, `minBy` -> `min_by`, `minByAnd` -> `min_by_and`, `maxBy` -> `max_by`, `maxByAnd` -> `max_by_and`, `addAggregate` -> `add_aggregate`, `aggregate` -> `aggregate`, `get` -> `get`, `first` -> `first`, `last` -> `last`, `transform` -> `transform`, `transformColumn` -> `transform_column`, `filter` -> `filter`, `dump` -> `dump`, `getCollectionAttribute` -> `get_collection_attribute` |
+| `TSqlDelete` | `getInstruction` -> `get_instruction` |
+| `TSqlInsert` | `__construct` -> `__init__`, `setRowData` -> `set_row_data`, `unsetRowData` -> `unset_row_data`, `setCriteria` -> `set_criteria`, `getPreparedVars` -> `get_prepared_vars`, `getInstruction` -> `get_instruction` |
+| `TSqlMultiInsert` | `__construct` -> `__init__`, `addRowValues` -> `add_row_values`, `setCriteria` -> `set_criteria`, `getInstruction` -> `get_instruction` |
+| `TSqlSelect` | `addColumn` -> `add_column`, `getInstruction` -> `get_instruction`, `getStandardInstruction` -> interno de `get_instruction`, `getInterbaseInstruction` -> fora do escopo, `getSqlServerInstruction` -> fora do escopo, `getOracleInstruction` -> fora do escopo |
+| `TSqlStatement` | `setEntity` -> `set_entity`, `getEntity` -> `get_entity`, `setCriteria` -> `set_criteria`, `getInstruction` -> `get_instruction` |
+| `TSqlUpdate` | `setRowData` -> `set_row_data`, `unsetRowData` -> `unset_row_data`, `getPreparedVars` -> `get_prepared_vars`, `getInstruction` -> `get_instruction` |
+| `TTransaction` | `open` -> `open`, `openFake` -> `open_fake`, `mute` -> `mute`, `get` -> `get`, `rollback` -> `rollback`, `close` -> `close`, `closeAll` -> `close_all`, `rollbackAll` -> `rollback_all`, `setLoggerFunction` -> `set_logger_function`, `setLogger` -> `set_logger`, `getLogger` -> `get_logger`, `log` -> `log`, `getDatabase` -> `get_database`, `getDatabaseInfo` -> `get_database_info`, `getEnclosingDelimiters` -> `get_enclosing_delimiters`, `getUniqId` -> `get_uniq_id`, `dump` -> `dump`, `adump` -> `adump` |
+| `AdiantiHttpClient` | `request` -> `request` |
+| `AdiantiLoggerInterface` | `write` -> `write` |
+| `TLogger` | `__construct` -> `__init__`, `write` -> `write` |
+| `TLoggerHTML` | `write` -> `write` |
+| `TLoggerSTD` | `write` -> `write` |
+| `TLoggerTPL` | `write` -> `write` |
+| `TLoggerTXT` | `write` -> `write` |
+| `TLoggerXML` | `write` -> `write` |
+| `AdiantiRegistryInterface` | `enabled` -> `enabled`, `setValue` -> `set_value`, `getValue` -> `get_value`, `delValue` -> `del_value`, `clear` -> `clear` |
+| `TAPCache` | `enabled` -> `enabled`, `setValue` -> `set_value`, `getValue` -> `get_value`, `delValue` -> `del_value`, `clear` -> `clear` |
+| `TSession` | `__construct` -> `__init__`, `enabled` -> `enabled`, `withContext` -> `with_context`, `setValue` -> `set_value`, `getValue` -> `get_value`, `delValue` -> `del_value`, `regenerate` -> `regenerate`, `clear` -> `clear`, `freeSession` -> `free_session` |
+| `AdiantiStringConversion` | `utf8Encode` -> `utf8_encode`, `utf8Decode` -> `utf8_decode`, `camelCaseFromUnderscore` -> `camel_case_from_underscore`, `underscoreFromCamelCase` -> `underscore_from_camel_case`, `removeAccent` -> `remove_accent`, `assureUnicode` -> `assure_unicode`, `assureISO` -> `assure_iso`, `slug` -> `slug`, `replaceBetween` -> `replace_between`, `getBetween` -> `get_between` |
+| `AdiantiTemplateHandler` | `replace` -> `replace`, `evaluateExpression` -> `evaluate_expression`, `replaceFunctions` -> `replace_functions`, `processAttribution` -> `process_attribution` |
+| `TCNPJValidator` | `validate` -> `validate` |
+| `TCPFValidator` | `validate` -> `validate` |
+| `TEmailValidator` | `validate` -> `validate` |
+| `TFieldValidator` | `validate` -> `validate` |
+| `TMaxLengthValidator` | `validate` -> `validate` |
+| `TMaxValueValidator` | `validate` -> `validate` |
+| `TMinLengthValidator` | `validate` -> `validate` |
+| `TMinValueValidator` | `validate` -> `validate` |
+| `TNumericValidator` | `validate` -> `validate` |
+| `TRequiredListValidator` | `validate` -> `validate` |
+| `TRequiredValidator` | `validate` -> `validate` |
+| `TStrippedTextMaxLengthValidator` | `validate` -> `validate` |
+| `TStrippedTextMinLengthValidator` | `validate` -> `validate` |
+
+### Diferenças de comportamento na F1
+
+**Consultas**
+- SQL sempre vai com parâmetros ligados. A opção `prep` da origem é ignorada, e o SQL com valores só existe no log, com senha e token trocados por `[REDACTED]`.
+- Os filtros automáticos (exclusão lógica e `PREFILTERS`) entram com o critério de quem chama entre parênteses. Na origem, um `OR` deixava passar registro apagado ou de outra unidade. O critério recebido não é alterado.
+- `{session.x}` em filtro vai como parâmetro. Sem valor na sessão, não traz nenhuma linha.
+- `:[x]:` só é trocado dentro de `(SELECT` e `NOESC:`. Gravar um `TRecord` trata todo valor como dado.
+- `TCriteria.set_properties` só aceita nome de coluna em `order`, com `asc` ou `desc`.
+- `IN` com lista vazia não traz nada; `NOT IN` com lista vazia traz tudo.
+- `TRepository.count` ignora `order`, `limit` e `offset`. `delete` e `update` devolvem a quantidade de linhas. `TRecord.first` e `last` pulam os registros apagados.
+- Coluna com nome igual ao de um método se lê com `objeto["count"]`.
+- Modelo com `PREFILTERS` não usa cache. `update` e `delete` limpam o cache das chaves.
+
+**PostgreSQL**
+- Id de coluna serial vem por `RETURNING`; a constante `SEQUENCE` não é usada.
+- Gravar uma transação que já falhou lança `BancoError`, em vez de desfazer em silêncio.
+- O fuso da sessão é o da aplicação. Coluna JSON chega como texto.
+
+**Execução e segurança**
+- Classe do framework e modelo (`TRecord`) não rodam por requisição, nem método que começa com `_`.
+- `goto_page`, `load_page`, `post_data` e `post_exec` emitem o comando `load_page` do contrato JSON.
+- Erro inesperado vai para o log com o código da requisição. A tela só mostra o detalhe em modo debug.
+- `TSession` recusa id que o servidor não criou. `TAPCache` é por processo: com mais de um processo, trocar por um registro compartilhado.
+- `AdiantiHttpClient` sempre confere o certificado TLS (a origem desliga) e tem limite de tempo.
+- `AdiantiTemplateParser` escapa os dados da sessão.
+- `TCNPJValidator` aceita o CNPJ alfanumérico de 2026.
+
+**Não portado**
+- Bancos MySQL, SQL Server, Oracle e Interbase.
