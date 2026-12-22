@@ -51,5 +51,18 @@
     "pt": "E-mail de origem não configurado",
     "es": "Correo electrónico de origen no configurado"
   },
-  { "en": "No e-mail recipient", "pt": "E-mail sem destinatário", "es": "Correo electrónico sin destinatario" }
+  { "en": "No e-mail recipient", "pt": "E-mail sem destinatário", "es": "Correo electrónico sin destinatario" },
+  { "en": "Too many attempts. Try again in ^1 minute(s)", "pt": "Muitas tentativas. Tente de novo em ^1 minuto(s)", "es": "Demasiados intentos. Vuelva a intentarlo en ^1 minuto(s)" },
+  { "en": "Invalid authentication code", "pt": "Código de autenticação inválido", "es": "Código de autenticación no válido" },
+  { "en": "Two factor authentication is already enabled", "pt": "A autenticação em dois fatores já está ligada", "es": "La autenticación en dos pasos ya está activada" },
+  { "en": "The passwords do not match", "pt": "As senhas não conferem", "es": "Las contraseñas no coinciden" },
+  { "en": "The password reset is disabled", "pt": "A recuperação de senha está desligada", "es": "La recuperación de contraseña está desactivada" },
+  { "en": "If the login exists and has an e-mail, you will receive a link to create a new password", "pt": "Se o login existir e tiver e-mail, você vai receber um link para criar uma senha nova", "es": "Si el usuario existe y tiene correo electrónico, recibirá un enlace para crear una contraseña nueva" },
+  { "en": "Hello, ^1. To create a new password, open the link below. It works only once and expires in ^2 minutes. If you did not ask for it, ignore this message", "pt": "Olá, ^1. Para criar uma senha nova, abra o link abaixo. Ele só funciona uma vez e vence em ^2 minutos. Se você não pediu, ignore esta mensagem", "es": "Hola, ^1. Para crear una contraseña nueva, abra el enlace de abajo. Solo funciona una vez y vence en ^2 minutos. Si no lo pidió, ignore este mensaje" },
+  { "en": "This link is invalid or has expired", "pt": "Este link não vale mais. Peça outro", "es": "Este enlace ya no es válido. Pida otro" },
+  { "en": "The system address is not configured (general.url)", "pt": "O endereço do sistema não está configurado (general.url)", "es": "La dirección del sistema no está configurada (general.url)" },
+  { "en": "Unauthorized access to that unit", "pt": "Você não tem acesso a essa unidade", "es": "No tiene acceso a esa unidad" },
+  { "en": "Class ^1 is not a job", "pt": "A classe ^1 não é uma tarefa agendável", "es": "La clase ^1 no es una tarea programable" },
+  { "en": "Login to your account", "pt": "Entrada na sua conta", "es": "Acceso a su cuenta" },
+  { "en": "You have just logged in to ^1. If it was not you, change your password and contact technical support", "pt": "Você acabou de entrar em ^1. Se não foi você, troque a senha e fale com o suporte", "es": "Acaba de entrar en ^1. Si no fue usted, cambie la contraseña y contacte con soporte" }
 ]

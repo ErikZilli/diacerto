@@ -2,6 +2,7 @@
 
 python -m app.database                    cria ou atualiza os três bancos
 python -m app.database nova-senha LOGIN   troca a senha de um usuário e mostra a nova
+python -m app.database sem-2fa LOGIN      desliga o segundo fator de quem perdeu o celular
 """
 
 from __future__ import annotations
@@ -10,8 +11,10 @@ import sys
 
 from app.database.dados_iniciais import ADMIN, semear
 from app.database.migracoes import BANCOS, migrar
-from app.lib.util.senha import gerar_hash, senha_aleatoria
+from app.lib.util.senha import senha_aleatoria
 from app.model.admin.SystemUser import SystemUser
+from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
+from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 
@@ -34,9 +37,18 @@ def nova_senha(login: str) -> str:
         usuario = SystemUser.new_from_login(login)
         if usuario is None:
             raise NucleoError(f"Usuário não encontrado: {login}")
-        usuario.password = gerar_hash(senha)
-        usuario.store()
+        SystemPasswordService.set_password(usuario, senha)
+    SystemLoginAttemptService.clear("entrada", login)
     return senha
+
+
+def sem_2fa(login: str) -> None:
+    with TTransaction.open("permission"):
+        usuario = SystemUser.new_from_login(login)
+        if usuario is None:
+            raise NucleoError(f"Usuário não encontrado: {login}")
+        usuario.otp_secret = usuario.otp_last_step = None
+        usuario.store()
 
 
 def _mostrar(login: str, senha: str) -> None:
@@ -53,6 +65,9 @@ def main(argumentos: list[str]) -> int:
                 print("Bancos em dia.")
         case ["nova-senha", login]:
             _mostrar(login, nova_senha(login))
+        case ["sem-2fa", login]:
+            sem_2fa(login)
+            print(f"Segundo fator desligado: {login}")
         case _:
             print(__doc__)
             return 2
