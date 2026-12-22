@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { registrarFuncao } from '../src/engine/funcoes.ts';
-import { abrir, no, pagina, soComandos } from './apoio.tsx';
+import { casca, abrir, no, pagina, soComandos } from './apoio.tsx';
 
 const botao = (label: string, method = 'on_x', action = {}) => no('TButton', { label, action: { class: 'Tela', method, ...action } });
 
@@ -176,6 +176,17 @@ describe('motor', () => {
 });
 
 describe('casca', () => {
+  it('dois itens com o mesmo nome em grupos diferentes não acendem juntos', async () => {
+    casca.menu.push({ label: 'Logs', icon: 'fas:list', items: [{ label: 'Assinantes', action: { class: 'LogList' } }] });
+    try {
+      abrir(pagina(['a'], { class: 'LogList' }));
+      const menu = await screen.findByRole('navigation', { name: 'Principal' });
+      await waitFor(() => expect(within(menu).getAllByRole('link', { name: 'Assinantes' }).map((i) => i.getAttribute('aria-current'))).toEqual([null, 'page']));
+    } finally {
+      casca.menu.pop();
+    }
+  });
+
   it('menu em grupos com busca sem acento, item ativo e migalha', async () => {
     const { pedidos, usuario } = abrir(pagina(['a'], { class: 'AssinanteForm', title: 'Editar' }));
     const menu = await screen.findByRole('navigation', { name: 'Principal' });

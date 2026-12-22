@@ -43,7 +43,7 @@ function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
               {aberto && (
                 <ul>{g.items.map((i) => (
                   <li key={i.label}>
-                    <LinkDeAcao acao={i.action} aria-current={i.label === ativo?.label ? 'page' : undefined}><TIcon icone={i.icon} />{i.label}</LinkDeAcao>
+                    <LinkDeAcao acao={i.action} aria-current={i === ativo ? 'page' : undefined}><TIcon icone={i.icon} />{i.label}</LinkDeAcao>
                   </li>
                 ))}</ul>
               )}
