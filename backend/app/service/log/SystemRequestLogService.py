@@ -76,7 +76,8 @@ def _porta(endereco: Any) -> int | None:
 
 def _limpar(valor: Any, nome: str = "") -> Any:
     """Troca por asteriscos tudo que tem nome de segredo, em qualquer nível."""
-    if valor and nome_secreto(nome):
+    # `key` com um número é o registro que a tela abriu
+    if valor and nome_secreto(nome) and not (nome == "key" and str(valor).isdecimal()):
         return _OCULTO
     if isinstance(valor, dict):
         return {chave: _limpar(item, str(chave)) for chave, item in valor.items()}

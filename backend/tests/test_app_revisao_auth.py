@@ -329,6 +329,11 @@ def test_7_nome_parecido_continua_no_log() -> None:
     assert "Correios" in registrada(**{"class": "ClienteForm", "shipping": "Correios", "author": "Bia"})
 
 
+def test_7_key_so_aparece_se_for_o_codigo_do_registro() -> None:
+    assert "4021" in registrada(**{"class": "ClienteForm", "key": "4021"})
+    assert "S3GR3DO" not in registrada(**{"class": "ClienteForm", "key": "S3GR3DO"})
+
+
 def test_7_json_dentro_de_texto() -> None:
     texto = json.dumps([{"nome": "Bia", "senha": "S3GR3DO", "mais": json.dumps({"token": "S3GR3DO"})}])
     guardado = registrada(**{"class": "ClienteForm", "linhas": texto, "nota": "{não é json"})
