@@ -189,8 +189,19 @@ class ApplicationAuthenticationService:
     def authenticate(cls, login: str, password: str, load_session_vars: bool = True) -> SystemUser:
         """Confere login e senha, contando as tentativas. Não passa pelas outras etapas: para entrar pela
         tela use `login`. `permission.auth_service` troca quem confere a senha (LDAP, por exemplo)."""
-        login, password = str(login or ""), str(password or "")
-        SystemLoginAttemptService.register("entrada", login)
+        return cls._conferir("entrada", str(login or ""), str(password or ""), load_session_vars)
+
+    @classmethod
+    def confirm_password(cls, password: str) -> SystemUser:
+        """Pede a senha de novo a quem já entrou, antes de uma mudança sensível. Conta as tentativas."""
+        login = TSession.get_value("login")
+        if not TSession.get_value("logged") or not login:
+            raise NaoAutenticadoError(_t("Your session has expired"))
+        return cls._conferir("troca", login, str(password or ""), False)
+
+    @classmethod
+    def _conferir(cls, tipo: str, login: str, password: str, load_session_vars: bool) -> SystemUser:
+        SystemLoginAttemptService.register(tipo, login)
         nome = AdiantiApplicationConfig.get().get("permission", {}).get("auth_service")
         with TTransaction.open("permission"):
             if nome:
@@ -203,7 +214,7 @@ class ApplicationAuthenticationService:
                 usuario = SystemUser.authenticate(login, password)
             if load_session_vars:
                 cls.load_session_vars(usuario)
-        SystemLoginAttemptService.clear("entrada", login)
+        SystemLoginAttemptService.clear(tipo, login)
         return usuario
 
     @classmethod
@@ -292,7 +303,7 @@ class ApplicationAuthenticationService:
 
     @classmethod
     def check_session(cls) -> bool:
-        """Derruba a sessão de quem foi desativado, trocou a senha em outro lugar ou, com
+        """Derruba a sessão de quem foi desativado, trocou a senha ou o segundo fator em outro lugar ou, com
         `concurrent_sessions = "0"`, entrou de novo em outro aparelho. Também cai quem perdeu a unidade em
         que está ou passou de `permission.session_max_hours`. Outra mudança de grupo, programa, papel ou
         unidade só recarrega as permissões. Consulta o banco uma vez por requisição."""
@@ -328,8 +339,9 @@ class ApplicationAuthenticationService:
 
 
 def marca_da_senha(usuario: SystemUser) -> str:
-    """Muda quando a senha muda. É o hash do hash: a sessão não guarda nada que sirva para atacar a senha."""
-    return hashlib.sha256(str(usuario.password or "").encode()).hexdigest()
+    """Muda quando muda a senha ou o segundo fator, e aí as outras sessões caem. É o hash do hash: a sessão
+    não guarda nada que sirva para atacar a senha."""
+    return hashlib.sha256(f"{usuario.password or ''}\0{usuario.otp_secret or ''}".encode()).hexdigest()
 
 
 # Uma consulta só, e não um contador nos modelos: vê a mudança feita por qualquer caminho, inclusive no banco
@@ -353,7 +365,9 @@ def marca_das_permissoes(user_id: Any) -> str:
     """Muda quando muda qualquer grupo, programa, método restrito, papel ou unidade da pessoa."""
     conn = TTransaction.get()
     assert conn is not None
-    linhas = sorted(str(tuple(linha.values())) for linha in conn.prepare(_PERMISSOES).execute({"id": user_id}))
+    linhas = sorted(
+        str(tuple(linha.values())) for linha in conn.prepare(_PERMISSOES).execute({"id": user_id})
+    )
     return hashlib.sha256("\n".join(linhas).encode()).hexdigest()
 
 

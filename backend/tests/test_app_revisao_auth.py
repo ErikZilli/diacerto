@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from app.model.admin.SystemGroup import SystemGroup
+from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
@@ -17,10 +18,12 @@ from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
+from app.model.communication.SystemMailOutbox import SystemMailOutbox
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
 from app.service.auth.SystemLoginAttemptService import BloqueadoError
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
+from app.service.auth.SystemTwoFactorService import SystemTwoFactorService as DoisFatores
 from app.service.system.SystemPermissionService import SystemPermissionService
 from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core import AdiantiApplicationConfig
@@ -29,7 +32,7 @@ from nucleo.core.excecoes import NucleoError
 from nucleo.database import TConnection, TTransaction
 from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
-from tests.test_app_entrada import SENHA, ambiente, errar, link, outra_requisicao
+from tests.test_app_entrada import SENHA, ambiente, codigo, errar, link, outra_requisicao
 
 pytestmark = pytest.mark.usefixtures("bancos")
 
@@ -211,6 +214,48 @@ def test_3_a_sessao_tem_limite_total(relogio: Any) -> None:
     relogio.momento += timedelta(minutes=1)
     with outra_requisicao(relogio, dados):
         assert not Entrada.check_session()
+
+
+# --- 4. ligar o segundo fator pede a senha e derruba as outras sessões -----------------------------------
+
+
+def test_4_ligar_o_segundo_fator_pede_a_senha_e_conta_as_tentativas() -> None:
+    Entrada.login("ana", SENHA)
+    for _ in range(5):
+        with pytest.raises(NucleoError, match="senha incorreta"):
+            DoisFatores.begin("errada")
+    with pytest.raises(BloqueadoError):
+        DoisFatores.begin(SENHA)
+    with pytest.raises(NucleoError):
+        DoisFatores.enable("000000")
+
+
+def test_4_ligar_e_desligar_derrubam_as_outras_sessoes_e_avisam(relogio: Any) -> None:
+    Entrada.login("ana", SENHA)
+    outra = dict(TSession._valores())
+    dados = DoisFatores.begin(SENHA)
+    DoisFatores.enable(codigo(relogio, dados["secret"]))
+    with continuar(relogio):
+        assert Entrada.check_session()  # quem mudou continua dentro
+        com_2fa = dict(TSession._valores())
+    with outra_requisicao(relogio, outra):
+        assert not Entrada.check_session()
+    relogio.momento += timedelta(seconds=60)
+    DoisFatores.disable(codigo(relogio, dados["secret"]))
+    with outra_requisicao(relogio, com_2fa):
+        assert not Entrada.check_session()
+    with TTransaction.open("communication"):
+        avisos = [email.body for email in SystemMailOutbox.order_by("id").load()]
+    assert ["ligada" in avisos[0], "desligada" in avisos[1], len(avisos)] == [True, True, 2]
+
+
+def test_4_sem_remetente_o_segundo_fator_liga_do_mesmo_jeito(relogio: Any) -> None:
+    with TTransaction.open("permission"):
+        SystemPreference.set_preference("mail_from", "")
+    Entrada.login("ana", SENHA)
+    DoisFatores.enable(codigo(relogio, DoisFatores.begin(SENHA)["secret"]))
+    with continuar(relogio):
+        assert Entrada.check_session()
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------

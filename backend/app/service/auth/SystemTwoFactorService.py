@@ -7,8 +7,11 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+import logging
+
 from app.lib.util import cifra, totp
 from app.lib.util.ApplicationTranslator import _t
+from app.lib.util.MailService import MailService
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import usuario_da_sessao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
@@ -19,6 +22,7 @@ from nucleo.database import TTransaction
 from nucleo.registry import TSession
 
 _PENDENTE = "otp_pendente"
+_log = logging.getLogger("app.auth")
 
 
 class SystemTwoFactorService:
@@ -43,11 +47,14 @@ class SystemTwoFactorService:
         SystemLoginAttemptService.clear("2fa", str(user.id))
 
     @staticmethod
-    def begin() -> dict[str, str]:
-        """Segredo novo e o conteúdo do QR code. Só passa a valer em `enable`, com um código certo."""
-        login = TSession.get_value("login")
-        if not TSession.get_value("logged") or not login:
-            raise NaoAutenticadoError(_t("Your session has expired"))
+    def begin(password: str) -> dict[str, str]:
+        """Segredo novo e o conteúdo do QR code. Só passa a valer em `enable`, com um código certo.
+
+        Pede a senha atual: quem achou a tela aberta não pode ligar o segundo fator e trancar o dono fora.
+        """
+        from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+
+        login = ApplicationAuthenticationService.confirm_password(password).login
         segredo = totp.novo_segredo()
         TSession.set_value(_PENDENTE, cifra.cifrar(segredo, contexto(usuario_da_sessao())))
         geral = AdiantiApplicationConfig.get().get("general", {})
@@ -56,7 +63,7 @@ class SystemTwoFactorService:
 
     @classmethod
     def enable(cls, code: str) -> None:
-        """O segredo vem da sessão, nunca do formulário."""
+        """O segredo vem da sessão, nunca do formulário. As outras sessões da pessoa caem."""
         cifrado, usuario = TSession.get_value(_PENDENTE), _usuario()
         if not cifrado:
             raise NucleoError(_t("Invalid authentication code"))
@@ -68,13 +75,16 @@ class SystemTwoFactorService:
             raise NucleoError(_t("Invalid authentication code"))
         _gravar(usuario.id, cifrado, passo)
         TSession.del_value(_PENDENTE)
+        _avisar(usuario, "Two factor authentication was turned on in your account at ^1")
 
     @classmethod
     def disable(cls, code: str) -> None:
+        """As outras sessões da pessoa caem."""
         usuario = _usuario()
         if usuario.otp_secret:
             cls.verify(usuario, code)
             _gravar(usuario.id, None, None)
+            _avisar(usuario, "Two factor authentication was turned off in your account at ^1")
 
     @staticmethod
     def encrypt_stored() -> int:
@@ -104,7 +114,24 @@ def _usuario() -> SystemUser:
 
 
 def _gravar(id: int, segredo: str | None, passo: int | None) -> None:
+    from app.service.auth.ApplicationAuthenticationService import marca_da_senha
+
     with TTransaction.open("permission"):
         usuario = SystemUser(id)
         usuario.otp_secret, usuario.otp_last_step = segredo, passo
         usuario.store()
+    TSession.set_value("password_mark", marca_da_senha(usuario))
+
+
+def _avisar(usuario: SystemUser, texto: str) -> None:
+    """A mudança já valeu: falta de remetente ou e-mail inválido não pode virar erro na tela."""
+    if not usuario.email:
+        return
+    geral = AdiantiApplicationConfig.get().get("general", {})
+    aviso = _t("If it was not you, change your password and contact technical support")
+    try:
+        MailService.send(
+            [usuario.email], _t("Account security"), f"{_t(texto, geral.get('title') or '')}. {aviso}"
+        )
+    except NucleoError as erro:
+        _log.warning("Aviso do segundo fator não enviado: %s", erro)

@@ -253,9 +253,9 @@ def test_a_etapa_pendente_vence_e_cai_se_a_senha_mudar(relogio: Any) -> None:
 
 def test_ligar_e_desligar_o_segundo_fator(relogio: Any, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(NaoAutenticadoError):
-        DoisFatores.begin()
+        DoisFatores.begin(SENHA)
     Entrada.login("ana", SENHA)
-    dados = DoisFatores.begin()
+    dados = DoisFatores.begin(SENHA)
     assert dados["uri"].startswith("otpauth://totp/Diacerto:ana?secret=" + dados["secret"])
     with pytest.raises(NucleoError, match="inválido"):
         DoisFatores.enable("000000x")
@@ -264,7 +264,7 @@ def test_ligar_e_desligar_o_segundo_fator(relogio: Any, capsys: pytest.CaptureFi
     guardado = str(ana().otp_secret)
     assert dados["secret"] not in guardado and dados["secret"] not in str(TSession._valores())
     assert cifra.decifrar(guardado, contexto(ana().id)) == dados["secret"]
-    DoisFatores.begin()
+    DoisFatores.begin(SENHA)
     with pytest.raises(NucleoError, match="já está ligada"):
         DoisFatores.enable("1")
     with pytest.raises(NucleoError, match="inválido"):
