@@ -19,6 +19,15 @@ from nucleo.core.excecoes import NucleoError
 
 class MailService:
     @staticmethod
+    def get_sender() -> str:
+        """Endereço de origem (preferência `mail_from`), ou erro se não foi configurado."""
+        with transacao("permission"):
+            remetente = str(SystemPreference.get_preference("mail_from") or "").strip()
+        if not remetente:
+            raise NucleoError(_t("No e-mail sender configured"))
+        return remetente
+
+    @staticmethod
     def send(
         tos: str | Iterable[str],
         subject: str,
@@ -27,10 +36,7 @@ class MailService:
         attachs: Iterable[Sequence[str]] = (),
     ) -> None:
         """`tos` é lista ou texto separado por vírgula ou ponto e vírgula. `attachs`: `[(caminho, nome)]`."""
-        with transacao("permission"):
-            remetente = str(SystemPreference.get_preference("mail_from") or "").strip()
-        if not remetente:
-            raise NucleoError(_t("No e-mail sender configured"))
+        remetente = MailService.get_sender()
         geral = AdiantiApplicationConfig.get().get("general", {})
         mail = TMail()
         mail.set_from(remetente, geral.get("title") or geral.get("application"))

@@ -13,11 +13,10 @@ from typing import Any
 from app.model.apoio import transacao
 from app.model.log.rastro import rastro_atual
 from app.model.log.SystemChangeLog import SystemChangeLog
+from app.service.log.acesso import origem, quando, quem
 from nucleo.core.contexto import requisicao_atual
-from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
 from nucleo.database.tsql_statement import literal_para_log
-from nucleo.registry import TSession
 from nucleo.util.std_class import to_text
 
 
@@ -45,22 +44,17 @@ class SystemChangeLogService:
         ]
         if not mudancas:
             return
-        momento = agora()
-        requisicao = requisicao_atual()
         chave = active_record.get_primary_key()
         comum = {
             "tablename": active_record.get_entity(),
-            "logdate": momento.strftime("%Y-%m-%d %H:%M:%S"),
-            "log_year": momento.strftime("%Y"),
-            "log_month": momento.strftime("%m"),
-            "log_day": momento.strftime("%d"),
-            "login": TSession.get_value("login"),
+            **quem(),
+            **quando(),
             "primarykey": chave,
             "pkvalue": to_text(antes.get(chave) or current_state.get(chave)),
             "transaction_id": TTransaction.get_uniq_id(),
             "log_trace": rastro_atual(),
-            "class_name": requisicao.params.get("class"),
-            "php_sapi": "web" if requisicao.http_method else "cli",
+            "class_name": requisicao_atual().params.get("class"),
+            "php_sapi": origem(),
         }
         with transacao("log"):
             for coluna, operacao, antigo, novo in mudancas:
