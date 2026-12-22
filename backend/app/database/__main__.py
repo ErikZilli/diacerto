@@ -15,6 +15,7 @@ from app.lib.util.senha import senha_aleatoria
 from app.model.admin.SystemUser import SystemUser
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
+from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 
@@ -27,6 +28,8 @@ def preparar() -> str | None:
             for arquivo in migrar(banco):
                 print(f"{banco}: {arquivo}")
             if banco == "permission":
+                if cifrados := SystemTwoFactorService.encrypt_stored():
+                    print(f"permission: {cifrados} chave(s) do segundo fator cifrada(s)")
                 senha = semear()
     return senha
 

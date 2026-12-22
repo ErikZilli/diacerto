@@ -369,7 +369,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - A entrada tem etapas (código, termos, senha vencida, unidade), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem depois da senha certa.
 - Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha.
 - Recuperação de senha: código aleatório, de uso único, com prazo (`password_reset_minutes`). No banco fica só o hash. A resposta é a mesma, exista ou não o login.
-- Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica em texto no banco `permission`: quem lê esse banco gera códigos.
+- Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica cifrada no banco (AES-256-GCM, com chave derivada do `DIACERTO_SEED`) e presa ao usuário. `python -m app.database` cifra as que estavam em texto. Trocar o seed obriga todos a ligar o segundo fator de novo (`sem-2fa`).
 - A sessão cai quando a senha muda, quando a conta é desativada e, com `concurrent_sessions = "0"`, quando a pessoa entra em outro aparelho.
 
 **Consultas**
@@ -448,13 +448,16 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - `TFile` e `TMultiFile` só aceitam do navegador um arquivo já guardado ou recém-enviado, com código assinado. Caminho em texto é recusado.
 - `THtmlEditor` limpa o HTML ao receber e ao mostrar.
 - `TRadioButton` solto sai como `TRadioGroup` de um item.
-- `TCheckList` só devolve id que está na lista. Nos outros campos de escolha, confira a chave antes de gravar, como na origem.
+- `TCheckList` só devolve id que está na lista. Em campo de itens fixos (`TCombo` e parecidos), confira a chave antes de gravar, como na origem.
+- Campo travado (`set_editable(False)`) **não é lido do pedido**: `form.get_data()` deixa o campo fora do objeto e o banco mantém o valor. Registro novo leva o valor que a página pôs. A chave primária (ou `id`, em `StdClass`) é lida mesmo travada. Se outra ação preenche o campo na tela, chame `enable_post_when_locked()` e confira o valor. Dentro de um `TFieldList` o campo travado ainda é lido, porque a linha não tem ligação com o banco.
+- `TFile` e `TMultiFile` só dão endereço de download para arquivo registrado pelo próprio envio, dentro de `files.attachments_dir`. Arquivo antigo entra com `registrar_anexo`. O endereço assinado leva um código, não o caminho.
 - `define_current` (`TArrowStep`), `reload_completion` e `change_mask` (`TEntry`) recebem o nome do formulário primeiro. Na troca de itens de grupo, só `value` vale em `options`.
 - `disable_field` e as outras funções de estado viram o comando `field_state`.
 
 **`TFieldList`**
 - O nome vai no construtor, e a lista entra no formulário como um campo só: `form.get_data().itens` é a lista de objetos. Os campos de dentro não entram no formulário e não levam `[]` no nome.
 - `set_value` troca todas as linhas, então `form.set_data` já preenche a lista. O erro de uma linha vem como `itens.0.valor`.
+- Aceita até 500 linhas por envio; `set_max_rows` troca o limite.
 - `add_clone_action` pode vir antes de `add_detail`, e `make_scrollable` não depende da ordem.
 
 **Datagrid**
@@ -467,13 +470,16 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 **Formulários**
 - `add_fields` recebe um argumento por coluna, cada um uma lista. `row.layout`, `row.id`, `row.class_name` e `row.hidden` são atributos da linha.
 - `enable_csrf_protection` usa um código por sessão e formulário, então duas abas abertas não se atrapalham. O engine já recusa pedido de outro site mesmo sem isso.
+- Com um formulário dentro do outro, o código do CSRF pedido por qualquer um deles vale para o de fora. Método que só chama `get_data` precisa chamar `validate_csrf_token`.
 - `TQuickForm`, `TQuickNotebookForm` e `BootstrapFormWrapper` saem como `TForm`.
 
 **Itens do banco (`TDB*`)**
 - Saem no JSON com o tipo da classe de base. Usam a transação aberta se for do mesmo banco.
 - O critério recebido não é alterado. `key` e `value` são colunas; `value` também pode ser um modelo com `{campo}`.
 - `TDBMultiSearch`, `TDBUniqueSearch` e `TDBSeekButton` só mostram a descrição de registro que passa no critério. Na origem, trocar a chave no navegador mostrava qualquer registro.
-- Banco, modelo e critério da busca vão em um parâmetro assinado.
+- `form.validate()` recusa chave que não passa no critério do campo. `disable_key_validation()` desliga a conferência naquele campo, por exemplo quando `reload` troca as opções. `TDBEntry` é texto livre e não confere.
+- Banco, modelo e critério da busca vão em um parâmetro assinado, que qualquer um consegue **ler**: não ponha dado secreto no critério.
+- A busca aceita até 1.000 chaves por pedido, confere o mínimo de letras no servidor e trata `%` e `_` como texto comum.
 
 **Recipientes e menu**
 - `TPageWrapper` sai como `TPageFrame`. `menu.xml` com `DOCTYPE` é recusado.
@@ -524,7 +530,7 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `lib/menu` | `AdiantiMenuBuilder` (junta o `AdiantiNavBarParser`) | pronto (com teste) |
 | `lib/validator` | `TDateValidator`, `TStrongPasswordValidator` | pronto (com teste) |
 | `lib/util` | `ApplicationTranslator`, `MailService`, `TMail` | pronto (com teste) |
-| `lib/util` | `totp` (novo: segundo fator, RFC 6238) | pronto (com teste) |
+| `lib/util` | `totp` (novo: segundo fator, RFC 6238), `cifra` (novo: segredo no banco) | pronto (com teste) |
 | `model/admin` | `SystemLoginAttempt`, `SystemPasswordReset` (novos) | pronto (com teste) |
 | `service/log` | `SystemAccessLogService`, `SystemAccessNotificationLogService`, `SystemChangeLogService`, `SystemRequestLogService`, `SystemSqlLogService` | pronto (com teste) |
 | `service/auth` | `ApplicationAuthenticationService`, `SystemLoginAttemptService`, `SystemPasswordService`, `SystemTwoFactorService` | pronto (com teste) |

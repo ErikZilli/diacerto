@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from app.database import __main__ as comando
-from app.lib.util import totp
+from app.lib.util import cifra, totp
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemUnit import SystemUnit
@@ -22,6 +22,7 @@ from app.service.auth.ApplicationAuthenticationService import LoginStep
 from app.service.auth.SystemLoginAttemptService import BloqueadoError
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService as DoisFatores
+from app.service.auth.SystemTwoFactorService import contexto
 from app.service.system.SystemPermissionService import SystemPermissionService
 from nucleo.core import AdiantiApplicationConfig, NucleoError
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
@@ -38,7 +39,9 @@ SENHA = "Certa#1"
 @pytest.fixture(autouse=True)
 def ambiente(bancos: Any, relogio: Any) -> None:
     config = AdiantiApplicationConfig.get()
-    config["general"].update(url="https://app.exemplo.com.br/", title="Diacerto", validate_strong_pass="1")
+    config["general"].update(
+        url="https://app.exemplo.com.br/", title="Diacerto", validate_strong_pass="1", seed="s" * 32
+    )
     config["permission"] = {"reset_password": "1"}
     requisicao_atual().http_method = "POST"
     requisicao_atual().ip = "10.0.0.1"
@@ -195,8 +198,12 @@ def codigo(relogio: Any, segredo: str = SEGREDO) -> str:
     return totp.codigo(segredo, int(relogio.momento.timestamp()) // 30)
 
 
+def ligar_2fa() -> None:
+    mudar(otp_secret=cifra.cifrar(SEGREDO, contexto(ana().id)))
+
+
 def test_segundo_fator_na_entrada(relogio: Any) -> None:
-    mudar(otp_secret=SEGREDO)
+    ligar_2fa()
     assert Entrada.login("ana", SENHA) is LoginStep.TWO_FACTOR
     assert TSession.get_value("logged") is None and acessos() == []
     for pular in (Entrada.accept_terms, Entrada.get_unit_options, lambda: Entrada.choose_unit(1)):
@@ -215,7 +222,7 @@ def test_segundo_fator_na_entrada(relogio: Any) -> None:
 
 
 def test_segundo_fator_tem_limite_que_a_senha_certa_nao_zera(relogio: Any) -> None:
-    mudar(otp_secret=SEGREDO)
+    ligar_2fa()
     for _ in range(5):
         Entrada.login("ana", SENHA)
         with pytest.raises(NucleoError, match="inválido"):
@@ -226,7 +233,7 @@ def test_segundo_fator_tem_limite_que_a_senha_certa_nao_zera(relogio: Any) -> No
 
 
 def test_a_etapa_pendente_vence_e_cai_se_a_senha_mudar(relogio: Any) -> None:
-    mudar(otp_secret=SEGREDO)
+    ligar_2fa()
     Entrada.login("ana", SENHA)
     relogio.momento += timedelta(minutes=11)
     with pytest.raises(NaoAutenticadoError):
@@ -249,7 +256,9 @@ def test_ligar_e_desligar_o_segundo_fator(relogio: Any, capsys: pytest.CaptureFi
         DoisFatores.enable("000000x")
     assert ana().otp_secret is None
     DoisFatores.enable(codigo(relogio, dados["secret"]))
-    assert ana().otp_secret == dados["secret"]
+    guardado = str(ana().otp_secret)
+    assert dados["secret"] not in guardado and dados["secret"] not in str(TSession._valores())
+    assert cifra.decifrar(guardado, contexto(ana().id)) == dados["secret"]
     DoisFatores.begin()
     with pytest.raises(NucleoError, match="já está ligada"):
         DoisFatores.enable("1")
@@ -258,11 +267,41 @@ def test_ligar_e_desligar_o_segundo_fator(relogio: Any, capsys: pytest.CaptureFi
     relogio.momento += timedelta(seconds=60)
     DoisFatores.disable(codigo(relogio, dados["secret"]))
     assert ana().otp_secret is None
-    mudar(otp_secret=SEGREDO)
+    ligar_2fa()
     assert comando.main(["sem-2fa", "ana"]) == 0
     assert ana().otp_secret is None
     with pytest.raises(NucleoError, match="Usuário não encontrado"):
         comando.sem_2fa("ninguem")
+
+
+def test_migra_segredos_que_estavam_em_texto(relogio: Any, capsys: pytest.CaptureFixture[str]) -> None:
+    mudar(otp_secret=SEGREDO)
+    Entrada.login("ana", SENHA)
+    with pytest.raises(NucleoError, match="dado protegido"):  # texto puro não é aceito
+        Entrada.confirm_code(codigo(relogio))
+    comando.preparar()
+    assert "1 chave(s) do segundo fator" in capsys.readouterr().out
+    guardado = ana().otp_secret
+    assert SEGREDO not in str(guardado)
+    comando.preparar()
+    assert ana().otp_secret == guardado, "rodar de novo não cifra duas vezes"
+    Entrada.login("ana", SENHA)
+    assert Entrada.confirm_code(codigo(relogio)) is LoginStep.DONE
+
+
+def test_cifra() -> None:
+    um, dois = cifra.cifrar(SEGREDO, "a:1"), cifra.cifrar(SEGREDO, "a:1")
+    assert um != dois and cifra.decifrar(um, "a:1") == cifra.decifrar(dois, "a:1") == SEGREDO
+    trocado = um[:-6] + ("A" if um[-6] != "A" else "B") + um[-5:]
+    for valor, dono in ((um, "a:2"), (trocado, "a:1"), ("v1:", "a:1"), ("v1:é", "a:1"), (SEGREDO, "a:1")):
+        with pytest.raises(NucleoError, match="dado protegido"):
+            cifra.decifrar(valor, dono)
+    geral(seed="outro seed, com mais de trinta e dois caracteres")
+    with pytest.raises(NucleoError, match="dado protegido"):
+        cifra.decifrar(um, "a:1")
+    geral(seed="", debug="1")
+    with pytest.raises(NucleoError, match="DIACERTO_SEED"):
+        cifra.cifrar(SEGREDO, "a:1")
 
 
 # --- termos, senha vencida e unidade -------------------------------------------------------------------

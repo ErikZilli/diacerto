@@ -7,7 +7,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from app.lib.util import totp
+from app.lib.util import cifra, totp
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import usuario_da_sessao
@@ -26,7 +26,8 @@ class SystemTwoFactorService:
     def verify(user: SystemUser, code: str) -> None:
         """Confere o código. Cada código só entra uma vez, e as tentativas são contadas."""
         SystemLoginAttemptService.register("2fa", str(user.id))
-        passo = totp.passo_do_codigo(str(user.otp_secret or ""), code, agora().timestamp())
+        segredo = cifra.decifrar(str(user.otp_secret or ""), contexto(user.id))
+        passo = totp.passo_do_codigo(segredo, code, agora().timestamp())
         with TTransaction.open("permission") as conn:
             aceito = passo is not None and (
                 conn.prepare(
@@ -48,7 +49,7 @@ class SystemTwoFactorService:
         if not TSession.get_value("logged") or not login:
             raise NaoAutenticadoError(_t("Your session has expired"))
         segredo = totp.novo_segredo()
-        TSession.set_value(_PENDENTE, segredo)
+        TSession.set_value(_PENDENTE, cifra.cifrar(segredo, contexto(usuario_da_sessao())))
         geral = AdiantiApplicationConfig.get().get("general", {})
         emissor = str(geral.get("title") or geral.get("application") or "")
         return {"secret": segredo, "uri": totp.endereco(segredo, login, emissor)}
@@ -56,15 +57,16 @@ class SystemTwoFactorService:
     @classmethod
     def enable(cls, code: str) -> None:
         """O segredo vem da sessão, nunca do formulário."""
-        segredo, usuario = TSession.get_value(_PENDENTE), _usuario()
-        if not segredo:
+        cifrado, usuario = TSession.get_value(_PENDENTE), _usuario()
+        if not cifrado:
             raise NucleoError(_t("Invalid authentication code"))
         if usuario.otp_secret:  # trocar de aparelho passa por desligar, que pede o código do atual
             raise NucleoError(_t("Two factor authentication is already enabled"))
+        segredo = cifra.decifrar(cifrado, contexto(usuario.id))
         passo = totp.passo_do_codigo(segredo, code, agora().timestamp())
         if passo is None:
             raise NucleoError(_t("Invalid authentication code"))
-        _gravar(usuario.id, segredo, passo)
+        _gravar(usuario.id, cifrado, passo)
         TSession.del_value(_PENDENTE)
 
     @classmethod
@@ -73,6 +75,25 @@ class SystemTwoFactorService:
         if usuario.otp_secret:
             cls.verify(usuario, code)
             _gravar(usuario.id, None, None)
+
+    @staticmethod
+    def encrypt_stored() -> int:
+        """Cifra os segredos gravados em texto por versões antigas. Usa a transação atual."""
+        conn = TTransaction.get()
+        assert conn is not None
+        em_texto = [
+            (linha["id"], linha["otp_secret"])
+            for linha in conn.query("SELECT id, otp_secret FROM system_users WHERE otp_secret <> ''")
+            if not cifra.esta_cifrado(linha["otp_secret"])
+        ]
+        troca = conn.prepare("UPDATE system_users SET otp_secret = ? WHERE id = ? AND otp_secret = ?")
+        for id, segredo in em_texto:
+            troca.execute([cifra.cifrar(segredo, contexto(id)), id, segredo])
+        return len(em_texto)
+
+
+def contexto(id: object) -> str:
+    return f"system_users.otp_secret:{id}"
 
 
 def _usuario() -> SystemUser:
