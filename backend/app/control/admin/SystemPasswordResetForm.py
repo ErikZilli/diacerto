@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.control.admin.senha_nova import pedir_senha_nova
+from app.control.public.aviso import aviso_de_acesso
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.control import TAction, TPage
@@ -24,6 +25,9 @@ class SystemPasswordResetForm(TPage):
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
         self.set_page_title(_t("Reset password"))
+        if not SystemPasswordService.reset_enabled():
+            self.add(aviso_de_acesso(_t("Reset password"), _t("The password reset is disabled")))
+            return
         codigo = THidden("token")
         codigo.set_value(str((param or {}).get("token") or ""))
         self.form = TModalForm("form_new_password")
@@ -39,6 +43,7 @@ class SystemPasswordResetForm(TPage):
         """Endereço do link do e-mail."""
 
     def on_reset(self, param: Any = None) -> None:
+        SystemPasswordService.check_reset_enabled()
         self.form.validate()
         dados = self.form.get_data()
         SystemPasswordService.reset(str(dados.token or ""), dados.password1, dados.password2)

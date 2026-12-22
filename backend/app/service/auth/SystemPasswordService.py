@@ -24,7 +24,7 @@ from app.model.apoio import onde
 from app.service.auth.SystemLoginAttemptService import BloqueadoError, SystemLoginAttemptService
 from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
-from nucleo.core.excecoes import NaoAutenticadoError, NucleoError, ValidacaoError
+from nucleo.core.excecoes import BancoError, NaoAutenticadoError, NucleoError, ValidacaoError
 from nucleo.core.relogio import agora, agora_texto
 from nucleo.database import TTransaction
 from nucleo.registry import TSession
@@ -75,6 +75,28 @@ class SystemPasswordService:
 
     # --- recuperação ---------------------------------------------------------------------------------
 
+    @staticmethod
+    def reset_enabled() -> bool:
+        return str(AdiantiApplicationConfig.get().get("permission", {}).get("reset_password") or "0") == "1"
+
+    @classmethod
+    def check_reset_enabled(cls) -> None:
+        if not cls.reset_enabled():
+            raise NucleoError(_t("The password reset is disabled"))
+
+    @classmethod
+    def void_links_if_disabled(cls) -> None:
+        """Na partida do servidor: ligar a recuperação de novo não traz de volta os links já enviados."""
+        if cls.reset_enabled():
+            return
+        try:
+            with TTransaction.open("permission") as conn:
+                conn.prepare("UPDATE system_password_reset SET used_at = ? WHERE used_at IS NULL").execute(
+                    [agora_texto()]
+                )
+        except BancoError:  # os bancos ainda não foram criados, ou estão fora do ar
+            _log.warning("Não deu para anular os links de senha. Reinicie o servidor com os bancos no ar")
+
     @classmethod
     def request_reset(cls, login: str) -> str:
         """Manda o link por e-mail e devolve o texto para a tela.
@@ -84,8 +106,7 @@ class SystemPasswordService:
         """
         config = AdiantiApplicationConfig.get()
         permissao = config.get("permission", {})
-        if str(permissao.get("reset_password") or "0") != "1":
-            raise NucleoError(_t("The password reset is disabled"))
+        cls.check_reset_enabled()
         # falta de configuração vale para todos e aparece antes de procurar o login
         base = _endereco_do_sistema()
         MailService.get_sender()
@@ -132,6 +153,7 @@ class SystemPasswordService:
     @classmethod
     def reset(cls, token: str, password1: str, password2: str) -> None:
         """Troca a senha pelo link. Se a senha for recusada, o link continua valendo."""
+        cls.check_reset_enabled()
         cls.check_new(password1, password2)
         with TTransaction.open("permission") as conn:
             # uma instrução só: dois pedidos juntos não usam o mesmo link

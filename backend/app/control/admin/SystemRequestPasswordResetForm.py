@@ -13,8 +13,6 @@ from app.control.public.aviso import aviso_de_acesso
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.control import TAction, TPage
-from nucleo.core import AdiantiApplicationConfig
-from nucleo.core.excecoes import NucleoError
 from nucleo.core.permissao import abre_por_link
 from nucleo.validator import TRequiredValidator
 from nucleo.widget.dialog import TMessage
@@ -27,7 +25,7 @@ class SystemRequestPasswordResetForm(TPage):
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
         self.set_page_title(_t("Reset password"))
-        if not _ligado():
+        if not SystemPasswordService.reset_enabled():
             self.add(aviso_de_acesso(_t("Reset password"), _t("The password reset is disabled")))
             return
         login = TEntry("login")
@@ -45,12 +43,7 @@ class SystemRequestPasswordResetForm(TPage):
         """Só abre a tela."""
 
     def on_request(self, param: Any = None) -> None:
-        if not _ligado():
-            raise NucleoError(_t("The password reset is disabled"))
+        SystemPasswordService.check_reset_enabled()
         self.form.validate()
         texto = SystemPasswordService.request_reset(str(self.form.get_data().login))
         TMessage("info", texto, TAction(["LoginForm", "on_load"]))
-
-
-def _ligado() -> bool:
-    return str(AdiantiApplicationConfig.get().get("permission", {}).get("reset_password")) == "1"

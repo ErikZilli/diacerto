@@ -206,3 +206,6 @@ def test_cadastro_e_recuperacao_desligados_somem_e_avisam(
     recuperar = navegador("SystemRequestPasswordResetForm", from_url=True)
     assert not nos(recuperar["page"], "TEntry")
     assert erros(navegador("SystemRequestPasswordResetForm", "on_request", login="admin", static="1"))
+    do_email = navegador("SystemPasswordResetForm", "on_load", from_url=True, token="x")
+    assert not nos(do_email["page"], "TPassword") and "desligada" in texto(do_email["page"])
+    assert "desligada" in texto(navegador("SystemPasswordResetForm", "on_reset", token="x", static="1"))

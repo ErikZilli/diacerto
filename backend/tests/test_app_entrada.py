@@ -477,6 +477,20 @@ def test_recuperacao_desligada_ou_sem_endereco() -> None:
         Senha.request_reset("ana")
 
 
+def test_desligar_a_recuperacao_anula_os_links_enviados() -> None:
+    Senha.request_reset("ana")
+    codigo = link()[1]
+    permissao = AdiantiApplicationConfig.get()["permission"]
+    Senha.void_links_if_disabled()  # ligada: não mexe em nada
+    permissao["reset_password"] = "0"
+    with pytest.raises(NucleoError, match="desligada"):
+        Senha.reset(codigo, "NovaForte#12", "NovaForte#12")
+    Senha.void_links_if_disabled()
+    permissao["reset_password"] = "1"  # ligar de novo não traz o link de volta
+    with pytest.raises(NucleoError, match="não vale mais"):
+        Senha.reset(codigo, "NovaForte#12", "NovaForte#12")
+
+
 def test_inativo_nao_usa_o_link() -> None:
     Senha.request_reset("ana")
     esperar()
