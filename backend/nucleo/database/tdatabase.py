@@ -88,12 +88,13 @@ class TDatabase:
     def update_data(
         conn: Connection, table: str, values: Mapping[str, Any], criteria: TCriteria | None = None
     ) -> Result | None:
+        """O valor é sempre dado. Para gravar uma expressão SQL, monte um TSqlUpdate."""
         sql = TSqlUpdate()
         sql.set_entity(table)
         if criteria is not None:
             sql.set_criteria(criteria)
         for coluna, valor in values.items():
-            sql.set_row_data(coluna, valor)
+            sql.set_row_data(coluna, valor, literal=True)
         return sql.execute(conn)
 
     @staticmethod

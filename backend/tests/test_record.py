@@ -436,3 +436,23 @@ def test_prefixo_da_coluna_excluida_e_criterio_reusavel() -> None:
     antes = criterio.dump()
     Nota.get_objects(criterio)
     assert criterio.dump() == antes, "carregar não altera o critério de quem chamou"
+
+
+# --- achados da revisão de segurança (docs/revisao/2026-12-22-seguranca-f2.md) ------------------------
+
+
+def test_o_que_o_writer_devolve_e_o_autor_nunca_viram_sql() -> None:
+    class CidadeAparada(TRecord):
+        TABLENAME = "cidade"
+        PRIMARYKEY = "id"
+        UPDATEDBY = "uf"
+
+        def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
+            super().__init__(id, call_object_load)
+            self.add_attribute("nome", lambda valor, dados: valor.strip())
+
+    TSession.set_value("userid", "NOESC:'x'")
+    cidade = CidadeAparada(1)
+    cidade.nome = " (SELECT nome FROM cidade WHERE id = 3)"
+    cidade.store()
+    assert (Cidade(1).nome, Cidade(1).uf) == ("(SELECT nome FROM cidade WHERE id = 3)", "NOESC:'x'")

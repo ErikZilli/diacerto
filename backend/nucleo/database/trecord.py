@@ -13,6 +13,7 @@ import secrets
 import time
 import uuid
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from functools import partial
 from typing import Any, ClassVar, Self
 from weakref import WeakValueDictionary
 
@@ -418,8 +419,8 @@ class TRecord(metaclass=MetaRecord):
         if self.UPDATEDAT:
             sql.set_row_data(self.UPDATEDAT, agora_texto())
         if self.UPDATEDBY:
-            sql.set_row_data(self.UPDATEDBY, self.get_by_user_session_identificator())
-        self._run_writers(sql.set_row_data)
+            sql.set_row_data(self.UPDATEDBY, self.get_by_user_session_identificator(), literal=True)
+        self._run_writers(partial(sql.set_row_data, literal=True))
         sql.execute(conn)
 
     def save(self) -> None:
@@ -515,7 +516,7 @@ class TRecord(metaclass=MetaRecord):
             sql = TSqlUpdate()
             sql.set_row_data(self.DELETEDAT, agora_texto())
             if self.DELETEDBY:
-                sql.set_row_data(self.DELETEDBY, self.get_by_user_session_identificator())
+                sql.set_row_data(self.DELETEDBY, self.get_by_user_session_identificator(), literal=True)
         else:
             sql = TSqlDelete()
         sql.set_entity(self.get_entity())

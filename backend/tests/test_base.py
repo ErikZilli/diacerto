@@ -519,3 +519,14 @@ def test_arquivo_no_banco(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
             produto, StdClass(anexos=None), "anexos", Foto, "nome", "arquivo", "produto_id"
         )
         assert Foto.count_objects() == 0
+
+
+# --- achados da revisão de segurança (docs/revisao/2026-12-22-seguranca-f2.md) ------------------------
+
+
+def test_nome_do_arquivo_enviado_nunca_vira_sql() -> None:
+    nome = "(SELECT nome FROM produto WHERE id=2)"
+    with TTransaction.open("teste"):
+        dados = StdClass(dados=_enviar("dados", nome))
+        AdiantiFileSaveTrait().save_binary_file(Produto(1), dados, "dados", "dados_nome")
+        assert Produto(1).dados_nome == nome and dados.dados["file_name"] == nome
