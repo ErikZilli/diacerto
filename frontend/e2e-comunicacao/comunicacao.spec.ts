@@ -31,6 +31,10 @@ const TELAS = [
   ['01-avisos', 'SystemNotificationList&method=on_reload'], ['02-aviso', 'SystemNotificationFormView&method=on_view&id=1'],
   ['03-mensagens', 'SystemMessageList'], ['04-mensagem', 'SystemMessageFormView&method=on_view&id=3'],
   ['05-escrever', 'SystemMessageForm&method=on_clear'], ['06-contatos', 'SystemContactsList&method=on_reload'],
+  ['10-paginas', 'SystemWikiList'], ['11-pagina-cadastro', 'SystemWikiForm&method=on_edit&key=1'], ['12-busca-de-paginas', 'SystemWikiSearchList'],
+  ['13-pagina', 'SystemWikiView&method=on_load&key=1'], ['14-noticias-cadastradas', 'SystemPostList'], ['15-noticias', 'SystemPostFeedView'],
+  ['16-comentarios', 'SystemPostCommentList&method=on_reload&system_post_id=1'], ['17-agendamentos', 'SystemScheduleList'],
+  ['18-agendamento-cadastro', 'SystemScheduleForm&method=on_edit&key=2'],
 ] as const;
 
 for (const [tamanho, sufixo] of [[{ width: 1440, height: 900 }, ''], [{ width: 390, height: 844 }, '-celular']] as const) {
@@ -68,5 +72,42 @@ test('escreve, abre, marca, arquiva e acha na pasta', async ({ page }) => {
   await page.getByRole('link', { name: 'Arquivadas' }).click();
   await expect(page.getByText('Reunião de quinta')).toBeVisible();
   await foto(page, '08-arquivadas');
+  expect(falhas).toEqual([]);
+});
+
+test('põe o link de outra página, curte e comenta', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await entrar(page);
+  await page.goto('/?class=SystemWikiList');
+  await page.getByRole('button', { name: 'Novo' }).or(page.getByRole('link', { name: 'Novo' })).first().click();
+  await page.getByRole('textbox', { name: 'Título' }).last().fill('Regras da casa');
+  await page.getByText('Pôr link de página').click();
+  const janela = page.getByRole('dialog', { name: 'Pôr link de página' });
+  await janela.getByRole('combobox').first().click();
+  await page.getByRole('option', { name: 'Como pedir férias' }).click();
+  await janela.getByRole('textbox').last().fill('veja as férias');
+  await foto(page, '19-escolher-pagina');
+  await janela.getByRole('button', { name: 'Aplicar' }).click();
+  await expect(janela).toHaveCount(0);
+  await expect(page.locator('[contenteditable=true]')).toContainText('veja as férias');
+  await page.getByRole('tab', { name: 'Grupos' }).click();
+  await foto(page, '20-pagina-grupos');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('link', { name: 'Regras da casa' }).click();
+  await page.getByRole('link', { name: 'veja as férias' }).click();
+  await expect(page.getByText('Combine a data com a equipe.')).toBeVisible();
+
+  await page.goto('/?class=SystemPostFeedView');
+  const noticia = page.locator('.cartao').filter({ hasText: 'Nova unidade' });
+  await noticia.getByRole('button', { name: 'Curtir' }).click();
+  await expect(noticia.getByText('Curtidas: 2')).toBeVisible();
+  await noticia.getByText('Comentários', { exact: true }).click();
+  await expect(page.getByText('Boa notícia!')).toBeVisible();
+  await foto(page, '21-comentarios-ao-lado');
+  await page.getByText('Comentar', { exact: true }).click();
+  await page.locator('textarea').fill('Parabéns a todos');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(noticia.getByText('Comentários: 2')).toBeVisible();
   expect(falhas).toEqual([]);
 });

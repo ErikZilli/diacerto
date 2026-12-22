@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.control.communication.messages.pastas import minha_mensagem
+from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import onde
 from app.model.communication.messages.SystemMessageTag import SystemMessageTag
@@ -17,7 +18,7 @@ from nucleo.control import TAction, TWindow
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.database import TTransaction
 from nucleo.util.std_class import StdClass
-from nucleo.widget.form import THidden, TLabel, TMultiEntry
+from nucleo.widget.form import THidden, TMultiEntry
 from nucleo.wrapper import BootstrapFormBuilder
 
 _MAXIMO = 50
@@ -33,8 +34,7 @@ class SystemMessageTagForm(TWindow):
         marcadores.set_size("100%")
         self.form = BootstrapFormBuilder("form_SystemMessageTag")
         self.form.add_fields([THidden("id")])
-        self.form.add_fields([TLabel(_t("Tags"))])
-        self.form.add_fields([marcadores])
+        empilhar(self.form, _t("Tags"), marcadores)
         salvar = self.form.add_action(_t("Save"), TAction([self, "on_save"], {"static": "1"}), "fas:check")
         salvar.add_style_class("btn-primary")
         self.add(self.form)

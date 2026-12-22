@@ -12,7 +12,7 @@ from urllib.parse import parse_qsl
 
 from app.control.communication.pecas import ficha
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import data_e_hora, onde, usuario_da_sessao
+from app.model.apoio import codigo_do_pedido, data_e_hora, onde, usuario_da_sessao
 from app.model.communication.SystemNotification import SystemNotification
 from nucleo.control import TAction, TWindow
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
@@ -73,7 +73,7 @@ class SystemNotificationFormView(TWindow):
 def _meu(param: Any) -> SystemNotification:
     """Aviso de outra pessoa responde o mesmo que um que não existe."""
     aviso: SystemNotification | None = onde(
-        SystemNotification, id=(param or {}).get("id"), system_user_to_id=usuario_da_sessao()
+        SystemNotification, id=codigo_do_pedido(param), system_user_to_id=usuario_da_sessao()
     ).first()
     if aviso is None:
         raise NaoEncontradoError(_t("Record not found"))

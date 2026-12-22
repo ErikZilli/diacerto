@@ -253,6 +253,9 @@ def test_arquivar_excluir_e_voltar(ana: Navegador) -> None:
 def test_ninguem_mexe_na_mensagem_dos_outros(ana: Navegador) -> None:
     alheia = mensagem(system_user_id=1, system_user_to_id=3, subject="segredo")
     enviada = mensagem(system_user_id=2, system_user_to_id=3)
+    for estranho in ("x", "1 OR 1=1", "9" * 30, ""):
+        ana("SystemMessageFormView", "on_view", id=estranho)
+        assert ana.status == 404
     for classe, metodo in (
         ("SystemMessageFormView", "on_view"),
         ("SystemMessageForm", "on_reply"),

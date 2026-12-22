@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.control.communication.conteudo import SemExclusao
 from app.control.communication.messages.pastas import coluna_das_pastas, criterio_da_pasta
 from app.control.communication.pecas import duas_colunas, so_texto
 from app.control.lista import ListaDoTemplate
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import data_e_hora
 from nucleo.control import TAction
-from nucleo.core.excecoes import PermissaoNegadaError
 from nucleo.core.permissao import abre_por_link
 from nucleo.registry import TSession
 from nucleo.widget.base import TElement
@@ -25,7 +25,8 @@ from nucleo.widget.util import TActionLink, TImage
 _PASTA = "SystemMessageList_pasta"
 
 
-class SystemMessageList(ListaDoTemplate):
+class SystemMessageList(SemExclusao, ListaDoTemplate):
+    # excluir de vez não existe: a mensagem também é de quem enviou
     _busca_rapida = "subject"
 
     def __init__(self, param: Any = None) -> None:
@@ -93,17 +94,3 @@ class SystemMessageList(ListaDoTemplate):
     def _filtrar(self, pasta: str, param: Any, marcador: str | None = None) -> None:
         self._abrir(pasta, marcador)
         self.on_reload(param)
-
-    # --- excluir de vez não existe: a mensagem também é de quem enviou ---
-
-    def on_delete(self, param: Any = None) -> None:
-        raise PermissaoNegadaError(_t("Permission denied"))
-
-    def delete(self, param: Any = None) -> None:
-        raise PermissaoNegadaError(_t("Permission denied"))
-
-    def on_delete_collection(self, param: Any = None) -> None:
-        raise PermissaoNegadaError(_t("Permission denied"))
-
-    def delete_collection(self, param: Any = None) -> None:
-        raise PermissaoNegadaError(_t("Permission denied"))

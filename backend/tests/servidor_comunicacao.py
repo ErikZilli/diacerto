@@ -6,6 +6,15 @@ from datetime import timedelta
 
 from app.model.communication.messages.SystemMessage import SystemMessage
 from app.model.communication.messages.SystemMessageTag import SystemMessageTag
+from app.model.communication.pages.SystemWikiPage import SystemWikiPage
+from app.model.communication.pages.SystemWikiShareGroup import SystemWikiShareGroup
+from app.model.communication.pages.SystemWikiTag import SystemWikiTag
+from app.model.communication.posts.SystemPost import SystemPost
+from app.model.communication.posts.SystemPostComment import SystemPostComment
+from app.model.communication.posts.SystemPostLike import SystemPostLike
+from app.model.communication.posts.SystemPostShareGroup import SystemPostShareGroup
+from app.model.communication.posts.SystemPostTag import SystemPostTag
+from app.model.communication.schedule.SystemSchedule import SystemSchedule
 from app.model.communication.SystemNotification import SystemNotification
 from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
@@ -69,6 +78,56 @@ with TTransaction.open("communication"):
                 "action_label": _rotulo,
                 "icon": _icone,
                 "checked": _lido,
+            }
+        )
+    for _titulo, _html, _tag in (
+        (
+            "Como pedir férias",
+            "<h3>Antes de pedir</h3><p>Combine a data com a equipe.</p><ol><li>Abra o pedido</li><li>Espere o aviso</li></ol>",
+            "rh",
+        ),
+        ("Manual de atendimento", "<p>Responda em até <b>um dia útil</b>.</p>", "atendimento"),
+    ):
+        _pagina = SystemWikiPage.create(
+            {"title": _titulo, "content": _html, "active": "Y", "searchable": "Y", "system_user_id": 2}
+        )
+        _pagina.system_user_id = 2  # o create usa quem está na sessão, e aqui não há ninguém
+        _pagina.store()
+        SystemWikiTag.create({"system_wiki_page_id": _pagina.id, "tag": _tag})
+        SystemWikiShareGroup.create({"system_wiki_page_id": _pagina.id, "system_group_id": 1})
+    for _titulo, _html, _tag in (
+        (
+            "Feriado de fim de ano",
+            "<p>A Unidade A fecha nos dias <b>24 e 31</b>.</p><ul><li>Plantão com o Bruno</li><li>Volta no dia 2</li></ul>",
+            "avisos",
+        ),
+        (
+            "Nova unidade",
+            "<p>A Unidade B já está atendendo. Obrigado a todos que ajudaram na mudança.</p>",
+            "novidades",
+        ),
+    ):
+        _post = SystemPost.create({"title": _titulo, "content": _html, "active": "Y", "system_user_id": 3})
+        _post.system_user_id = 3
+        _post.store()
+        SystemPostTag.create({"system_post_id": _post.id, "tag": _tag})
+        SystemPostShareGroup.create({"system_post_id": _post.id, "system_group_id": 1})
+        SystemPostLike.create({"system_post_id": _post.id, "system_user_id": 4})
+        SystemPostComment.create({"system_post_id": _post.id, "system_user_id": 4, "comment": "Boa notícia!"})
+    for _titulo, _tarefa, _tipo, _dia in (
+        ("Avisar acessos", "SystemAccessNotificationJob", "D", None),
+        ("Contar usuários", "MyExampleJob", "W", "2"),
+    ):
+        SystemSchedule.create(
+            {
+                "title": _titulo,
+                "class_name": _tarefa,
+                "method": "run",
+                "schedule_type": _tipo,
+                "weekday": _dia,
+                "hour": "07",
+                "minute": "30",
+                "active": "Y",
             }
         )
 

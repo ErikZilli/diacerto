@@ -11,6 +11,7 @@ from html import escape
 from typing import Any
 
 from app.control.communication.messages.pastas import minha_mensagem
+from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
 from app.model.communication.messages.SystemMessage import SystemMessage
@@ -22,7 +23,7 @@ from nucleo.util.std_class import StdClass
 from nucleo.validator import TMaxLengthValidator, TRequiredValidator
 from nucleo.widget.base import TScript
 from nucleo.widget.dialog import TToast
-from nucleo.widget.form import TEntry, THtmlEditor, TLabel, TMultiFile
+from nucleo.widget.form import TEntry, THtmlEditor, TMultiFile
 from nucleo.widget.wrapper import TDBMultiSearch
 from nucleo.wrapper import BootstrapFormBuilder
 
@@ -56,8 +57,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
             (_t("Message"), mensagem),
             (_t("Attachments"), anexos),
         ):
-            self.form.add_fields([TLabel(rotulo)])
-            self.form.add_fields([campo])
+            empilhar(self.form, rotulo, campo)
         enviar = self.form.add_action(
             _t("Send"), TAction([self, "on_send"], {"static": "1"}), "far:paper-plane"
         )

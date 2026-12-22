@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from datetime import datetime
 from typing import Any
 
+from app.lib.util.ApplicationTranslator import _t
+from nucleo.core.excecoes import NaoEncontradoError
 from nucleo.database import TConnection, TFilter, TRepository, TTransaction
 from nucleo.registry import TSession
 from nucleo.util.std_class import to_text
@@ -23,6 +25,14 @@ def onde(classe: Any, **iguais: Any) -> TRepository:
         operador = "IN" if isinstance(valor, list | tuple | set) else "="
         repositorio.add_filter(TFilter(coluna, operador, valor, literal=True))
     return repositorio
+
+
+def codigo_do_pedido(param: Any, nome: str = "id") -> int:
+    """Código que veio do navegador. Texto que não é número responde 404: o PostgreSQL daria erro."""
+    texto = str((param or {}).get(nome) or "")
+    if not texto.isdecimal() or len(texto) > 18:
+        raise NaoEncontradoError(_t("Record not found"))
+    return int(texto)
 
 
 @contextmanager

@@ -11,7 +11,7 @@ from typing import Any
 
 from app.control.communication.pecas import lista_de_links
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import onde, usuario_da_sessao
+from app.model.apoio import codigo_do_pedido, onde, usuario_da_sessao
 from app.model.communication.messages.SystemMessage import SystemMessage
 from app.model.communication.messages.SystemMessageTag import SystemMessageTag
 from nucleo.control import TAction
@@ -88,7 +88,7 @@ def coluna_das_pastas(atual: str, marcador: str | None = None) -> TElement:
 
 def minha_mensagem(param: Any, so_recebida: bool = False) -> SystemMessage:
     """Usa a transação atual. Mensagem de outros responde o mesmo que uma que não existe."""
-    mensagem: SystemMessage | None = onde(SystemMessage, id=(param or {}).get("id")).first()
+    mensagem: SystemMessage | None = onde(SystemMessage, id=codigo_do_pedido(param)).first()
     eu = str(usuario_da_sessao())
     if mensagem is not None:
         meus = (

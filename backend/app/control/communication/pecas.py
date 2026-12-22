@@ -19,8 +19,11 @@ from nucleo.control import TAction
 from nucleo.core.relogio import agora
 from nucleo.util.html_seguro import limpar_html
 from nucleo.widget.base import TElement
+from nucleo.widget.form import TLabel
+from nucleo.widget.form.tfield import TField
 from nucleo.widget.template.leitor import ler_html
 from nucleo.widget.util import TActionLink
+from nucleo.wrapper import BootstrapFormBuilder
 
 
 class TextoRico(TElement):
@@ -44,6 +47,21 @@ def so_texto(html: Any, maximo: int = 200) -> str:
     corrido = re.sub(r"<[^>]*>", "", _BLOCO.sub(" ", limpar_html(html) or ""))
     texto = " ".join(unescape(corrido).split())
     return texto if len(texto) <= maximo else f"{texto[:maximo].rstrip()}…"
+
+
+def empilhar(form: BootstrapFormBuilder, rotulo: str, campo: TField) -> None:
+    """Rótulo em cima do campo. Vai também no campo, para o leitor de tela."""
+    campo.set_label(rotulo)
+    form.add_fields([TLabel(rotulo)])
+    form.add_fields([campo])
+
+
+def com_resumo(titulo: Any, html: Any, maximo: int, acao: TAction | None = None) -> TElement:
+    """Título, que abre a ação, com o começo do texto embaixo."""
+    nome = TActionLink(str(titulo or ""), acao) if acao else str(titulo or "")
+    caixa = TElement.tag("div", TElement.tag("b", nome), {"class": "resumo"})
+    caixa.add(TElement.tag("small", so_texto(html, maximo)))
+    return caixa
 
 
 def quanto_tempo(momento: Any) -> str:

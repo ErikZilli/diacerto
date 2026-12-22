@@ -40,6 +40,9 @@ class SystemWikiPage(TRecord):
         ):
             self.add_attribute(coluna)
 
+    def on_before_store(self, dados: Any) -> None:
+        dados.description = dados.title
+
     def clear_parts(self) -> None:
         self._apagar_partes(self.id)
 

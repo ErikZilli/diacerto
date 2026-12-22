@@ -29,6 +29,14 @@ from nucleo.service import AdiantiJob
 
 _log = logging.getLogger("app.agenda")
 
+CAMPOS_DO_TIPO: dict[str, tuple[str, ...]] = {
+    "M": ("monthday", "hour", "minute"),
+    "W": ("weekday", "hour", "minute"),
+    "D": ("hour", "minute"),
+    "H": ("minute",),
+    "F": (),
+}
+
 
 class SystemScheduleService(AdiantiJob):
     @classmethod
@@ -43,19 +51,25 @@ class SystemScheduleService(AdiantiJob):
             if not na_hora(tarefa, momento) or not cls._reservar(tarefa.id, momento):
                 continue
             rodaram += 1
-            erro = cls._executar(tarefa, dict(request or {}))
-            with TTransaction.open("log"):
-                SystemScheduleLog.create(
-                    {
-                        "logdate": agora_texto(),
-                        "title": tarefa.title,
-                        "class_name": tarefa.class_name,
-                        "method": tarefa["method"],
-                        "status": "N" if erro else "Y",
-                        "message": erro,
-                    }
-                )
+            cls._executar_e_registrar(tarefa, dict(request or {}))
         return rodaram
+
+    @classmethod
+    def _executar_e_registrar(cls, tarefa: Any, request: dict[str, Any]) -> str | None:
+        """Devolve o erro, ou None se a tarefa terminou."""
+        erro = cls._executar(tarefa, request)
+        with TTransaction.open("log"):
+            SystemScheduleLog.create(
+                {
+                    "logdate": agora_texto(),
+                    "title": tarefa.title,
+                    "class_name": tarefa.class_name,
+                    "method": tarefa["method"],
+                    "status": "N" if erro else "Y",
+                    "message": erro,
+                }
+            )
+        return erro
 
     @staticmethod
     def _reservar(id: int, momento: datetime) -> bool:
@@ -92,16 +106,10 @@ def na_hora(tarefa: Any, momento: datetime) -> bool:
         "hour": momento.hour,
         "minute": momento.minute,
     }
-    exigidos = {
-        "M": ("monthday", "hour", "minute"),
-        "W": ("weekday", "hour", "minute"),
-        "D": ("hour", "minute"),
-        "H": ("minute",),
-    }
     if tarefa.schedule_type == "F":
         return momento.minute % 5 == 0
-    campos = exigidos.get(tarefa.schedule_type)
-    return campos is not None and all(_numero(tarefa[campo]) == agora_e[campo] for campo in campos)
+    campos = CAMPOS_DO_TIPO.get(tarefa.schedule_type, ())
+    return bool(campos) and all(_numero(tarefa[campo]) == agora_e[campo] for campo in campos)
 
 
 def _numero(texto: Any) -> int | None:
