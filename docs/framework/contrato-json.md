@@ -230,7 +230,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
 ## 7. Fora por enquanto
-Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TLikertScale`, `TModalForm` e `TAction` com popover também não têm React ainda. Também ficaram de fora, por enquanto: botões e autocompletar próprios do `THtmlEditor`, popover de imagem do `TFile`, tema e opções do `TColor`, modo booleano do `TRadioGroup` (o servidor converte `1` e `0`) e botões de função do `TFieldList` (use `row_actions`). Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
+Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TAction` com popover (a página aberta dentro do balão) também não tem React ainda. Também ficaram de fora, por enquanto: botões e autocompletar próprios do `THtmlEditor`, tema e opções do `TColor`, modo booleano do `TRadioGroup` (o servidor converte `1` e `0`), `setOption` do `TFullCalendar` (opções da biblioteca de origem) e ícones `mi:` do `TImage`. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
 
 ## 8. Segurança no servidor
 Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, mesmo os que o próprio servidor escreveu na ação.
@@ -260,7 +260,7 @@ O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda 
 - `target: "window"` abre por cima da tela atual, sem mexer no endereço. A mesma classe troca o conteúdo da janela aberta (paginação do seek); outra classe empilha.
 - Página sem `target` fecha as janelas e troca a tela.
 - Comando `open_window` (`page`): o `TWindow.create(...).show()` chamado de dentro de um método. A página atual não muda. Os comandos que vêm depois dele esperam a janela ser desenhada.
-- Comando `close_window` (`class?`): fecha a de cima, ou a da classe dada.
+- Comando `close_window` (`class?`, `all?`): fecha a de cima, a da classe dada ou, com `all: true`, todas.
 - `reload` com janela aberta recarrega a janela. Se ela veio de `open_window` ou de uma gravação, chama a classe dela sem método.
 - `send_data` dentro da janela alcança o formulário de trás. É assim que o `TSeekButton` recebe o valor: `send_data` seguido de `close_window`.
 
@@ -363,3 +363,109 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 { "type": "TMenuItem", "props": { "label": "Relatórios", "icon": "fas:chart-bar", "action": null, "url": null, "right": null, "items": [] } }
 ```
 `items` abre um submenu. `url` é para endereço externo. `right` é um nó à direita do texto. O `TMenuParser` é só do servidor.
+
+## 15. O que faltava da F3
+| Tipo | `props` |
+|---|---|
+| `TLikertScale` | comum de campo e `items: [[chave, rótulo]]`, `full_width`, `change_action`, `change_function` (nome registrado). Volta a chave escolhida ou `""` |
+| `TModalForm` | `name`, `title`, `rows: [{kind: "field", label, field, floating}, {kind: "content", children}]`, `actions: [TButton]`, `footer_actions: [TButton ou TActionLink]`. Mesmo envio, erros e comandos de qualquer formulário |
+
+- `TFieldList.row_actions[]` aceita `function` no lugar de `action`: nome registrado com `registrarFuncao`, chamado com `{_row_id, _row_index, _row_data, _field_name}`. Atende `addButtonFunction`.
+- `TFile.popover` e `TMultiFile.popover`: `{title?, content?}`. Mostra a imagem ampliada em balão, com o texto junto. Só para arquivo de imagem com `url` do próprio sistema ou recém-enviado.
+
+## 16. Peças da F4 (`widget/util`)
+**Regras comuns.**
+- Modelo de item (`setItemTemplate`, `setTemplatePath`, `setItemTemplateCallback`) vira nós no servidor: `children` com `TElement` ou `THtmlRenderer`. Nunca HTML em texto.
+- `popover` é sempre `{title?, content: [nós], side?}`, o mesmo do datagrid.
+- Ação de item já vem preparada para o item. `null` = condição de exibição falsa.
+- Cor é texto (`#rgb`, `#rrggbb` ou nome CSS). Outro formato é ignorado.
+- Data e hora de agenda e Gantt: ISO sem fuso (`2026-12-22T14:30:00` ou `2026-12-22`). O cliente devolve no mesmo formato.
+- Params que o cliente soma são da pessoa: o servidor valida (o item existe, é da empresa, a data faz sentido).
+- `item_drop_action`, `stage_drop_action`, `move_action` e `event_update_action` gravam: vão sempre com `post: true` e `static: true`, e nunca pelo endereço (`from_url`).
+- `src` e `href` passam pela checagem de endereço. `data:` só em `src` e só `data:image/png`, `jpeg`, `gif` ou `webp`, nunca SVG.
+
+**Item de menu** (`TDropDown`, menu do `TIconView`, ações de etapa do `TKanban`): `{kind: "action", label, icon?, action?, function?}`, `{kind: "header", label}` ou `{kind: "separator"}`. Sem `kind` vale `action`.
+
+| Tipo | `props` | Params somados pelo cliente |
+|---|---|---|
+| `TTextDisplay` | `value`, `color`, `size` (número = pt), `decoration` (`b`, `i`, `u`), `align`, `width`, `toggle_visibility` | |
+| `TActionLink` | as de `TTextDisplay` e `action`, `icon`, `class`, `function` | |
+| `THyperLink` | as de `TTextDisplay` e `href` (http, https, mailto, tel ou relativo), `icon`. Abre em outra aba | |
+| `TImage` | `icon` (`"fas:user #fff #2b6cd0"`, a segunda cor é o fundo) ou `src`, `alt`, `width`, `height` | |
+| `TBreadCrumb`, `TXMLBreadCrumb` | `items: [{label, action?}]`, `selected` (rótulo; ausente = o último). O XML é lido no servidor | |
+| `TPageStep` | `items: [{label, action?}]`, `selected` (rótulo) | |
+| `TPillBar` | `items: [{label, action?}]`, `selected` (rótulo) ou `selected_index` | |
+| `TProgressBar` | `value` (0 a 100), `mask` (padrão `{value}%`), `class` (`info`, `success`, `warning`, `danger`), `label` (acessibilidade) | |
+| `TMiniLoader` | `size` (px), `color` | |
+| `TDropDown` | `label`, `icon`, `caret`, `title`, `class`, `items` (itens de menu) | |
+| `TExceptionView` | `message`, `trace: [{file, line, call}]`. `trace` só em modo debug, sem valor de argumento | |
+| `TCalendar` | `year`, `month`, `selected_days: [1, 15]`, `highlight_weekend`, `width`, `height`, `action` | `year`, `month`, `day` |
+| `TSourceCode` | `content` (texto puro), `row_numbers`. O colorido é do cliente | |
+| `TQRCodeDisplay` | `value`, `height` (px) | |
+| `TBarcodeDisplay` | `value`, `height`, `barcode_type` (`ean13`, `code128`, `code39`, `inter25`, `codabar`, `upca`, `pharma`) | |
+| `TTimeline` | `items: [{id, title, children, label, time, icon, align, actions: [{label, icon, class, action}]}]`, `both_sides`, `final_icon`. `label` é a data já formatada, e muda de grupo quando muda; `time` é a hora | |
+| `TTreeView` | `items: [{key, label, icon?, items?}]` ou `{children: [nós]}`; `collapsed`, `width`, `item_icon`, `item_action` | `key`, `value` |
+
+### `TCardView`
+`items: [{id, title: [nós], children: [nós], color, search_text, actions: [ação ou null]}]`, `actions: [{label, icon, title}]` (mesma ordem de `items[].actions`), `action_groups: [{title, icon, actions: [índices de actions]}]`, `use_button`, `item_width`, `item_height`, `content_height`, `item_class`, `default_click: {head, body}` (clique chama a primeira ação), `search` (nome do campo da página, como no datagrid), `navigation` (nó `TPageNavigation`), `empty_message`.
+
+### `TIconView`
+`items: [{id, icon, label, children, info: {}, popover, menu: [itens de menu], drag, drop}]`, `double_click` (chama a primeira ação do menu), `move_action`. Ao soltar um item `drag` sobre um `drop`, soma `source_<campo>` e `target_<campo>` para cada campo de `info`. `info` só leva o que pode ser visto pela pessoa.
+
+### `TKanban`
+```json
+{ "type": "TKanban", "props": {
+  "stages": [ { "id": "1", "title": "Contato", "color": null, "actions": [ { "label": "Editar", "icon": "far:edit", "action": {} } ], "shortcuts": [ { "label": "Novo", "icon": "fas:plus", "action": {} } ],
+    "items": [ { "id": "10", "title": "Joana", "color": "#2b6cd0", "children": [], "actions": [ {}, null ] } ] } ],
+  "item_actions": [ { "label": "Editar", "icon": "far:edit", "use_button": false, "class": null } ],
+  "item_drop_action": {}, "stage_drop_action": {}, "stage_height": null, "top_scrollbar": false, "drag_scroll": false
+} }
+```
+`item_drop_action` soma `id`, `key`, `stage_id` (etapa nova) e `order` (ids da etapa nova, na ordem). `stage_drop_action` soma `id`, `key`, `stage_id` e `order` (ids das etapas). O cliente muda na hora. Para recusar, o servidor devolve `reload`.
+
+### `TFullCalendar`
+`current_date`, `default_view` (`month`, `agendaWeek`, `agendaDay`, `listWeek`), `min_time`, `max_time`, `enabled_days: [0..6]` (0 = domingo), `height`, `full_height`, `movable`, `resizable`, `business_days: [1..5]` (os outros ficam apagados, `disableWeekend`), `events: [{id, title, start, end, url, color, popover}]`, `reload_action`, `event_click_action`, `day_click_action`, `event_update_action`.
+- `reload_action` é serviço: de leitura (`post: false`): recebe `start` e `end` em ISO (fim fora do intervalo) e devolve a lista em `data`. O servidor recusa intervalo inválido ou maior que 1 ano. Com ela, `events` é ignorado.
+- Clique no evento soma `id`, `key`, `view`. Clique no dia ou horário soma `date` e `view`.
+- Mover e esticar somam `id`, `key`, `start_time`, `end_time`, em ação estática. O cliente muda na hora; para recusar, o servidor devolve `reload`.
+
+### `TGantt`
+`title`, `view_mode` (`MODE_DAYS`, `MODE_MONTHS`, `MODE_DAYS_WITH_HOUR`, `MODE_MONTHS_WITH_DAY`), `size` (`xs`, `sm`, `md`, `lg`), `start_date`, `end_date` (incluído), `rows: [{id, title}]`, `events: [{id, row_id, title, start_time, end_time, color, percent, popover}]`, `header: [nós]`, `navigation: {previous, today, next}` (três ações já prontas, do `reload_action`), `full_hours`, `striped_rows`, `striped_months`, `remove_space`, `drag_scroll`, `day_click_action`, `event_click_action`, `event_update_action`, `minutes_step` (padrão 1440).
+- Clique no espaço vazio soma `start_time`, `group_id`, `group_title`. Clique no evento soma `id`, `key`. Mover e esticar somam `id`, `key`, `start_time`, `end_time`.
+
+## 17. Gráficos (`widget/chart`)
+Props comuns: `title`, `height` (px), `number_prefix`, `numeric_mask: {decimals, decimal_separator, thousand_separator}`.
+
+| Tipo | `props` |
+|---|---|
+| `TBarChart` | `x_labels: []`, `y_label`, `datasets: [{name, data: []}]`, `horizontal`, `stack` |
+| `TLineChart` | `x_labels: []`, `y_label`, `datasets: [{name, data: []}]` |
+| `TPieChart` | `slices: [{name, value}]`, `donut` |
+| `TNumericIndicator` | `value`, `icon`, `color`. O React formata com a máscara |
+
+- `datasets` e `slices` são listas para manter a ordem. Valor é número, texto decimal com ponto ou `null` (sem dado, que não é zero).
+- A cor segue a ordem das séries e é escolhida pelo cliente. São 8 cores: na pizza as fatias além da sétima viram "Outros"; em barra e linha aparecem as 8 primeiras, com aviso, e a tabela do gráfico mostra todas.
+- `setColors` da origem vira `colors: []` (opcional).
+
+## 18. Modelo (`THtmlRenderer`)
+O servidor lê o arquivo do modelo, converte para nós permitidos e manda modelo e valores separados. O React troca as variáveis em texto, então valor nunca vira marcação.
+```json
+{ "type": "THtmlRenderer", "props": {
+  "template": [
+    { "type": "TElement", "props": { "tag": "h3" }, "children": ["Olá, {{pessoa.nome}}"] },
+    { "type": "TSection", "props": { "name": "itens" }, "children": [
+      { "type": "TElement", "props": { "tag": "p" }, "children": ["{{descricao}}: {{valor}}"] } ] },
+    "{{grade}}"
+  ],
+  "data": { "pessoa": { "nome": "Joana" }, "itens": [ { "descricao": "Aula", "valor": "R$ 59,90" } ] },
+  "components": { "grade": { "type": "TDataGrid", "props": {} } }
+} }
+```
+- Variável é `{{nome}}` ou `{{objeto.campo}}`, em texto ou em `attributes` de `TElement`. O servidor converte `{$nome}` e `->` da origem. Variável sem valor vira vazio.
+- Valor entra uma vez só: `{{x}}` dentro de um valor aparece como texto. `href` e `src` passam pela checagem de endereço depois da troca.
+- `TSection`: valor lista repete, objeto ou `true` mostra uma vez, o resto (ausente, `false`, lista vazia) esconde. Dentro da seção, a variável é procurada no item e depois fora dele.
+- Componente entra só por `components` e só quando a variável está sozinha no texto. Em item de lista a chave leva o caminho: `itens.0.botao`.
+- Nó que chegar dentro de `data` é ignorado: `data` pode ter texto digitado por pessoa.
+- O servidor manda em `data` só as variáveis citadas no modelo, nunca o registro inteiro.
+- A lista permitida de tags e atributos vale dos dois lados: o cliente também descarta `on*`, `srcdoc`, `style` e tag fora da lista. Variável só existe em valor, nunca em nome de tag ou de atributo.
+- `|raw`, `RAW:` e `disableHtmlConversion` não existem. Quem precisa de marcação manda componente.
