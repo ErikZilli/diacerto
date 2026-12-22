@@ -34,8 +34,10 @@ class MailService:
         body: str,
         bodytype: str = "text",
         attachs: Iterable[Sequence[str]] = (),
+        secret: str = "",
     ) -> None:
-        """`tos` é lista ou texto separado por vírgula ou ponto e vírgula. `attachs`: `[(caminho, nome)]`."""
+        """`tos` é lista ou texto separado por vírgula ou ponto e vírgula. `attachs`: `[(caminho, nome)]`.
+        `secret`: trecho do corpo que não pode ficar no banco nem em log, como o código do link de senha."""
         remetente = MailService.get_sender()
         geral = AdiantiApplicationConfig.get().get("general", {})
         mail = TMail()
@@ -51,4 +53,6 @@ class MailService:
             mail.set_text_body(body)
         else:
             mail.set_html_body(body)
+        if secret:
+            mail.add_secret(secret)
         mail.send()

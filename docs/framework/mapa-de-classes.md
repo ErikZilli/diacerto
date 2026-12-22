@@ -575,7 +575,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 
 **E-mail e validadores**
-- `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). Do anexo ficam nome e tamanho.
+- `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). O link de senha não vai para o banco nem para o log de SQL: a mensagem inteira fica só em `general.mail_dir`, por uma hora (`MailService.send(..., secret=codigo)`). Do anexo ficam nome e tamanho.
 - `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` também exige minúscula na mensagem, como já exigia na regra.
 
 **Configuração**

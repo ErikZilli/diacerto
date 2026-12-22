@@ -12,6 +12,7 @@ url = "" # endereço público, como https://app.exemplo.com.br. Sem ele a recupe
 # Atrás de proxy (Nginx, Traefik), rode o uvicorn com --proxy-headers --forwarded-allow-ips=<endereço do proxy>.
 # Sem isso todos chegam com o endereço do proxy, e os erros de senha de uma pessoa bloqueiam as outras.
 # Nunca use --forwarded-allow-ips='*' com o uvicorn aberto para a internet: aí cada um inventa o seu endereço.
+mail_dir = "tmp/emails" # e-mail com link de senha, por uma hora. O envio é simulado: nada sai para a internet
 debug = "0"
 secure_cookie = "1"
 strict_request = "0"

@@ -7,6 +7,8 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+import re
+
 from app.model.apoio import transacao
 from app.model.log.rastro import rastro_atual
 from app.model.log.SystemSqlLog import SystemSqlLog
@@ -14,6 +16,9 @@ from app.service.log.acesso import origem, quando, quem
 from nucleo.core.contexto import requisicao_atual
 from nucleo.database import TTransaction
 from nucleo.log import AdiantiLoggerInterface
+
+# o que se escreve em um e-mail é de quem recebe
+_EMAIL = re.compile(r"\s*(?:INSERT\s+INTO|UPDATE)\s+\W?system_mail_outbox\b", re.IGNORECASE)
 
 
 class SystemSqlLogService(AdiantiLoggerInterface):
@@ -23,6 +28,8 @@ class SystemSqlLogService(AdiantiLoggerInterface):
         tipo = message.lstrip()[:6].upper()
         if banco == "log" or tipo not in ("INSERT", "UPDATE", "DELETE"):
             return
+        if email := _EMAIL.match(message):
+            message = f"{email[0].strip()} [REDACTED]"
         requisicao = requisicao_atual()
         dados = {
             **quem(),

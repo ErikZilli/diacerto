@@ -116,7 +116,9 @@ class SystemPasswordService:
             usuario.name,
             minutos,
         )
-        MailService.send([usuario.email], _t("Reset password"), f"{texto}\n\n{base}/?{consulta}")
+        MailService.send(
+            [usuario.email], _t("Reset password"), f"{texto}\n\n{base}/?{consulta}", secret=codigo
+        )
         return resposta
 
     @classmethod

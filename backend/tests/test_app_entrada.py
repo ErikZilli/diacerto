@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -37,10 +38,14 @@ SENHA = "Certa#1"
 
 
 @pytest.fixture(autouse=True)
-def ambiente(bancos: Any, relogio: Any) -> None:
+def ambiente(bancos: Any, relogio: Any, tmp_path: Path) -> None:
     config = AdiantiApplicationConfig.get()
     config["general"].update(
-        url="https://app.exemplo.com.br/", title="Diacerto", validate_strong_pass="1", seed="s" * 32
+        url="https://app.exemplo.com.br/",
+        title="Diacerto",
+        validate_strong_pass="1",
+        seed="s" * 32,
+        mail_dir=str(tmp_path / "emails"),
     )
     config["permission"] = {"reset_password": "1"}
     requisicao_atual().http_method = "POST"
@@ -358,12 +363,12 @@ def test_uma_unidade_so_nao_pergunta() -> None:
 
 
 def link() -> tuple[str, str]:
-    with TTransaction.open("communication"):
-        email = SystemMailOutbox.order_by("id", "desc").first()
-        assert email is not None
-        achado = re.search(r"https://\S+token=(\S+)", email.body)
-        assert achado is not None
-        return achado[0], achado[1]
+    """Do último e-mail, no arquivo que faz as vezes do envio."""
+    pasta = Path(AdiantiApplicationConfig.get()["general"]["mail_dir"])
+    texto = max(pasta.glob("*.eml")).read_text("utf-8")
+    achado = re.search(r"https://\S+token=(\S+)", texto)
+    assert achado is not None
+    return achado[0], achado[1]
 
 
 def test_trocar_a_propria_senha() -> None:

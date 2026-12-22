@@ -1,5 +1,8 @@
 """E-mail simulado: `send()` grava na caixa de saída e nada vai para a internet.
 
+A caixa de saída fica no banco, então a mensagem com segredo (link de senha) entra nela sem ele. A mensagem
+inteira, que seria a enviada, vai para um arquivo em `general.mail_dir` e dura uma hora.
+
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
 Modificado em 2026: portado de PHP para Python por Erik Zilli.
@@ -9,16 +12,22 @@ from __future__ import annotations
 
 import json
 import re
+import secrets
+import time
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import transacao
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
+from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.excecoes import NucleoError, ValidacaoError
 from nucleo.validator import TEmailValidator
 
 _CONTROLE = re.compile(r"[\x00-\x1f\x7f]")
+_OCULTO = "[REDACTED]"
+_VALIDADE_DO_ARQUIVO = 60 * 60
 
 
 class TMail:
@@ -32,6 +41,7 @@ class TMail:
         self._corpo = ""
         self._tipo = "text"
         self._anexos: list[dict[str, Any]] = []
+        self._segredos: list[str] = []
 
     def set_from(self, from_: str, name: str | None = None) -> None:
         self._de = self._endereco(from_, name or "")
@@ -65,6 +75,10 @@ class TMail:
             raise NucleoError(f"{_t('File not found')}: {arquivo.name}")
         self._anexos.append({"name": _uma_linha(name or arquivo.name), "size": arquivo.stat().st_size})
 
+    def add_secret(self, secret: str) -> None:
+        """Trecho do corpo que só o destinatário pode ler: não vai para o banco nem para log nenhum."""
+        self._segredos.append(secret)
+
     @staticmethod
     def parse_mail(fullmail: str) -> tuple[str, str]:
         """`Ana <ana@x.com>` vira `("ana@x.com", "Ana")`."""
@@ -93,17 +107,36 @@ class TMail:
             "reply_to": self._responder,
             "attachments": self._anexos,
         }
+        corpo = self._corpo
+        for segredo in self._segredos:
+            corpo = corpo.replace(segredo, _OCULTO)
         with transacao("communication"):
             SystemMailOutbox.create(
                 {
                     "sender": self._de,
                     "subject": self._assunto,
-                    "body": self._corpo,
+                    "body": corpo,
                     "body_type": self._tipo,
                     **{coluna: json.dumps(lista, ensure_ascii=False) for coluna, lista in listas.items()},
                 }
             )
+        if self._segredos:
+            self._gravar_arquivo()
         return True
+
+    def _gravar_arquivo(self) -> None:
+        mensagem = EmailMessage()
+        mensagem["From"], mensagem["Subject"] = self._de, self._assunto
+        mensagem["To"] = ", ".join([*self._para, *self._cc, *self._bcc])
+        mensagem.set_content(self._corpo, subtype="html" if self._tipo == "html" else "plain", cte="8bit")
+        pasta = Path(AdiantiApplicationConfig.get().get("general", {}).get("mail_dir") or "tmp/emails")
+        pasta.mkdir(parents=True, exist_ok=True)
+        for antigo in pasta.glob("*.eml"):
+            if antigo.stat().st_mtime < time.time() - _VALIDADE_DO_ARQUIVO:
+                antigo.unlink(missing_ok=True)
+        arquivo = pasta / f"{time.time_ns()}-{secrets.token_hex(4)}.eml"
+        arquivo.touch(mode=0o600)
+        arquivo.write_bytes(mensagem.as_bytes())
 
 
 def _uma_linha(texto: str) -> str:
