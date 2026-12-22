@@ -404,7 +404,7 @@ def test_recuperar_a_senha() -> None:
         Senha.reset(token, "Outra#1", "Outra#1")
 
 
-def test_link_vence_e_o_novo_anula_o_anterior(relogio: Any) -> None:
+def test_link_vence_e_cai_quando_a_senha_muda(relogio: Any) -> None:
     Senha.request_reset("ana")
     primeiro = link()[1]
     Senha.request_reset("ana")

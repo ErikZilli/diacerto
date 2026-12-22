@@ -258,6 +258,24 @@ def test_4_sem_remetente_o_segundo_fator_liga_do_mesmo_jeito(relogio: Any) -> No
         assert Entrada.check_session()
 
 
+# --- 5. o pedido de um estranho não atrapalha a recuperação da vítima ------------------------------------
+
+
+def test_5_pedidos_de_estranho_nao_anulam_o_link_nem_impedem_outro() -> None:
+    Senha.request_reset("ana")
+    [primeiro] = [link()[1]]
+    de("203.0.113.9")
+    for _ in range(50):
+        Senha.request_reset("ana")
+    de("10.0.0.1")
+    Senha.request_reset("ana")
+    segundo = link()[1]
+    assert segundo != primeiro
+    Senha.reset(primeiro, "NovaForte#12", "NovaForte#12")
+    with pytest.raises(NucleoError, match="não vale mais"):  # a troca de senha anula todos
+        Senha.reset(segundo, "OutraForte#1", "OutraForte#1")
+
+
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------
 
 

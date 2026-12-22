@@ -100,7 +100,7 @@ class SystemPasswordService:
             if usuario is None or usuario.active != "Y" or not _email_valido(usuario.email):
                 _log.info("Recuperação de senha pedida para um login sem envio possível")
                 return resposta
-            _anular_links(usuario.id)
+            # o pedido novo não anula os anteriores: um estranho cancelaria o link que a pessoa acabou de receber
             SystemPasswordReset.create(
                 {
                     "system_user_id": usuario.id,
