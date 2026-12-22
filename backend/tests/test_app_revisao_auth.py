@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from urllib.parse import urlencode
 
 import pytest
 
+from app.lib.util.segundo_plano import esperar
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemProgram import SystemProgram
@@ -24,7 +26,7 @@ from app.model.communication.SystemMailOutbox import SystemMailOutbox
 from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
-from app.service.auth.SystemLoginAttemptService import BloqueadoError
+from app.service.auth.SystemLoginAttemptService import BloqueadoError, SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService as DoisFatores
 from app.service.log.SystemRequestLogService import SystemRequestLogService
@@ -122,10 +124,11 @@ def test_2_o_link_de_senha_nao_aparece_em_banco_nenhum() -> None:
 
 def test_2_o_arquivo_do_email_dura_uma_hora() -> None:
     Senha.request_reset("ana")
+    esperar()
     [velho] = Path(AdiantiApplicationConfig.get()["general"]["mail_dir"]).glob("*.eml")
     os.utime(velho, (0, 0))
     Senha.request_reset("ana")
-    assert not velho.exists() and link()
+    assert link() and not velho.exists()
 
 
 # --- 3. o que foi retirado da pessoa vale na hora -------------------------------------------------------
@@ -333,6 +336,38 @@ def test_7_pagina_publica_guarda_so_os_nomes() -> None:
     assert "S3GR3DO" not in guardado and '"login": "*****"' in guardado and "on_login" in guardado
 
 
+# --- 8. o tempo da resposta não diz se o login existe -----------------------------------------------------
+
+
+def test_8_a_resposta_sai_antes_de_procurar_o_login(monkeypatch: pytest.MonkeyPatch) -> None:
+    liberar, onde_procurou = threading.Event(), []
+    procurar = SystemUser.new_from_login
+
+    def espera(login: str) -> Any:
+        liberar.wait(10)
+        onde_procurou.append(threading.current_thread().name)
+        return procurar(login)
+
+    monkeypatch.setattr(SystemUser, "new_from_login", espera)
+    assert Senha.request_reset("ana") == Senha.request_reset("ninguem")
+    assert onde_procurou == []
+    liberar.set()
+    assert link()
+    assert len(onde_procurou) == 2 and all(nome.startswith("segundo-plano") for nome in onde_procurou)
+
+
+def test_8_falha_no_envio_vai_para_o_log(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def falhar(*_: Any, **__: Any) -> None:
+        raise RuntimeError("servidor de e-mail fora")
+
+    monkeypatch.setattr("app.service.auth.SystemPasswordService.MailService.send", falhar)
+    Senha.request_reset("ana")
+    esperar()
+    assert "Falha em segundo plano" in caplog.text
+
+
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------
 
 
@@ -342,7 +377,7 @@ def test_12_tentativa_recusada_nao_grava_nada() -> None:
     insistir(3)
     assert contas() == antes
     for n in range(45):
-        errar(1, f"login{n}")
+        SystemLoginAttemptService.register("entrada", f"login{n}")
     antes = contas()
     insistir(3, "outro login inventado")
     assert contas() == antes

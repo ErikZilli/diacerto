@@ -39,6 +39,12 @@ def definir_relogio(relogio: Relogio | None) -> None:
     _relogio.set(relogio)
 
 
+def relogio_atual() -> Relogio | None:
+    """O que foi posto em `definir_relogio`, para levar a outra linha de execução."""
+    relogio: Relogio | None = _relogio.get()
+    return relogio
+
+
 def agora() -> datetime:
     relogio: Relogio = _relogio.get() or RelogioReal()
     return relogio.agora()

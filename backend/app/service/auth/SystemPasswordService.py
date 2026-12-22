@@ -15,6 +15,7 @@ from urllib.parse import urlencode, urlsplit
 
 from app.lib.util.ApplicationTranslator import _t
 from app.lib.util.MailService import MailService
+from app.lib.util.segundo_plano import depois
 from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemUser import SystemUser
@@ -76,7 +77,8 @@ class SystemPasswordService:
     def request_reset(cls, login: str) -> str:
         """Manda o link por e-mail e devolve o texto para a tela.
 
-        O texto é o mesmo para login que existe, que não existe, inativo, sem e-mail ou acima do limite.
+        O texto é o mesmo para login que existe, que não existe, inativo, sem e-mail ou acima do limite. O
+        tempo também: procurar o login e mandar o e-mail ficam para depois da resposta.
         """
         config = AdiantiApplicationConfig.get()
         permissao = config.get("permission", {})
@@ -92,14 +94,17 @@ class SystemPasswordService:
             SystemLoginAttemptService.register("recuperar", login)
         except BloqueadoError:
             return resposta
+        depois(cls._mandar_link, login, base, max(int(permissao.get("password_reset_minutes") or 60), 1))
+        return resposta
 
-        minutos = max(int(permissao.get("password_reset_minutes") or 60), 1)
+    @staticmethod
+    def _mandar_link(login: str, base: str, minutos: int) -> None:
         codigo = secrets.token_urlsafe(32)
         with TTransaction.open("permission"):
             usuario = SystemUser.new_from_login(login)
             if usuario is None or usuario.active != "Y" or not _email_valido(usuario.email):
                 _log.info("Recuperação de senha pedida para um login sem envio possível")
-                return resposta
+                return
             # o pedido novo não anula os anteriores: um estranho cancelaria o link da pessoa
             SystemPasswordReset.create(
                 {
@@ -119,7 +124,6 @@ class SystemPasswordService:
         MailService.send(
             [usuario.email], _t("Reset password"), f"{texto}\n\n{base}/?{consulta}", secret=codigo
         )
-        return resposta
 
     @classmethod
     def reset(cls, token: str, password1: str, password2: str) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ import pytest
 
 from app.database import __main__ as comando
 from app.lib.util import cifra, totp
+from app.lib.util.segundo_plano import esperar
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemUnit import SystemUnit
@@ -38,7 +40,7 @@ SENHA = "Certa#1"
 
 
 @pytest.fixture(autouse=True)
-def ambiente(bancos: Any, relogio: Any, tmp_path: Path) -> None:
+def ambiente(bancos: Any, relogio: Any, tmp_path: Path) -> Iterator[None]:
     config = AdiantiApplicationConfig.get()
     config["general"].update(
         url="https://app.exemplo.com.br/",
@@ -61,6 +63,8 @@ def ambiente(bancos: Any, relogio: Any, tmp_path: Path) -> None:
                 "password": SystemUser.password_hash(SENHA),
             }
         )
+    yield
+    esperar()  # antes de o banco do teste sumir
 
 
 def geral(**dados: Any) -> None:
@@ -364,6 +368,7 @@ def test_uma_unidade_so_nao_pergunta() -> None:
 
 def link() -> tuple[str, str]:
     """Do último e-mail, no arquivo que faz as vezes do envio."""
+    esperar()
     pasta = Path(AdiantiApplicationConfig.get()["general"]["mail_dir"])
     texto = max(pasta.glob("*.eml")).read_text("utf-8")
     achado = re.search(r"https://\S+token=(\S+)", texto)
@@ -430,13 +435,17 @@ def test_senha_repetida_nao_gasta_o_link() -> None:
 
 def test_pedido_de_link_responde_igual_para_todos() -> None:
     respostas = {Senha.request_reset("ana"), Senha.request_reset("ninguem")}
+    esperar()
     mudar(active="N")
     respostas.add(Senha.request_reset("ana"))
+    esperar()
     mudar(active="Y", email="")
     respostas.add(Senha.request_reset("ana"))
+    esperar()
     mudar(email="ana@x.com")
     respostas |= {Senha.request_reset("ana") for _ in range(5)}
     assert len(respostas) == 1
+    esperar()
     with TTransaction.open("communication"):
         assert SystemMailOutbox.count() == 3  # cinco pedidos por prazo, dois deles sem envio possível
     with TTransaction.open("permission"):
@@ -455,6 +464,7 @@ def test_recuperacao_desligada_ou_sem_endereco() -> None:
 
 def test_inativo_nao_usa_o_link() -> None:
     Senha.request_reset("ana")
+    esperar()
     mudar(active="N")
     with pytest.raises(NucleoError, match="não vale mais"):
         Senha.reset(link()[1], "Nova#12", "Nova#12")
