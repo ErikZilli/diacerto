@@ -53,7 +53,7 @@ def casca() -> dict[str, Any]:
         **partes,
         **{
             icone: dados for icone, dados in avisos.items() if dados is not None
-        },  # sem o programa, sem o ícone
+        },  # sem programa, sem ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
         "toolbar": _atalhos("menu-top.xml"),
