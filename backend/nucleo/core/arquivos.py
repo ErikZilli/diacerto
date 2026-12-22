@@ -208,8 +208,23 @@ def _achar(caminho: str | Path, pastas: dict[str, Path]) -> tuple[str, str] | No
     return None
 
 
+def _codigo_do_anexo(relativo: str) -> str:
+    """Não depende da chave do servidor: trocar a chave não pode desligar os anexos já gravados."""
+    return hashlib.sha256(relativo.encode()).hexdigest()[:32]
+
+
 def _ficha_do_anexo(pasta: Path, relativo: str) -> Path:
-    return pasta / _REGISTRO / f"{hashlib.sha256(relativo.encode()).hexdigest()[:32]}.json"
+    return pasta / _REGISTRO / f"{_codigo_do_anexo(relativo)}.json"
+
+
+def _ler_ficha(pasta: Path, codigo: str) -> dict[str, str] | None:
+    if not re.fullmatch(r"[0-9a-f]{32}", codigo):
+        return None
+    try:
+        ficha: dict[str, str] = json.loads((pasta / _REGISTRO / f"{codigo}.json").read_text("utf-8"))
+    except (FileNotFoundError, ValueError):
+        return None
+    return ficha
 
 
 def registrar_anexo(caminho: str | Path, nome: str) -> None:
@@ -237,11 +252,8 @@ def nome_do_anexo(caminho: str | Path) -> str | None:
     achado = _achar(caminho, _pastas_de_anexos())
     if achado is None:
         return None
-    try:
-        ficha = json.loads(_ficha_do_anexo(_pastas_de_anexos()[achado[0]], achado[1]).read_text("utf-8"))
-    except (FileNotFoundError, ValueError):
-        return None
-    return str(ficha["nome"]) if ficha["arquivo"] == achado[1] else None
+    ficha = _ler_ficha(_pastas_de_anexos()[achado[0]], _codigo_do_anexo(achado[1]))
+    return str(ficha["nome"]) if ficha and ficha["arquivo"] == achado[1] else None
 
 
 def url_do_anexo(caminho: str) -> str | None:
@@ -286,16 +298,26 @@ def url_de_download(caminho: str | Path, nome: str | None = None) -> str:
 
     Só sai arquivo das pastas de anexos, de `files.output_dir` e de `files.download_dirs`.
     """
-    if _pode_baixar(Path(caminho)) is None:
+    achado = _pode_baixar(Path(caminho))
+    if achado is None:
         _log.warning("Download fora das pastas permitidas: %.200r", str(caminho))
         raise NucleoError("Arquivo fora das pastas de files.download_dirs")
-    dados = {"path": str(caminho), "name": nome_seguro(nome or Path(caminho).name)}
+    pasta, arquivo = achado
+    if pasta in _pastas_de_anexos():
+        arquivo = _codigo_do_anexo(arquivo)
+    dados = {"dir": pasta, "file": arquivo, "name": nome_seguro(nome or Path(caminho).name)}
     return f"/engine/download?signed={assinar(dados, _DOWNLOAD, validade=UMA_HORA)}"
 
 
 def arquivo_para_baixar(assinado: Any) -> tuple[Path, str]:
+    """O endereço leva o nome da pasta e um código, ou o caminho a partir dela. Confere tudo de novo."""
     dados = abrir(assinado, _DOWNLOAD)
-    caminho = Path(str(dados.get("path") or ""))
+    pasta, arquivo = _pastas_de_download().get(str(dados.get("dir"))), str(dados.get("file") or "")
+    if pasta is not None and dados["dir"] in _pastas_de_anexos():
+        arquivo = str((_ler_ficha(pasta, arquivo) or {}).get("arquivo") or "")
+    if pasta is None or not arquivo:
+        raise NaoEncontradoError(_t("File not found"))
+    caminho = pasta / arquivo
     if _pode_baixar(caminho) is None or not caminho.is_file():
         raise NaoEncontradoError(_t("File not found"))
     return caminho, dados["name"]

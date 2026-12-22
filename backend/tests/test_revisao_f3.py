@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import logging
 import os
@@ -10,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from nucleo.base import AdiantiFileSaveTrait
+from nucleo.base import AdiantiFileSaveTrait, TStandardForm
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
 from nucleo.core.arquivos import (
     arquivo_para_baixar,
@@ -21,13 +22,27 @@ from nucleo.core.arquivos import (
 )
 from nucleo.core.assinatura import assinar
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
-from nucleo.core.excecoes import NucleoError
-from nucleo.database import TRecord, TTransaction
+from nucleo.core.excecoes import NucleoError, ValidacaoError
+from nucleo.database import TCriteria, TFilter, TRecord, TTransaction
 from nucleo.registry import TSession
+from nucleo.service import AdiantiMultiSearchService
 from nucleo.util.adianti_template_handler import AdiantiTemplateHandler
 from nucleo.util.std_class import StdClass
+from nucleo.validator import TRequiredValidator
 from nucleo.widget.form import TEntry, TFieldList, TFile, TForm, TMultiFile
-from nucleo.widget.wrapper import TDBUniqueSearch
+from nucleo.widget.wrapper import (
+    TDBArrowStep,
+    TDBCheckGroup,
+    TDBCombo,
+    TDBEntry,
+    TDBMultiCombo,
+    TDBMultiSearch,
+    TDBRadioGroup,
+    TDBSeekButton,
+    TDBSelect,
+    TDBSortList,
+    TDBUniqueSearch,
+)
 from nucleo.wrapper import BootstrapFormBuilder
 
 
@@ -113,10 +128,15 @@ def test_1_link_simbolico_para_fora(tmp_path: Path) -> None:
     segredo.write_text("seed=x")
     endereco = _valor(str(caminho))["url"].partition("signed=")[2]
     caminho.unlink()
-    try:
-        os.symlink(segredo, caminho)
-    except OSError:
-        pytest.skip("sem permissão para criar link simbólico")
+    if os.name == "nt":  # junção de pasta não pede administrador
+        import _winapi
+
+        caminho.parent.rmdir()
+        segredo.rename(tmp_path / caminho.name)
+        _winapi.CreateJunction(str(tmp_path), str(caminho.parent))
+    else:
+        caminho.symlink_to(segredo)
+    assert caminho.is_file()
     assert "url" not in _valor(str(caminho))
     with pytest.raises(NucleoError):
         arquivo_para_baixar(endereco)
@@ -229,6 +249,24 @@ def test_6_mascara_com_metodo_vale_no_campo_preenchido() -> None:
     assert (campo.show() or {})["props"]["items"] == [["2", "Ficha 2 (2)"]]
 
 
+# --- 7 -----------------------------------------------------------------------------------------------
+
+
+def test_7_endereco_nao_mostra_o_caminho(tmp_path: Path) -> None:
+    caminho = _anexar()
+    corpo = _valor(caminho)["url"].partition("signed=")[2].split(".")[0]
+    texto = base64.urlsafe_b64decode(corpo + "=" * (-len(corpo) % 4)).decode()
+    assert "a.pdf" in texto
+    for segredo in ("files", "fichas", Path(caminho).name, tmp_path.name):
+        assert segredo not in texto
+
+
+def test_7_trocar_a_chave_do_servidor_nao_desliga_os_anexos() -> None:
+    caminho = _anexar()
+    AdiantiApplicationConfig.load({"general": {"application": "teste", "seed": "z" * 32}})
+    assert "url" in _valor(caminho)
+
+
 # --- 8 -----------------------------------------------------------------------------------------------
 
 
@@ -247,3 +285,5 @@ def test_8_csrf_do_formulario_de_dentro_vale_para_o_de_fora() -> None:
     requisicao_atual().params["csrf_token"] = codigo
     fora.validate()
     dentro.validate()
+
+
