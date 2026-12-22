@@ -9,17 +9,27 @@ from typing import Any
 
 import pytest
 
+from app.model.admin.SystemGroup import SystemGroup
+from app.model.admin.SystemProgram import SystemProgram
+from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
+from app.model.admin.SystemRole import SystemRole
+from app.model.admin.SystemUnit import SystemUnit
+from app.model.admin.SystemUser import SystemUser
+from app.model.admin.SystemUserUnit import SystemUserUnit
+from app.model.apoio import onde
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
 from app.service.auth.SystemLoginAttemptService import BloqueadoError
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
+from app.service.system.SystemPermissionService import SystemPermissionService
 from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TConnection, TTransaction
+from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
-from tests.test_app_entrada import SENHA, ambiente, errar, link
+from tests.test_app_entrada import SENHA, ambiente, errar, link, outra_requisicao
 
 pytestmark = pytest.mark.usefixtures("bancos")
 
@@ -108,6 +118,99 @@ def test_2_o_arquivo_do_email_dura_uma_hora() -> None:
     os.utime(velho, (0, 0))
     Senha.request_reset("ana")
     assert not velho.exists() and link()
+
+
+# --- 3. o que foi retirado da pessoa vale na hora -------------------------------------------------------
+
+
+def continuar(relogio: Any) -> Any:
+    """Outra requisição da mesma sessão."""
+    return outra_requisicao(relogio, dict(TSession._valores()))
+
+
+@pytest.fixture
+def com_permissoes() -> dict[str, Any]:
+    AdiantiApplicationConfig.get()["general"]["multiunit"] = "1"
+    with TTransaction.open("permission"):
+        usuario = SystemUser.new_from_login("ana")
+        assert usuario is not None
+        criados: dict[str, Any] = {
+            "grupo": SystemGroup.create({"name": "Vendas"}),
+            "papel": SystemRole.create({"name": "Gerente", "custom_code": "G"}),
+            "programa": SystemProgram.create({"name": "Vendas", "controller": "VendaList"}),
+            "direto": SystemProgram.create({"name": "Metas", "controller": "MetaList"}),
+            "matriz": SystemUnit.create({"name": "Matriz"}),
+            "filial": SystemUnit.create({"name": "Filial"}),
+        }
+        criados["grupo"].add_system_program(criados["programa"])
+        usuario.add_system_user_group(criados["grupo"])
+        usuario.add_system_user_role(criados["papel"])
+        usuario.add_system_user_program(criados["direto"])
+        for unidade in ("matriz", "filial"):
+            usuario.add_system_user_unit(criados[unidade])
+        SystemProgramMethodRole.create(
+            {
+                "system_program_id": criados["programa"].id,
+                "system_role_id": criados["papel"].id,
+                "method_name": "on_delete",
+            }
+        )
+    Entrada.login("ana", SENHA, unit_id=criados["matriz"].id)
+    return criados
+
+
+@pytest.mark.parametrize(
+    ("retirar", "classe", "metodo"),
+    [
+        ("DELETE FROM system_user_group", "VendaList", ""),
+        ("DELETE FROM system_group_program", "VendaList", ""),
+        ("DELETE FROM system_user_program", "MetaList", ""),
+        ("DELETE FROM system_user_role", "VendaList", "on_delete"),
+    ],
+)
+def test_3_permissao_retirada_vale_na_hora(
+    retirar: str, classe: str, metodo: str, relogio: Any, com_permissoes: Any
+) -> None:
+    with continuar(relogio):
+        assert Entrada.check_action(classe, metodo)
+    with TTransaction.open("permission") as conn:
+        conn.query(retirar)
+    with continuar(relogio):
+        assert not Entrada.check_action(classe, metodo)
+        assert TSession.get_value("logged") and TSession.get_value("userunitname") == "Matriz"
+
+
+def test_3_permissao_dada_tambem_vale_na_hora(relogio: Any, com_permissoes: Any) -> None:
+    with TTransaction.open("permission"):
+        novo = SystemProgram.create({"name": "Metas", "controller": "NovaList"})
+        com_permissoes["grupo"].add_system_program(novo)
+    with continuar(relogio):
+        assert Entrada.check_action("NovaList")
+
+
+def test_3_perder_a_unidade_atual_derruba_a_sessao(relogio: Any, com_permissoes: Any) -> None:
+    def retirar(unidade: str) -> None:
+        with TTransaction.open("permission"):
+            onde(SystemUserUnit, system_unit_id=com_permissoes[unidade].id).delete()
+
+    retirar("filial")
+    with continuar(relogio):
+        assert Entrada.check_session()
+        assert TSession.get_value("userunitids") == [com_permissoes["matriz"].id]
+    retirar("matriz")
+    with continuar(relogio):
+        assert not Entrada.check_session() and TSession.get_value("logged") is None
+
+
+def test_3_a_sessao_tem_limite_total(relogio: Any) -> None:
+    Entrada.login("ana", SENHA)
+    relogio.momento += timedelta(hours=11, minutes=59)
+    with continuar(relogio):
+        SystemPermissionService.reload_permissions(goto=False)  # não estica o prazo
+        dados = dict(TSession._valores())
+    relogio.momento += timedelta(minutes=1)
+    with outra_requisicao(relogio, dados):
+        assert not Entrada.check_session()
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------

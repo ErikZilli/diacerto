@@ -213,8 +213,18 @@ class ApplicationAuthenticationService:
             with transacao("permission"):
                 return cls.load_session_vars(user)
         cls.load_mini_session_vars(user)
+        if not TSession.get_value("logged"):  # recarregar as permissões não estica o prazo da sessão
+            TSession.set_value("logged_at", agora().timestamp())
+        TSession.set_value("logged", True)
+        cls._load_permissions(user)
+        conn = TTransaction.get()
+        assert conn is not None
+        conn.prepare("UPDATE system_users SET session_hash = ? WHERE id = ?").execute([_sessao(), user.id])
+
+    @staticmethod
+    def _load_permissions(user: SystemUser) -> None:
+        """O que a pessoa pode fazer. Usa a transação atual."""
         for nome, valor in {
-            "logged": True,
             "usergroupids": user.get_system_user_group_ids(),
             "userunitids": user.get_system_user_unit_ids(),
             "userroleids": user.get_system_user_role_ids(),
@@ -222,11 +232,9 @@ class ApplicationAuthenticationService:
             "programs": {**user.get_programs(), "LoginForm": True},
             "methods": user.get_methods(),
             "password_mark": marca_da_senha(user),
+            "permission_mark": marca_das_permissoes(user.id),
         }.items():
             TSession.set_value(nome, valor)
-        conn = TTransaction.get()
-        assert conn is not None
-        conn.prepare("UPDATE system_users SET session_hash = ? WHERE id = ?").execute([_sessao(), user.id])
 
     @classmethod
     def load_mini_session_vars(cls, user: SystemUser, open_transaction: bool = False) -> None:
@@ -285,20 +293,23 @@ class ApplicationAuthenticationService:
     @classmethod
     def check_session(cls) -> bool:
         """Derruba a sessão de quem foi desativado, trocou a senha em outro lugar ou, com
-        `concurrent_sessions = "0"`, entrou de novo em outro aparelho. Consulta o banco uma vez por
-        requisição."""
+        `concurrent_sessions = "0"`, entrou de novo em outro aparelho. Também cai quem perdeu a unidade em
+        que está ou passou de `permission.session_max_hours`. Outra mudança de grupo, programa, papel ou
+        unidade só recarrega as permissões. Consulta o banco uma vez por requisição."""
         if not TSession.get_value("logged"):
             return False
         if _conferida.get():
             return True
         with transacao("permission"):
             usuario = SystemUser.find(TSession.get_value("userid"))
-        valida = (
-            usuario is not None
-            and usuario.active == "Y"
-            and marca_da_senha(usuario) == TSession.get_value("password_mark")
-            and (_geral("concurrent_sessions", "1") == "1" or usuario.session_hash == _sessao())
-        )
+            valida = (
+                usuario is not None
+                and usuario.active == "Y"
+                and marca_da_senha(usuario) == TSession.get_value("password_mark")
+                and (_geral("concurrent_sessions", "1") == "1" or usuario.session_hash == _sessao())
+                and agora().timestamp() < (TSession.get_value("logged_at") or 0) + _duracao_maxima()
+                and cls._refresh_permissions(usuario)
+            )
         if valida:
             _conferida.set(True)
         else:
@@ -306,10 +317,49 @@ class ApplicationAuthenticationService:
             TSession.free_session()
         return valida
 
+    @classmethod
+    def _refresh_permissions(cls, usuario: SystemUser) -> bool:
+        """Recarrega o que mudou no banco. Falso se a pessoa saiu da unidade em que está."""
+        if marca_das_permissoes(usuario.id) == TSession.get_value("permission_mark"):
+            return True
+        unidade, antes = TSession.get_value("userunitid"), TSession.get_value("userunitids") or []
+        cls._load_permissions(usuario)
+        return unidade not in antes or unidade in TSession.get_value("userunitids")
+
 
 def marca_da_senha(usuario: SystemUser) -> str:
     """Muda quando a senha muda. É o hash do hash: a sessão não guarda nada que sirva para atacar a senha."""
     return hashlib.sha256(str(usuario.password or "").encode()).hexdigest()
+
+
+# Uma consulta só, e não um contador nos modelos: vê a mudança feita por qualquer caminho, inclusive no banco
+_PERMISSOES = """
+WITH meus AS (
+    SELECT system_program_id AS id FROM system_user_program WHERE system_user_id = :id
+    UNION SELECT gp.system_program_id FROM system_group_program gp
+        JOIN system_user_group ug ON ug.system_group_id = gp.system_group_id WHERE ug.system_user_id = :id
+)
+SELECT 'programa' AS tipo, p.id AS id, p.controller AS texto, 0 AS papel
+    FROM system_program p JOIN meus ON meus.id = p.id
+UNION ALL SELECT 'metodo', r.system_program_id, r.method_name, r.system_role_id
+    FROM system_program_method_role r JOIN meus ON meus.id = r.system_program_id
+UNION ALL SELECT 'grupo', system_group_id, '', 0 FROM system_user_group WHERE system_user_id = :id
+UNION ALL SELECT 'unidade', system_unit_id, '', 0 FROM system_user_unit WHERE system_user_id = :id
+UNION ALL SELECT 'papel', r.id, r.custom_code, 0
+    FROM system_role r JOIN system_user_role ur ON ur.system_role_id = r.id WHERE ur.system_user_id = :id"""
+
+
+def marca_das_permissoes(user_id: Any) -> str:
+    """Muda quando muda qualquer grupo, programa, método restrito, papel ou unidade da pessoa."""
+    conn = TTransaction.get()
+    assert conn is not None
+    linhas = sorted(str(tuple(linha.values())) for linha in conn.prepare(_PERMISSOES).execute({"id": user_id}))
+    return hashlib.sha256("\n".join(linhas).encode()).hexdigest()
+
+
+def _duracao_maxima() -> float:
+    horas = AdiantiApplicationConfig.get().get("permission", {}).get("session_max_hours")
+    return float(horas or 12) * 3600
 
 
 def _sessao() -> str:
