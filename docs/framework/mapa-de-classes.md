@@ -366,6 +366,12 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 ### Diferenças de comportamento na F1
 
+- A entrada tem etapas (código, termos, senha vencida, unidade), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem depois da senha certa.
+- Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha.
+- Recuperação de senha: código aleatório, de uso único, com prazo (`password_reset_minutes`). No banco fica só o hash. A resposta é a mesma, exista ou não o login.
+- Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica em texto no banco `permission`: quem lê esse banco gera códigos.
+- A sessão cai quando a senha muda, quando a conta é desativada e, com `concurrent_sessions = "0"`, quando a pessoa entra em outro aparelho.
+
 **Consultas**
 - SQL sempre vai com parâmetros ligados. A opção `prep` da origem é ignorada, e o SQL com valores só existe no log, com senha e token trocados por `[REDACTED]`.
 - Os filtros automáticos (exclusão lógica e `PREFILTERS`) entram com o critério de quem chama entre parênteses. Na origem, um `OR` deixava passar registro apagado ou de outra unidade. O critério recebido não é alterado.
@@ -518,12 +524,22 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `lib/menu` | `AdiantiMenuBuilder` (junta o `AdiantiNavBarParser`) | pronto (com teste) |
 | `lib/validator` | `TDateValidator`, `TStrongPasswordValidator` | pronto (com teste) |
 | `lib/util` | `ApplicationTranslator`, `MailService`, `TMail` | pronto (com teste) |
-| `service/log` | `SystemChangeLogService` (o `SystemChangeLogTrait` depende dele) | pronto (com teste) |
+| `lib/util` | `totp` (novo: segundo fator, RFC 6238) | pronto (com teste) |
+| `model/admin` | `SystemLoginAttempt`, `SystemPasswordReset` (novos) | pronto (com teste) |
+| `service/log` | `SystemAccessLogService`, `SystemAccessNotificationLogService`, `SystemChangeLogService`, `SystemRequestLogService`, `SystemSqlLogService` | pronto (com teste) |
+| `service/auth` | `ApplicationAuthenticationService`, `SystemLoginAttemptService`, `SystemPasswordService`, `SystemTwoFactorService` | pronto (com teste) |
+| `service/system` | `SystemHookService`, `SystemPermissionService`, `SystemScheduleService` | pronto (com teste) |
+| `service/jobs` | `SystemAccessNotificationJob`, `MyExampleJob` | pronto (com teste) |
+
+Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `get_token` e `from_token` (entram com a API REST), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
 
 ### Banco e configuração
 
 - `python -m app.database`, na pasta `backend`, cria ou atualiza os três bancos. Na primeira vez mostra a senha do `admin`, uma única vez. `python -m app.database nova-senha LOGIN` troca a senha de alguém.
 - Migrações em `app/database/migracoes/<banco>/NNNN_nome.sql`. O mesmo arquivo serve ao PostgreSQL e ao SQLite. Migração aplicada não muda: o executor compara o hash e recusa. Cada banco migra dentro de uma transação.
+- `python -m app.database sem-2fa LOGIN` desliga o segundo fator de quem perdeu o celular. `nova-senha` também desbloqueia o login.
+- Agenda: chamar `python -m app.cmd "class=SystemScheduleService&method=run"` a cada minuto (cron ou Agendador de Tarefas).
+- Em produção, preencher `general.url`: é dele que sai o link de recuperação de senha e o `Host` aceito pelo servidor. Quem sobe o servidor chama `app.partida.iniciar()` antes de `criar_app`.
 - Configuração em `app/config/*.toml`, menus em `app/config/menu*.xml`, textos em `app/config/translations.json` (pt, en, es).
 
 ### Diferenças de comportamento no template (dados)
@@ -545,7 +561,9 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 - `SystemPostComment.get_html_content` ainda não mostra a foto: ela entra com a tela de perfil.
 
 **Log**
-- Senha, token e segredo aparecem como `[REDACTED]`. Os campos `access_ip` e `session_id` de `SystemChangeLog` ficam vazios por enquanto: a requisição ainda não traz o IP, e o código da sessão não deve ir para o banco.
+- Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
+- O log de requisição guarda uma lista fechada de cabeçalhos e corta o corpo em 20.000 caracteres. O de SQL liga com `slog = "SystemSqlLogService"` no banco desejado.
+- A agenda roda cada tarefa no máximo uma vez por minuto, mesmo com duas chamadas juntas, e só classes de job. O domingo funciona (a origem procurava o dia 8).
 - `communication` e `log` numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id.
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 

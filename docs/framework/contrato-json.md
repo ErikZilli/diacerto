@@ -19,6 +19,7 @@ Convenções: chaves em snake_case, iguais aos setters do Python (`set_max_lengt
 ```
 
 - Cabeçalhos: `Content-Type: application/json` e `X-Requested-With: nucleo`. Sessão em cookie HttpOnly, mesma origem. O servidor recusa POST sem o cabeçalho (proteção contra CSRF).
+- Com login, todo POST (aqui e em `/engine/upload`) leva também `X-CSRF-Token`, com o último `csrf_token` recebido no envelope ou na casca (seção 6). O código muda a cada login. Faltou ou não bate: 403, com a mensagem para recarregar a página, e a recusa não traz o código. Sem login não há código.
 - `method` ausente: só constrói e mostra a página (o `show()` da origem).
 - `form` só vai quando a ação tem `post: true`. Caso contrário é `null`.
 - O `param` do método Python é a união, com a direita vencendo: `params`, depois `form.data`. É a mesma ordem do `$_REQUEST` (POST vence GET). `class`, `method` e `static` só valem se vierem da query string.
@@ -228,6 +229,8 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
 }
 ```
+Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
+
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
 ## 7. Fora por enquanto
@@ -237,6 +240,9 @@ Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. 
 Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, mesmo os que o próprio servidor escreveu na ação.
 
 - A permissão de classe e método é conferida em cada chamada. Esconder ou desabilitar o botão é só visual.
+- `params.signed` vale 2 horas, e só para a mesma sessão, o mesmo login e a mesma unidade. Leva a página que o gerou: quem perde a permissão dela perde o `signed`. Vencido, responde 403 com a mensagem para recarregar a tela.
+- `/engine/upload` confere a permissão antes de ler o arquivo, só aceita o `signed` da própria página e limita a 100 os envios ainda não salvos por sessão.
+- Com `general.url` configurado, só são aceitos o endereço dele, `localhost` e `127.0.0.1` no cabeçalho `Host`.
 - `order` só aceita nome de coluna, com `asc` ou `desc` opcional. `direction` só aceita `asc` ou `desc`.
 - Texto que começa com `(SELECT` ou `NOESC:` chega vazio ao método, como na origem.
 - Com `from_url: true`, o servidor só roda métodos de leitura: nenhum método, `on_reload`, `on_edit`, `on_view`, `on_show`, `on_clear`, ou os marcados na classe como abertos por link. Os demais respondem 403. Sem isso, um link `/?class=X&method=on_delete&id=5` enviado a alguém logado apagaria o registro.
