@@ -11,11 +11,12 @@ from nucleo.base import TStandardForm, TStandardFormList, TStandardList, TStanda
 from nucleo.control import TAction, TPage, TWindow
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, AdiantiCoreApplication
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
+from nucleo.core.excecoes import PermissaoNegadaError
 from nucleo.core.permissao import metodo_publico
 from nucleo.registry import TSession
 
 App = AdiantiCoreApplication
-chamados: list[str] = []
+chamados: list[Any] = []
 
 
 class PedidoList(TStandardList):
@@ -30,6 +31,9 @@ class PedidoList(TStandardList):
 
     def on_aprovar(self, param: Any = None) -> None:
         chamados.append("on_aprovar")
+
+    def on_filtrar(self, param: Any = None) -> None:
+        chamados.append(param)
 
     def _interno(self, param: Any = None) -> None:
         chamados.append("_interno")
@@ -211,3 +215,15 @@ def test_tirar_on_reload_tira_a_abertura_e_a_busca() -> None:
     for metodo in ("", "on_reload", "on_search"):
         assert pedir("PedidoList", metodo, sem)[0] == 403, metodo
     assert chamados == []
+
+
+def test_execute_segue_as_mesmas_regras_da_rede() -> None:
+    TSession.set_value("logged", True)
+    TSession.set_value("programs", {"PedidoList": True})
+    TSession.set_value("methods", {"PedidoList": {"on_delete": False}})
+    with pytest.raises(PermissaoNegadaError):
+        App.execute("PedidoList", "delete", {}, "rest")
+    App.execute("PedidoList", "on_filtrar", {"a": "(SELECT 1)", "b": ["noesc:x"], "c": "ok"}, "rest")
+    assert chamados == [{"a": "", "b": [""], "c": "ok"}]
+    App.execute("PedidoList", "delete", {}, "cli")
+    assert chamados[1:] == ["delete"], "a linha de comando não depende de permissão"

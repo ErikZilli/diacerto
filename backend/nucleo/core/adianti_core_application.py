@@ -121,12 +121,18 @@ class AdiantiCoreApplication:
     ) -> Any:
         """Chama o método e devolve o retorno dele. Usado pelo REST e pela linha de comando.
 
-        Só a linha de comando (`cli`) dispensa permissão: quem está nela já tem acesso ao servidor.
+        Vale tudo o que vale para o navegador: permissão, método exigido e filtro de entrada. Só a linha de
+        comando (`cli`) dispensa: quem está nela já tem acesso ao servidor.
         """
         inicio = time.perf_counter()
-        if endpoint != "cli":
+        da_rede = endpoint != "cli"
+        if da_rede:
             cls.exigir_permissao(class_name, method)
+            cls.filter_input()
+            request = _filtrar(dict(request))
         classe = cls._classe_executavel(class_name)
+        if da_rede:
+            cls._exigir_metodo(classe, method)
         cls._check_strict_request(classe, endpoint)
         resposta = cls._chamar(classe, method, request)
         cls._registrar_requisicao(endpoint, time.perf_counter() - inicio)
