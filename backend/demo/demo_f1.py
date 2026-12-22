@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (demo com HTML e textos longos em linha)
 """Demonstração da F1 do Núcleo: roda o mesmo roteiro em SQLite e PostgreSQL e gera demo/demo_f1.html.
 
 Uso: .venv/Scripts/python demo/demo_f1.py
