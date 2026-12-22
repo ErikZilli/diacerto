@@ -572,6 +572,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - Todo link de senha vale até o prazo, e a troca da senha anula todos. Pedir outro não anula o anterior: um estranho cancelaria o link da pessoa.
 - `SystemTwoFactorService.begin(password)` pede a senha atual. Ligar ou desligar o segundo fator derruba as outras sessões da pessoa e avisa por e-mail.
 - O bloqueio por tentativas depende do endereço de quem pede. Atrás de proxy, rode o uvicorn com `--proxy-headers --forwarded-allow-ips=<endereço do proxy>`: sem isso todos dividem o mesmo endereço e se bloqueiam. O agendador apaga as contas vencidas.
+- Os nomes que guardam segredo (`senha`, `pin`, `cvv`, `codigo` e outros) estão em `nucleo/core/sigilo.py`, uma lista só para os logs de SQL, de alterações e de requisições. Em página pública o log de requisição guarda só os nomes dos campos.
 - O log de requisição guarda uma lista fechada de cabeçalhos e corta o corpo em 20.000 caracteres. O de SQL liga com `slog = "SystemSqlLogService"` no banco desejado.
 - A agenda roda cada tarefa no máximo uma vez por minuto, mesmo com duas chamadas juntas, e só classes de job. O domingo funciona (a origem procurava o dia 8).
 - `communication` e `log` numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id.

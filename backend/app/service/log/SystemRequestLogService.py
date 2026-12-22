@@ -8,7 +8,6 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 import json
-import re
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -17,12 +16,11 @@ from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.log.acesso import quando, quem
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.json_contrato import para_json
+from nucleo.core.permissao import classe_publica
+from nucleo.core.sigilo import nome_secreto
 
-_SECRETO = re.compile(
-    r"pass|senha|secret|token|jwt|api_?key|signed|csrf|two_factor|otp|recovery|credential|^(code|codigo)$",
-    re.IGNORECASE,
-)
 _OCULTO = "*****"
+_ROTA = ("class", "method", "static")
 # Lista do que entra, e não do que sai: cookie e authorization nunca vão para o log
 _CABECALHOS = (
     "User-Agent",
@@ -42,8 +40,11 @@ class SystemRequestLogService:
         requisicao = requisicao_atual()
         endereco = urlsplit(requisicao.url)
         web = bool(requisicao.http_method)
-        consulta = _limpar_consulta(requisicao.query_string)
-        corpo = json.dumps(_limpar(para_json(requisicao.params)), ensure_ascii=False)
+        # antes de entrar, a pessoa erra de campo e digita a senha no login: ficam só os nomes
+        so_nomes = classe_publica(str(requisicao.params.get("class") or ""))
+        consulta = _limpar_consulta(requisicao.query_string, so_nomes)
+        parametros = para_json(requisicao.params)
+        corpo = json.dumps(_so_nomes(parametros) if so_nomes else _limpar(parametros), ensure_ascii=False)
         cabecalhos = {nome: requisicao.headers[nome] for nome in _CABECALHOS if nome in requisicao.headers}
         with transacao("log"):
             registro = SystemRequestLog.create(
@@ -75,15 +76,27 @@ def _porta(endereco: Any) -> int | None:
 
 def _limpar(valor: Any, nome: str = "") -> Any:
     """Troca por asteriscos tudo que tem nome de segredo, em qualquer nível."""
-    if valor and _SECRETO.search(nome):
+    if valor and nome_secreto(nome):
         return _OCULTO
     if isinstance(valor, dict):
         return {chave: _limpar(item, str(chave)) for chave, item in valor.items()}
     if isinstance(valor, list):
         return [_limpar(item) for item in valor]
+    if isinstance(valor, str) and valor.lstrip()[:1] in ("{", "["):  # JSON dentro de texto
+        try:
+            dentro = json.loads(valor)
+        except (ValueError, RecursionError):
+            return valor
+        return json.dumps(_limpar(dentro), ensure_ascii=False)
     return valor
 
 
-def _limpar_consulta(consulta: str) -> str:
+def _so_nomes(valores: dict[str, Any]) -> dict[str, Any]:
+    return {nome: valor if nome in _ROTA else _OCULTO for nome, valor in valores.items()}
+
+
+def _limpar_consulta(consulta: str, so_nomes: bool) -> str:
     pares = parse_qsl(consulta, keep_blank_values=True)
+    if so_nomes:
+        pares = [(nome, valor if nome in _ROTA else _OCULTO) for nome, valor in pares]
     return urlencode([(nome, _limpar(valor, nome)) for nome, valor in pares], safe="*")

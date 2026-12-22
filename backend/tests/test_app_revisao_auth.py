@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import pytest
 
@@ -19,17 +21,20 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
+from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
 from app.service.auth.SystemLoginAttemptService import BloqueadoError
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService as DoisFatores
+from app.service.log.SystemRequestLogService import SystemRequestLogService
 from app.service.system.SystemPermissionService import SystemPermissionService
 from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TConnection, TTransaction
+from nucleo.database.tsql_statement import literal_para_log
 from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
 from tests.test_app_entrada import SENHA, ambiente, codigo, errar, link, outra_requisicao
@@ -289,6 +294,43 @@ def test_6_a_sessao_troca_de_codigo_antes_da_segunda_etapa() -> None:
     plantado = TSession.get_id()
     assert Entrada.login("ana", SENHA) is LoginStep.TWO_FACTOR
     assert TSession.get_id() != plantado
+
+
+# --- 7. o log de requisição não guarda segredo -----------------------------------------------------------
+
+
+def registrada(**params: Any) -> str:
+    requisicao = requisicao_atual()
+    requisicao.params = params
+    requisicao.query_string = urlencode({nome: str(valor) for nome, valor in params.items()})
+    codigo_do_registro = SystemRequestLogService.register("web")
+    with TTransaction.open("log"):
+        return str(SystemRequestLog(int(codigo_do_registro)).to_array())
+
+
+@pytest.mark.parametrize(
+    "nome", ["pwd", "pin", "cvv", "cardNumber", "cartao", "auth", "cookie", "codigo", "code", "currentPwd"]
+)
+def test_7_nomes_de_segredo(nome: str) -> None:
+    assert "S3GR3DO" not in registrada(**{"class": "ClienteForm", nome: "S3GR3DO"})
+    assert literal_para_log(nome, "S3GR3DO") == "'[REDACTED]'"
+
+
+def test_7_nome_parecido_continua_no_log() -> None:
+    assert "Correios" in registrada(**{"class": "ClienteForm", "shipping": "Correios", "author": "Bia"})
+
+
+def test_7_json_dentro_de_texto() -> None:
+    texto = json.dumps([{"nome": "Bia", "senha": "S3GR3DO", "mais": json.dumps({"token": "S3GR3DO"})}])
+    guardado = registrada(**{"class": "ClienteForm", "linhas": texto, "nota": "{não é json"})
+    assert "S3GR3DO" not in guardado and "Bia" in guardado and "{não é json" in guardado
+
+
+def test_7_pagina_publica_guarda_so_os_nomes() -> None:
+    guardado = registrada(
+        **{"class": "LoginForm", "method": "on_login", "login": "S3GR3DO", "lista": ["S3GR3DO"]}
+    )
+    assert "S3GR3DO" not in guardado and '"login": "*****"' in guardado and "on_login" in guardado
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------

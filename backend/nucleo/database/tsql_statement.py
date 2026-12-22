@@ -7,19 +7,17 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-import re
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.excecoes import NucleoError
+from nucleo.core.sigilo import nome_secreto
 from nucleo.database.valores import literal
 
 if TYPE_CHECKING:
     from nucleo.database.driver import Connection, Result
     from nucleo.database.tcriteria import TCriteria
-
-_COLUNA_SECRETA = re.compile(r"pass|senha|secret|token|api_?key", re.IGNORECASE)
 
 
 class TSqlStatement(ABC):
@@ -78,4 +76,4 @@ class TSqlStatement(ABC):
 
 def literal_para_log(coluna: str, valor: Any) -> str:
     """Senha e token não vão para o log."""
-    return "'[REDACTED]'" if valor and _COLUNA_SECRETA.search(coluna) else literal(valor)
+    return "'[REDACTED]'" if valor and nome_secreto(coluna) else literal(valor)

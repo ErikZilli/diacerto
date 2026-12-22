@@ -50,7 +50,7 @@ def test_requisicao_sem_segredo_nenhum() -> None:
     requisicao = requisicao_atual()
     requisicao.http_method, requisicao.ip = "POST", "10.0.0.1"
     requisicao.url = "https://app.exemplo.com.br:8443/engine"
-    requisicao.query_string = "class=LoginForm&method=on_login&token=SEGREDO&id=1"
+    requisicao.query_string = "class=ClienteForm&method=on_login&token=SEGREDO&id=1"
     requisicao.headers = {
         "User-Agent": "Firefox",
         "Cookie": "nucleo_sessao=SEGREDO",
@@ -58,7 +58,7 @@ def test_requisicao_sem_segredo_nenhum() -> None:
         "X-Csrf-Token": "SEGREDO",
     }
     requisicao.params = {
-        "class": "LoginForm",
+        "class": "ClienteForm",
         "method": "on_login",
         "login": "ana",
         "password": "SEGREDO",
@@ -73,7 +73,7 @@ def test_requisicao_sem_segredo_nenhum() -> None:
         registro = SystemRequestLog(int(codigo))
         assert "SEGREDO" not in str(registro.to_array())
         assert (registro.http_host, registro.server_port) == ("app.exemplo.com.br", "8443")
-        assert registro.request_uri == "/engine?class=LoginForm&method=on_login&token=*****&id=1"
+        assert registro.request_uri == "/engine?class=ClienteForm&method=on_login&token=*****&id=1"
         assert (registro.request_duration, registro.access_ip, registro.class_method) == (
             123,
             "10.0.0.1",
