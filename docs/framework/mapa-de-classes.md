@@ -547,7 +547,9 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `control/communication/posts` | `SystemPostCommentForm`, `SystemPostCommentList`, `SystemPostFeedView`, `SystemPostForm`, `SystemPostList` | pronto (com teste) |
 | `control/communication/schedule` | `SystemScheduleForm`, `SystemScheduleList` | pronto (com teste) |
 | `control/communication/documents` | `SystemDocumentFormWindow`, `SystemDocumentShareForm`, `SystemDriveDocumentCreateForm`, `SystemDriveDocumentUploadForm`, `SystemDriveList`, `SystemFolderForm`, `SystemFolderFormView`, `SystemFolderShareForm`, `SystemTextDocumentEditor` | pronto (com teste) |
-| `control/admin` | `SystemDatabaseExplorer`, `SystemTableList`, `SystemDataBrowser`, `SystemSQLPanel`, `SystemModulesCheckView`, `SystemFilesDiff`, `SystemInformationView`, `SystemPHPInfoView`, `SystemSupportForm` | não portado |
+| `control/admin` | `SystemInformationView` (junta o `SystemPHPInfoView`), `SystemDataBrowser`, `SystemFilesDiff` | pronto (com teste e navegador) |
+| `service/system` | `AdiantiFileHashGeneratorService`, `SystemDatabaseInformationService` | pronto (com teste) |
+| `control/admin` e outros | `SystemSQLPanel`, `SystemDatabaseExplorer`, `SystemTableList`, `SystemModulesCheckView`, `SystemPHPInfoView`, `SystemSupportForm`, `WelcomeDashboardView` | não será portado (desativado) |
 
 Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `get_token` e `from_token` (entram com a API REST), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
 
@@ -614,6 +616,15 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - `SystemPHPErrorLogView` mostra o arquivo de avisos e erros do servidor Python (`general.error_log`, padrão `tmp/erros.log`), ligado em `app/servidor.py`.
 - `SystemSessionVarsView` tem lista fechada de variáveis: marcas de senha e o segredo do 2FA não aparecem.
 - `python -m app.database` não grava no log de SQL: `slog = "SystemSqlLogService"` pode ser ligado antes ou depois dele.
+
+**Ferramentas do administrador e páginas públicas**
+- O painel SQL e o explorador do banco não existem aqui: dariam acesso direto aos dados. Eles e os outros programas sem tela estão em `DESATIVADOS` (`app/database/dados_iniciais.py`). Não entram no cadastro, no menu nem na lista, e a migração 0004 tira de um banco já criado. Os ids dos outros não mudam.
+- "Abrir", na lista de programas, só aparece quando a tela existe e quem está olhando pode abri-la.
+- "Informações do servidor", "Dados do banco" e "Arquivos alterados" exigem um grupo de `admin_groups`, mesmo para quem recebeu o programa (`TelaDeAdministrador`). Nenhuma grava nada.
+- "Informações do servidor" não mostra chave, endereço de banco, usuário nem caminho de pasta.
+- "Dados do banco" esconde as colunas secretas e não busca nem ordena por elas: o resultado contaria o segredo aos poucos.
+- "Arquivos alterados" compara com o registro feito por `python -m app.arquivos`. Rode a cada publicação.
+- Com `user_register` ou `reset_password` desligado, a página some do menu público, mostra um aviso e recusa o envio.
 
 **E-mail e validadores**
 - `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). O link de senha não vai para o banco nem para o log de SQL: a mensagem inteira fica só em `general.mail_dir`, por uma hora (`MailService.send(..., secret=codigo)`). Do anexo ficam nome e tamanho.

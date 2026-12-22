@@ -18,8 +18,8 @@ from app.model.admin.SystemUserGroup import SystemUserGroup
 from app.model.admin.SystemUserProgram import SystemUserProgram
 from app.model.admin.SystemUserRole import SystemUserRole
 from app.model.admin.SystemUserUnit import SystemUserUnit
+from app.model.administradores import ids_de
 from app.model.apoio import onde, transacao, usuario_da_sessao
-from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TRecord
 from nucleo.registry import TSession
@@ -73,12 +73,12 @@ class SystemUnitManagerService:
     def get_grantable_group_ids() -> set[int]:
         """Grupos de `allowed_unit_groups`. Um que administre não entra, nem se estiver na lista."""
         with transacao("permission"):
-            return _config("allowed_unit_groups") - _grupos_que_administram(_programas_de_administracao())
+            return ids_de("allowed_unit_groups") - _grupos_que_administram(_programas_de_administracao())
 
     @staticmethod
     def get_grantable_role_ids() -> set[int]:
         with transacao("permission"):
-            return _config("allowed_unit_roles") - _papeis_que_administram(_programas_de_administracao())
+            return ids_de("allowed_unit_roles") - _papeis_que_administram(_programas_de_administracao())
 
     @classmethod
     def check(cls, user: SystemUser) -> None:
@@ -88,13 +88,13 @@ class SystemUnitManagerService:
 
 def _programas_de_administracao() -> set[int]:
     """Os dos grupos de `admin_groups`, menos os que todo mundo recebe, e sempre os que dão acesso."""
-    de_admin = _coluna(SystemGroupProgram, "system_program_id", system_group_id=_config("admin_groups"))
-    comuns = _coluna(SystemGroupProgram, "system_program_id", system_group_id=_config("default_groups"))
+    de_admin = _coluna(SystemGroupProgram, "system_program_id", system_group_id=ids_de("admin_groups"))
+    comuns = _coluna(SystemGroupProgram, "system_program_id", system_group_id=ids_de("default_groups"))
     return (de_admin - comuns) | _coluna(SystemProgram, "id", controller=DAO_ACESSO)
 
 
 def _grupos_que_administram(programas: set[int]) -> set[int]:
-    return _config("admin_groups") | _coluna(
+    return ids_de("admin_groups") | _coluna(
         SystemGroupProgram, "system_group_id", system_program_id=programas
     )
 
@@ -116,10 +116,3 @@ def _quem_administra() -> set[int]:
 
 def _coluna(modelo: type[TRecord], nome: str, **filtros: Any) -> set[int]:
     return {linha[nome] for linha in onde(modelo, **filtros).load()}
-
-
-def _config(nome: str) -> set[int]:
-    """Ids em lista ou em texto separado por vírgula."""
-    valor = AdiantiApplicationConfig.get().get("permission", {}).get(nome) or ()
-    partes = valor.split(",") if isinstance(valor, str) else valor
-    return {int(id) for id in partes if str(id).strip()}

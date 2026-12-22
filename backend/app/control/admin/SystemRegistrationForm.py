@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.control.admin.senha_nova import pedir_senha_nova
+from app.control.public.aviso import aviso_de_acesso
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemUnit import SystemUnit
@@ -33,6 +34,9 @@ class SystemRegistrationForm(TPage):
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
         self.set_page_title(_t("User registration"))
+        if not _ligado():
+            self.add(aviso_de_acesso(_t("User registration"), _t("The user registration is disabled")))
+            return
         self.form = TModalForm("form_registration")
         self.form.set_form_title(_t("User registration"))
         for nome, rotulo in (("login", _t("Login name")), ("name", _t("Name")), ("email", _t("Email"))):
@@ -54,7 +58,7 @@ class SystemRegistrationForm(TPage):
 
     def on_save(self, param: Any = None) -> None:
         permissao = AdiantiApplicationConfig.get().get("permission", {})
-        if str(permissao.get("user_register")) != "1":
+        if not _ligado():
             raise NucleoError(_t("The user registration is disabled"))
         self.form.validate()
         dados = self.form.get_data()
@@ -90,3 +94,7 @@ class SystemRegistrationForm(TPage):
 
 def _ids(texto: Any) -> list[int]:
     return [int(parte) for parte in str(texto or "").split(",") if parte.strip()]
+
+
+def _ligado() -> bool:
+    return str(AdiantiApplicationConfig.get().get("permission", {}).get("user_register")) == "1"

@@ -24,6 +24,12 @@ from nucleo.widget.util import TActionLink, TDropDown
 
 _MENUS = Path(__file__).resolve().parent / "config"
 
+# página de quem ainda não entrou, e a opção de `permission` que a liga
+_DESLIGAVEIS = {
+    "SystemRegistrationForm": "user_register",
+    "SystemRequestPasswordResetForm": "reset_password",
+}
+
 
 def casca() -> dict[str, Any]:
     geral = AdiantiApplicationConfig.get().get("general", {})
@@ -51,9 +57,7 @@ def casca() -> dict[str, Any]:
     }
     return {
         **partes,
-        **{
-            icone: dados for icone, dados in avisos.items() if dados is not None
-        },  # sem programa, sem ícone
+        **{icone: dados for icone, dados in avisos.items() if dados is not None},  # sem programa, sem ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
         "toolbar": _atalhos("menu-top.xml"),
@@ -81,7 +85,13 @@ def _item(rotulo: str, icone: str, classe: str, metodo: str, grava: bool = False
 def _menu(arquivo: str) -> list[dict[str, Any]]:
     """O cadastro que a lista abre mantém aceso o item da lista."""
     grupos = AdiantiMenuBuilder.parse(_MENUS / arquivo)
+    permissao = AdiantiApplicationConfig.get().get("permission", {})
+    desligadas = {c for c, opcao in _DESLIGAVEIS.items() if str(permissao.get(opcao)) != "1"}
     for grupo in grupos:
+        if "items" in grupo:
+            grupo["items"] = [
+                i for i in grupo["items"] if (i.get("action") or {}).get("class") not in desligadas
+            ]
         for item in grupo.get("items") or ():
             classe = str((item.get("action") or {}).get("class") or "")
             if classe.endswith("List"):

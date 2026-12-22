@@ -47,8 +47,8 @@ PROGRAMAS = (
     (1, "Painel SQL", "SystemSQLPanel"),
     (1, "Módulos do servidor", "SystemModulesCheckView"),
     (1, "Arquivos alterados", "SystemFilesDiff"),
-    (1, "Informações do sistema", "SystemInformationView"),
-    (1, "Informações do servidor", "SystemPHPInfoView"),
+    (1, "Informações do servidor", "SystemInformationView"),
+    (1, "Informações do PHP", "SystemPHPInfoView"),
     (2, "Página comum", "CommonPage"),
     (2, "Boas-vindas", "WelcomeView"),
     (2, "Painel de boas-vindas", "WelcomeDashboardView"),
@@ -90,6 +90,18 @@ PROGRAMAS = (
     (1, "Log de segurança", "SystemAuthLogList"),
 )
 
+# Da origem, sem tela aqui: não são gravados. Ficam na lista acima só para os ids não andarem.
+# Painel SQL e explorador dariam acesso direto aos dados. O resto não faz falta.
+DESATIVADOS = {
+    "SystemDatabaseExplorer",
+    "SystemTableList",
+    "SystemSQLPanel",
+    "SystemModulesCheckView",
+    "SystemPHPInfoView",
+    "WelcomeDashboardView",
+    "SystemSupportForm",
+}
+
 
 def semear() -> str | None:
     """Grava os dados iniciais, se ainda não houver nenhum, e devolve a senha criada para o administrador.
@@ -110,6 +122,8 @@ def semear() -> str | None:
     )
     acessos = 0
     for id, (grupo, nome, classe) in enumerate(PROGRAMAS, start=1):
+        if classe in DESATIVADOS:
+            continue
         programa.execute([id, nome, classe])
         if grupo:
             acessos += 1

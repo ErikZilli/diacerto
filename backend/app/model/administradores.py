@@ -37,11 +37,16 @@ AND EXISTS (
 )"""
 
 
+def ids_de(nome: str) -> set[int]:
+    """Uma opção de `[permission]` com ids, em lista ou em texto separado por vírgula."""
+    valor = AdiantiApplicationConfig.get().get("permission", {}).get(nome) or ()
+    partes = valor.split(",") if isinstance(valor, str) else valor
+    return {int(id) for id in partes if str(id).strip()}
+
+
 def ha_administrador() -> bool:
     """Alguém ativo, de um grupo de `admin_groups`, que grava usuários e grupos. Usa a transação atual."""
-    configurado = AdiantiApplicationConfig.get().get("permission", {}).get("admin_groups") or ()
-    partes = configurado.split(",") if isinstance(configurado, str) else configurado
-    grupos = [int(id) for id in partes if str(id).strip()]
+    grupos = ids_de("admin_groups")
     if not grupos:
         return False
     conn = TTransaction.get()

@@ -47,6 +47,18 @@
                 <icon>fas:cog</icon>
                 <action>SystemPreferenceForm#method=on_edit</action>
             </menuitem>
+            <menuitem label="_t{Server information}">
+                <icon>fas:server</icon>
+                <action>SystemInformationView</action>
+            </menuitem>
+            <menuitem label="_t{Database data}">
+                <icon>fas:table</icon>
+                <action>SystemDataBrowser</action>
+            </menuitem>
+            <menuitem label="_t{Modified files}">
+                <icon>fas:file-circle-exclamation</icon>
+                <action>SystemFilesDiff</action>
+            </menuitem>
         </menu>
     </menuitem>
     <menuitem label="_t{Logs}">

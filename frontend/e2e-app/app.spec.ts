@@ -42,6 +42,7 @@ const TELAS = [
   ['10-painel-de-logs', 'SystemLogDashboard'], ['11-log-de-acesso', 'SystemAccessLogList'], ['12-log-de-alteracoes', 'SystemChangeLogView'],
   ['13-log-de-sql', 'SystemSqlLogList'], ['14-log-de-requisicoes', 'SystemRequestLogList'], ['15-log-de-agendamentos', 'SystemScheduleLogList'],
   ['16-log-de-erros', 'SystemPHPErrorLogView'], ['17-variaveis-da-sessao', 'SystemSessionVarsView'], ['18-perfil', 'SystemProfileView&method=on_load'], ['19-log-de-seguranca', 'SystemAuthLogList'],
+  ['21-informacoes-do-servidor', 'SystemInformationView'], ['22-dados-do-banco', 'SystemDataBrowser&method=on_reload&table=permission.system_users'], ['23-arquivos-alterados', 'SystemFilesDiff'],
   ['20-requisicao', 'SystemRequestLogView&method=on_load&id=2'],
 ] as const;
 
