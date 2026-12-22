@@ -164,41 +164,41 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `BootstrapFormWrapper` | `wrapper/BootstrapFormWrapper.php` | 17 | 305 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `BootstrapNotebookWrapper` | `wrapper/BootstrapNotebookWrapper.php` | 6 | 149 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
-| F4 | `AdiantiAutocompleteService` | `service/AdiantiAutocompleteService.php` | 1 | 112 | Python (nucleo.service) | a fazer |
-| F4 | `AdiantiJob` | `service/AdiantiJob.php` | 0 | 14 | Python (nucleo.service) | a fazer |
-| F4 | `AdiantiMultiSearchService` | `service/AdiantiMultiSearchService.php` | 1 | 172 | Python (nucleo.service) | a fazer |
-| F4 | `AdiantiRecordService` | `service/AdiantiRecordService.php` | 7 | 248 | Python (nucleo.service) | a fazer |
-| F4 | `AdiantiRestService` | `service/AdiantiRestService.php` | 0 | 14 | Python (nucleo.service) | a fazer |
-| F4 | `AdiantiUploaderService` | `service/AdiantiUploaderService.php` | 3 | 165 | Python (nucleo.service) | a fazer |
-| F4 | `TBarChart` | `widget/chart/TBarChart.php` | 6 | 107 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TChartBase` | `widget/chart/TChartBase.php` | 10 | 136 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TLineChart` | `widget/chart/TLineChart.php` | 4 | 87 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TNumericIndicator` | `widget/chart/TNumericIndicator.php` | 4 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TPieChart` | `widget/chart/TPieChart.php` | 3 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
-| F4 | `THtmlRenderer` | `widget/template/THtmlRenderer.php` | 10 | 401 | Python (nucleo.widget.template) + React (ui/template) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TActionLink` | `widget/util/TActionLink.php` | 7 | 123 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TBarcodeDisplay` | `widget/util/TBarcodeDisplay.php` | 6 | 102 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TBreadCrumb` | `widget/util/TBreadCrumb.php` | 4 | 94 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TCalendar` | `widget/util/TCalendar.php` | 10 | 219 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TCardView` | `widget/util/TCardView.php` | 34 | 688 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TDropDown` | `widget/util/TDropDown.php` | 13 | 312 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TExceptionView` | `widget/util/TExceptionView.php` | 0 | 95 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TFullCalendar` | `widget/util/TFullCalendar.php` | 25 | 358 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TGantt` | `widget/util/TGantt.php` | 35 | 1211 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `THyperLink` | `widget/util/THyperLink.php` | 1 | 47 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TIconView` | `widget/util/TIconView.php` | 12 | 404 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TImage` | `widget/util/TImage.php` | 1 | 144 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TKanban` | `widget/util/TKanban.php` | 24 | 688 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TMiniLoader` | `widget/util/TMiniLoader.php` | 1 | 51 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TPageStep` | `widget/util/TPageStep.php` | 3 | 95 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TPillBar` | `widget/util/TPillBar.php` | 4 | 121 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TProgressBar` | `widget/util/TProgressBar.php` | 5 | 81 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TQRCodeDisplay` | `widget/util/TQRCodeDisplay.php` | 5 | 76 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TSourceCode` | `widget/util/TSourceCode.php` | 7 | 163 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TTextDisplay` | `widget/util/TTextDisplay.php` | 9 | 175 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TTimeline` | `widget/util/TTimeline.php` | 10 | 370 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TTreeView` | `widget/util/TTreeView.php` | 8 | 166 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
-| F4 | `TXMLBreadCrumb` | `widget/util/TXMLBreadCrumb.php` | 2 | 59 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `AdiantiAutocompleteService` | `service/AdiantiAutocompleteService.php` | 1 | 112 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `AdiantiJob` | `service/AdiantiJob.php` | 0 | 14 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `AdiantiMultiSearchService` | `service/AdiantiMultiSearchService.php` | 1 | 172 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `AdiantiRecordService` | `service/AdiantiRecordService.php` | 7 | 248 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `AdiantiRestService` | `service/AdiantiRestService.php` | 0 | 14 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `AdiantiUploaderService` | `service/AdiantiUploaderService.php` | 3 | 165 | Python (nucleo.service) | pronto (com teste) |
+| F4 | `TBarChart` | `widget/chart/TBarChart.php` | 6 | 107 | Python (nucleo.widget.chart) + React (ui/chart) | pronto (com teste) |
+| F4 | `TChartBase` | `widget/chart/TChartBase.php` | 10 | 136 | Python (nucleo.widget.chart) + React (ui/chart) | pronto (com teste) |
+| F4 | `TLineChart` | `widget/chart/TLineChart.php` | 4 | 87 | Python (nucleo.widget.chart) + React (ui/chart) | pronto (com teste) |
+| F4 | `TNumericIndicator` | `widget/chart/TNumericIndicator.php` | 4 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | pronto (com teste) |
+| F4 | `TPieChart` | `widget/chart/TPieChart.php` | 3 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | pronto (com teste) |
+| F4 | `THtmlRenderer` | `widget/template/THtmlRenderer.php` | 10 | 401 | Python (nucleo.widget.template) + React (ui/template) | pronto (com teste) |
+| F4 | `TActionLink` | `widget/util/TActionLink.php` | 7 | 123 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TBarcodeDisplay` | `widget/util/TBarcodeDisplay.php` | 6 | 102 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TBreadCrumb` | `widget/util/TBreadCrumb.php` | 4 | 94 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TCalendar` | `widget/util/TCalendar.php` | 10 | 219 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TCardView` | `widget/util/TCardView.php` | 34 | 688 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TDropDown` | `widget/util/TDropDown.php` | 13 | 312 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TExceptionView` | `widget/util/TExceptionView.php` | 0 | 95 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TFullCalendar` | `widget/util/TFullCalendar.php` | 25 | 358 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TGantt` | `widget/util/TGantt.php` | 35 | 1211 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `THyperLink` | `widget/util/THyperLink.php` | 1 | 47 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TIconView` | `widget/util/TIconView.php` | 12 | 404 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TImage` | `widget/util/TImage.php` | 1 | 144 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TKanban` | `widget/util/TKanban.php` | 24 | 688 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TMiniLoader` | `widget/util/TMiniLoader.php` | 1 | 51 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TPageStep` | `widget/util/TPageStep.php` | 3 | 95 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TPillBar` | `widget/util/TPillBar.php` | 4 | 121 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TProgressBar` | `widget/util/TProgressBar.php` | 5 | 81 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TQRCodeDisplay` | `widget/util/TQRCodeDisplay.php` | 5 | 76 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TSourceCode` | `widget/util/TSourceCode.php` | 7 | 163 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TTextDisplay` | `widget/util/TTextDisplay.php` | 9 | 175 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TTimeline` | `widget/util/TTimeline.php` | 10 | 370 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TTreeView` | `widget/util/TTreeView.php` | 8 | 166 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
+| F4 | `TXMLBreadCrumb` | `widget/util/TXMLBreadCrumb.php` | 2 | 59 | Python (nucleo.widget.util) + React (ui/util) | pronto (com teste) |
 
 Total: 195 classes.
 
@@ -340,3 +340,31 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - Envio vale uma hora, uma vez, para a mesma sessão, página e campo. Download só com endereço assinado.
 - `TAPCache.set_backend(...)` troca a memória por Redis: a classe precisa de `get`, `set`, `delete` e `clear`.
 - Fora do modo debug, `general.seed` precisa ter 32 caracteres ou mais.
+
+### Diferenças de comportamento na F4
+
+**Peças (`widget/util`)**
+- Modelo de item (`set_item_template`, `set_template_path`, título e conteúdo) é lido como marcação antes da troca de `{campo}`. O valor entra só como texto, mesmo que tenha `<b>`. Dado de pessoa entra por `{campo}`, nunca somado ao texto do modelo.
+- Arquivo do servidor em `THyperLink` e `TImage` só com `Path`, e vira download assinado. Na origem, qualquer texto igual a um caminho existente virava download.
+- `add_function` e ação em texto são o nome de uma função registrada no cliente. Código JavaScript em texto não roda.
+- `TTextDisplay.set_style_property` só aceita cor, tamanho, alinhamento, largura, negrito, itálico e sublinhado.
+- `TDropDown.add_action_group` põe o grupo com título na mesma lista, sem submenu. `set_pull_side`, `height` e o `form` de `add_post_action` não têm efeito. Não há `get_button`.
+- `TCardView`: o rótulo e o ícone da ação são os mesmos em todos os cartões.
+- `TFullCalendar.set_option` só aceita `height` e `businessHours`. `render_popover` devolve um dicionário para usar como título em `add_event` (igual no `TGantt`). O serviço de `set_reload_action` confere o período com `get_interval` e devolve `get_events()` por `devolver_dados`.
+- `TGantt.set_interval`: 31/01 mais um mês é o último dia de fevereiro (no PHP passa para março).
+- `TTreeView.set_transformer` recebe o item (`key`, `label`, `icon`), não o elemento HTML.
+- `TSourceCode` não tem `insert_row_numbers`: a numeração e as cores são do cliente. `TExceptionView` só mostra as chamadas em modo debug, sem o valor dos argumentos.
+
+**Gráficos (`widget/chart`)**
+- `set_palette` lê a seção `palettes` da configuração. `set_colors` é novo. Valor que não é número dá erro; `None` é "sem dado".
+
+**Modelo (`THtmlRenderer`)**
+- Não existem `disable_html_conversion`, `|raw` (vira variável comum) nem `RAW:`. Quem precisa de marcação passa um componente.
+- Tag e atributo fora da lista permitida somem, inclusive `style` e `on*`. Seção desligada não sai do servidor.
+- `evaluate`, `date_format`, `number_format` e `{% set %}` são calculados no servidor. `get_contents` devolve o HTML com os valores escapados; nele, tabela e campo viram só texto.
+
+**Serviços (`service`)**
+- `AdiantiMultiSearchService` e `AdiantiAutocompleteService` recebem tudo em `params.signed`, feito por `assinar(...)`. Do navegador só se lê `value`. Na origem é um md5 com semente fixa no código.
+- `AdiantiMultiSearchService` devolve `[[chave, rótulo]]`, e `value` em lista busca pelas chaves.
+- `AdiantiRecordService` só filtra, ordena e grava as colunas que mostra (`ATTRIBUTES` ou as do modelo), com operadores de uma lista fechada e valor sempre como dado. `delete_all` sem filtro e `PUT` sem `id` dão erro. `handle` exige a permissão do método que escolher.
+- `AdiantiUploaderService.show` virou `guardar`, usado por `/engine/upload`.

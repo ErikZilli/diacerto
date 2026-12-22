@@ -384,7 +384,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 - `item_drop_action`, `stage_drop_action`, `move_action` e `event_update_action` gravam: vão sempre com `post: true` e `static: true`, e nunca pelo endereço (`from_url`).
 - `src` e `href` passam pela checagem de endereço. `data:` só em `src` e só `data:image/png`, `jpeg`, `gif` ou `webp`, nunca SVG.
 
-**Item de menu** (`TDropDown`, menu do `TIconView`, ações de etapa do `TKanban`): `{kind: "action", label, icon?, action?, function?}`, `{kind: "header", label}` ou `{kind: "separator"}`. Sem `kind` vale `action`.
+**Item de menu** (`TDropDown`, menu do `TIconView`, ações de etapa do `TKanban`): `{kind: "action", label, icon?, title?, action?, function?}`, `{kind: "header", label}` ou `{kind: "separator"}`. Sem `kind` vale `action`.
 
 | Tipo | `props` | Params somados pelo cliente |
 |---|---|---|
@@ -430,7 +430,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 - Mover e esticar somam `id`, `key`, `start_time`, `end_time`, em ação estática. O cliente muda na hora; para recusar, o servidor devolve `reload`.
 
 ### `TGantt`
-`title`, `view_mode` (`MODE_DAYS`, `MODE_MONTHS`, `MODE_DAYS_WITH_HOUR`, `MODE_MONTHS_WITH_DAY`), `size` (`xs`, `sm`, `md`, `lg`), `start_date`, `end_date` (incluído), `rows: [{id, title}]`, `events: [{id, row_id, title, start_time, end_time, color, percent, popover}]`, `header: [nós]`, `navigation: {previous, today, next}` (três ações já prontas, do `reload_action`), `full_hours`, `striped_rows`, `striped_months`, `remove_space`, `drag_scroll`, `day_click_action`, `event_click_action`, `event_update_action`, `minutes_step` (padrão 1440).
+`title`, `time_title` (texto do período, opcional), `view_mode` (`MODE_DAYS`, `MODE_MONTHS`, `MODE_DAYS_WITH_HOUR`, `MODE_MONTHS_WITH_DAY`), `size` (`xs`, `sm`, `md`, `lg`), `start_date`, `end_date` (incluído), `rows: [{id, title}]`, `events: [{id, row_id, title, start_time, end_time, color, percent, popover}]`, `header: [nós]`, `navigation: {previous, today, next}` (três ações já prontas, do `reload_action`), `full_hours`, `striped_rows`, `striped_months`, `remove_space`, `drag_scroll`, `day_click_action`, `event_click_action`, `event_update_action`, `minutes_step` (padrão 1440).
 - Clique no espaço vazio soma `start_time`, `group_id`, `group_title`. Clique no evento soma `id`, `key`. Mover e esticar somam `id`, `key`, `start_time`, `end_time`.
 
 ## 17. Gráficos (`widget/chart`)
