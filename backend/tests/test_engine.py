@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import re
+import socket
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+import uvicorn
 from fastapi.testclient import TestClient
 
 from exemplo.casca import casca
@@ -278,3 +281,41 @@ def test_exemplo_de_ponta_a_ponta(cliente: TestClient) -> None:
         cliente, "class=AssinanteForm&method=on_save", {"form": {"name": "f", "data": ruim}}
     ).json()
     assert "inválidos" in resposta["commands"][0]["text"]
+
+
+# --- achados da revisão de segurança (docs/revisao/2026-12-22-seguranca-f2.md) ------------------------
+
+
+def test_corpo_maior_que_o_declarado_para_no_limite(cliente: TestClient) -> None:
+    """Conta os bytes que chegam, sem confiar no Content-Length."""
+    declarado = {**H, "Content-Length": "10"}
+    grande = b" " * (2 * 1024 * 1024 + 1)
+    assert cliente.post("/engine?class=ApoioPage", content=grande, headers=declarado).status_code == 413
+    limite = b'--x\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\n\r\n'
+    multipart = {**declarado, "Content-Type": "multipart/form-data; boundary=x"}
+    corpo = limite + b"x" * 1_200_000 + b"\r\n--x--\r\n"
+    assert cliente.post("/engine/upload?class=ApoioPage", content=corpo, headers=multipart).status_code == 413
+
+
+def test_tamanho_declarado_junto_com_pedacos_e_recusado(cliente: TestClient) -> None:
+    """No servidor de verdade: com os dois cabeçalhos o h11 ignora o Content-Length."""
+    app: Any = cliente.app
+    servidor = uvicorn.Server(uvicorn.Config(app, port=0, log_level="error", lifespan="off"))
+    linha = threading.Thread(target=servidor.run)
+    linha.start()
+    try:
+        prazo = time.monotonic() + 10
+        while not servidor.started and time.monotonic() < prazo:
+            time.sleep(0.01)
+        porta = servidor.servers[0].sockets[0].getsockname()[1]
+        for rota in ("/engine?class=ApoioPage", "/engine/upload?class=ApoioPage"):
+            with socket.create_connection(("127.0.0.1", porta), timeout=10) as conexao:
+                conexao.sendall(
+                    f"POST {rota} HTTP/1.1\r\nHost: x\r\nX-Requested-With: nucleo\r\n"
+                    "Content-Length: 10\r\nTransfer-Encoding: chunked\r\n\r\n"
+                    "2\r\n{}\r\n0\r\n\r\n".encode()
+                )
+                assert b" 400 " in conexao.recv(100).split(b"\r\n")[0], rota
+    finally:
+        servidor.should_exit = True
+        linha.join(10)

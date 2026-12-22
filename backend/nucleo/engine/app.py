@@ -18,6 +18,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
@@ -33,6 +34,7 @@ _log = logging.getLogger("nucleo.engine")
 _t = AdiantiCoreTranslator.translate
 COOKIE = "nucleo_sessao"
 _CORPO_MAXIMO = 2 * 1024 * 1024
+_GRANDE_DEMAIS = "The file exceeds the upload limit"
 _ESPERA_DA_SESSAO = 30
 _DA_QUERY = ("class", "method", "static")
 _CABECALHOS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
@@ -44,6 +46,33 @@ class _Recusado(Exception):
     def __init__(self, status: int, mensagem: str = "Invalid request") -> None:
         super().__init__(mensagem)
         self.status = status
+
+
+class _LimiteDoCorpo:
+    """Conta os bytes do corpo enquanto chegam e para no limite, antes de ocupar memória ou disco.
+
+    Conferir só o Content-Length não basta: quem manda o pedido escreve o que quiser nele.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        maximo = _maximo_do_envio() if scope["path"].endswith("/engine/upload") else _CORPO_MAXIMO
+        recebidos = 0
+
+        async def contar() -> Message:
+            nonlocal recebidos
+            mensagem = await receive()
+            recebidos += len(mensagem.get("body") or b"")
+            if recebidos > maximo:
+                raise _Recusado(413, _GRANDE_DEMAIS)
+            return mensagem
+
+        await self._app(scope, contar, send)
 
 
 class _Travas:
@@ -79,6 +108,7 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
     `sessoes` guarda as sessões. O padrão é a memória, que só serve para um processo.
     """
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(_LimiteDoCorpo)
     guarda = sessoes or MemorySessionHandler()
     guarda.gc()
     travas = _Travas()
@@ -151,7 +181,7 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
     @app.post("/engine/upload")
     async def engine_upload(request: Request) -> Response:
         _exigir_cabecalho(request)
-        _conferir_tamanho(request, tamanho_maximo() + 64 * 1024)  # folga para os separadores do multipart
+        _conferir_tamanho(request, _maximo_do_envio())
         classe = request.query_params.get("class") or ""
         async with request.form(max_files=1, max_fields=5) as formulario:
             arquivo, nome = formulario.get("file"), formulario.get("name")
@@ -224,13 +254,19 @@ def _exigir_cabecalho(request: Request) -> None:
         raise _Recusado(403)
 
 
+def _maximo_do_envio() -> int:
+    return tamanho_maximo() + 64 * 1024  # folga para os separadores do multipart
+
+
 def _conferir_tamanho(request: Request, maximo: int) -> None:
-    """O servidor HTTP garante que o corpo não passa do Content-Length, então basta conferir ele."""
+    """Recusa pelo cabeçalho, sem ler o corpo. Quem mente no tamanho cai no `_LimiteDoCorpo`."""
     tamanho = request.headers.get("content-length", "")
     if not tamanho.isdecimal():
         raise _Recusado(411)
+    if "transfer-encoding" in request.headers:  # com os dois, o servidor ignora o Content-Length
+        raise _Recusado(400)
     if int(tamanho) > maximo:
-        raise _Recusado(413, "The file exceeds the upload limit")
+        raise _Recusado(413, _GRANDE_DEMAIS)
 
 
 def _objeto(texto: Any) -> dict[str, Any]:
