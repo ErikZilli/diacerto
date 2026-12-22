@@ -120,8 +120,8 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `TImageCapture` | `widget/form/TImageCapture.php` | 1 | 26 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
 | F3 | `TImageCropper` | `widget/form/TImageCropper.php` | 21 | 460 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
 | F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
-| F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TMultiCombo` | `widget/form/TMultiCombo.php` | 6 | 108 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TMultiEntry` | `widget/form/TMultiEntry.php` | 10 | 237 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TMultiFile` | `widget/form/TMultiFile.php` | 18 | 350 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
@@ -170,35 +170,35 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F4 | `AdiantiRecordService` | `service/AdiantiRecordService.php` | 7 | 248 | Python (nucleo.service) | a fazer |
 | F4 | `AdiantiRestService` | `service/AdiantiRestService.php` | 0 | 14 | Python (nucleo.service) | a fazer |
 | F4 | `AdiantiUploaderService` | `service/AdiantiUploaderService.php` | 3 | 165 | Python (nucleo.service) | a fazer |
-| F4 | `TBarChart` | `widget/chart/TBarChart.php` | 6 | 107 | Python (nucleo.widget.chart) + React (ui/chart) | a fazer |
-| F4 | `TChartBase` | `widget/chart/TChartBase.php` | 10 | 136 | Python (nucleo.widget.chart) + React (ui/chart) | a fazer |
-| F4 | `TLineChart` | `widget/chart/TLineChart.php` | 4 | 87 | Python (nucleo.widget.chart) + React (ui/chart) | a fazer |
-| F4 | `TNumericIndicator` | `widget/chart/TNumericIndicator.php` | 4 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | a fazer |
-| F4 | `TPieChart` | `widget/chart/TPieChart.php` | 3 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | a fazer |
-| F4 | `THtmlRenderer` | `widget/template/THtmlRenderer.php` | 10 | 401 | Python (nucleo.widget.template) + React (ui/template) | a fazer |
-| F4 | `TActionLink` | `widget/util/TActionLink.php` | 7 | 123 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TBarcodeDisplay` | `widget/util/TBarcodeDisplay.php` | 6 | 102 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TBreadCrumb` | `widget/util/TBreadCrumb.php` | 4 | 94 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TCalendar` | `widget/util/TCalendar.php` | 10 | 219 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TCardView` | `widget/util/TCardView.php` | 34 | 688 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TDropDown` | `widget/util/TDropDown.php` | 13 | 312 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TExceptionView` | `widget/util/TExceptionView.php` | 0 | 95 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TFullCalendar` | `widget/util/TFullCalendar.php` | 25 | 358 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TGantt` | `widget/util/TGantt.php` | 35 | 1211 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `THyperLink` | `widget/util/THyperLink.php` | 1 | 47 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TIconView` | `widget/util/TIconView.php` | 12 | 404 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TImage` | `widget/util/TImage.php` | 1 | 144 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TKanban` | `widget/util/TKanban.php` | 24 | 688 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TMiniLoader` | `widget/util/TMiniLoader.php` | 1 | 51 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TPageStep` | `widget/util/TPageStep.php` | 3 | 95 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TPillBar` | `widget/util/TPillBar.php` | 4 | 121 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TProgressBar` | `widget/util/TProgressBar.php` | 5 | 81 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TQRCodeDisplay` | `widget/util/TQRCodeDisplay.php` | 5 | 76 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TSourceCode` | `widget/util/TSourceCode.php` | 7 | 163 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TTextDisplay` | `widget/util/TTextDisplay.php` | 9 | 175 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TTimeline` | `widget/util/TTimeline.php` | 10 | 370 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TTreeView` | `widget/util/TTreeView.php` | 8 | 166 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
-| F4 | `TXMLBreadCrumb` | `widget/util/TXMLBreadCrumb.php` | 2 | 59 | Python (nucleo.widget.util) + React (ui/util) | a fazer |
+| F4 | `TBarChart` | `widget/chart/TBarChart.php` | 6 | 107 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TChartBase` | `widget/chart/TChartBase.php` | 10 | 136 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TLineChart` | `widget/chart/TLineChart.php` | 4 | 87 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TNumericIndicator` | `widget/chart/TNumericIndicator.php` | 4 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TPieChart` | `widget/chart/TPieChart.php` | 3 | 72 | Python (nucleo.widget.chart) + React (ui/chart) | React pronto (v1, com teste), Python a fazer |
+| F4 | `THtmlRenderer` | `widget/template/THtmlRenderer.php` | 10 | 401 | Python (nucleo.widget.template) + React (ui/template) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TActionLink` | `widget/util/TActionLink.php` | 7 | 123 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TBarcodeDisplay` | `widget/util/TBarcodeDisplay.php` | 6 | 102 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TBreadCrumb` | `widget/util/TBreadCrumb.php` | 4 | 94 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TCalendar` | `widget/util/TCalendar.php` | 10 | 219 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TCardView` | `widget/util/TCardView.php` | 34 | 688 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TDropDown` | `widget/util/TDropDown.php` | 13 | 312 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TExceptionView` | `widget/util/TExceptionView.php` | 0 | 95 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TFullCalendar` | `widget/util/TFullCalendar.php` | 25 | 358 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TGantt` | `widget/util/TGantt.php` | 35 | 1211 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `THyperLink` | `widget/util/THyperLink.php` | 1 | 47 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TIconView` | `widget/util/TIconView.php` | 12 | 404 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TImage` | `widget/util/TImage.php` | 1 | 144 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TKanban` | `widget/util/TKanban.php` | 24 | 688 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TMiniLoader` | `widget/util/TMiniLoader.php` | 1 | 51 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TPageStep` | `widget/util/TPageStep.php` | 3 | 95 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TPillBar` | `widget/util/TPillBar.php` | 4 | 121 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TProgressBar` | `widget/util/TProgressBar.php` | 5 | 81 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TQRCodeDisplay` | `widget/util/TQRCodeDisplay.php` | 5 | 76 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TSourceCode` | `widget/util/TSourceCode.php` | 7 | 163 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TTextDisplay` | `widget/util/TTextDisplay.php` | 9 | 175 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TTimeline` | `widget/util/TTimeline.php` | 10 | 370 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TTreeView` | `widget/util/TTreeView.php` | 8 | 166 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
+| F4 | `TXMLBreadCrumb` | `widget/util/TXMLBreadCrumb.php` | 2 | 59 | Python (nucleo.widget.util) + React (ui/util) | React pronto (v1, com teste), Python a fazer |
 
 Total: 195 classes.
 
