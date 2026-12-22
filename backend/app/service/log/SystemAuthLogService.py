@@ -8,7 +8,7 @@ from typing import Any
 
 from app.model.apoio import onde, transacao, usuario_da_sessao
 from app.model.log.SystemAuthLog import SystemAuthLog
-from app.service.log.acesso import quando
+from app.service.log.acesso import quando, quem_personifica
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.relogio import agora
 from nucleo.database import TFilter
@@ -33,6 +33,7 @@ class SystemAuthLogService:
                     "system_user_id": user_id,
                     "by_user_id": usuario_da_sessao(),
                     "access_ip": requisicao_atual().ip or None,
+                    "impersonated_by": quem_personifica(),
                 }
             )
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.control.log.lista_de_log import ListaDeLog, momento
+from app.control.log.lista_de_log import ListaDeLog, momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from nucleo.widget.form import TCombo, TEntry
 
@@ -27,7 +27,7 @@ class SystemRequestLogList(ListaDeLog):
         self._periodo()
         self._coluna("id", "Id", "center", 70)
         self._coluna("logdate", _t("Time"), "center", transformador=momento)
-        self._coluna("login", _t("Login name"), "center")
+        self._coluna("login", _t("Login name"), "center", transformador=quem_fez)
         self._coluna("access_ip", "IP", "center", ordena=False, some_em=1100)
         self._coluna("{class_name}{class_method_formatted}", _t("Program"), ordena=False)
         self._coluna(

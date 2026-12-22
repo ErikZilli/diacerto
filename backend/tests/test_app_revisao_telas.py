@@ -343,6 +343,59 @@ def test_8_trocar_o_servidor_zera_a_senha(admin: Navegador, campo: str) -> None:
     assert decifrar(str(gravada()), "system_preference.value:smtp_pass") == "nova"
 
 
+# --- 9. personificação -----------------------------------------------------------------------------------
+
+
+def test_9_o_prazo_da_sessao_nao_recomeca(navegador: Navegador, config_do_app: dict[str, Any]) -> None:
+    bia = criar("bia")
+    config_do_app["permission"]["session_max_hours"] = 2 / 3600
+    entrar(navegador, "admin", senha=navegador.senha)
+    time.sleep(1.2)
+    navegador("SystemUserList", "on_impersonation", id=bia)
+    time.sleep(1)
+    navegador("WelcomeView")
+    assert navegador.status == 401
+
+
+def test_9_guarda_quem_comecou_e_nao_encadeia(admin: Navegador) -> None:
+    caio, bia = criar("caio", (1, 2)), criar("bia")
+    admin("SystemUserList", "on_impersonation", id=caio)
+    casca = admin.casca()
+    assert "admin" in casca["user"]["name"]  # aviso sempre à vista
+    assert erros(admin("SystemUserList", "on_impersonation", id=bia))
+    admin("SystemUserForm", "on_save", id=bia, name="Bia B", login="bia", email="nova@exemplo.com.br")
+    with TTransaction.open("log"):
+        for modelo in (SystemAccessLog, SystemChangeLog, SystemAuthLog):
+            ultimo = modelo.order_by("id", "desc").first()
+            assert ultimo is not None and ultimo.impersonated_by == "admin", modelo
+    assert admin("SystemUserList", "on_reload") and admin.status == 200
+
+
+def test_9_volta_para_a_propria_conta(admin: Navegador) -> None:
+    bia = criar("bia")
+    admin("SystemUserList", "on_impersonation", id=bia)
+    admin("SystemUserList")
+    assert admin.status == 403
+    menu = [item["action"]["method"] for item in admin.casca()["user"]["menu"]]
+    assert "on_end_impersonation" in menu
+    assert not erros(admin("LoginForm", "on_end_impersonation", static="1"))
+    casca = admin.casca()
+    assert casca["user"]["name"] == "Administrador"
+    assert "on_end_impersonation" not in str(casca) and linhas(admin("SystemUserList"))
+    # sem personificação, o método não faz nada
+    assert erros(admin("LoginForm", "on_end_impersonation", static="1"))
+
+
+def test_9_cai_se_quem_comecou_perde_o_acesso(admin: Navegador) -> None:
+    chefe, bia = criar("chefe", (1, 2)), criar("bia")
+    entrar(admin, "chefe")
+    admin("SystemUserList", "on_impersonation", id=bia)
+    with TTransaction.open("permission"):
+        SystemUser.where("id", "=", chefe).set("active", "N").update()
+    admin("WelcomeView")
+    assert admin.status == 401
+
+
 # --- 10. e-mail ------------------------------------------------------------------------------------------
 
 

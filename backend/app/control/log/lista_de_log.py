@@ -55,3 +55,8 @@ def _com_segundos(segundo: str) -> Callable[[Any], str]:
 def momento(valor: Any) -> str:
     """`2026-12-22 10:30:05` vira `22/12/2026 10:30:05`."""
     return datetime.fromisoformat(str(valor)).strftime("%d/%m/%Y %H:%M:%S") if valor else ""
+
+
+def quem_fez(login: Any, registro: Any) -> Any:
+    """Com o nome de quem estava usando a conta, se não era a própria pessoa."""
+    return f"{login} ({registro.impersonated_by})" if registro.impersonated_by else login

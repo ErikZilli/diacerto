@@ -20,14 +20,12 @@ from app.service.auth.ApplicationAuthenticationService import ApplicationAuthent
 from app.service.auth.SystemEmailService import SystemEmailService
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
-from app.service.log.SystemAccessLogService import SystemAccessLogService
 from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from app.service.system.SystemHookService import SystemHookService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
-from nucleo.registry import TSession
 from nucleo.validator import TEmailValidator
 from nucleo.widget.base import TElement, TScript
 from nucleo.widget.form import TCombo, TEntry, TLabel, TPassword
@@ -135,17 +133,12 @@ class ListaDeUsuarios(ListaDoTemplate):
         self._avisar(_t("Login unlocked"))
 
     def on_impersonation(self, param: Any) -> None:
-        """Passa a usar o sistema como outra pessoa. O log de acesso guarda quem fez isso."""
-        quem = str(TSession.get_value("login"))
+        """Passa a usar o sistema como outra pessoa. Os logs guardam quem fez isso."""
         with TTransaction.open("permission"):
             usuario = self._usuario((param or {}).get("id"))
             if usuario.active != "Y":
                 raise NucleoError(_t("Inactive user"))
-            TSession.free_session()  # nada de uma pessoa passa para a outra
-            TSession.regenerate()
-            ApplicationAuthenticationService.load_session_vars(usuario)
-            ApplicationAuthenticationService.set_unit(None)
-        SystemAccessLogService.register_login(True, quem)
+            ApplicationAuthenticationService.start_impersonation(usuario)
         TScript.create("reload_shell")
         AdiantiCoreApplication.goto_page("EmptyPage")
 

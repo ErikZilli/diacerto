@@ -112,6 +112,13 @@ class LoginForm(TPage):
         TScript.create("reload_shell")
 
     @staticmethod
+    def on_end_impersonation(param: Any = None) -> None:
+        """Quem abriu a conta de outra pessoa volta para a dela."""
+        ApplicationAuthenticationService.end_impersonation()
+        TScript.create("reload_shell")
+        AdiantiCoreApplication.goto_page("EmptyPage")
+
+    @staticmethod
     def on_logout(param: Any = None) -> None:
         ApplicationAuthenticationService.logout()
         AdiantiCoreApplication.goto_page("LoginForm")

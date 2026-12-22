@@ -31,6 +31,7 @@ class SystemSqlLog(TRecord):
             "sql_command",
             "statement_type",
             "access_ip",
+            "impersonated_by",
             "transaction_id",
             "log_trace",
             "session_id",

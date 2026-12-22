@@ -28,6 +28,7 @@ class SystemRequestLog(TRecord):
             "session_id",
             "login",
             "access_ip",
+            "impersonated_by",
             "class_name",
             "class_method",
             "http_host",

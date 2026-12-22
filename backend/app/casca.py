@@ -14,6 +14,7 @@ from app.control.admin.etapas import VAZIA
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from app.service.log.acesso import quem_personifica
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
@@ -37,6 +38,11 @@ def casca() -> dict[str, Any]:
             "home": {"class": geral.get("public_entry") or classe_de_login()},
         }
     unidade = TSession.get_value("userunitname")
+    nome_da_pessoa, voltar = TSession.get_value("username"), []
+    if abriu := quem_personifica():  # sempre à vista: o que for feito aqui sai no nome de outra pessoa
+        nome_da_pessoa = _t("^1 (opened by ^2)", nome_da_pessoa, abriu)
+        rotulo = "Back to my account"
+        voltar = [_item(rotulo, "fas:user-check", "LoginForm", "on_end_impersonation", grava=True)]
     return {
         **partes,
         "company": {"name": unidade or nome},
@@ -44,10 +50,11 @@ def casca() -> dict[str, Any]:
         "toolbar": _atalhos("menu-top.xml"),
         "home": {"class": TSession.get_value("frontpage") or VAZIA},
         "user": {
-            "name": TSession.get_value("username"),
+            "name": nome_da_pessoa,
             "email": TSession.get_value("usermail"),
             "role": TSession.get_value("login"),
             "menu": [
+                *voltar,
                 _item("Profile", "far:user", "SystemProfileView", "on_load"),
                 _item("Two factor authentication", "fas:shield-halved", "SystemProfile2FAForm", "on_load"),
                 _item("Reload permissions", "fas:rotate", "LoginForm", "reload_permissions", grava=True),

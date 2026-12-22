@@ -24,6 +24,7 @@ from app.model.apoio import transacao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
+from app.service.log.acesso import PERSONIFICACAO
 from app.service.log.SystemAccessLogService import SystemAccessLogService
 from app.service.log.SystemAccessNotificationLogService import SystemAccessNotificationLogService
 from app.service.system.SystemHookService import SystemHookService
@@ -298,6 +299,55 @@ class ApplicationAuthenticationService:
         if _geral("multi_lang") == "1" and lang_id in opcoes:
             TSession.set_value("user_language", lang_id)
 
+    # --- a conta de outra pessoa ---------------------------------------------------------------------
+
+    @classmethod
+    def start_impersonation(cls, user: SystemUser) -> None:
+        """Passa a usar o sistema como `user`. A sessão guarda quem começou, e o prazo dela não recomeça."""
+        if TSession.get_value(PERSONIFICACAO):
+            raise NucleoError(
+                _t("You are already using the account of another person. Go back to yours first")
+            )
+        abriu = {
+            "id": TSession.get_value("userid"),
+            "login": TSession.get_value("login"),
+            "marca": TSession.get_value("password_mark"),
+            "logged_at": TSession.get_value("logged_at"),
+        }
+        cls._trocar_de_conta(user, abriu["logged_at"])
+        TSession.set_value(PERSONIFICACAO, abriu)
+        SystemAccessLogService.register_login(True, abriu["login"])
+
+    @classmethod
+    def end_impersonation(cls) -> None:
+        """Volta para a conta de quem começou. Confere a sessão aqui: a tela de entrada é pública."""
+        if not cls.check_session():
+            raise NaoAutenticadoError(_t("Your session has expired"))
+        abriu = TSession.get_value(PERSONIFICACAO)
+        if not abriu:
+            raise NucleoError(_t("You are already in your own account"))
+        SystemAccessLogService.register_logout()
+        with transacao("permission"):
+            cls._trocar_de_conta(SystemUser(abriu["id"]), abriu["logged_at"])
+        SystemAccessLogService.register_login()
+
+    @classmethod
+    def _trocar_de_conta(cls, usuario: SystemUser, desde: Any) -> None:
+        with transacao("permission"):
+            TSession.free_session()  # nada de uma pessoa passa para a outra
+            TSession.regenerate()
+            cls.load_session_vars(usuario)
+            TSession.set_value("logged_at", desde)
+            cls.set_unit(None)
+
+    @staticmethod
+    def _quem_abriu_ainda_pode() -> bool:
+        abriu = TSession.get_value(PERSONIFICACAO)
+        if not abriu:
+            return True
+        pessoa = SystemUser.find(abriu["id"])
+        return pessoa is not None and pessoa.active == "Y" and marca_da_senha(pessoa) == abriu["marca"]
+
     # --- a cada requisição ---------------------------------------------------------------------------
 
     @classmethod
@@ -311,7 +361,8 @@ class ApplicationAuthenticationService:
     def check_session(cls) -> bool:
         """Derruba a sessão de quem foi desativado, trocou a senha ou o segundo fator em outro lugar ou, com
         `concurrent_sessions = "0"`, entrou de novo em outro aparelho. Também cai quem perdeu a unidade em
-        que está ou passou de `permission.session_max_hours`. Outra mudança de grupo, programa, papel ou
+        que está ou passou de `permission.session_max_hours`, e a conta aberta por alguém que foi
+        desativado ou trocou a senha. Outra mudança de grupo, programa, papel ou
         unidade só recarrega as permissões. Consulta o banco uma vez por requisição."""
         if not TSession.get_value("logged"):
             return False
@@ -325,6 +376,7 @@ class ApplicationAuthenticationService:
                 and marca_da_senha(usuario) == TSession.get_value("password_mark")
                 and (_geral("concurrent_sessions", "1") == "1" or usuario.session_hash == _sessao())
                 and agora().timestamp() < (TSession.get_value("logged_at") or 0) + _duracao_maxima()
+                and cls._quem_abriu_ainda_pode()
                 and cls._refresh_permissions(usuario)
             )
         if valida:

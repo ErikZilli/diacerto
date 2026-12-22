@@ -35,6 +35,7 @@ class SystemChangeLog(TRecord):
             "oldvalue",
             "newvalue",
             "access_ip",
+            "impersonated_by",
             "transaction_id",
             "log_trace",
             "session_id",

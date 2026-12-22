@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.control.log.lista_de_log import ListaDeLog, momento
+from app.control.log.lista_de_log import ListaDeLog, momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from nucleo.widget.base import TElement
 from nucleo.widget.form import TEntry
@@ -29,7 +29,7 @@ class SystemChangeLogView(ListaDeLog):
         self.datagrid.set_group_column("transaction_id", f"{_t('Transaction')}: {{transaction_id}}")
         self.datagrid.enable_popover(_t("Execution trace"), "{log_trace_formatted}")
         self._coluna("logdate", _t("Date"), "center", transformador=momento)
-        self._coluna("login", _t("Login name"), "center")
+        self._coluna("login", _t("Login name"), "center", transformador=quem_fez)
         self._coluna("tablename", _t("Table"), "center")
         self._coluna("pkvalue", "PK", "center")
         self._coluna("columnname", _t("Column"), "center")

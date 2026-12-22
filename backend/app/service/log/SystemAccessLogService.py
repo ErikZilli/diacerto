@@ -22,7 +22,8 @@ class SystemAccessLogService:
         dados = quem()
         dados["sessionid"] = dados.pop("session_id")
         dados.update(quando("login_time", "login"))
-        dados.update(impersonated="Y" if impersonated else "N", impersonated_by=impersonated_by)
+        dados.update(impersonated="Y" if impersonated else "N")
+        dados["impersonated_by"] = impersonated_by or dados["impersonated_by"]
         with transacao("log"):
             SystemAccessLog.create(dados)
 

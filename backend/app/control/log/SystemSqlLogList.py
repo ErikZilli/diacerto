@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.control.log.lista_de_log import TIPOS, ListaDeLog, momento
+from app.control.log.lista_de_log import TIPOS, ListaDeLog, momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from nucleo.widget.base import TElement
 from nucleo.widget.form import TEntry
@@ -29,7 +29,7 @@ class SystemSqlLogList(ListaDeLog):
         self.datagrid.enable_popover(_t("Execution trace"), "{log_trace_formatted}")
         self._coluna("id", "Id", "center", 70)
         self._coluna("logdate", _t("Date"), "center", transformador=momento)
-        self._coluna("login", _t("Login name"), "center")
+        self._coluna("login", _t("Login name"), "center", transformador=quem_fez)
         self._coluna("database_name", _t("Database"), "center", some_em=820)
         self._coluna("sql_command", "SQL", ordena=False, transformador=_comando)
         self._coluna("class_name", _t("Program"), "center", ordena=False, some_em=1100)

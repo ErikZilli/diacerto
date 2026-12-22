@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.control.log.lista_de_log import ListaDeLog, momento
+from app.control.log.lista_de_log import ListaDeLog, momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.service.log.SystemAuthLogService import AuthEvent
@@ -45,9 +45,12 @@ class SystemAuthLogList(ListaDeLog):
         self._coluna("logdate", _t("Date"), "center", transformador=momento)
         self._coluna("event", _t("Event"), transformador=_evento)
         self._coluna("system_user_id", _t("Account"), transformador=self._login)
-        self._coluna("by_user_id", _t("Done by"), some_em=820, transformador=self._login)
+        self._coluna("by_user_id", _t("Done by"), some_em=820, transformador=self._quem_fez)
         self._coluna("access_ip", "IP", "center", some_em=820)
         self._montar()
+
+    def _quem_fez(self, id: Any, registro: Any) -> Any:
+        return quem_fez(self._login(id), registro)
 
     def _login(self, id: Any) -> str:
         return str(self._logins.get(str(id), f"#{id}")) if id is not None else "-"

@@ -9,6 +9,8 @@ from nucleo.core.contexto import requisicao_atual
 from nucleo.core.relogio import agora
 from nucleo.registry import TSession
 
+PERSONIFICACAO = "personificacao"  # na sessão: quem abriu a conta de outra pessoa
+
 
 def hash_da_sessao() -> str | None:
     """O código da sessão vale como senha enquanto ela dura, então o log guarda só o hash dele."""
@@ -17,11 +19,18 @@ def hash_da_sessao() -> str | None:
     return hashlib.sha256(TSession.get_id().encode()).hexdigest()
 
 
+def quem_personifica() -> str | None:
+    """O login de quem abriu a conta de outra pessoa, ou None."""
+    abriu = TSession.get_value(PERSONIFICACAO)
+    return str(abriu["login"]) if abriu else None
+
+
 def quem() -> dict[str, Any]:
     return {
         "login": TSession.get_value("login"),
         "access_ip": requisicao_atual().ip or None,
         "session_id": hash_da_sessao(),
+        "impersonated_by": quem_personifica(),
     }
 
 

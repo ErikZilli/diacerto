@@ -11,7 +11,7 @@ import json
 from textwrap import wrap
 from typing import Any
 
-from app.control.log.lista_de_log import momento
+from app.control.log.lista_de_log import momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from app.model.log.SystemRequestLog import SystemRequestLog
 from nucleo.control import TPage
@@ -37,7 +37,7 @@ class SystemRequestLogView(TPage):
             ("Endpoint", str(registro.endpoint or "").upper()),
             (_t("Time"), momento(registro.logdate)),
             (_t("Session"), " ".join(wrap(registro.session_id or "", 32))),
-            (_t("Login name"), registro.login),
+            (_t("Login name"), quem_fez(registro.login, registro)),
             ("IP", registro.access_ip),
             (_t("Program"), f"{registro.class_name}{registro.get_class_method_formatted()}"),
             (_t("Host"), registro.http_host),

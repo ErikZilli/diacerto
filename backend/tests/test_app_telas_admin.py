@@ -247,7 +247,7 @@ def test_entrar_como_outra_pessoa(admin: Navegador) -> None:
     bia = criar("bia")
     admin("SystemProgramList", "on_search", name="papel")
     assert destino(admin("SystemUserList", "on_impersonation", id=bia))["class"] == "EmptyPage"
-    assert admin.casca()["user"]["name"] == "Bia"
+    assert admin.casca()["user"]["name"] == "Bia (aberta por admin)"
     admin("SystemUserList")
     assert admin.status == 403
 
