@@ -16,6 +16,13 @@ def exigir_estatica(action: TAction, metodo: str) -> TAction:
     return action
 
 
+def nome_de_funcao(nome: str) -> str:
+    """Só nome de função registrada no React. Código em texto é recusado."""
+    if not nome.isidentifier():
+        raise NucleoError(f"{AdiantiCoreTranslator.translate('Invalid name')}: {nome[:40]}")
+    return nome
+
+
 def acao_json(action: TAction | None) -> dict[str, Any] | None:
     """Ação de campo manda os dados do formulário."""
     return action.to_json(post=True) if action else None

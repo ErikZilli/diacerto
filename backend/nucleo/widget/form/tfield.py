@@ -7,10 +7,14 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from nucleo.core.contexto import emitir_comando, requisicao_atual
+from nucleo.validator.temail_validator import TEmailValidator
 from nucleo.validator.tfield_validator import TFieldValidator
+from nucleo.validator.tmax_length_validator import TMaxLengthValidator
+from nucleo.validator.tmin_length_validator import TMinLengthValidator
 from nucleo.validator.trequired_validator import TRequiredValidator
 from nucleo.widget.base.telement import TElement
 
@@ -26,6 +30,10 @@ class TField(TElement):
         self._size: Any = None
         self._tip: str | None = None
         self._validations: list[tuple[str, TFieldValidator, Any]] = []
+        self._value_callback: Callable[[Any, Any], Any] | None = None
+        self._input_type: str | None = None
+        self._min_length: int | None = None
+        self._max_length: int | None = None
 
     def set_name(self, name: str) -> None:
         self._name = name
@@ -39,8 +47,20 @@ class TField(TElement):
     def get_label(self) -> str | None:
         return self._label
 
+    def set_id(self, id: str) -> None:
+        self.set_property("id", id)
+
+    def get_id(self) -> Any:
+        return self.get_property("id")
+
     def set_value(self, value: Any) -> None:
         self._value = value
+        if self._value_callback is not None:
+            self._value_callback(self, value)
+
+    def set_value_callback(self, callback: Callable[[Any, Any], Any]) -> None:
+        """`callback(campo, valor)` roda depois de cada `set_value`."""
+        self._value_callback = callback
 
     def get_value(self) -> Any:
         return self._value
@@ -71,7 +91,14 @@ class TField(TElement):
         return requisicao_atual().params.get(self._name, "")
 
     def add_validation(self, label: str, validator: TFieldValidator, parameters: Any = None) -> None:
+        """Além de validar no servidor, passa para o campo o tipo e o tamanho que o validador pede."""
         self._validations.append((label, validator, parameters))
+        if isinstance(validator, TEmailValidator):
+            self._input_type = "email"
+        elif isinstance(validator, TMinLengthValidator):
+            self._min_length = parameters[0]
+        elif isinstance(validator, TMaxLengthValidator):
+            self._max_length = parameters[0]
 
     def get_validations(self) -> list[tuple[str, TFieldValidator, Any]]:
         return self._validations
@@ -95,6 +122,14 @@ class TField(TElement):
     @staticmethod
     def clear_field(form_name: str, field: str) -> None:
         emitir_comando("field_state", form=form_name, field=field, state="clear")
+
+    @staticmethod
+    def show_field(form_name: str, field: str) -> None:
+        emitir_comando("field_state", form=form_name, field=field, state="show")
+
+    @staticmethod
+    def hide_field(form_name: str, field: str) -> None:
+        emitir_comando("field_state", form=form_name, field=field, state="hide")
 
     def _props(self) -> dict[str, Any]:
         return {

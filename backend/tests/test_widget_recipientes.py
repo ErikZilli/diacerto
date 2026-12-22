@@ -285,6 +285,7 @@ def test_formulario_em_janela(requisicao: Any) -> None:
     assert form_simples["type"] == "TForm"
     assert form_simples["children"][1]["props"] == {
         "name": "btn_s",
+        "form": "s",
         "label": "Enviar",
         "action": {**MUDAR, "post": True},
         "close_window": True,

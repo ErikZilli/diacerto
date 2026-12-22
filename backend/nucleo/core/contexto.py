@@ -38,6 +38,7 @@ class Requisicao:
     headers: dict[str, str] = field(default_factory=dict)
     url: str = ""
     query_string: str = ""
+    http_method: str = ""
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     comandos: list[dict[str, Any]] = field(default_factory=list)
     from_url: bool = False  # nasceu de um link: só pode ler
@@ -67,6 +68,7 @@ def escopo_requisicao(
     headers: Mapping[str, str] | None = None,
     url: str = "",
     query_string: str = "",
+    http_method: str = "",
 ) -> Iterator[Requisicao]:
     """Abre um estado limpo, como um processo PHP novo, e limpa tudo na saída."""
     tokens = [(variavel, variavel.set(None)) for variavel in _estados]
@@ -75,6 +77,7 @@ def escopo_requisicao(
         headers={str(k).title(): v for k, v in (headers or {}).items()},
         url=url,
         query_string=query_string,
+        http_method=http_method,
     )
     _requisicao.set(requisicao)
     try:

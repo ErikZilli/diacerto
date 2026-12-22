@@ -93,6 +93,9 @@ class TAction:
     def get_action(self) -> tuple[str, str]:
         return self._action
 
+    def get_page_class(self) -> type | None:
+        return self._classe
+
     def set_property(self, property: str, value: Any) -> None:
         self._properties[property] = value
 

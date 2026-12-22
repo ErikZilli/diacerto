@@ -1,4 +1,4 @@
-"""Lista de escolha única. Mínimo da F2.
+"""Lista de seleção.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -10,26 +10,19 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from nucleo.control.taction import TAction
-from nucleo.core.contexto import emitir_comando
-from nucleo.util.std_class import to_text
-from nucleo.widget.form.acao_do_campo import acao_json, exigir_estatica
-from nucleo.widget.form.tfield import TField
+from nucleo.widget.form.campos_com_acao import CampoBooleano, recarregar
 
 
-class TCombo(TField):
+class TCombo(CampoBooleano):
+    """Chave que começa com `>>>` abre um grupo. Com `###`, o item aparece desabilitado."""
+
     def __init__(self, name: str) -> None:
         super().__init__(name)
-        self._items: dict[Any, str] = {}
         self._default_option: str | bool | None = None
-        self._change_action: TAction | None = None
         self._search = False
 
-    def add_items(self, items: Mapping[Any, str]) -> None:
-        self._items = dict(items)
-
-    def get_items(self) -> dict[Any, str]:
-        return self._items
+    def clear(self) -> None:
+        self._items = {}
 
     def enable_search(self) -> None:
         self._search = True
@@ -38,25 +31,18 @@ class TCombo(TField):
         """Texto da opção vazia. False tira a opção."""
         self._default_option = option
 
-    def set_change_action(self, action: TAction) -> None:
-        self._change_action = exigir_estatica(action, "TCombo.set_change_action")
+    def get_post_data(self) -> Any:
+        """`chave::texto` vale só a chave."""
+        valor = super().get_post_data()
+        return valor.partition("::")[0].strip() if isinstance(valor, str) and "::" in valor else valor
 
     @staticmethod
     def reload(form_name: str, name: str, items: Mapping[Any, str], start_empty: bool = False) -> None:
-        emitir_comando(
-            "reload_combo",
-            form=form_name,
-            field=name,
-            items=[[to_text(chave), rotulo] for chave, rotulo in items.items()],
-            default_option="" if start_empty else False,
-        )
+        recarregar(form_name, name, items, "" if start_empty else False)
 
     def _props(self) -> dict[str, Any]:
         return {
             **super()._props(),
-            "value": to_text(self._value),
-            "items": [[to_text(chave), rotulo] for chave, rotulo in self._items.items()],
             "default_option": self._default_option,
             "search": self._search or None,
-            "change_action": acao_json(self._change_action),
         }

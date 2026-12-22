@@ -179,7 +179,8 @@ class TStandardSeek(TWindow):
         else:
             configuracao = TStandardSeek._configuracao()
         valores = {configuracao["receive_key"]: "", configuracao["receive_field"]: ""}
-        chave = param.get("key")
+        # do TSeekButton vem o formulário, e o código está no próprio campo
+        chave = param.get("key", param.get(param.get("_field_name", "")))
         try:
             objeto = None
             if chave not in (None, ""):

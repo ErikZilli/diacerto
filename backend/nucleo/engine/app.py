@@ -123,7 +123,7 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
         """Abre a requisição e a sessão, roda `tratar` e grava a sessão."""
         cookie = request.cookies.get(COOKIE)
         with escopo_requisicao(
-            params, dict(request.headers), str(request.base_url), request.url.query
+            params, dict(request.headers), str(request.base_url), request.url.query, request.method
         ) as requisicao:
             try:
                 with travas.da_sessao(cookie):

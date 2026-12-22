@@ -12,15 +12,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import emitir_comando
-from nucleo.core.excecoes import NucleoError
 
 
 class TScript:
     @staticmethod
     def create(function: str, *args: Any) -> None:
         """`TScript.create("set_page_title", "Clientes")`."""
-        if not function.isidentifier():
-            raise NucleoError(f"{AdiantiCoreTranslator.translate('Invalid name')}: {function[:40]}")
-        emitir_comando("script", function=function, args=list(args))
+        from nucleo.widget.form.acao_do_campo import nome_de_funcao
+
+        emitir_comando("script", function=nome_de_funcao(function), args=list(args))

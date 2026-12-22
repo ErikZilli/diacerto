@@ -5,6 +5,7 @@ description = "Backend do Diacerto. O pacote nucleo é derivado do Adianti Frame
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168",
+    "nh3>=0.3",
     "openpyxl>=3.1",
     "psycopg[binary]>=3.2",
     "python-multipart>=0.0.37",

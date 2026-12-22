@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from nucleo.control.taction import TAction
+from nucleo.widget.form.acao_do_campo import nome_de_funcao
 from nucleo.widget.form.tfield import TField
 
 
@@ -21,6 +22,7 @@ class TButton(TField):
         self._class: str | None = None
         self._post = True
         self._close_window = False
+        self._function: str | None = None
 
     @classmethod
     def create(cls, name: str, callback: Any, label: str, image: str | None = None) -> TButton:
@@ -37,6 +39,10 @@ class TButton(TField):
 
     def get_action(self) -> TAction | None:
         return self._action
+
+    def add_function(self, function: str) -> None:
+        """Função registrada no React, chamada no clique, antes da ação."""
+        self._function = nome_de_funcao(function)
 
     def set_image(self, image: str | None) -> None:
         self._icon = image
@@ -56,5 +62,7 @@ class TButton(TField):
             "class": self._class,
             "tip": self._tip,
             "action": self._action.to_json(post=self._post) if self._action else None,
+            "function": self._function,
+            "form": self._form_name or None,
             "close_window": self._close_window or None,
         }
