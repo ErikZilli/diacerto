@@ -160,6 +160,12 @@ def test_programas_dos_dados_iniciais(bancos: Any) -> None:
         assert SystemProgram(30).controller == "WelcomeView"
 
 
+def test_preparo_com_o_log_de_sql_ja_ligado(bancos_vazios: Any) -> None:
+    info = TConnection.get_database_info("permission") or {}
+    TConnection.set_database_info("permission", {**info, "slog": "SystemSqlLogService"})
+    assert comando.preparar() is not None
+
+
 def test_trocar_a_senha_pelo_comando(bancos: Any, capsys: pytest.CaptureFixture[str]) -> None:
     antiga = comando.preparar()
     assert antiga is not None

@@ -597,7 +597,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - As listas buscam sem diferenciar maiúsculas nos dois bancos. Nenhuma lista de log exclui registro, e todas começam pelo mais novo.
 - `SystemPHPErrorLogView` mostra o arquivo de avisos e erros do servidor Python (`general.error_log`, padrão `tmp/erros.log`), ligado em `app/servidor.py`.
 - `SystemSessionVarsView` tem lista fechada de variáveis: marcas de senha e o segredo do 2FA não aparecem.
-- `slog = "SystemSqlLogService"` só pode ser ligado depois de `python -m app.database` criar as tabelas.
+- `python -m app.database` não grava no log de SQL: `slog = "SystemSqlLogService"` pode ser ligado antes ou depois dele.
 
 **E-mail e validadores**
 - `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). O link de senha não vai para o banco nem para o log de SQL: a mensagem inteira fica só em `general.mail_dir`, por uma hora (`MailService.send(..., secret=codigo)`). Do anexo ficam nome e tamanho.

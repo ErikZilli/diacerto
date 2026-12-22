@@ -25,6 +25,7 @@ def preparar() -> str | None:
     senha = None
     for banco in BANCOS:
         with TTransaction.open(banco):
+            TTransaction.set_logger(None)  # com `slog` ligado, a tabela do log de SQL ainda não existe
             for arquivo in migrar(banco):
                 print(f"{banco}: {arquivo}")
             if banco == "permission":
