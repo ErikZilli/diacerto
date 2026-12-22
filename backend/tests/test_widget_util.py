@@ -161,7 +161,7 @@ def test_xml_bread_crumb(tmp_path: Path) -> None:
     menu = tmp_path / "menu.xml"
     menu.write_text(
         '<menu><menuitem label="Cadastros"><menu><menuitem label="Clientes">'
-        '<action>ClienteList#method=on_reload</action>'
+        "<action>ClienteList#method=on_reload</action>"
         "</menuitem></menu></menuitem></menu>",
         "utf-8",
     )

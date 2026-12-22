@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -327,10 +328,12 @@ XML = """<?xml version="1.0" encoding="ISO-8859-1"?>
 
 
 @pytest.fixture
-def menu_xml(tmp_path: Path) -> Path:
+def menu_xml(tmp_path: Path) -> Iterator[Path]:
+    AdiantiApplicationLoader.set_root(tmp_path)  # sem o tradutor de backend/app
     arquivo = tmp_path / "menu.xml"
     arquivo.write_text(XML, "iso-8859-1")
-    return arquivo
+    yield arquivo
+    AdiantiApplicationLoader.set_root("app")
 
 
 def test_barra_lida_do_xml(menu_xml: Path) -> None:

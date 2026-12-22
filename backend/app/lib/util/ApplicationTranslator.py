@@ -8,6 +8,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 import json
+import re
 from functools import cache
 from pathlib import Path
 
@@ -46,6 +47,14 @@ class ApplicationTranslator:
             if valor is not None:
                 texto = texto.replace(f"^{indice}", str(valor))
         return texto
+
+    @classmethod
+    def translate_template(cls, template: str) -> str:
+        """Traduz `_t{Users}` e `_tf{Usuários, pt}` dentro de um modelo."""
+        template = re.sub(
+            r"_tf\{(.*?), (\w+)\}", lambda x: cls.translate(x[1], source_language=x[2]), template
+        )
+        return re.sub(r"_t\{(.*?)\}", lambda x: cls.translate(x[1]), template)
 
 
 _t = ApplicationTranslator.translate

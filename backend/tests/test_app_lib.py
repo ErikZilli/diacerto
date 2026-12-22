@@ -119,6 +119,13 @@ def test_tradutor() -> None:
     assert traduzir("Users") == "Users"
 
 
+def test_traduzir_modelo(aplicacao: Any) -> None:
+    texto = "<p>_t{Users}: _tf{Usuários, pt}, {$nome}</p>"
+    assert ApplicationTranslator.translate_template(texto) == "<p>Usuários: Usuários, {$nome}</p>"
+    ApplicationTranslator.set_language("en")
+    assert ApplicationTranslator.translate_template(texto) == "<p>Users: Users, {$nome}</p>"
+
+
 def test_traducoes_completas_e_sem_repeticao() -> None:
     mensagens = json.loads((CONFIG / "translations.json").read_text("utf-8"))
     assert all(set(m) == {"en", "pt", "es"} and all(m.values()) for m in mensagens)
