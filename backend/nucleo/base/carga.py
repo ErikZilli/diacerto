@@ -66,7 +66,7 @@ class CargaDaLista(AdiantiStandardControlTrait):
 
         Ordenar por uma coluna escondida revelaria o valor dela pela posição das linhas.
         """
-        colunas = getattr(self.datagrid, "get_columns", list)()
+        colunas: list[Any] = getattr(self.datagrid, "get_columns", list)()
         acoes = [coluna.get_action() for coluna in colunas]
         return {
             self._order,
