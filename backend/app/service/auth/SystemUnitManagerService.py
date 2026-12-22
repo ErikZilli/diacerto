@@ -58,8 +58,16 @@ class SystemUnitManagerService:
         unidade = cls.get_unit()
         with transacao("permission"):
             membros = _coluna(SystemUserUnit, "system_user_id", system_unit_id=unidade)
-            principais = _coluna(SystemUser, "id", system_unit_id=unidade, id=membros)
-            return sorted(principais - _quem_administra())
+            geridas = set(cls.get_managed_unit_ids())
+            de_fora = {
+                ligacao.system_user_id
+                for ligacao in onde(SystemUserUnit, system_user_id=membros).load()
+                if ligacao.system_unit_id not in geridas
+            }
+            for pessoa in onde(SystemUser, id=membros).load():
+                if pessoa.system_unit_id and pessoa.system_unit_id not in geridas:
+                    de_fora.add(pessoa.id)
+            return sorted(membros - de_fora - _quem_administra())
 
     @staticmethod
     def get_grantable_group_ids() -> set[int]:

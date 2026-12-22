@@ -79,8 +79,8 @@ class SystemUser(TRecord):
 
     # --- cópia e exclusão ----------------------------------------------------------------------------
 
-    def clone_user(self) -> None:
-        """Grava uma cópia com os mesmos acessos. Este objeto passa a ser a cópia.
+    def clone_user(self, with_access: bool = True) -> None:
+        """Grava uma cópia, com os mesmos acessos ou sem nenhum. Este objeto passa a ser a cópia.
 
         O login é único, então a cópia ganha outro. Senha, segundo fator e aceite dos termos são da
         pessoa e não são copiados: a cópia só entra depois de receber uma senha.
@@ -95,6 +95,8 @@ class SystemUser(TRecord):
             if coluna in _DA_PESSOA or coluna.startswith("accepted_term"):
                 self[coluna] = None
         self.store()
+        if not with_access:
+            return
         for grupo in grupos:
             self.add_system_user_group(grupo)
         for unidade in unidades:

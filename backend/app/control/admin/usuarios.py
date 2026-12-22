@@ -81,6 +81,9 @@ class ListaDeUsuarios(ListaDoTemplate):
     def _exigir_alcance(self, usuario: SystemUser) -> None:
         """A lista da unidade recusa quem não é dela. O critério da lista já vale para todas."""
 
+    def _copiar(self, usuario: SystemUser) -> None:
+        usuario.clone_user()
+
     def _mudar(self, param: Any, mudanca: Callable[[SystemUser], None], em_si: bool = False) -> None:
         """Abre o usuário da linha, confere se a pessoa pode mexer nele e aplica `mudanca` na transação."""
         id = (param or {}).get("id")
@@ -107,7 +110,7 @@ class ListaDeUsuarios(ListaDoTemplate):
         self.on_reload({})
 
     def on_clone(self, param: Any) -> None:
-        self._mudar(param, lambda usuario: usuario.clone_user(), em_si=True)
+        self._mudar(param, self._copiar, em_si=True)
         self.on_reload({})
 
     def on_unlock(self, param: Any) -> None:

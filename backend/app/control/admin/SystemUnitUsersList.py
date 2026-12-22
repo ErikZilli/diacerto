@@ -10,6 +10,9 @@ from __future__ import annotations
 from typing import Any
 
 from app.control.admin.usuarios import ListaDeUsuarios
+from app.model.admin.SystemGroup import SystemGroup
+from app.model.admin.SystemRole import SystemRole
+from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from nucleo.database import TCriteria, TFilter
@@ -25,3 +28,15 @@ class SystemUnitUsersList(ListaDeUsuarios):
 
     def _exigir_alcance(self, usuario: SystemUser) -> None:
         SystemUnitManagerService.check(usuario)
+
+    def _copiar(self, usuario: SystemUser) -> None:
+        """A cópia fica só nesta unidade, com os grupos e papéis que o gestor pode dar."""
+        grupos = SystemUnitManagerService.get_grantable_group_ids() & set(usuario.get_system_user_group_ids())
+        papeis = SystemUnitManagerService.get_grantable_role_ids() & set(usuario.get_system_user_role_ids())
+        usuario.system_unit_id = SystemUnitManagerService.get_unit()
+        usuario.clone_user(with_access=False)
+        usuario.add_system_user_unit(SystemUnit(usuario.system_unit_id))
+        for id in grupos:
+            usuario.add_system_user_group(SystemGroup(id))
+        for id in papeis:
+            usuario.add_system_user_role(SystemRole(id))

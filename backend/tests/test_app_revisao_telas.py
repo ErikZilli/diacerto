@@ -104,15 +104,8 @@ def test_1_gestor_nao_alcanca_quem_administra(gestora: Navegador, caminho: str) 
 
 def test_2_sem_lista_no_toml_o_gestor_nao_concede_nada(gestora: Navegador) -> None:
     colega = criar("colega", (2,))
-    gestora(
-        "SystemUnitUserForm",
-        "on_save",
-        id=colega,
-        name="C",
-        login="colega",
-        group_list=["3"],
-        role_list=["1"],
-    )
+    dados = {"id": colega, "name": "C", "login": "colega"}
+    gestora("SystemUnitUserForm", "on_save", **dados, group_list=["3"], role_list=["1"])
     with TTransaction.open("permission"):
         salvo = SystemUser(colega)
         assert salvo.get_system_user_group_ids() == [2] and salvo.get_system_user_role_ids() == []
@@ -144,6 +137,45 @@ def test_2_gestor_nao_muda_os_proprios_grupos(gestora: Navegador, config_do_app:
     with TTransaction.open("permission"):
         assert SystemUser(eu.id).get_system_user_group_ids() == [2]
         assert SystemUser(eu.id).get_system_user_role_ids() == []
+
+
+# --- 3. quem está em duas unidades ------------------------------------------------------------------------
+
+
+def test_3_gestor_nao_alcanca_quem_tem_unidade_que_nao_e_dele(gestora: Navegador) -> None:
+    colega = criar("colega")
+    with TTransaction.open("permission"):
+        SystemUser(colega).add_system_user_unit(SystemUnit(2))
+    exigir_fora_do_alcance(gestora, colega, "colega")
+    eu = int(usuario_por_login("gestora").id)
+    with TTransaction.open("permission"):
+        SystemUser(eu).add_system_user_unit(SystemUnit(2))
+    assert not erros(gestora("SystemUnitUsersList")) and not linhas(gestora("SystemUnitUsersList"))
+    gerir(eu, 1, 2)
+    assert not erros(gestora("SystemUnitUserForm", "on_edit", key=colega))  # agora gere as duas
+
+
+def test_3_unidade_principal_fora_da_lista_tambem_conta(gestora: Navegador) -> None:
+    colega = criar("colega")
+    with TTransaction.open("permission"):
+        SystemUser.where("id", "=", colega).set("system_unit_id", 2).update()
+    exigir_fora_do_alcance(gestora, colega, "colega")
+
+
+def test_3_copia_do_gestor_so_leva_o_que_ele_pode_dar(
+    gestora: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    config_do_app["permission"].update(allowed_unit_groups=["3"])
+    colega = criar("colega", (2, 3))
+    with TTransaction.open("permission"):
+        SystemUser(colega).add_system_user_program(SystemProgram(30))
+        SystemUser(colega).add_system_user_role(SystemRole(1))
+    assert not erros(gestora("SystemUnitUsersList", "on_clone", id=colega))
+    with TTransaction.open("permission"):
+        copia = SystemUser.new_from_login("colega-clone")
+        assert copia is not None
+        assert copia.get_system_user_unit_ids() == [1] and copia.get_system_user_group_ids() == [3]
+        assert not copia.get_system_user_programs() and not copia.get_system_user_role_ids()
 
 
 # --- 4. gestor de uma unidade, e não da outra -------------------------------------------------------------
