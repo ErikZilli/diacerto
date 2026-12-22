@@ -198,3 +198,23 @@ def test_delete_e_multi_insert() -> None:
     varios.add_row_values({"b": "", "a": 2})
     assert varios.get_instruction() == "INSERT INTO t (a,b) VALUES (1,'x'),(2,NULL)"
     assert norm(varios.get_instruction(True)) == "INSERT INTO t (a,b) VALUES (?,?),(?,NULL)"
+
+
+@pytest.mark.parametrize("coluna", ["nome) SELECT 9, senha FROM usuario --", "a = 1, b", "", 'a"b', "a.b"])
+def test_nome_de_coluna_inventado_e_recusado(coluna: str) -> None:
+    """`Modelo.create(param)`: as chaves do JSON também são de quem manda o pedido."""
+    for gravar in (
+        lambda: TSqlInsert().set_row_data(coluna, 1),
+        lambda: TSqlUpdate().set_row_data(coluna, 1),
+        lambda: TSqlMultiInsert().add_row_values({coluna: 1}),
+    ):
+        with pytest.raises(NucleoError, match="inválido"):
+            gravar()
+
+
+def test_nome_de_coluna_com_acento_e_com_aspas() -> None:
+    sql = TSqlInsert()
+    sql.set_entity("t")
+    sql.set_row_data("situação", 1)
+    sql.set_row_data('"Meu Campo"', 2)
+    assert norm(sql.get_instruction(True)) == 'INSERT INTO t (situação, "Meu Campo") VALUES (?, ?)'

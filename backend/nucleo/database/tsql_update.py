@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from nucleo.database.tsql_statement import TSqlStatement, literal_para_log
-from nucleo.database.valores import emitir, sql_cru
+from nucleo.database.valores import conferir_coluna, emitir, sql_cru
 from nucleo.util.std_class import is_scalar
 
 
@@ -22,7 +22,7 @@ class TSqlUpdate(TSqlStatement):
     def set_row_data(self, column: str, value: Any, *, literal: bool = False) -> None:
         """`(SELECT ...` e `NOESC:...` entram como SQL, a não ser com `literal=True`."""
         if value is None or is_scalar(value):
-            self._column_values[column] = (None if value == "" else value, literal)
+            self._column_values[conferir_coluna(column)] = (None if value == "" else value, literal)
 
     def unset_row_data(self, column: str) -> None:
         self._column_values.pop(column, None)

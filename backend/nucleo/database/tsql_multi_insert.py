@@ -12,7 +12,7 @@ from typing import Any
 
 from nucleo.database.tcriteria import TCriteria
 from nucleo.database.tsql_statement import TSqlStatement, literal_para_log
-from nucleo.database.valores import emitir
+from nucleo.database.valores import conferir_coluna, emitir
 
 
 class TSqlMultiInsert(TSqlStatement):
@@ -22,6 +22,9 @@ class TSqlMultiInsert(TSqlStatement):
 
     def add_row_values(self, row: Mapping[str, Any]) -> None:
         """As colunas são as da primeira linha; as demais são lidas pelo nome."""
+        if not self._rows:
+            for coluna in row:
+                conferir_coluna(coluna)
         self._rows.append({coluna: None if valor == "" else valor for coluna, valor in row.items()})
 
     def set_criteria(self, criteria: TCriteria) -> None:

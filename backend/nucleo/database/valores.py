@@ -8,6 +8,8 @@ from collections.abc import MutableMapping
 from decimal import Decimal
 from typing import Any
 
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.core.excecoes import NucleoError
 from nucleo.database.driver import quote
 from nucleo.registry.tsession import TSession
 from nucleo.util.std_class import to_text
@@ -15,7 +17,15 @@ from nucleo.util.std_class import to_text
 _contador = itertools.count(1)
 _SESSAO = re.compile(r"\{session\.([^}]+)\}")
 _PSEUDO = re.compile(r":\[(.*?)\]:")
+_COLUNA = re.compile(r'\w+|"[^"\x00]+"')
 _COMENTARIO = re.compile(r"#|--|/\*")
+
+
+def conferir_coluna(nome: str) -> str:
+    """O nome da coluna entra cru no SQL, e em `Modelo.create(param)` ele vem de quem fez o pedido."""
+    if not _COLUNA.fullmatch(nome):
+        raise NucleoError(f"{AdiantiCoreTranslator.translate('Invalid name')}: {nome}")
+    return nome
 
 
 def parametro(valor: Any, variaveis: MutableMapping[str, Any]) -> str:
@@ -48,6 +58,9 @@ def sql_cru(valor: Any, prepared: bool, variaveis: MutableMapping[str, Any]) -> 
 
     Dentro dele, `:[valor]:` vira parâmetro. Estes prefixos são para o programador: o engine apaga o que
     chegar do navegador começando assim (filter_input).
+
+    Nunca ponha dado do usuário aqui, nem dentro de `:[...]:`: um valor com `]:` fecha o marcador e o resto
+    vira SQL. Para dado do usuário, use TFilter com o valor separado, ou `Connection.prepare`.
     """
     if not isinstance(valor, str):
         return None

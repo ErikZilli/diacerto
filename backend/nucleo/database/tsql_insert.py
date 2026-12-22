@@ -11,7 +11,7 @@ from typing import Any
 
 from nucleo.database.tcriteria import TCriteria
 from nucleo.database.tsql_statement import TSqlStatement, literal_para_log
-from nucleo.database.valores import emitir
+from nucleo.database.valores import conferir_coluna, emitir
 from nucleo.util.std_class import is_scalar
 
 
@@ -23,7 +23,7 @@ class TSqlInsert(TSqlStatement):
     def set_row_data(self, column: str, value: Any) -> None:
         """Valor que não é escalar (lista, objeto) é ignorado. Texto vazio vira NULL."""
         if value is None or is_scalar(value):
-            self._column_values[column] = None if value == "" else value
+            self._column_values[conferir_coluna(column)] = None if value == "" else value
 
     def unset_row_data(self, column: str) -> None:
         self._column_values.pop(column, None)
