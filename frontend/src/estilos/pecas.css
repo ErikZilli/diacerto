@@ -186,3 +186,4 @@
 .grafico header .botao-texto { display: inline-flex; align-items: center; gap: 5px; }
 .gantt .cartao-topo .botao-icone { margin: 0; } .gantt-topo > div > div:first-child span:has(b) { text-align: left; }
 .evento.marcado small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.gantt-periodo { color: var(--tinta); font-size: 15px; }

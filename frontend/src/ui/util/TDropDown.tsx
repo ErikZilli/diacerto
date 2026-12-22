@@ -6,7 +6,7 @@ import { Flutuante } from '../base/Flutuante.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { useForm } from '../form/EstadoDoForm.tsx';
 
-export interface ItemDeAcao { kind?: 'action' | 'header' | 'separator'; label?: string; icon?: string; action?: Acao | null; function?: string; escolher?: () => void }
+export interface ItemDeAcao { kind?: 'action' | 'header' | 'separator'; label?: string; icon?: string; title?: string; action?: Acao | null; function?: string; escolher?: () => void }
 
 /** Lista de ações dentro de um painel que abre. */
 export function ItensDeMenu({ itens }: { itens: ItemDeAcao[] }) {
@@ -18,7 +18,7 @@ export function ItensDeMenu({ itens }: { itens: ItemDeAcao[] }) {
         if (i.kind === 'separator') return <li key={n}><hr /></li>;
         if (i.kind === 'header') return <li key={n} className="menu-secao">{i.label}</li>;
         const escolher = () => { i.escolher?.(); if (i.function) chamarFuncao(i.function); void executar(i.action, form); };
-        return <li key={n}><button type="button" disabled={i.action?.disabled} onClick={escolher}><TIcon icone={i.icon} /><span className="menu-texto">{i.label}</span></button></li>;
+        return <li key={n}><button type="button" title={i.title} disabled={i.action?.disabled} onClick={escolher}><TIcon icone={i.icon} /><span className="menu-texto">{i.label}</span></button></li>;
       })}
     </ul>
   );

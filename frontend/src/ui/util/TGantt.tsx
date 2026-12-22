@@ -14,7 +14,7 @@ import { emRaias } from './agenda.ts';
 interface EventoDoServidor { id: string | number; row_id: string | number; title?: string; start_time: string; end_time: string; color?: string; percent?: number | null; popover?: Popover | null }
 interface Evento extends EventoDoServidor { ini: Date; fim: Date }
 interface Props {
-  title?: string; view_mode?: 'MODE_DAYS' | 'MODE_MONTHS' | 'MODE_DAYS_WITH_HOUR' | 'MODE_MONTHS_WITH_DAY'; size?: 'xs' | 'sm' | 'md' | 'lg'; start_date?: string; end_date?: string;
+  title?: string; time_title?: string; view_mode?: 'MODE_DAYS' | 'MODE_MONTHS' | 'MODE_DAYS_WITH_HOUR' | 'MODE_MONTHS_WITH_DAY'; size?: 'xs' | 'sm' | 'md' | 'lg'; start_date?: string; end_date?: string;
   rows?: { id: string | number; title: string }[]; events?: EventoDoServidor[]; header?: Filho[]; navigation?: { previous?: Acao; today?: Acao; next?: Acao } | null;
   full_hours?: boolean; striped_rows?: boolean; striped_months?: boolean; remove_space?: boolean; drag_scroll?: boolean;
   day_click_action?: Acao | null; event_click_action?: Acao | null; event_update_action?: Acao | null; minutes_step?: number;
@@ -108,9 +108,10 @@ export function TGantt({ no }: { no: No }) {
 
   return (
     <div id={no.id} className="gantt cartao">
-      {(p.title || p.navigation || !!p.header?.length) && (
+      {(p.title || p.time_title || p.navigation || !!p.header?.length) && (
         <header className="cartao-topo">
           <h2>{p.title}</h2>
+          {p.time_title && <span className="gantt-periodo">{p.time_title}</span>}
           <div className="acoes">
             <Filhos nos={p.header} />
             {irPara(p.navigation?.previous, 'Período anterior', 'fas:chevron-left')}

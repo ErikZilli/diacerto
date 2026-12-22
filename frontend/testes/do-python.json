@@ -1,0 +1,627 @@
+[
+ {
+  "type": "TTextDisplay",
+  "props": {
+   "value": "Texto solto",
+   "color": "#2b6cd0",
+   "size": 14,
+   "decoration": "b"
+  }
+ },
+ {
+  "type": "TActionLink",
+  "props": {
+   "value": "Ver extrato",
+   "action": {
+    "class": "ExemploF4",
+    "method": "on_ver",
+    "params": {},
+    "static": false,
+    "post": false
+   },
+   "icon": "fas:receipt"
+  }
+ },
+ {
+  "type": "THyperLink",
+  "props": {
+   "value": "Site",
+   "href": "https://exemplo.com.br"
+  }
+ },
+ {
+  "type": "TImage",
+  "props": {
+   "icon": "fas:user #ffffff #2b6cd0"
+  }
+ },
+ {
+  "type": "TBreadCrumb",
+  "props": {
+   "items": [
+    {
+     "label": "Cadastros"
+    },
+    {
+     "label": "Alunos"
+    }
+   ]
+  }
+ },
+ {
+  "type": "TPageStep",
+  "props": {
+   "items": [
+    {
+     "label": "Primeira",
+     "action": {
+      "class": "ExemploF4",
+      "method": "on_ver",
+      "params": {},
+      "static": false,
+      "post": false
+     }
+    },
+    {
+     "label": "Segunda"
+    }
+   ],
+   "selected": "Segunda"
+  }
+ },
+ {
+  "type": "TPillBar",
+  "props": {
+   "items": [
+    {
+     "label": "Primeira",
+     "action": {
+      "class": "ExemploF4",
+      "method": "on_ver",
+      "params": {},
+      "static": false,
+      "post": false
+     }
+    },
+    {
+     "label": "Segunda"
+    }
+   ],
+   "selected": "Segunda"
+  }
+ },
+ {
+  "type": "TProgressBar",
+  "props": {
+   "value": 68,
+   "class": "info",
+   "label": "Meta"
+  }
+ },
+ {
+  "type": "TMiniLoader",
+  "props": {
+   "size": 12
+  }
+ },
+ {
+  "type": "TDropDown",
+  "props": {
+   "label": "Exportar",
+   "icon": "fas:download",
+   "caret": true,
+   "items": [
+    {
+     "kind": "action",
+     "label": "Em PDF",
+     "icon": "far:file-pdf red",
+     "title": "Baixa em PDF",
+     "action": {
+      "class": "ExemploF4",
+      "method": "on_ver",
+      "params": {},
+      "static": false,
+      "post": false
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "TExceptionView",
+  "props": {
+   "message": "ValueError: Falha de exemplo",
+   "trace": []
+  }
+ },
+ {
+  "type": "TCalendar",
+  "props": {
+   "year": 2026,
+   "month": 12,
+   "width": 400,
+   "height": 300,
+   "action": {
+    "class": "ExemploF4",
+    "method": "on_ver",
+    "params": {},
+    "static": false,
+    "post": false
+   }
+  }
+ },
+ {
+  "type": "TSourceCode",
+  "props": {
+   "content": "total = 1"
+  }
+ },
+ {
+  "type": "TQRCodeDisplay",
+  "props": {
+   "value": "https://exemplo.com.br",
+   "height": 400
+  }
+ },
+ {
+  "type": "TBarcodeDisplay",
+  "props": {
+   "value": "ABC-123",
+   "height": 100,
+   "barcode_type": "code128"
+  }
+ },
+ {
+  "type": "TTimeline",
+  "props": {
+   "items": [
+    {
+     "id": 1,
+     "label": "2026-12-22",
+     "icon": "fas:check",
+     "title": "Aviso de Joana <i>Prates</i>",
+     "time": "14:20",
+     "actions": [
+      {
+       "label": "Ver aviso",
+       "icon": "fas:eye",
+       "action": {
+        "class": "ExemploF4",
+        "method": "on_ver",
+        "params": {},
+        "static": false,
+        "post": false
+       }
+      }
+     ],
+     "children": [
+      "Texto ",
+      {
+       "type": "TElement",
+       "props": {
+        "tag": "b",
+        "attributes": {}
+       },
+       "children": [
+        "forte"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "TTreeView",
+  "props": {
+   "items": [
+    {
+     "key": "Contratos",
+     "label": "Contratos",
+     "items": [
+      {
+       "key": "c1",
+       "label": "Contrato.pdf"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "TCardView",
+  "props": {
+   "items": [
+    {
+     "id": 1,
+     "title": [
+      "Joana <i>Prates</i>"
+     ],
+     "children": [
+      "Plano ",
+      {
+       "type": "TElement",
+       "props": {
+        "tag": "b",
+        "attributes": {}
+       },
+       "children": [
+        "Completo"
+       ]
+      }
+     ],
+     "color": "#2b6cd0",
+     "actions": [
+      {
+       "class": "ExemploF4",
+       "method": "on_ver",
+       "params": {},
+       "static": false,
+       "post": false
+      }
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "label": "Editar cartão",
+     "icon": "far:edit"
+    }
+   ]
+  }
+ },
+ {
+  "type": "TIconView",
+  "props": {
+   "items": [
+    {
+     "id": 1,
+     "info": {
+      "id": 1
+     },
+     "menu": [
+      {
+       "kind": "action",
+       "label": "Abrir",
+       "action": {
+        "class": "ExemploF4",
+        "method": "on_ver",
+        "params": {
+         "id": 1
+        },
+        "static": false,
+        "post": false
+       }
+      }
+     ],
+     "icon": "fas:user",
+     "label": "aluno",
+     "drag": true
+    }
+   ],
+   "move_action": {
+    "class": "ExemploF4",
+    "method": "on_mover",
+    "params": {},
+    "static": true,
+    "post": true
+   }
+  }
+ },
+ {
+  "type": "TKanban",
+  "props": {
+   "stages": [
+    {
+     "id": 1,
+     "title": "Contato",
+     "shortcuts": [
+      {
+       "label": "Novo contato",
+       "icon": "fas:plus",
+       "action": {
+        "class": "ExemploF4",
+        "method": "on_ver",
+        "params": {
+         "id": 1,
+         "key": 1
+        },
+        "static": false,
+        "post": false
+       }
+      }
+     ],
+     "items": [
+      {
+       "id": 10,
+       "title": "Pedro",
+       "children": [
+        "Quer aula"
+       ],
+       "actions": [
+        {
+         "class": "ExemploF4",
+         "method": "on_ver",
+         "params": {
+          "id": 10,
+          "key": 10
+         },
+         "static": false,
+         "post": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "item_actions": [
+    {
+     "label": "Editar item",
+     "icon": "far:edit"
+    }
+   ],
+   "item_drop_action": {
+    "class": "ExemploF4",
+    "method": "on_mover",
+    "params": {},
+    "static": true,
+    "post": true
+   }
+  }
+ },
+ {
+  "type": "TFullCalendar",
+  "props": {
+   "current_date": "2026-12-22",
+   "default_view": "month",
+   "min_time": "00:00:00",
+   "max_time": "24:00:00",
+   "movable": true,
+   "resizable": true,
+   "events": [
+    {
+     "id": 1,
+     "title": "Ioga",
+     "start": "2026-12-22T08:00:00",
+     "end": "2026-12-22T09:00:00",
+     "color": "#1d7f50"
+    }
+   ],
+   "event_update_action": {
+    "class": "ExemploF4",
+    "method": "on_mover",
+    "params": {},
+    "static": true,
+    "post": true
+   }
+  }
+ },
+ {
+  "type": "TGantt",
+  "props": {
+   "title": "Salas",
+   "time_title": "21/12 a 04/01",
+   "view_mode": "MODE_DAYS",
+   "size": "sm",
+   "start_date": "2026-12-21",
+   "end_date": "2027-01-04",
+   "rows": [
+    {
+     "id": 1,
+     "title": "Sala 1"
+    }
+   ],
+   "events": [
+    {
+     "id": 1,
+     "row_id": 1,
+     "title": "Pintura",
+     "start_time": "2026-12-22",
+     "end_time": "2026-12-24",
+     "percent": 50
+    }
+   ],
+   "navigation": {
+    "previous": {
+     "class": "ExemploF4",
+     "method": "on_ver",
+     "params": {
+      "start_time": "2026-12-06",
+      "end_time": "2026-12-20"
+     },
+     "static": false,
+     "post": false
+    },
+    "today": {
+     "class": "ExemploF4",
+     "method": "on_ver",
+     "params": {
+      "start_time": "2026-12-22",
+      "end_time": "2027-01-06"
+     },
+     "static": false,
+     "post": false
+    },
+    "next": {
+     "class": "ExemploF4",
+     "method": "on_ver",
+     "params": {
+      "start_time": "2027-01-05",
+      "end_time": "2027-01-31"
+     },
+     "static": false,
+     "post": false
+    }
+   },
+   "event_update_action": {
+    "class": "ExemploF4",
+    "method": "on_mover",
+    "params": {
+     "view_mode": "MODE_DAYS",
+     "size_mode": "sm"
+    },
+    "static": true,
+    "post": true
+   },
+   "minutes_step": 1440
+  }
+ },
+ {
+  "type": "TBarChart",
+  "props": {
+   "title": "Gráfico de barras",
+   "height": 400,
+   "numeric_mask": {
+    "decimals": 2,
+    "decimal_separator": ",",
+    "thousand_separator": "."
+   },
+   "x_labels": [
+    "Nov",
+    "Dez"
+   ],
+   "datasets": [
+    {
+     "name": "Novos",
+     "data": [
+      3,
+      5
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "TLineChart",
+  "props": {
+   "title": "Gráfico de linhas",
+   "height": 400,
+   "numeric_mask": {
+    "decimals": 2,
+    "decimal_separator": ",",
+    "thousand_separator": "."
+   },
+   "x_labels": [
+    "Nov",
+    "Dez"
+   ],
+   "datasets": [
+    {
+     "name": "Novos",
+     "data": [
+      3,
+      5
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "TPieChart",
+  "props": {
+   "title": "Gráfico de pizza",
+   "height": 400,
+   "numeric_mask": {
+    "decimals": 2,
+    "decimal_separator": ",",
+    "thousand_separator": "."
+   },
+   "slices": [
+    {
+     "name": "Pix",
+     "value": 26
+    },
+    {
+     "name": "Boleto",
+     "value": 6
+    }
+   ]
+  }
+ },
+ {
+  "type": "TNumericIndicator",
+  "props": {
+   "title": "Receita",
+   "number_prefix": "R$",
+   "numeric_mask": {
+    "decimals": 2,
+    "decimal_separator": ",",
+    "thousand_separator": "."
+   },
+   "value": "48230.5"
+  }
+ },
+ {
+  "type": "THtmlRenderer",
+  "props": {
+   "template": [
+    {
+     "type": "TElement",
+     "props": {
+      "tag": "h3",
+      "attributes": {}
+     },
+     "children": [
+      "Olá, {{aluno.nome}}"
+     ]
+    },
+    {
+     "type": "TElement",
+     "props": {
+      "tag": "ul",
+      "attributes": {}
+     },
+     "children": [
+      {
+       "type": "TSection",
+       "props": {
+        "name": "aulas"
+       },
+       "children": [
+        {
+         "type": "TElement",
+         "props": {
+          "tag": "li",
+          "attributes": {}
+         },
+         "children": [
+          "{{dia}}: ",
+          "{{acao}}"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "data": {
+    "aluno": {
+     "nome": "Joana <i>Prates</i>"
+    },
+    "aulas": [
+     {
+      "dia": "Terça"
+     },
+     {
+      "dia": "Quinta"
+     }
+    ]
+   },
+   "components": {
+    "aulas.0.acao": {
+     "type": "TActionLink",
+     "props": {
+      "value": "Remarcar",
+      "action": {
+       "class": "ExemploF4",
+       "method": "on_ver",
+       "params": {},
+       "static": false,
+       "post": false
+      }
+     }
+    }
+   }
+  }
+ }
+]
