@@ -16,6 +16,7 @@ from nucleo.widget.wrapper import TDBUniqueSearch
 EVENTOS = {
     AuthEvent.LOGIN_BLOCKED: ("Login blocked", "danger"),
     AuthEvent.PASSWORD_CHANGED: ("Password changed", "info"),
+    AuthEvent.EMAIL_CHANGED: ("E-mail changed", "info"),
     AuthEvent.TWO_FACTOR_ON: ("Two factor authentication turned on", "success"),
     AuthEvent.TWO_FACTOR_OFF: ("Two factor authentication turned off", "warning"),
 }

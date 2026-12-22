@@ -16,6 +16,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from app.service.auth.SystemEmailService import SystemEmailService
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.log.SystemAccessLogService import SystemAccessLogService
@@ -221,8 +222,6 @@ class CadastroDeUsuario(CadastroDoTemplate):
             usuario.active = "Y"
             if not dados.password:
                 raise NucleoError(_t("The field ^1 is required", _t("Password")))
-            if dados.email and SystemUser.new_from_email(dados.email, False):
-                raise NucleoError(_t("An user with this e-mail is already registered"))
         else:
             self._exigir_alcance(usuario)
         do_login = SystemUser.new_from_login(dados.login, False)
@@ -235,11 +234,14 @@ class CadastroDeUsuario(CadastroDoTemplate):
         nomes = ("name", "login", "frontpage_id", "custom_code")
         for nome in (*nomes, *(nome for nome, _ in EXTRAS if com_extras())):
             setattr(usuario, nome, getattr(dados, nome) or None)
-        usuario.email = email
+        SystemEmailService.check(usuario, email)
+        antigo, usuario.email = usuario.email, email
         self._completar(usuario, dados)
         if dados.password:
             SystemPasswordService.check_new(dados.password, dados.repassword)
         usuario.store()
+        if not novo and antigo != email:
+            SystemEmailService.register_change(usuario, antigo)
         if dados.password:
             SystemPasswordService.set_password(usuario, dados.password)
         self._ligar(usuario, dados)

@@ -17,6 +17,7 @@ from nucleo.database import TFilter
 class AuthEvent(StrEnum):
     LOGIN_BLOCKED = "login_blocked"
     PASSWORD_CHANGED = "password_changed"
+    EMAIL_CHANGED = "email_changed"
     TWO_FACTOR_ON = "two_factor_on"
     TWO_FACTOR_OFF = "two_factor_off"
 

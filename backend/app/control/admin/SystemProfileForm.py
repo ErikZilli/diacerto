@@ -15,10 +15,10 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import usuario_da_sessao
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from app.service.auth.SystemEmailService import SystemEmailService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.control import TAction, TPage
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
-from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 from nucleo.registry import TSession
 from nucleo.validator import TEmailValidator
@@ -77,12 +77,14 @@ class SystemProfileForm(TPage):
             ApplicationAuthenticationService.confirm_password(dados.current_password)
         with TTransaction.open("permission"):
             usuario = SystemUser(usuario_da_sessao())
-            if muda_email and email and SystemUser.new_from_email(email, False) not in (None, usuario):
-                raise NucleoError(_t("An user with this e-mail is already registered"))
+            SystemEmailService.check(usuario, email)
+            antigo = usuario.email
             usuario["name"], usuario.email = dados.name, email
             for nome, _ in EXTRAS if com_extras() else ():
                 usuario[nome] = getattr(dados, nome) or None
             usuario.store()
+            if muda_email:
+                SystemEmailService.register_change(usuario, antigo)
         if dados.password1:
             SystemPasswordService.change(dados.current_password, dados.password1, dados.password2)
         TSession.set_value("username", usuario["name"])

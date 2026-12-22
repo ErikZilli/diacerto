@@ -349,5 +349,8 @@
   { "en": "Check the units this person manages. Being in the unit is not enough", "pt": "Marque as unidades que esta pessoa gere. Estar na unidade não basta", "es": "Marque las unidades que esta persona administra. Estar en la unidad no basta" },
   { "en": "Who manages a unit must also be in it", "pt": "Quem é gestor de uma unidade precisa estar nela", "es": "Quien administra una unidad debe estar en ella" },
   { "en": "The main unit must be one of the units checked", "pt": "A unidade principal precisa estar entre as unidades marcadas", "es": "La unidad principal debe estar entre las unidades marcadas" },
-  { "en": "To change your own e-mail or password, use the Profile screen", "pt": "Para mudar o seu e-mail ou a sua senha, use a tela Perfil", "es": "Para cambiar su correo o su contraseña, use la pantalla Perfil" }
+  { "en": "To change your own e-mail or password, use the Profile screen", "pt": "Para mudar o seu e-mail ou a sua senha, use a tela Perfil", "es": "Para cambiar su correo o su contraseña, use la pantalla Perfil" },
+  { "en": "E-mail changed", "pt": "E-mail trocado", "es": "Correo cambiado" },
+  { "en": "Your e-mail was changed", "pt": "Seu e-mail foi trocado", "es": "Su correo fue cambiado" },
+  { "en": "Hello, ^1. The e-mail of your account was changed, and this address no longer receives its messages. If you did not ask for it, talk to the system administrator", "pt": "Olá, ^1. O e-mail da sua conta foi trocado, e este endereço não recebe mais as mensagens dela. Se não foi você, fale com o administrador do sistema", "es": "Hola, ^1. El correo de su cuenta fue cambiado, y esta dirección ya no recibe sus mensajes. Si no fue usted, hable con el administrador del sistema" }
 ]

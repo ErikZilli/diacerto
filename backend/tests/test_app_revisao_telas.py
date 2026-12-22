@@ -263,3 +263,42 @@ def test_6_gestora_tambem(gestora: Navegador) -> None:
     assert "Perfil" in textos(gestora("SystemUnitUserForm", "on_save", **dados, **SENHAS))
     assert "Perfil" in textos(gestora("SystemUnitUserForm", "on_save", **{**dados, "email": ""}))
     assert not erros(gestora("SystemUnitUserForm", "on_save", **dados))
+
+
+# --- 10. e-mail ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("repetido", ["admin@exemplo.com.br", " ADMIN@exemplo.com.br "])
+def test_10_email_e_unico_tambem_na_edicao(admin: Navegador, repetido: str) -> None:
+    bia = criar("bia")
+    dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    assert "Já existe" in textos(admin("SystemUserForm", "on_save", **dados, email=repetido))
+    assert usuario(bia).email == "bia@exemplo.com.br"
+
+
+def test_10_troca_registra_e_avisa_o_endereco_antigo(admin: Navegador) -> None:
+    with TTransaction.open("permission"):
+        SystemPreference.set_preference("mail_from", "sistema@exemplo.com.br")
+    bia = criar("bia")
+    dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    assert not erros(admin("SystemUserForm", "on_save", **dados, email="nova@exemplo.com.br"))
+    entrar(admin, "admin", senha=admin.senha)
+    perfil = {"name": "Administrador", "email": "chefe@exemplo.com.br", "current_password": admin.senha}
+    assert not erros(admin("SystemProfileForm", "on_save", **perfil))
+    with TTransaction.open("log"):
+        eventos = [
+            (e.system_user_id, e.by_user_id) for e in onde(SystemAuthLog, event="email_changed").load()
+        ]
+    assert eventos == [(bia, 1), (1, 1)]
+    with TTransaction.open("communication"):
+        avisos = [str(aviso.recipients) + str(aviso.body) for aviso in SystemMailOutbox.order_by("id").load()]
+    assert len(avisos) == 2 and "bia@exemplo.com.br" in avisos[0] and "admin@exemplo.com.br" in avisos[1]
+    assert "nova@exemplo.com.br" not in avisos[0]  # o antigo dono pode não ser mais a pessoa
+
+
+def test_10_sem_remetente_a_troca_vale_e_fica_no_log(admin: Navegador) -> None:
+    bia = criar("bia")
+    dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    assert not erros(admin("SystemUserForm", "on_save", **dados, email="nova@exemplo.com.br"))
+    with TTransaction.open("log"):
+        assert onde(SystemAuthLog, event="email_changed").count() == 1
