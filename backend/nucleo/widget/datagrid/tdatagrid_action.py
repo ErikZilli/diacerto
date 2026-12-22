@@ -24,6 +24,7 @@ class TDataGridAction(TAction):
         self._field: str | None = None
         self._fields: list[str] = []
         self._label = ""
+        self._title: str | None = None
         self._image: str | None = None
         self._button_class: str | None = None
         self._use_button = False
@@ -60,6 +61,17 @@ class TDataGridAction(TAction):
     def get_label(self) -> str:
         return self._label
 
+    def set_title(self, title: str) -> None:
+        """Dica do ícone. Sem ela, vale o rótulo."""
+        self._title = title
+
+    def get_title(self) -> str | None:
+        return self._title
+
+    def enable_post(self) -> None:
+        """Manda junto os dados do formulário."""
+        self.set_post(True)
+
     def set_image(self, image: str | None) -> None:
         self._image = image
 
@@ -83,6 +95,17 @@ class TDataGridAction(TAction):
 
     def get_display_condition(self) -> Callable[[Any], bool] | None:
         return self._display_condition
+
+    def to_model(self) -> dict[str, Any]:
+        """Aparência da ação, igual em todas as linhas."""
+        so_icone = self._image and not self._use_button
+        modelo = {
+            "label": self._title if so_icone and self._title else self._label,
+            "icon": self._image,
+            "class": self._button_class,
+            "use_button": self._use_button or None,
+        }
+        return {chave: valor for chave, valor in modelo.items() if valor is not None}
 
     def prepare(self, object: Any) -> Self:
         if not self.field_defined():

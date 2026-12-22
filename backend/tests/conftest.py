@@ -14,6 +14,7 @@ import psycopg
 import pytest
 
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
+from nucleo.core.adianti_application_loader import AdiantiApplicationLoader
 from nucleo.core.contexto import escopo_requisicao
 from nucleo.core.relogio import definir_relogio
 from nucleo.registry import TAPCache
@@ -30,6 +31,7 @@ class RelogioFixo:
 @pytest.fixture(autouse=True)
 def requisicao() -> Iterator[Any]:
     AdiantiApplicationConfig.load({"general": {"application": "teste", "debug": "1"}})
+    AdiantiApplicationLoader.set_root("sem_aplicacao")  # o teste do Núcleo não enxerga as classes de app/
     TAPCache.clear()
     with escopo_requisicao() as atual:
         yield atual

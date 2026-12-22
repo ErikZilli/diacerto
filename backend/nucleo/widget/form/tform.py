@@ -1,4 +1,4 @@
-"""Formulário: junta os campos, lê o que foi enviado, valida e preenche. Mínimo da F2.
+"""Formulário: junta os campos, lê o que foi enviado, valida e preenche.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -11,26 +11,59 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.contexto import emitir_comando
+from nucleo.core.contexto import emitir_comando, estado_requisicao
 from nucleo.core.excecoes import NucleoError, ValidacaoError
-from nucleo.util.std_class import StdClass, ler_propriedade
+from nucleo.util.std_class import StdClass, ler_propriedade, to_text
 from nucleo.widget.base.telement import TElement
 from nucleo.widget.form.tbutton import TButton
 from nucleo.widget.form.tfield import TField
+
+_formularios = estado_requisicao("nucleo_formularios")
 
 
 class TForm(TElement):
     def __init__(self, name: str = "my_form") -> None:
         super().__init__("form")
-        self._name = name
+        self.set_name(name)
+        self._virtual_properties: dict[str, Any] = {}
         self._fields: dict[str, TField] = {}
         self._silent_fields: set[str] = set()
 
     def set_name(self, name: str) -> None:
         self._name = name
+        _formularios.set({**(_formularios.get() or {}), name: self})
 
     def get_name(self) -> str:
         return self._name
+
+    def get_id(self) -> Any:
+        return self.get_property("id")
+
+    @staticmethod
+    def get_form_by_name(name: str) -> TForm | None:
+        """Formulário já criado nesta requisição."""
+        return (_formularios.get() or {}).get(name)
+
+    def add(self, *children: Any, is_field: bool = False) -> None:
+        """Com `is_field`, o componente também entra na lista de campos."""
+        super().add(*children)
+        if is_field:
+            for campo in children:
+                self.add_field(campo)
+
+    def pack(self, *children: Any) -> None:
+        """Troca todo o conteúdo."""
+        self._children = list(children)
+
+    def get_child(self) -> Any:
+        return self._children[0] if self._children else None
+
+    def set_virtual_property(self, name: str, value: Any) -> None:
+        """Dado do programa guardado no formulário. Não vai para a tela."""
+        self._virtual_properties[name] = value
+
+    def get_virtual_property(self, name: str) -> Any:
+        return self._virtual_properties.get(name)
 
     def add_field(self, field: TField) -> None:
         nome = field.get_name()
@@ -42,6 +75,9 @@ class TForm(TElement):
 
     def del_field(self, field: TField) -> None:
         self._fields = {nome: campo for nome, campo in self._fields.items() if campo is not field}
+
+    def del_fields(self) -> None:
+        self._fields = {}
 
     def set_fields(self, fields: Iterable[TField]) -> None:
         self._fields = {}
@@ -79,16 +115,27 @@ class TForm(TElement):
 
     def get_data(self, class_name: Any = StdClass) -> Any:
         """Objeto com o que foi enviado. Só entram os campos deste formulário, nunca um parâmetro a mais."""
-        if isinstance(class_name, str):
-            from nucleo.core.adianti_core_loader import AdiantiCoreLoader
-
-            nome, class_name = class_name, AdiantiCoreLoader.autoload(class_name)
-            if class_name is None:
-                raise NucleoError(AdiantiCoreTranslator.translate("Class ^1 not found", nome))
-        objeto = class_name()
+        objeto = _criar(class_name)
         for campo in self._campos():
             if campo.get_name() not in self._silent_fields:
                 setattr(objeto, campo.get_name(), campo.get_post_data())
+        return objeto
+
+    def get_values(self, class_name: Any = StdClass, with_options: bool = False) -> Any:
+        """O que está nos campos, sem olhar o que foi enviado.
+
+        Com `with_options`, campo de escolha devolve os textos no lugar das chaves.
+        """
+        objeto = _criar(class_name)
+        for campo in self._campos():
+            valor = campo.get_value()
+            if with_options and hasattr(campo, "get_items"):
+                itens = {to_text(chave): texto for chave, texto in campo.get_items().items()}
+                if isinstance(valor, list | tuple):
+                    valor = [itens[to_text(chave)] for chave in valor if to_text(chave) in itens]
+                else:
+                    valor = itens.get(to_text(valor))
+            setattr(objeto, campo.get_name(), valor)
         return objeto
 
     def validate(self) -> None:
@@ -99,7 +146,7 @@ class TForm(TElement):
             try:
                 campo.validate()
             except ValidacaoError as erro:
-                erros[campo.get_name()] = [str(erro)]
+                erros.update(erro.campos or {campo.get_name(): [str(erro)]})
         if erros:
             raise ValidacaoError("\n".join(m for lista in erros.values() for m in lista), self._name, erros)
 
@@ -109,5 +156,32 @@ class TForm(TElement):
         dados = dict(object if isinstance(object, Mapping) else iter(object))
         emitir_comando("send_data", form=form_name, data=dados)
 
+    @staticmethod
+    def enable_field(form_name: str, field: str) -> None:
+        TField.enable_field(form_name, field)
+
+    @staticmethod
+    def disable_field(form_name: str, field: str) -> None:
+        TField.disable_field(form_name, field)
+
+    @staticmethod
+    def show_field(form_name: str, field: str) -> None:
+        """Mostra a linha do campo."""
+        TField.show_field(form_name, field)
+
+    @staticmethod
+    def hide_field(form_name: str, field: str) -> None:
+        TField.hide_field(form_name, field)
+
     def _props(self) -> dict[str, Any]:
         return {"name": self._name}
+
+
+def _criar(classe: Any) -> Any:
+    if isinstance(classe, str):
+        from nucleo.core.adianti_core_loader import AdiantiCoreLoader
+
+        nome, classe = classe, AdiantiCoreLoader.autoload(classe)
+        if classe is None:
+            raise NucleoError(AdiantiCoreTranslator.translate("Class ^1 not found", nome))
+    return classe()

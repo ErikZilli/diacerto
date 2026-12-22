@@ -112,8 +112,8 @@ class TElement:
     # --- JSON ----------------------------------------------------------------------------------------
 
     def _tipo(self) -> str:
-        """Nome do componente no React."""
-        return type(self).__name__
+        """Nome do componente no React. Classe criada no projeto sai com o nome da classe do Núcleo."""
+        return next(c.__name__ for c in type(self).__mro__ if c.__module__.startswith("nucleo."))
 
     def _props(self) -> dict[str, Any]:
         if type(self) is TElement:

@@ -1,4 +1,4 @@
-"""Base dos campos: nome, valor, validação e leitura do que foi enviado. Mínimo da F2.
+"""Base dos campos: nome, valor, validação e leitura do que foi enviado.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)

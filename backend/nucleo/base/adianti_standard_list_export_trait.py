@@ -156,7 +156,16 @@ class AdiantiStandardListExportTrait:
         larguras = [_largura(coluna.get_width()) for coluna in colunas]
         escala = documento.width / sum(larguras)
         dados = [[Paragraph(f"<b>{escape(titulo)}</b>", estilo) for titulo in self._titulos()]]
-        for linha in self.datagrid.get_rows():
+        linhas = self.datagrid.get_rows()
+        rodape = self.datagrid.get_footer()
+        faixas = []
+        for linha in [*linhas, {"cells": rodape}] if rodape else linhas:
+            if linha.get("kind") == "group":
+                faixas.append(("SPAN", (0, len(dados)), (-1, len(dados))))
+                dados.append(
+                    [Paragraph(f"<b>{escape(linha['label'])}</b>", estilo)] + [""] * (len(colunas) - 1)
+                )
+                continue
             dados.append([paragrafo(linha["cells"].get(coluna.get_name())) for coluna in colunas])
         tabela = LongTable(dados, colWidths=[largura * escala for largura in larguras], repeatRows=1)
         tabela.setStyle(
@@ -165,6 +174,7 @@ class AdiantiStandardListExportTrait:
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E8ECF4")),
                     ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#C8CEDA")),
                     ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    *faixas,
                 ]
             )
         )

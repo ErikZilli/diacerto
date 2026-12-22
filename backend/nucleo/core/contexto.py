@@ -91,6 +91,18 @@ def escopo_requisicao(
                 variavel.reset(token)
 
 
+@contextmanager
+def com_params(params: Mapping[str, Any]) -> Iterator[None]:
+    """Troca só os parâmetros. Serve para um campo ler a sua linha dentro de uma lista."""
+    requisicao = requisicao_atual()
+    anteriores = requisicao.params
+    requisicao.params = dict(params)
+    try:
+        yield
+    finally:
+        requisicao.params = anteriores
+
+
 def devolver_dados(valor: Any) -> None:
     """Resposta de serviço (busca remota, por exemplo): vai em `data`, sem trocar a tela."""
     requisicao_atual().dados = valor

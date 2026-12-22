@@ -654,6 +654,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Qtde",
         "Conteo",
     ),
+    "Row ^1": (
+        "Linha ^1",
+        "Línea ^1",
+    ),
     "Total": (
         "Total",
         "Total",

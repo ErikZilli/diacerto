@@ -1,4 +1,4 @@
-"""Botão que executa uma ação com os dados do formulário. Mínimo da F2.
+"""Botão que executa uma ação com os dados do formulário.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from nucleo.control.taction import TAction
+from nucleo.util.std_class import to_text
 from nucleo.widget.form.acao_do_campo import nome_de_funcao
 from nucleo.widget.form.tfield import TField
 
@@ -66,3 +67,29 @@ class TButton(TField):
             "form": self._form_name or None,
             "close_window": self._close_window or None,
         }
+
+
+def texto_do_rotulo(rotulo: Any) -> str:
+    """Aceita texto ou um TLabel."""
+    return to_text(rotulo.get_value() if hasattr(rotulo, "get_value") else rotulo)
+
+
+def botao_do_formulario(
+    form_name: str,
+    label: Any,
+    action: TAction | str,
+    icon: str | None = None,
+    name: str | None = None,
+    post: bool = True,
+) -> TButton:
+    """`action` é uma ação ou o nome de uma função registrada no React."""
+    texto = texto_do_rotulo(label)
+    botao = TButton(name or f"btn_{texto.lower().replace(' ', '_')}")
+    if isinstance(action, TAction):
+        botao.set_action(action, texto, post)
+    else:
+        botao.set_label(texto)
+        botao.add_function(action)
+    botao.set_image(icon)
+    botao.set_form_name(form_name)
+    return botao

@@ -25,6 +25,15 @@ class TPageNavigation(TElement):
         self._order = ""
         self._direction: str | None = None
         self._action: TAction | None = None
+        self._escondida = False
+        self._counters: bool | None = None
+
+    def hide(self) -> None:
+        self._escondida = True
+
+    def enable_counters(self) -> None:
+        """Mostra "1 a 10 de 200 registros". O cliente já mostra por padrão."""
+        self._counters = True
 
     def set_limit(self, limit: Any) -> None:
         self._limit = _inteiro(limit, 0)
@@ -70,6 +79,8 @@ class TPageNavigation(TElement):
             "order": self._order or None,
             "direction": self._direction,
             "action": self._action.to_json(),
+            "hidden": self._escondida or None,
+            "counters": self._counters,
         }
 
 
