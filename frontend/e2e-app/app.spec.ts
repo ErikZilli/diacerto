@@ -106,3 +106,23 @@ test('cadastra um usuário, busca, edita e filtra', async ({ page }) => {
   await foto(page, '18c-duas-etapas');
   expect(falhas).toEqual([]);
 });
+
+test('entra como outra pessoa, vê o aviso e volta', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await entrar(page);
+  await page.goto('/?class=SystemUserForm&method=on_edit&key=1');
+  await page.getByRole('tab', { name: 'Unidades' }).click();
+  await foto(page, '07e-usuario-unidades');
+  await page.goto('/?class=SystemUserList');
+  const linha = page.getByRole('row').filter({ hasText: 'Ana Prado' });
+  await linha.getByRole('button', { name: 'Entrar como esta pessoa' }).click({ timeout: 10_000 });
+  const conta = page.getByRole('button', { name: /aberta por admin/ });
+  await expect(conta).toBeVisible();
+  await conta.click();
+  await foto(page, '20b-conta-de-outra-pessoa');
+  await page.getByText('Voltar para a minha conta').click();
+  await expect(conta).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Administração' }).first()).toBeVisible();
+  expect(falhas).toEqual([]);
+});
