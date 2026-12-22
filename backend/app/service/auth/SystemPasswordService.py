@@ -134,7 +134,7 @@ class SystemPasswordService:
             if usuario is None or usuario.active != "Y":
                 raise NucleoError(_t("This link is invalid or has expired"))
             cls.set_password(usuario, password1)
-        SystemLoginAttemptService.clear("entrada", str(usuario.login))
+        SystemLoginAttemptService.unlock("entrada", str(usuario.login))
 
 
 def _hash(codigo: str) -> str:

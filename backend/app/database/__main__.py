@@ -41,7 +41,7 @@ def nova_senha(login: str) -> str:
         if usuario is None:
             raise NucleoError(f"Usuário não encontrado: {login}")
         SystemPasswordService.set_password(usuario, senha)
-    SystemLoginAttemptService.clear("entrada", login)
+    SystemLoginAttemptService.unlock("entrada", login)
     return senha
 
 
