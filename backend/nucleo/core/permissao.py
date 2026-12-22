@@ -2,7 +2,8 @@
 
 São duas perguntas separadas:
 1. O método é público? Método de classe do framework só é se estiver marcado com `metodo_web`. Sem isso
-   qualquer um chamaria `set_criteria` ou `export_to_csv` pelo navegador.
+   qualquer um chamaria `set_criteria` ou `export_to_csv` pelo navegador. O que a página da aplicação
+   escreve é público, menos nome que começa com `_` (docs/adr/0006).
 2. O usuário tem permissão? Vale a da sessão (`programs` e `methods`), a mesma regra do SystemPermission
    do template de origem. `AdiantiCoreApplication.set_action_verification` troca essa regra.
 """
@@ -25,11 +26,11 @@ def metodo_web[F: Callable[..., Any]](funcao: F) -> F:
     return funcao
 
 
-def exige_permissao_de[F: Callable[..., Any]](metodo: str) -> Callable[[F], F]:
-    """O método só roda para quem também pode rodar `metodo`: quem não pode on_delete não pode delete."""
+def exige_permissao_de[F: Callable[..., Any]](*metodos: str) -> Callable[[F], F]:
+    """O método só roda para quem também pode rodar `metodos`: quem não pode on_delete não pode delete."""
 
     def marcar(funcao: F) -> F:
-        funcao.__nucleo_exige__ = metodo  # type: ignore[attr-defined]
+        funcao.__nucleo_exige__ = metodos  # type: ignore[attr-defined]
         return metodo_web(funcao)
 
     return marcar
@@ -72,8 +73,8 @@ def pode_abrir_por_link(classe: type, metodo: str) -> bool:
     return metodo in METODOS_DE_LEITURA or bool(_marca(classe, metodo, "__nucleo_link__"))
 
 
-def permissao_exigida(classe: type, metodo: str) -> str | None:
-    return _marca(classe, metodo, "__nucleo_exige__")
+def permissoes_exigidas(classe: type, metodo: str) -> tuple[str, ...]:
+    return _marca(classe, metodo, "__nucleo_exige__") or ()
 
 
 def classe_de_login() -> str:

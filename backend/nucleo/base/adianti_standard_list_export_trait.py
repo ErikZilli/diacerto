@@ -20,7 +20,7 @@ from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.arquivos import novo_arquivo_de_saida
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
-from nucleo.core.permissao import metodo_web
+from nucleo.core.permissao import exige_permissao_de
 from nucleo.database import TTransaction
 from nucleo.util.std_class import to_text
 from nucleo.widget.base.telement import texto_do_no
@@ -36,20 +36,20 @@ class AdiantiStandardListExportTrait:
     _limit: int | None
     on_reload: Callable[..., Any]
 
-    @metodo_web
+    @exige_permissao_de("on_reload")
     def on_export_csv(self, param: Any = None) -> None:
         self._exportar("csv", self.export_to_csv, param)
 
-    @metodo_web
+    @exige_permissao_de("on_reload")
     def on_export_xls(self, param: Any = None) -> None:
         """Gera .xlsx, o formato atual do Excel."""
         self._exportar("xlsx", self.export_to_xls, param)
 
-    @metodo_web
+    @exige_permissao_de("on_reload")
     def on_export_xml(self, param: Any = None) -> None:
         self._exportar("xml", self.export_to_xml, param)
 
-    @metodo_web
+    @exige_permissao_de("on_reload")
     def on_export_pdf(self, param: Any = None) -> None:
         self._exportar("pdf", self.export_to_pdf, param)
 

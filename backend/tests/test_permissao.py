@@ -7,10 +7,11 @@ from typing import Any
 
 import pytest
 
-from nucleo.base import TStandardList
-from nucleo.control import TAction, TPage
+from nucleo.base import TStandardForm, TStandardFormList, TStandardList, TStandardSeek
+from nucleo.control import TAction, TPage, TWindow
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, AdiantiCoreApplication
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
+from nucleo.core.permissao import metodo_publico
 from nucleo.registry import TSession
 
 App = AdiantiCoreApplication
@@ -149,3 +150,64 @@ def test_classe_publica_dispensa_login() -> None:
     AdiantiApplicationConfig.load(config)
     assert pedir("OutraPage")[0] == 200
     assert pedir("PedidoList")[0] == 401
+
+
+# --- ADR 0006: o que roda pela rede ------------------------------------------------------------------
+
+_LISTA = {"on_reload", "on_delete", "delete"}
+_FORM = {"on_save", "on_edit", "on_clear"}
+_DA_REDE: dict[type, set[str]] = {
+    TPage: set(),
+    TWindow: set(),
+    TStandardForm: _FORM,
+    TStandardFormList: _FORM | _LISTA,
+    TStandardList: _LISTA
+    | {"on_search", "on_inline_edit", "on_delete_collection", "delete_collection"}
+    | {"on_export_csv", "on_export_xls", "on_export_xml", "on_export_pdf"},
+    TStandardSeek: {"on_setup", "on_search", "on_reload", "on_select"},
+}
+
+
+@pytest.mark.parametrize("base", _DA_REDE)
+def test_da_heranca_do_framework_so_roda_o_que_esta_marcado(base: type) -> None:
+    """Lista fechada: marcar outro método do framework com `metodo_web` tem de ser decisão, não descuido."""
+    pagina = type("Pagina", (base,), {})
+    assert {nome for nome in dir(pagina) if metodo_publico(pagina, nome)} == _DA_REDE[base]
+
+
+@pytest.mark.parametrize("base", _DA_REDE)
+def test_sobrescrever_metodo_do_framework_nao_o_libera(base: type) -> None:
+    def seu(self: Any, param: Any = None) -> None: ...
+
+    herdados = {
+        nome: seu for nome in dir(base) if callable(getattr(base, nome)) and not nome.startswith("__")
+    }
+    pagina = type("Pagina", (base,), {**herdados, "on_seu": seu, "_seu": seu, "__seu": seu})
+    assert {nome for nome in dir(pagina) if metodo_publico(pagina, nome)} == _DA_REDE[base] | {"on_seu"}
+
+
+class NotaList(TStandardList):
+    def on_reload(self, param: Any = None) -> None:
+        chamados.append("on_reload")
+
+    def delete_collection(self, param: Any = None) -> None:
+        chamados.append("delete_collection")
+
+
+def test_tirar_a_exclusao_tira_tambem_a_de_varios(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(AdiantiApplicationLoader._carregadas, "NotaList", NotaList)
+    sessao = {**LOGADO, "programs": {"NotaList": True}}
+    assert pedir("NotaList", "delete_collection", sessao)[0] == 200
+    chamados.clear()
+    for tirado in ("on_delete", "on_delete_collection"):
+        sem = {**sessao, "methods": {"NotaList": {tirado: False}}}
+        for metodo in ("on_delete_collection", "delete_collection"):
+            assert pedir("NotaList", metodo, sem)[0] == 403, (tirado, metodo)
+    assert chamados == []
+
+
+def test_tirar_on_reload_tira_a_abertura_e_a_busca() -> None:
+    sem = {**LOGADO, "methods": {"PedidoList": {"on_reload": False}}}
+    for metodo in ("", "on_reload", "on_search"):
+        assert pedir("PedidoList", metodo, sem)[0] == 403, metodo
+    assert chamados == []

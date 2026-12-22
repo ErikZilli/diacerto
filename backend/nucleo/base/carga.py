@@ -21,6 +21,7 @@ _t = AdiantiCoreTranslator.translate
 class CargaDaLista(AdiantiStandardControlTrait):
     datagrid: Any = None
     page_navigation: Any = None
+    _metodo_de_abertura = "on_reload"
     _loaded = False
     _limit: int | None = None
     _order: str | None = None

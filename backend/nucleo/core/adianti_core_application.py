@@ -32,7 +32,7 @@ from nucleo.core.permissao import (
     classe_de_login,
     metodo_publico,
     permissao_da_sessao,
-    permissao_exigida,
+    permissoes_exigidas,
     pode_abrir_por_link,
 )
 
@@ -104,6 +104,9 @@ class AdiantiCoreApplication:
         if params.get("static"):
             cls._chamar(classe, metodo, params)
             return None
+        abertura = getattr(classe, "_metodo_de_abertura", None)
+        if abertura:  # a lista carrega ao ser desenhada, com qualquer método
+            cls.exigir_permissao(nome, abertura)
         objeto = classe(params)
         if not callable(getattr(objeto, "show", None)):
             raise NaoEncontradoError(_t("Method ^1 not found", f"{nome}.show"))
@@ -146,9 +149,7 @@ class AdiantiCoreApplication:
     def _exigir_metodo(cls, classe: type[Any], metodo: str) -> None:
         if not metodo_publico(classe, metodo):
             raise NaoEncontradoError(_t("Method ^1 not found", f"{classe.__name__}.{metodo}"))
-        # delete pede a permissão de on_delete
-        exigida = permissao_exigida(classe, metodo)
-        if exigida:
+        for exigida in permissoes_exigidas(classe, metodo):  # delete pede a permissão de on_delete
             cls.exigir_permissao(classe.__name__, exigida)
 
     @classmethod

@@ -308,9 +308,10 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 **Permissão (padrão: negar)**
 - Classe só roda se for pública (`permission.public_classes`), se estiver em `programs` na sessão de quem entrou, ou pela regra de `set_action_verification`. A conferência vem antes de procurar a classe: a resposta não revela o que existe.
-- `methods[classe][metodo] = False` na sessão tira um método. Sem isso, método público escrito na aplicação fica liberado para quem tem a classe, como na origem.
+- `methods[classe][metodo] = False` na sessão tira um método. Sem isso, método público escrito na aplicação fica liberado para quem tem a classe, como na origem (ADR 0006).
 - Método herdado do framework só é chamado pela rede se tiver a marca `@metodo_web`. `set_criteria` e `export_to_csv`, por exemplo, não são. Quem sobrescreve um método marcado não precisa marcar de novo.
-- `delete` exige a permissão de `on_delete`, e `delete_collection` a de `on_delete_collection`.
+- `delete` exige a permissão de `on_delete`; `delete_collection`, as de `on_delete_collection` e de `on_delete`.
+- Tirar o `on_reload` de uma lista tira também a abertura, a busca e a exportação.
 - Pedido que nasce de um endereço (`from_url` ou GET) só roda método de leitura. Para liberar outro: `@abre_por_link`.
 - Botão sem permissão sai como `{"disabled": true}`.
 

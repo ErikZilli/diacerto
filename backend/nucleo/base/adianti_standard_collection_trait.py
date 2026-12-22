@@ -13,7 +13,7 @@ from typing import Any
 
 from nucleo.base.carga import CargaDaLista
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
-from nucleo.core.permissao import metodo_web
+from nucleo.core.permissao import exige_permissao_de
 from nucleo.database import TCriteria, TExpression, TFilter
 from nucleo.registry import TSession
 from nucleo.util.chamada import chamar
@@ -96,7 +96,7 @@ class AdiantiStandardCollectionTrait(CargaDaLista):
         TSession.set_value(f"{modelo}_filter_{indice}", objeto)
         TSession.set_value(f"{modelo}_{filtro.do_form}", valor)
 
-    @metodo_web
+    @exige_permissao_de("on_reload")
     def on_search(self, param: Any = None) -> None:
         try:
             self._definicoes()

@@ -60,7 +60,7 @@ class AdiantiStandardListTrait(
         except Exception as erro:
             AdiantiCoreApplication.mostrar_erro(erro)
 
-    @metodo_web
+    @exige_permissao_de("on_delete")
     def on_delete_collection(self, param: Any = None) -> None:
         """Pergunta antes de excluir as linhas marcadas (campos `check<id>` do formgrid)."""
         dados = self.formgrid.get_data()
@@ -74,7 +74,7 @@ class AdiantiStandardListTrait(
         acao.set_post()
         TQuestion(_t("Do you really want to delete ?"), acao, label_yes=_t("Delete"))
 
-    @exige_permissao_de("on_delete_collection")
+    @exige_permissao_de("on_delete_collection", "on_delete")
     def delete_collection(self, param: Any = None) -> None:
         """Exclui todos ou nenhum."""
         try:
