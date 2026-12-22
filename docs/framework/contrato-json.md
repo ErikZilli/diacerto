@@ -192,7 +192,7 @@ Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais carac
 | `question` | `text`, `title?`, `action_yes?`, `action_no?`, `label_yes?`, `label_no?` | `TQuestion` |
 | `toast` | `kind` (`show`, `info`, `success`, `warning`, `error`), `text`, `place?` (padrão `bottom center`), `icon?` | `TToast` |
 | `load_page` | `action`, `form?` (com `action.post: true`, manda os dados desse formulário) | `loadPage`, `gotoPage`, `postData`, `postExec` e `loadPageSimple` (este com `register_state: false`) |
-| `redirect` | `url` (http, https ou relativa) | endereço fora do Núcleo |
+| `redirect` | `url` (http, https ou relativa). Resposta com anexo (`/engine/download?signed=...`) baixa sem trocar a tela | endereço fora do Núcleo, `TPage::openFile` |
 | `reload` | nenhum; repete o pedido que abriu a tela atual | |
 | `send_data` | `form`, `data` | `TForm::sendData` |
 | `reload_combo` | `form`, `field`, `items`, `default_option?` | `TCombo::reload` |
@@ -202,7 +202,7 @@ Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais carac
 
 Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. No texto, `\n` quebra linha.
 
-**`script` não recebe código.** `function` é um nome registrado no React com `registrarFuncao('nome', fn)`. Nome não registrado é ignorado com aviso no console. É a maior diferença para a origem, e é de propósito: o `TScript::create` da origem concatena texto e abre XSS.
+**`script` não recebe código.** `function` é um nome registrado no React com `registrarFuncao('nome', fn)`. Já existem `block_ui(mensagem?)`, `unblock_ui()` e `set_page_title(titulo)`; página nova desbloqueia sozinha. Nome não registrado é ignorado com aviso no console. É a maior diferença para a origem, e é de propósito: o `TScript::create` da origem concatena texto e abre XSS.
 
 `TMessage` e `TQuestion` se enfileiram: o segundo só abre quando o primeiro fecha, e um `load_page`, `redirect` ou `reload` depois deles espera a fila. Os demais comandos não esperam. Fechar uma pergunta com Esc não chama nenhuma ação.
 
@@ -230,7 +230,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
 ## 7. Fora por enquanto
-Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TLikertScale`, `TModalForm` e `TAction` com popover também não têm React ainda. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
+Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TLikertScale`, `TModalForm` e `TAction` com popover também não têm React ainda. Também ficaram de fora, por enquanto: botões e autocompletar próprios do `THtmlEditor`, popover de imagem do `TFile`, tema e opções do `TColor`, modo booleano do `TRadioGroup` (o servidor converte `1` e `0`) e botões de função do `TFieldList` (use `row_actions`). Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
 
 ## 8. Segurança no servidor
 Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, mesmo os que o próprio servidor escreveu na ação.
@@ -248,7 +248,10 @@ Alguns componentes consultam o servidor sem trocar de tela. O envelope ganha `da
 | Busca remota (`TMultiSearch`, `TUniqueSearch`) | a ação `service`, com `value` (o que foi digitado) somado aos `params` | `[[chave, rótulo]]` |
 | Envio de arquivo (`TFile`, `TMultiFile`) | `POST /engine/upload?class=X`, `multipart/form-data` com `file`, `name` e `params` (JSON) | `{ "file_name": "contrato.pdf", "upload_id": "a1b2" }` |
 
-O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda o arquivo com nome próprio, valida extensão e tamanho de novo e nunca aceita caminho vindo do cliente: `upload_id` é um código opaco, preso à sessão. Parâmetro sensível da busca (banco, modelo, critério) vai assinado em `params`, como o `hash` da origem.
+O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda o arquivo com nome próprio e nunca aceita caminho vindo do cliente.
+- `upload_id` é um código opaco, preso à sessão, à classe e ao campo, de uso único e com validade de 1 hora.
+- Extensão e tamanho valem os do servidor. Os de `props` só servem para avisar antes de enviar.
+- Parâmetro sensível (banco, modelo, critério) vai em um campo só, `params.signed`: texto opaco com HMAC, que cobre classe, método e campo. O React devolve igual.
 
 ## 10. Janela (`TWindow`)
 ```json
@@ -256,7 +259,9 @@ O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda 
 ```
 - `target: "window"` abre por cima da tela atual, sem mexer no endereço. A mesma classe troca o conteúdo da janela aberta (paginação do seek); outra classe empilha.
 - Página sem `target` fecha as janelas e troca a tela.
-- Comando novo `close_window` (`class?`): fecha a de cima, ou a da classe dada.
+- Comando `open_window` (`page`): o `TWindow.create(...).show()` chamado de dentro de um método. A página atual não muda. Os comandos que vêm depois dele esperam a janela ser desenhada.
+- Comando `close_window` (`class?`): fecha a de cima, ou a da classe dada.
+- `reload` com janela aberta recarrega a janela. Se ela veio de `open_window` ou de uma gravação, chama a classe dela sem método.
 - `send_data` dentro da janela alcança o formulário de trás. É assim que o `TSeekButton` recebe o valor: `send_data` seguido de `close_window`.
 
 ## 11. Campos da F3
@@ -292,11 +297,12 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 | `TFormSeparator` | `text`, `font_color`, `font_size`, `separator_color` | não é campo |
 
 - **Número:** com `numeric_mask`, `value` vem como número ou texto com ponto (`"1234.5"`), e o React mostra na máscara. O valor volta na máscara.
-- **Arquivo:** `value` é `{file_name, url?}`. Volta como `{file_name}` se não mudou, `{file_name, upload_id}` se é novo, `null` se foi tirado. Quem apaga o antigo é o servidor, comparando com o que está gravado. `url` é o endereço de download.
+- **Arquivo:** `value` é `{file_id, file_name, url?}`. `file_id` é um texto opaco dado pelo servidor, porque dois arquivos podem ter o mesmo nome. Volta como `{file_id, file_name}` se não mudou, `{file_name, upload_id}` se é novo, `null` se foi tirado (`TFile`). Quem apaga o antigo é o servidor, comparando por `file_id`. `url` é sempre relativa ao próprio sistema, por rota com permissão.
+- **Lista vazia vai explícita:** `TFieldList`, `TMultiFile`, `TCheckGroup`, `TSelect` múltiplo, `TMulti*`, `TSortList` e `TCheckList` mandam `[]`. O campo nunca some do `data`.
 - **HTML:** `THtmlEditor.value` é a única exceção à regra de não haver HTML no JSON. O React passa por DOMPurify com lista permitida, ao receber e ao enviar. O servidor limpa de novo antes de gravar.
 - **Classes `TDB*`** (`TDBCombo`, `TDBMultiSearch` e as outras) são só do servidor: saem no JSON com o tipo da classe base (`TCombo`, `TMultiSearch`).
 - `field_state` ganha `check_all` e `check_none` (`TCheckGroup`, `TCheckList`).
-- Comando novo `insert_content` (`form`, `field`, `content`): insere na posição do cursor em `TText` e `THtmlEditor`.
+- Comando novo `insert_content` (`form`, `field`, `content`): insere na posição do cursor em `TText` e `THtmlEditor` (neste, também passa pelo DOMPurify).
 
 ### `TFieldList`
 ```json
@@ -332,9 +338,9 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
   { "kind": "subtotal", "level": 0, "cells": { "valor": "R$ 99,90" } }
 ]
 ```
-- **Edição na célula:** `edits[coluna]` traz o texto a editar e a ação já resolvida. O cliente soma `field` e `value` aos `params`. Enter ou sair do campo grava, Esc desiste. A célula **não** muda sozinha: o servidor responde com `reload` (ou página) se gravou, ou com `message` se recusou.
+- **Edição na célula:** `edits[coluna]` traz o texto a editar e a ação já resolvida. O cliente soma `field` e `value` aos `params`. Enter ou sair do campo grava, Esc desiste. A célula **não** muda sozinha: o servidor responde com `reload` (ou página) se gravou, ou com `message` se recusou. `field` é conferido no servidor contra as colunas editáveis.
 - **Agrupamento:** o servidor manda as linhas de grupo e de subtotal já no lugar, com o texto pronto.
-- **Popover:** aparece ao passar o mouse ou ao focar algo na linha. `content` é lista de textos e nós.
+- **Popover:** aparece ao passar o mouse ou ao focar algo na linha. `side`: `top` (padrão), `bottom`, `left` ou `right`. `content` é lista de textos e nós.
 - **Busca na coluna** (`TDataGridColumn.enable_search`): `searchable: true` põe um campo no cabeçalho, que filtra as linhas da página atual pelo texto da célula. Como na origem, é no navegador.
 - **Busca rápida** (`enable_search`): `search_input` é o `name` de um campo da página. O filtro é no navegador, sobre `search_text` de cada linha, sem acento e sem diferença de maiúscula.
 - **Grupo de ações:** `rows[].actions[n]` vira lista, com a mesma ordem de `items` (`null` para cabeçalho, separador ou ação escondida).
