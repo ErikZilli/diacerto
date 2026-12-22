@@ -32,3 +32,6 @@ class TDBCheckList(AdiantiDatabaseWidgetTrait, TCheckList):
         self.set_id_column(key)
         self.add_column(value.strip(), "", "left", "100%")
         self.fill_with(database, model, key, order_column, criteria)
+
+    def _chaves_aceitas(self, escolhidas: set[str]) -> set[str]:
+        return {linha["id"] for linha in self._datagrid.get_rows()}

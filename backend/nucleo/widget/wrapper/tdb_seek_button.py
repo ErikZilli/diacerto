@@ -84,11 +84,17 @@ class TDBSeekButton(AdiantiDatabaseWidgetTrait, TSeekButton):
         super().set_value(value)
         if not isinstance(self._auxiliar, TField) or value in (None, ""):
             return
+        self._auxiliar.set_value(next(iter(self._rotulo().values()), None))
+
+    def _rotulo(self) -> dict[str, str]:
+        """O registro escolhido, se passa no critério."""
         regra = {
             **self._busca,
             "key": resolver_classe(self._busca["model"]).get_primary_key(),
             "mask": self._busca["mask"] or f"{{{self._busca['display_field']}}}",
             "id_text": False,
         }
-        rotulos = rotulos_das_chaves(regra, [value])
-        self._auxiliar.set_value(next(iter(rotulos.values()), None))
+        return rotulos_das_chaves(regra, [self._value])
+
+    def _chaves_aceitas(self, escolhidas: set[str]) -> set[str]:
+        return escolhidas if self._rotulo() else set()

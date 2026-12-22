@@ -22,6 +22,7 @@ class TSortList(CampoDeLista):
         self._limit = -1
         self._item_icon: str | None = None
         self._connected: list[TSortList] = []
+        self._sources: list[TSortList] = []  # quem manda itens para cá
 
     def set_orientation(self, orientation: str) -> None:
         self._orientation = orientation
@@ -39,6 +40,7 @@ class TSortList(CampoDeLista):
     def connect_to(self, list: TSortList) -> None:
         """Deixa arrastar itens daqui para `list`."""
         self._connected.append(list)
+        list._sources.append(self)
 
     @staticmethod
     def reload(form_name: str, field: str, items: Mapping[Any, str]) -> None:
@@ -49,7 +51,7 @@ class TSortList(CampoDeLista):
         if self._value is None:
             return self._items
         rotulos: dict[str, Any] = {}
-        for lista in (*self._connected, self):
+        for lista in (*self._connected, *self._sources, self):
             rotulos.update({to_text(chave): rotulo for chave, rotulo in lista._items.items()})
         return {chave: rotulos[chave] for chave in lista_de_textos(self._value) if chave in rotulos}
 

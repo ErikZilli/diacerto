@@ -189,6 +189,78 @@ def test_1_anexo_apagado_sai_do_registro(tmp_path: Path) -> None:
     assert "url" not in _valor(caminho) and list((tmp_path / "files/.registro").iterdir()) == []
 
 
+# --- 3 -----------------------------------------------------------------------------------------------
+
+
+def _da_unidade_1() -> TCriteria:
+    return TCriteria.create({"unidade": 1})
+
+
+def _campos_do_banco() -> list[Any]:
+    fixos = ("teste", Ficha, "id", "nome", "id")
+    um: list[Any] = [TDBCombo, TDBRadioGroup, TDBArrowStep, TDBUniqueSearch]
+    varios: list[Any] = [TDBSelect, TDBMultiCombo, TDBCheckGroup, TDBSortList, TDBMultiSearch]
+    return [
+        *(classe("ficha", *fixos, _da_unidade_1()) for classe in um),
+        TDBSeekButton("ficha", "teste", "form", Ficha, "nome", criteria=_da_unidade_1()),
+        *(classe("ficha", *fixos, _da_unidade_1()) for classe in varios),
+    ]
+
+
+def _validar(campo: Any, enviado: Any) -> Any:
+    form = TForm("form")
+    form.add_field(campo)
+    requisicao_atual().params["ficha"] = enviado
+    form.validate()
+    return form.get_data().ficha
+
+
+def test_3_chave_fora_do_criterio_e_recusada() -> None:
+    for posicao, campo in enumerate(_campos_do_banco()):
+        assert _validar(campo, "3") in ("3", ["3"]), campo
+        for vazio in ("", None, []):
+            _validar(campo, vazio)
+        campo.set_label("Ficha")
+        for ruim in ("2", "99", "x", *([["1", "2"]] if posicao > 4 else [])):
+            with pytest.raises(ValidacaoError, match="Ficha") as erro:
+                _validar(campo, ruim)
+            assert list(erro.value.campos) == ["ficha"]
+        try:
+            assert _validar(campo, {"a": "3"}) in ("", None, []), "objeto no lugar da chave: recusa ou vazio"
+        except ValidacaoError:
+            pass
+        campo.disable_key_validation()
+        _validar(campo, "2")
+
+
+def test_3_na_lista_de_campos_e_com_separador() -> None:
+    form, _ = _lista(TDBUniqueSearch("ficha", "teste", Ficha, "id", "nome", None, _da_unidade_1()))
+    requisicao_atual().params["itens"] = [{"ficha": "1"}, {"ficha": "2"}]
+    with pytest.raises(ValidacaoError) as erro:
+        form.validate()
+    assert list(erro.value.campos) == ["itens.1.ficha"]
+    varios = TDBMultiSearch("ficha", "teste", Ficha, "id", "nome", None, _da_unidade_1())
+    varios.set_value_separator(",")
+    assert _validar(varios, ["1", "3"]) == "1,3"
+    with pytest.raises(ValidacaoError):
+        _validar(varios, ["1", "2"])
+
+
+def test_3_item_que_veio_da_lista_ligada_vale() -> None:
+    form = TForm("form")
+    de = TDBSortList("de", "teste", Ficha, "id", "nome", None, _da_unidade_1())
+    para = TDBSortList("para", "teste", Ficha, "id", "nome", None, TCriteria.create({"unidade": 2}))
+    de.connect_to(para)
+    form.set_fields([de, para])
+    requisicao_atual().params.update({"de": ["1"], "para": ["2", "3"]})
+    form.validate()
+    assert (para.show() or {})["props"]["value"] == ["2", "3"]
+
+
+def test_3_texto_com_sugestoes_continua_livre() -> None:
+    assert _validar(TDBEntry("ficha", "teste", Ficha, "nome"), "outro nome") == "outro nome"
+
+
 # --- 4 -----------------------------------------------------------------------------------------------
 
 

@@ -15,6 +15,8 @@ from nucleo.widget.wrapper.adianti_database_widget_trait import AdiantiDatabaseW
 
 
 class TDBEntry(AdiantiDatabaseWidgetTrait, TEntry):
+    _confere_chave = False  # o texto é livre: o banco só sugere
+
     def __init__(
         self,
         name: str,

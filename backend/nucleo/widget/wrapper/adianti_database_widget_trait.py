@@ -7,22 +7,48 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from contextlib import nullcontext
 from copy import deepcopy
 from typing import Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.excecoes import NucleoError
+from nucleo.core.excecoes import NucleoError, ValidacaoError
 from nucleo.database import TCriteria, TRepository, TTransaction
 from nucleo.database.trecord import resolver_classe
 from nucleo.util.adianti_template_handler import AdiantiTemplateHandler
 from nucleo.util.std_class import ler_propriedade, to_text
+from nucleo.widget.form.campos_com_acao import lista_de_textos
 
 _POR_CONSULTA = 500  # os bancos limitam quantos valores cabem em um IN
 
 
 class AdiantiDatabaseWidgetTrait:
+    _confere_chave = True
+    _items: Any
+    _name: str
+    _value: Any
+    get_label: Callable[[], str | None]
+
+    def disable_key_validation(self) -> None:
+        """Aceita chave que não está entre as opções do campo.
+
+        Para campo com as opções trocadas na tela (`reload`) por outro critério. Aí a página confere a chave
+        antes de gravar.
+        """
+        self._confere_chave = False
+
+    def validate(self) -> None:
+        """Além dos validadores, recusa chave que o critério do campo não mostraria."""
+        super().validate()  # type: ignore[misc]
+        if self._confere_chave and self._value not in (None, "", []):
+            escolhidas = set(lista_de_textos(self._value))
+            if not escolhidas or escolhidas - self._chaves_aceitas(escolhidas):
+                raise opcao_invalida(self.get_label() or self._name)
+
+    def _chaves_aceitas(self, escolhidas: set[str]) -> set[str]:
+        return {to_text(chave) for chave in self._items}
+
     @classmethod
     def get_items_from_model(
         cls,
@@ -65,6 +91,10 @@ class AdiantiDatabaseWidgetTrait:
         """O React desenha a classe de base: `TDBCombo` sai como `TCombo`."""
         base = next(c for c in type(self).__mro__ if c.__module__.startswith("nucleo.widget.form."))
         return base.__name__
+
+
+def opcao_invalida(campo: str) -> ValidacaoError:
+    return ValidacaoError(AdiantiCoreTranslator.translate("The option chosen in ^1 is not available", campo))
 
 
 def exigir(classe: str, **parametros: Any) -> None:
