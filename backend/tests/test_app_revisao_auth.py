@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app.lib.util.segundo_plano import esperar
 from app.model.admin.SystemGroup import SystemGroup
@@ -33,11 +34,15 @@ from app.service.log.SystemRequestLogService import SystemRequestLogService
 from app.service.system.SystemPermissionService import SystemPermissionService
 from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core import AdiantiApplicationConfig
+from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
+from nucleo.core.relogio import definir_relogio
 from nucleo.database import TConnection, TTransaction
 from nucleo.database.tsql_statement import literal_para_log
-from nucleo.registry import TSession
+from nucleo.engine import criar_app
+from nucleo.engine.app import COOKIE
+from nucleo.registry import MemorySessionHandler, TSession
 from tests.apoio_app import bancos, bancos_vazios
 from tests.test_app_entrada import SENHA, ambiente, codigo, errar, link, outra_requisicao
 
@@ -366,6 +371,27 @@ def test_8_falha_no_envio_vai_para_o_log(
     Senha.request_reset("ana")
     esperar()
     assert "Falha em segundo plano" in caplog.text
+
+
+# --- 9. a sessão é conferida antes de montar a casca -----------------------------------------------------
+
+
+def test_9_a_casca_nao_mostra_dados_de_quem_foi_desativado(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(AdiantiCoreApplication, "_session_verification", Entrada.check_session)
+    definir_relogio(None)
+    Entrada.login("ana", SENHA)
+    guarda = MemorySessionHandler()
+    guarda.write("s" * 43, {AdiantiApplicationConfig.get_application_name(): dict(TSession._valores())})
+
+    def casca() -> dict[str, Any]:
+        return {"menu": [], "company": {"name": TSession.get_value("username") or "ninguém"}}
+
+    cliente = TestClient(criar_app(casca, guarda), base_url="https://app.exemplo.com.br")
+    cliente.cookies.set(COOKIE, "s" * 43)
+    assert cliente.get("/engine/shell").json()["company"]["name"] == "Ana"
+    with TTransaction.open("permission") as conn:
+        conn.query("UPDATE system_users SET active = 'N'")
+    assert cliente.get("/engine/shell").json()["company"]["name"] == "ninguém"
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------

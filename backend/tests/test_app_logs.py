@@ -301,6 +301,7 @@ def test_linha_de_comando(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captur
     try:
         regra = AdiantiCoreApplication.get_action_verification()
         assert regra == ApplicationAuthenticationService.check_action
+        assert AdiantiCoreApplication._session_verification == ApplicationAuthenticationService.check_session
         capsys.readouterr()
         assert cmd.main(["class=MyExampleJob&method=run"]) == 0
         assert capsys.readouterr().out == "0\n"
@@ -308,6 +309,7 @@ def test_linha_de_comando(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captur
         assert "NaoExiste" in capsys.readouterr().err
     finally:
         AdiantiCoreApplication.set_action_verification(None)
+        AdiantiCoreApplication.set_session_verification(None)
 
 
 def test_nenhum_servico_do_sistema_e_liberado_pela_rede() -> None:

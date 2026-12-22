@@ -16,3 +16,4 @@ def iniciar() -> None:
     AdiantiApplicationConfig.start(_AQUI / "config" / "application.toml")
     AdiantiApplicationLoader.set_root(_AQUI)
     AdiantiCoreApplication.set_action_verification(ApplicationAuthenticationService.check_action)
+    AdiantiCoreApplication.set_session_verification(ApplicationAuthenticationService.check_session)

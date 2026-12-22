@@ -49,6 +49,7 @@ Parametros = Mapping[str, Any] | None
 class AdiantiCoreApplication:
     _router: Callable[[str, bool], str] | None = None
     _action_verification: Callable[..., bool] | None = None
+    _session_verification: Callable[[], Any] | None = None
 
     # --- execução ------------------------------------------------------------------------------------
 
@@ -275,6 +276,16 @@ class AdiantiCoreApplication:
     def set_action_verification(cls, callback: Callable[..., bool] | None) -> None:
         """Função `(classe, metodo) -> bool`. Bloqueia a execução e desabilita os botões."""
         cls._action_verification = callback
+
+    @classmethod
+    def set_session_verification(cls, callback: Callable[[], Any] | None) -> None:
+        """Função que derruba a sessão que não vale mais. O engine chama ao abrir a sessão, antes de tudo."""
+        cls._session_verification = callback
+
+    @classmethod
+    def verificar_sessao(cls) -> None:
+        if cls._session_verification is not None:
+            cls._session_verification()
 
     @classmethod
     def get_action_verification(cls) -> Callable[..., bool] | None:

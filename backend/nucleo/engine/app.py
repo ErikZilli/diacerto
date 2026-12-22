@@ -141,6 +141,7 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
             try:
                 with travas.da_sessao(cookie):
                     TSession(guarda, session_id=cookie)
+                    AdiantiCoreApplication.verificar_sessao()
                     AdiantiCoreTranslator.set_language(TSession.get_value("user_language"))
                     if request.method == "POST":
                         _exigir_csrf(request)

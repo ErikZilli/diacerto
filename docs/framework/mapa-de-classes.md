@@ -569,6 +569,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 **Log**
 - Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
 - Permissão ou unidade retirada vale na próxima requisição: `check_session` compara, em uma consulta, um retrato das permissões com o da sessão e recarrega se mudou. Quem perde a unidade em que está sai do sistema. A sessão dura no máximo `permission.session_max_hours` (12).
+- `AdiantiCoreApplication.set_session_verification` (novo) confere a sessão antes da casca, da página, do envio e do download. O template liga em `app/partida.py`.
 - Todo link de senha vale até o prazo, e a troca da senha anula todos. Pedir outro não anula o anterior: um estranho cancelaria o link da pessoa.
 - `SystemTwoFactorService.begin(password)` pede a senha atual. Ligar ou desligar o segundo fator derruba as outras sessões da pessoa e avisa por e-mail.
 - O bloqueio por tentativas depende do endereço de quem pede. Atrás de proxy, rode o uvicorn com `--proxy-headers --forwarded-allow-ips=<endereço do proxy>`: sem isso todos dividem o mesmo endereço e se bloqueiam. O agendador apaga as contas vencidas.
