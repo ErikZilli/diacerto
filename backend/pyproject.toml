@@ -1,0 +1,37 @@
+[project]
+name = "diacerto-backend"
+version = "0.1.0"
+description = "Backend do Diacerto. O pacote nucleo é derivado do Adianti Framework (ver LICENSE-ORIGEM)."
+requires-python = ">=3.12"
+dependencies = ["psycopg[binary]>=3.2", "tzdata"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff", "mypy", "pgserver>=0.1.4"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["nucleo*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"nucleo/core/_mensagens.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["nucleo"]
+check_untyped_defs = true
+disallow_untyped_defs = true
