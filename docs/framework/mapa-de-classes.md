@@ -590,6 +590,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - Permissão ou unidade retirada vale na próxima requisição: `check_session` compara, em uma consulta, um retrato das permissões com o da sessão e recarrega se mudou. Quem perde a unidade em que está sai do sistema. A sessão dura no máximo `permission.session_max_hours` (12).
 - `AdiantiCoreApplication.set_session_verification` (novo) confere a sessão antes da casca, da página, do envio e do download. O template liga em `app/partida.py`.
 - `system_auth_log` guarda bloqueios, trocas de senha e mudanças do segundo fator, com data, endereço e a conta atingida. O que foi digitado nunca entra.
+- Os modelos de Administração usam `SystemChangeLogTrait`, desligado na origem. As telas gravam só a ligação que mudou (`app/model/ligacoes.py`), e o valor de preferência secreta vira `[REDACTED]`. Por isso `python -m app.database` migra os três bancos antes de criar os dados.
 - Todo link de senha vale até o prazo, e a troca da senha anula todos. Pedir outro não anula o anterior: um estranho cancelaria o link da pessoa.
 - `SystemTwoFactorService.begin(password)` pede a senha atual. Ligar ou desligar o segundo fator derruba as outras sessões da pessoa e avisa por e-mail.
 - O bloqueio por tentativas depende do endereço de quem pede. Atrás de proxy, rode o uvicorn com `--proxy-headers --forwarded-allow-ips=<endereço do proxy>`: sem isso todos dividem o mesmo endereço e se bloqueiam. O agendador apaga as contas vencidas.
@@ -601,10 +602,13 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 
 **Telas (`control/admin` e `control/log`)**
 - A unidade é escolhida depois da senha, em uma janela. Não há recaptcha, foto no perfil nem unidade no cadastro público.
-- O gestor da unidade só alcança quem é da unidade dele e nunca um administrador, nem dá os grupos de `permission.admin_groups`. Gravar por ali não apaga unidades, programas e grupos que a tela não mostra. A origem deixa tudo isso.
-- Ninguém exclui, desativa ou entra como o próprio usuário. Entrar como outra pessoa começa uma sessão nova. "Desbloquear login" é novo.
-- No perfil, trocar e-mail ou senha pede a senha atual.
-- `SystemPreferenceForm` nunca devolve a senha do SMTP. Ela é gravada com `cifra`, no contexto `CONTEXTO_DA_SENHA`: quem for enviar e-mail usa `decifrar`. Em branco mantém a atual, e `smtp_auth` em "Não" apaga.
+- A gestão é por unidade (`system_user_unit.manager`, marcada no cadastro do usuário) e vale para a unidade em que a pessoa entrou. O gestor só alcança quem está nela, tem todas as unidades geridas por ele e não administra nada, por grupo, programa direto ou papel. Tela que dá acesso conta como administração mesmo fora de `admin_groups` (`SystemUnitManagerService`).
+- O gestor só dá os grupos e papéis de `permission.allowed_unit_groups` e `allowed_unit_roles`, vazios de fábrica, e nunca muda os próprios. O que a tela não mostra fica como está. A cópia que ele faz leva só a unidade atual e o que ele pode dar.
+- A unidade principal precisa ser uma das unidades da pessoa. Tirar a unidade tira o acesso na hora.
+- O sistema recusa a mudança que o deixaria sem um administrador ativo que grave usuários e grupos (`app/model/administradores.py`).
+- Ninguém exclui, desativa ou entra como o próprio usuário. Entrar como outra pessoa começa uma sessão nova, com o prazo da anterior, e não encadeia. O topo mostra quem abriu a conta, o menu do usuário tem a volta, e os logs guardam essa pessoa em `impersonated_by`. A sessão cai se ela for desativada ou trocar a senha. "Desbloquear login" é novo.
+- A própria senha e o próprio e-mail só mudam no Perfil, com a senha atual. O e-mail é único, sem diferenciar maiúsculas. A troca fica em `system_auth_log` e avisa o endereço antigo, sem mostrar o novo. A cópia de um usuário fica sem e-mail.
+- `SystemPreferenceForm` nunca devolve a senha do SMTP. Ela é gravada com `cifra`, no contexto `CONTEXTO_DA_SENHA`: quem for enviar e-mail usa `decifrar`. Em branco mantém a atual. Trocar servidor, porta ou usuário sem digitar a senha apaga a guardada, para ela não ir a outro servidor. `smtp_auth` em "Não" também apaga. O envio, quando existir, precisa exigir TLS.
 - `SystemProgramForm` só aceita método que o navegador pode chamar. `SystemProgramService.get_cron_service_class_entries` lista só classes de `AdiantiJob`.
 - As listas buscam sem diferenciar maiúsculas nos dois bancos. Nenhuma lista de log exclui registro, e todas começam pelo mais novo.
 - `SystemPHPErrorLogView` mostra o arquivo de avisos e erros do servidor Python (`general.error_log`, padrão `tmp/erros.log`), ligado em `app/servidor.py`.
