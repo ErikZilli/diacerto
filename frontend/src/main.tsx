@@ -4,6 +4,7 @@ import './estilos/base.css';
 import './estilos/casca.css';
 import './estilos/componentes.css';
 import './estilos/pecas.css';
+import './estilos/comunicacao.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 

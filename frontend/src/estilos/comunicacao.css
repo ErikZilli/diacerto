@@ -1,0 +1,25 @@
+/* Peças das telas de Comunicação do template. */
+.duas-colunas { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; }
+.coluna-lateral { display: grid; gap: 18px; }
+.coluna-lateral .botao { width: 100%; margin-bottom: 8px; }
+.lista-de-links { display: grid; gap: 2px; }
+.coluna-lateral .lista-de-links .link { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: 6px; color: var(--tinta); text-decoration: none; overflow-wrap: anywhere; }
+.coluna-lateral .lista-de-links .link:hover { background: #f3f5f8; }
+.coluna-lateral .lista-de-links .link.atual { background: var(--azul-claro); color: var(--azul-2); font-weight: 600; }
+.coluna-lateral .lista-de-links .link .ico { color: inherit; }
+.dados { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0 0 16px; }
+.dados dt { color: var(--tinta-2); font-weight: 600; } .dados dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.texto-rico { max-width: 75ch; overflow-wrap: anywhere; } .texto-rico > * + * { margin-top: .7em; }
+.texto-rico ul, .texto-rico ol { padding-left: 1.4em; } .texto-rico ul { list-style: disc; } .texto-rico ol { list-style: decimal; }
+.texto-rico img { max-width: 100%; height: auto; } .texto-rico a { color: var(--azul); }
+.texto-rico blockquote { margin-inline: 0; padding-left: 14px; border-left: 1px solid var(--linha); color: var(--tinta-2); }
+.texto-rico + .dados { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--linha); }
+.resumo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } .resumo small { flex-basis: 100%; font-size: 14px; color: var(--tinta-2); }
+.aviso-aberto { display: grid; justify-items: start; } .novo small, .lido small, .contato small { color: var(--tinta-2); font-size: 14px; } .lido { color: var(--tinta-2); }
+.contato { display: grid; gap: 6px; justify-items: start; }
+@media (max-width: 800px) {
+  .duas-colunas.principal-antes > :first-child { order: 1; }
+  .duas-colunas { grid-template-columns: minmax(0, 1fr); }
+  .coluna-lateral .lista-de-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.resumo .link { color: inherit; }

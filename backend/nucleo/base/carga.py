@@ -109,7 +109,8 @@ class CargaDaLista(AdiantiStandardControlTrait):
                 if self._transform_callback is not None:
                     chamar(self._transform_callback, objetos, param)
                 self.datagrid.clear()
-                self.datagrid.add_items(objetos)
+                for objeto in objetos:
+                    self.datagrid.add_item(objeto)
                 criterio.reset_properties()
                 quantos = repositorio.count(criterio)
                 if self.page_navigation is not None:

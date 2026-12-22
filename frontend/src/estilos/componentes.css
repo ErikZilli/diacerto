@@ -7,7 +7,7 @@
 .cartao-corpo { padding: 16px 18px; }
 .cartao-corpo:has(> .grade-rolagem) { padding: 0; }
 .cartao-pe { padding: 11px 18px; border-top: 1px solid var(--linha); background: var(--pe); border-radius: 0 0 var(--raio) var(--raio); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.acoes { display: flex; gap: 8px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .recolher { font: inherit; display: inline-flex; gap: 8px; align-items: center; }
 .recolher .ico { font-size: 12px; transition: transform .2s; }
 .recolher[aria-expanded="true"] .ico { transform: rotate(180deg); }

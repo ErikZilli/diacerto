@@ -4,7 +4,7 @@
 }
 .ico-fundo { width: 1.9em; height: 1.9em; line-height: 1.9em; border-radius: 5px; }
 .link { display: inline-flex; align-items: center; gap: 7px; color: var(--azul); text-decoration: none; }
-.link.botao { color: inherit; }
+.link.botao:not(.btn-primary, .btn-danger, .btn-warning) { color: inherit; }
 .link:not(.botao):is(a, button):hover { text-decoration: underline; }
 .link[aria-disabled] { opacity: .5; }
 .texto-solto { display: inline-flex; align-items: center; gap: 6px; }
