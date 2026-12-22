@@ -29,7 +29,7 @@ from app.model.apoio import onde
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TFilter, TRecord, TRepository
 
-_DA_PESSOA = ("password", "otp_secret", "otp_last_step", "session_hash", "custom_code")
+_DA_PESSOA = ("email", "password", "otp_secret", "otp_last_step", "session_hash", "custom_code")
 _LIGACOES = (SystemUserGroup, SystemUserUnit, SystemUserProgram, SystemUserRole)
 
 
@@ -82,7 +82,7 @@ class SystemUser(TRecord):
     def clone_user(self, with_access: bool = True) -> None:
         """Grava uma cópia, com os mesmos acessos ou sem nenhum. Este objeto passa a ser a cópia.
 
-        O login é único, então a cópia ganha outro. Senha, segundo fator e aceite dos termos são da
+        O login é único, então a cópia ganha outro. E-mail, senha, segundo fator e aceite dos termos são da
         pessoa e não são copiados: a cópia só entra depois de receber uma senha.
         """
         grupos, unidades = self.get_system_user_groups(), self.get_system_user_units()

@@ -276,6 +276,11 @@ def test_10_email_e_unico_tambem_na_edicao(admin: Navegador, repetido: str) -> N
     assert usuario(bia).email == "bia@exemplo.com.br"
 
 
+def test_10_copia_nao_leva_o_email(admin: Navegador) -> None:
+    admin("SystemUserList", "on_clone", id=criar("bia"))
+    assert usuario_por_login("bia-clone").email is None
+
+
 def test_10_troca_registra_e_avisa_o_endereco_antigo(admin: Navegador) -> None:
     with TTransaction.open("permission"):
         SystemPreference.set_preference("mail_from", "sistema@exemplo.com.br")
