@@ -25,6 +25,7 @@ from nucleo.core.excecoes import (
     NaoAutenticadoError,
     NaoEncontradoError,
     NucleoError,
+    PedidoInvalidoError,
     PermissaoNegadaError,
     ValidacaoError,
 )
@@ -62,10 +63,10 @@ class AdiantiCoreApplication:
         if debug is not None:
             _debug.set(debug)
         requisicao = requisicao_atual()
-        cls.filter_input()
         inicio = time.perf_counter()
         pagina = None
         try:
+            cls.filter_input()
             pagina = cls._atender(requisicao)
         except Exception as erro:
             cls._responder_erro(erro)
@@ -224,7 +225,9 @@ class AdiantiCoreApplication:
             origem = requisicao.params if requisicao.from_url else None
             emitir_comando("load_page", action=_acao(classe_de_login(), None, origem))
             return
-        if isinstance(erro, PermissaoNegadaError):
+        if isinstance(erro, PedidoInvalidoError):
+            requisicao.status = 400
+        elif isinstance(erro, PermissaoNegadaError):
             requisicao.status = 403
         elif isinstance(erro, NaoEncontradoError):
             requisicao.status = 404
@@ -257,9 +260,11 @@ class AdiantiCoreApplication:
 
     @staticmethod
     def filter_input() -> None:
-        """Apaga texto que o banco leria como SQL: `(SELECT ...` e `NOESC:...`, em qualquer nível."""
+        """Apaga texto que o banco leria como SQL: `(SELECT ...` e `NOESC:...`, em qualquer nível. Recusa o
+        que não vira UTF-8 (metade de um emoji, por exemplo), que quebraria no banco."""
         requisicao = requisicao_atual()
-        requisicao.params = _filtrar(requisicao.params)
+        params, requisicao.params = requisicao.params, {}  # recusado, não chega nem ao log
+        requisicao.params = _filtrar(params)
 
     # --- rota e verificação --------------------------------------------------------------------------
 
@@ -404,12 +409,22 @@ def _acao(class_name: str, method: str | None, parameters: Parametros) -> dict[s
     return {"class": class_name, "method": method, "params": params, "static": False, "post": False}
 
 
+def _exigir_utf8(texto: Any) -> None:
+    try:
+        str(texto).encode()
+    except UnicodeEncodeError:
+        raise PedidoInvalidoError(_t("Invalid request")) from None
+
+
 def _filtrar(valor: Any) -> Any:
     if isinstance(valor, dict):
+        for chave in valor:
+            _exigir_utf8(chave)
         return {chave: _filtrar(item) for chave, item in valor.items()}
     if isinstance(valor, list):
         return [_filtrar(item) for item in valor]
     if isinstance(valor, str):
+        _exigir_utf8(valor)
         valor = valor.replace("\x00", "")  # o PostgreSQL não aceita
         return "" if valor.upper().startswith(("(SELECT", "NOESC:")) else valor
     return valor

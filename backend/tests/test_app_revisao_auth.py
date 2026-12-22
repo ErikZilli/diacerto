@@ -466,3 +466,20 @@ def test_12_o_agendador_apaga_as_contas_vencidas(relogio: Any) -> None:
     relogio.momento += timedelta(minutes=15)
     SystemScheduleService.run()
     assert contas() == []
+
+
+# --- 13. texto que não vira UTF-8 é pedido inválido, e não erro do servidor -------------------------------
+
+
+@pytest.mark.parametrize(
+    "dados", ['{"login": "\\ud800"}', '{"\\ud800": "x"}', '{"lista": [{"a": "\\udfff"}]}']
+)
+def test_13_meio_caractere_responde_400(dados: str) -> None:
+    AdiantiApplicationConfig.get()["general"].update(request_log="1", request_log_types="web")
+    cliente = TestClient(criar_app(dict), base_url="https://app.exemplo.com.br")
+    corpo = '{"params": {"class": "LoginForm", "method": "on_login"}, "form": {"data": ' + dados + "}}"
+    resposta = cliente.post(
+        "/engine", content=corpo, headers={"X-Requested-With": "nucleo", "Content-Type": "application/json"}
+    )
+    assert resposta.status_code == 400
+    assert resposta.json()["commands"][0]["kind"] == "error"

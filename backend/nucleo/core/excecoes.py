@@ -21,6 +21,10 @@ class NaoAutenticadoError(NucleoError):
     """Precisa entrar no sistema (HTTP 401)."""
 
 
+class PedidoInvalidoError(NucleoError):
+    """Pedido malformado, que a tela nunca manda (HTTP 400)."""
+
+
 class PermissaoNegadaError(NucleoError):
     """Entrou, mas não pode (HTTP 403)."""
 
