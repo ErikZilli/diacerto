@@ -1,6 +1,6 @@
 # Contrato JSON entre o Núcleo (Python) e o React
 
-- Status: v1 aprovada pelo backend (Bigorna) e pelo frontend (Mosaico) em 2026-12-22
+- Status: v1 aprovada pelo backend (Bigorna) e pelo frontend (Mosaico) em 2026-12-22. Seções 9 a 14 (F3) acrescentadas depois, sem quebrar a v1
 - Quem produz: `nucleo.control` (engine) e os `to_json()` dos componentes. Quem consome: `frontend/src`.
 
 O servidor monta a página e devolve uma árvore de componentes. O React desenha e devolve ações. **Nenhum HTML e nenhum JavaScript cru viajam no JSON.** Texto é sempre texto.
@@ -229,8 +229,8 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 ```
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
-## 7. Fora da v1
-`TWindow`, edição na célula, busca na coluna, grupos e popover do datagrid, `TDataGridActionGroup`, `search` do `TCombo` (por enquanto aparece como combo comum), upload de arquivo e os demais campos. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
+## 7. Fora por enquanto
+Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TLikertScale`, `TModalForm` e `TAction` com popover também não têm React ainda. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
 
 ## 8. Segurança no servidor
 Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, mesmo os que o próprio servidor escreveu na ação.
@@ -239,3 +239,122 @@ Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, me
 - `order` só aceita nome de coluna, com `asc` ou `desc` opcional. `direction` só aceita `asc` ou `desc`.
 - Texto que começa com `(SELECT` ou `NOESC:` chega vazio ao método, como na origem.
 - Com `from_url: true`, o servidor só roda métodos de leitura: nenhum método, `on_reload`, `on_edit`, `on_view`, `on_show`, `on_clear`, ou os marcados na classe como abertos por link. Os demais respondem 403. Sem isso, um link `/?class=X&method=on_delete&id=5` enviado a alguém logado apagaria o registro.
+
+## 9. Serviço: resposta com `data`
+Alguns componentes consultam o servidor sem trocar de tela. O envelope ganha `data` (qualquer JSON, ausente nas outras respostas). O pedido é o de sempre, com `static=1`.
+
+| Uso | Pedido | `data` |
+|---|---|---|
+| Busca remota (`TMultiSearch`, `TUniqueSearch`) | a ação `service`, com `value` (o que foi digitado) somado aos `params` | `[[chave, rótulo]]` |
+| Envio de arquivo (`TFile`, `TMultiFile`) | `POST /engine/upload?class=X`, `multipart/form-data` com `file`, `name` e `params` (JSON) | `{ "file_name": "contrato.pdf", "upload_id": "a1b2" }` |
+
+O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda o arquivo com nome próprio, valida extensão e tamanho de novo e nunca aceita caminho vindo do cliente: `upload_id` é um código opaco, preso à sessão. Parâmetro sensível da busca (banco, modelo, critério) vai assinado em `params`, como o `hash` da origem.
+
+## 10. Janela (`TWindow`)
+```json
+"page": { "class": "PlanoSeek", "title": "Escolher plano", "target": "window", "window": { "width": 700, "height": 420 }, "tree": {} }
+```
+- `target: "window"` abre por cima da tela atual, sem mexer no endereço. A mesma classe troca o conteúdo da janela aberta (paginação do seek); outra classe empilha.
+- Página sem `target` fecha as janelas e troca a tela.
+- Comando novo `close_window` (`class?`): fecha a de cima, ou a da classe dada.
+- `send_data` dentro da janela alcança o formulário de trás. É assim que o `TSeekButton` recebe o valor: `send_data` seguido de `close_window`.
+
+## 11. Campos da F3
+Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, rótulo]]` e aceitam o comando `reload_combo`.
+
+| Tipo | `props` próprias | Valor enviado |
+|---|---|---|
+| `TNumeric` | as de `TEntry`, com `numeric_mask` | texto na máscara |
+| `TEntry` | mais `exit_on_enter` (Enter sai do campo, em vez de acionar o formulário) | texto |
+| `TCombo` | mais `search: true` | texto |
+| `TText` | `height`, `max_length`, `force_case`, `vertical_resize`, `exit_action` | texto |
+| `THtmlEditor` | `height`, `max_length`, `toolbar` (padrão `true`) | HTML |
+| `TCheckButton` | `index_value` (padrão `on`), `use_switch`, `caption`, `change_action` | `index_value` ou `""` |
+| `TCheckGroup` | `items`, `layout` (`vertical` ou `horizontal`), `break_items`, `use_button`, `use_switch`, `check_all`, `change_action` | lista |
+| `TRadioGroup` | `items`, `layout`, `break_items`, `use_button`, `change_action` | texto |
+| `TSelect` | `items`, `height`, `multiple` (padrão `true`), `default_option`, `search`, `change_action` | lista, ou texto com `multiple: false` |
+| `TMultiCombo` | `items`, `change_action` | lista |
+| `TMultiEntry` | `max_size`, `change_action` | lista de textos livres |
+| `TMultiSearch` | `items`, `service`, `min_length`, `max_size`, `allow_clear`, `allow_search`, `change_action` | lista |
+| `TUniqueSearch` | as de `TMultiSearch`, menos `max_size` | texto |
+| `TSeekButton` | as de `TEntry`, `action` (abre a busca), `icon`, `auxiliar` (nó), `exit_action` (procura pelo código digitado) | texto |
+| `TSpinner` | `min`, `max`, `step`, `stepper` (padrão `true`), `exit_action`, `change_action` | texto |
+| `TSlider` | `min`, `max`, `step`, `change_action` | texto |
+| `TTime` | `mask` (padrão `hh:ii`), `change_action`, `exit_action` | texto na máscara |
+| `TDateTime` | `mask` (padrão `dd/mm/yyyy hh:ii`), `change_action`, `exit_action` | texto na máscara |
+| `TColor` | `change_action` | `#rrggbb` |
+| `TIcon` | `change_action` | ícone, `fas:user` |
+| `TFile` | `service` (`{class, params}`), `extensions`, `limit_size` (MB), `gallery` (`{width, height}`), `complete_action`, `error_action` | objeto ou `null` |
+| `TMultiFile` | as de `TFile` | lista de objetos |
+| `TArrowStep` | `items: [[chave, título, cor?]]`, `action`, `filled_color`, `filled_font_color`, `unfilled_color`, `unfilled_font_color`, `hide_text`, `height` | chave |
+| `TSortList` | `items` (na ordem em que aparecem), `orientation`, `limit`, `connected_to: [nome]`, `item_icon`, `change_action` | lista de chaves, na ordem |
+| `TCheckList` | `columns` e `rows` como no datagrid, `value` (lista de ids), `check_all` (padrão `true`), `height`, `select_action` | lista de ids |
+| `TFormSeparator` | `text`, `font_color`, `font_size`, `separator_color` | não é campo |
+
+- **Número:** com `numeric_mask`, `value` vem como número ou texto com ponto (`"1234.5"`), e o React mostra na máscara. O valor volta na máscara.
+- **Arquivo:** `value` é `{file_name, url?}`. Volta como `{file_name}` se não mudou, `{file_name, upload_id}` se é novo, `null` se foi tirado. Quem apaga o antigo é o servidor, comparando com o que está gravado. `url` é o endereço de download.
+- **HTML:** `THtmlEditor.value` é a única exceção à regra de não haver HTML no JSON. O React passa por DOMPurify com lista permitida, ao receber e ao enviar. O servidor limpa de novo antes de gravar.
+- **Classes `TDB*`** (`TDBCombo`, `TDBMultiSearch` e as outras) são só do servidor: saem no JSON com o tipo da classe base (`TCombo`, `TMultiSearch`).
+- `field_state` ganha `check_all` e `check_none` (`TCheckGroup`, `TCheckList`).
+- Comando novo `insert_content` (`form`, `field`, `content`): insere na posição do cursor em `TText` e `THtmlEditor`.
+
+### `TFieldList`
+```json
+{ "type": "TFieldList", "props": {
+  "name": "itens",
+  "fields": [
+    { "label": "Produto", "width": "60%", "field": { "type": "TEntry", "props": { "name": "produto" } } },
+    { "label": "Valor", "sum": true, "field": { "type": "TNumeric", "props": { "name": "valor", "numeric_mask": {} } } }
+  ],
+  "rows": [ { "produto": "Tapete", "valor": "99.90" } ],
+  "sortable": true, "removable": true, "clonable": true, "header": true, "height": null,
+  "row_actions": [ { "title": "Ver", "icon": "fas:eye", "action": {} } ],
+  "remove_action": null, "sort_action": null, "clone_action": null, "total_update_action": null
+} }
+```
+- Vai no formulário como lista de objetos: `data.itens = [ { "produto": "Tapete", "valor": "99,90" } ]`.
+- Campo `THidden` na lista não ganha coluna. `uniqid: true` no item de `fields` preenche a linha nova com um código único.
+- Erro de validação usa `itens.0.valor` (posição da linha).
+- Toda ação disparada de dentro de uma linha leva em `params`: `_field_name`, `_row_id`, `_row_index` e `_row_data`. Para responder a uma linha, `send_data`, `reload_combo` e `field_state` usam o nome `itens.<_row_id>.valor`.
+- `send_data` com `{ "itens": [ ... ] }` troca todas as linhas.
+
+## 12. Datagrid completo
+```json
+"columns": [ { "name": "valor", "label": "Valor", "search": { "type": "TEntry", "props": { "name": "valor" } } } ],
+"search": { "form": "busca_grade", "action": { "class": "X", "method": "on_search", "post": true } },
+"search_input": "input_search",
+"actions": [ { "kind": "group", "label": "Ações", "icon": "fas:bars", "items": [ { "header": "Registro" }, { "label": "Ver", "icon": "fas:eye" }, { "separator": true } ] } ],
+"rows": [
+  { "kind": "group", "level": 0, "label": "Plano: Completo" },
+  { "id": 1, "cells": {}, "search_text": "1 ana",
+    "edits": { "valor": { "value": "99,90", "action": { "class": "X", "method": "on_inline_edit", "params": { "key": 1 }, "static": true } } },
+    "popover": { "title": "Ana", "content": ["Cliente desde 2024"], "side": "top" },
+    "actions": [ [ null, { "class": "X", "method": "on_view", "params": { "id": 1 } }, null ] ] },
+  { "kind": "subtotal", "level": 0, "cells": { "valor": "R$ 99,90" } }
+]
+```
+- **Edição na célula:** `edits[coluna]` traz o texto a editar e a ação já resolvida. O cliente soma `field` e `value` aos `params`. Enter ou sair do campo grava, Esc desiste. A célula **não** muda sozinha: o servidor responde com `reload` (ou página) se gravou, ou com `message` se recusou.
+- **Agrupamento:** o servidor manda as linhas de grupo e de subtotal já no lugar, com o texto pronto.
+- **Popover:** aparece ao passar o mouse ou ao focar algo na linha. `content` é lista de textos e nós.
+- **Busca na coluna:** `columns[].search` é um campo no cabeçalho. Enter, ou a troca de um combo ou data, chama `search.action` com os dados do formulário `search.form`.
+- **Busca rápida** (`enable_search`): `search_input` é o `name` de um campo da página. O filtro é no navegador, sobre `search_text` de cada linha, sem acento e sem diferença de maiúscula.
+- **Grupo de ações:** `rows[].actions[n]` vira lista, com a mesma ordem de `items` (`null` para cabeçalho, separador ou ação escondida).
+
+## 13. Recipientes da F3
+| Tipo | `props` |
+|---|---|
+| `TExpander` | `label`, `icon`, `class`, `caret_side` (`left` ou `right`), `pull_side`; conteúdo em `children` |
+| `TFrame` | `legend`, `width`, `height`; `children` |
+| `TPanel` | `width`, `height`, `items: [{col, row, children}]` (posição em px) |
+| `TScroll` | `width`, `height`, `margin`, `transparent`; `children` |
+| `TTable` | `width`, `border`, `class`; `children` são `TTableRow` |
+| `TTableRow` | `section` (`thead`, `tbody`, `tfoot`), `class`; `children` são `TTableCell` |
+| `TTableCell` | `tag` (`td` ou `th`), `colspan`, `rowspan`, `align`, `valign`, `width`, `class`; `children` |
+| `TPageFrame` | `class`, `method`, `params`, `width`, `height`. Abre a página num quadro separado, sem a casca. Vale a regra do `from_url`, e o servidor precisa de `frame-ancestors 'self'` |
+
+## 14. Menu
+`TMenu` (lista vertical) e `TMenuBar` (barra) têm `items`, uma lista de `TMenuItem`:
+```json
+{ "type": "TMenuItem", "props": { "label": "Relatórios", "icon": "fas:chart-bar", "action": null, "url": null, "right": null, "items": [] } }
+```
+`items` abre um submenu. `url` é para endereço externo. `right` é um nó à direita do texto. O `TMenuParser` é só do servidor.
