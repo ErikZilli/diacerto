@@ -9,19 +9,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.control.admin.usuarios import ListaDeUsuarios, exigir_da_unidade
+from app.control.admin.usuarios import ListaDeUsuarios
 from app.model.admin.SystemUser import SystemUser
+from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from nucleo.database import TCriteria, TFilter
-from nucleo.registry import TSession
 
 
 class SystemUnitUsersList(ListaDeUsuarios):
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
         criterio = TCriteria()
-        criterio.add(TFilter("system_unit_id", "=", TSession.get_value("userunitid") or 0))
+        criterio.add(TFilter("id", "IN", SystemUnitManagerService.get_reachable_user_ids()))
         self.set_criteria(criterio)
         self._montar_usuarios("SystemUnitUserForm")
 
     def _exigir_alcance(self, usuario: SystemUser) -> None:
-        exigir_da_unidade(usuario)
+        SystemUnitManagerService.check(usuario)

@@ -263,13 +263,3 @@ class CadastroDeUsuario(CadastroDoTemplate):
 
 def grupos_de_administrador() -> list[str]:
     return [str(id) for id in AdiantiApplicationConfig.get().get("permission", {}).get("admin_groups") or ()]
-
-
-def exigir_da_unidade(usuario: SystemUser) -> None:
-    """O gestor só mexe em quem é da unidade dele, e nunca em um administrador: trocar a senha de um ou
-    entrar como ele daria o sistema inteiro. A origem deixa."""
-    unidade = TSession.get_value("userunitid")
-    dele = unidade is not None and str(usuario.system_unit_id) == str(unidade)
-    administra = {str(id) for id in usuario.get_system_user_group_ids()} & set(grupos_de_administrador())
-    if not dele or administra:
-        raise NucleoError(_t("Permission denied"))

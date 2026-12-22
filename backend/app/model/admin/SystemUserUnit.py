@@ -19,5 +19,5 @@ class SystemUserUnit(TRecord):
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)
-        for coluna in ("system_user_id", "system_unit_id"):
+        for coluna in ("system_user_id", "system_unit_id", "manager"):
             self.add_attribute(coluna)

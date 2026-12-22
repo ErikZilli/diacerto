@@ -86,6 +86,7 @@ class SystemUser(TRecord):
         pessoa e não são copiados: a cópia só entra depois de receber uma senha.
         """
         grupos, unidades = self.get_system_user_groups(), self.get_system_user_units()
+        geridas = self.get_managed_unit_ids()
         programas, papeis = self.get_system_user_programs(), self.get_system_user_roles()
         del self.id
         self["name"] = f"{self['name']} (clone)"
@@ -97,7 +98,7 @@ class SystemUser(TRecord):
         for grupo in grupos:
             self.add_system_user_group(grupo)
         for unidade in unidades:
-            self.add_system_user_unit(unidade)
+            self.add_system_user_unit(unidade, unidade.id in geridas)
         for programa in programas:
             self.add_system_user_program(programa)
         for papel in papeis:
@@ -126,8 +127,9 @@ class SystemUser(TRecord):
     def add_system_user_group(self, systemgroup: SystemGroup) -> None:
         SystemUserGroup.create({"system_group_id": systemgroup.id, "system_user_id": self.id})
 
-    def add_system_user_unit(self, systemunit: SystemUnit) -> None:
-        SystemUserUnit.create({"system_unit_id": systemunit.id, "system_user_id": self.id})
+    def add_system_user_unit(self, systemunit: SystemUnit, manager: bool = False) -> None:
+        gestor = "Y" if manager else None
+        SystemUserUnit.create({"system_unit_id": systemunit.id, "system_user_id": self.id, "manager": gestor})
 
     def add_system_user_role(self, systemrole: SystemRole) -> None:
         SystemUserRole.create({"system_role_id": systemrole.id, "system_user_id": self.id})
@@ -161,6 +163,11 @@ class SystemUser(TRecord):
 
     def get_system_user_unit_ids(self, as_string: bool = False) -> Any:
         return _lista(self._ids(SystemUserUnit, "system_unit_id"), as_string)
+
+    def get_managed_unit_ids(self) -> list[int]:
+        """Unidades de que a pessoa é gestora. Ser membro não basta."""
+        dela = onde(SystemUserUnit, system_user_id=self.id, manager="Y").order_by("id").load()
+        return [ligacao.system_unit_id for ligacao in dela]
 
     def get_system_user_group_names(self) -> str:
         return ",".join(str(grupo.name) for grupo in self.get_system_user_groups())

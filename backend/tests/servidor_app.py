@@ -17,6 +17,7 @@ from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
+from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.database import TConnection, TTransaction
@@ -40,6 +41,7 @@ with TTransaction.open("permission"):
     SystemPasswordService.set_password(SystemUser(1), _SENHA)
     for _classe in ("SystemUnitUsersList", "SystemUnitUserForm"):  # administrador que também é gestor
         SystemUser(1).add_system_user_program(SystemProgram.find_by_controller(_classe))
+    SystemUserUnit.where("system_user_id", "=", 1).set("manager", "Y").update()
     for _i, _pessoa in enumerate(_PESSOAS):
         _login = _pessoa.split()[0].lower().replace("á", "a")
         _usuario = SystemUser.create(

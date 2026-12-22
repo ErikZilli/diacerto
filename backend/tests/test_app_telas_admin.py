@@ -62,6 +62,22 @@ def criar(login: str, grupos: tuple[int, ...] = (2,), unidade: int = 1) -> int:
         return int(usuario.id)
 
 
+def gerir(id: int, *unidades: int) -> None:
+    """Faz da pessoa gestora destas unidades."""
+    with TTransaction.open("permission") as conn:
+        pessoa = SystemUser(id)
+        for classe in ("SystemUnitUserForm", "SystemUnitUsersList"):
+            programa = SystemProgram.find_by_controller(classe)
+            assert programa is not None
+            if programa.controller not in pessoa.get_programs():
+                pessoa.add_system_user_program(programa)
+        for unidade in unidades:
+            if unidade not in pessoa.get_system_user_unit_ids():
+                pessoa.add_system_user_unit(SystemUnit(unidade))
+            sql = "UPDATE system_user_unit SET manager = 'Y' WHERE system_user_id = ? AND system_unit_id = ?"
+            conn.prepare(sql).execute([id, unidade])
+
+
 def usuario(id: Any) -> SystemUser:
     with TTransaction.open("permission"):
         return SystemUser(id)
@@ -184,7 +200,7 @@ def test_programas_e_tarefas_disponiveis(admin: Navegador) -> None:
 
 def test_usuario_novo_entra_no_sistema(navegador: Navegador, admin: Navegador) -> None:
     dados = {"name": "Bia", "login": "bia", "email": "bia@exemplo.com.br", "group_list": ["2"]}
-    listas = {"unit_list": ["2"], "role_list": ["1"], "program_list": ["7"], "unit_manager": "1"}
+    listas = {"unit_list": ["2"], "role_list": ["1"], "program_list": ["7"], "manager_list": ["2"]}
     assert "Senha" in textos(admin("SystemUserForm", "on_save", **dados))
     senhas = {"password": SENHA, "repassword": SENHA}
     feito = admin("SystemUserForm", "on_save", **dados, **listas, **senhas)
@@ -195,7 +211,7 @@ def test_usuario_novo_entra_no_sistema(navegador: Navegador, admin: Navegador) -
         programas = {programa.controller for programa in bia.get_system_user_programs()}
     assert programas == {"SystemUnitList", "SystemUnitUserForm", "SystemUnitUsersList"}
     ficha = valores(admin("SystemUserForm", "on_edit", key=bia.id))
-    assert ficha["unit_manager"] and not ficha["password"]
+    assert ficha["manager_list"] and not ficha["password"]
     repetido = {**dados, "email": "x@exemplo.com.br", "login": "BIA"}
     assert "Já existe" in textos(admin("SystemUserForm", "on_save", **repetido, **senhas))
 
@@ -247,13 +263,7 @@ def test_exclusao_de_usuario_desligada(admin: Navegador, config_do_app: dict[str
 @pytest.fixture
 def gestora(navegador: Navegador) -> Navegador:
     """Gestora da unidade 1, sem ser administradora."""
-    id = criar("gestora")
-    with TTransaction.open("permission"):
-        gestora = SystemUser(id)
-        for classe in ("SystemUnitUserForm", "SystemUnitUsersList"):
-            programa = SystemProgram.find_by_controller(classe)
-            assert programa is not None
-            gestora.add_system_user_program(programa)
+    gerir(criar("gestora"), 1)
     navegador.entrar("gestora", SENHA)
     navegador.casca()
     return navegador
@@ -283,7 +293,7 @@ def test_gestor_nao_vira_administrador(gestora: Navegador) -> None:
     novas = {"password": "Trocada#1234", "repassword": "Trocada#1234"}
     dados = {"id": chefe, "name": "Chefe", "login": "chefe", **novas}
     assert "negada" in textos(gestora("SystemUnitUserForm", "on_save", **dados))
-    assert "negada" in textos(gestora("SystemUnitUsersList", "on_impersonation", id=chefe))
+    assert erros(gestora("SystemUnitUsersList", "on_impersonation", id=chefe))
     gestora("SystemUnitUserForm", "on_save", id=colega, name="Colega", login="colega", group_list=["1", "2"])
     with TTransaction.open("permission"):
         assert 1 not in SystemUser(colega).get_system_user_group_ids()
