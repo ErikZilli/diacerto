@@ -16,10 +16,13 @@ from typing import Any
 from nucleo.control.taction import TAction
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.arquivos import id_do_arquivo, nome_do_anexo, tamanho_maximo, url_do_anexo
+from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
 from nucleo.util.std_class import to_text
 from nucleo.widget.form.acao_do_campo import acao_json, exigir_estatica
 from nucleo.widget.form.tfield import TField
+
+_DE_ENVIO = "AdiantiUploaderService"
 
 _DO_CLIENTE = ("file_id", "file_name", "upload_id")
 
@@ -27,7 +30,7 @@ _DO_CLIENTE = ("file_id", "file_name", "upload_id")
 class CampoDeArquivo(TField):
     def __init__(self, name: str) -> None:
         super().__init__(name)
-        self._service: str = "AdiantiUploaderService"
+        self._service: str = _DE_ENVIO
         self._extensions: list[str] | None = None
         self._limit_size: float | None = None
         self._gallery: dict[str, Any] | None = None
@@ -66,7 +69,10 @@ class CampoDeArquivo(TField):
         if servico is None:
             raise NucleoError(AdiantiCoreTranslator.translate("Class ^1 not found", self._service))
         assinado = servico.assinar(self._name, self._extensions, self._limit_size)
-        return {"class": self._service, "params": {"signed": assinado}}
+        # o servidor confere a permissão da página do campo, a mesma que está dentro de `signed`
+        pagina = str(requisicao_atual().params.get("class") or "")
+        classe = pagina if self._service == _DE_ENVIO else self._service
+        return {"class": classe, "params": {"signed": assinado}}
 
     def _props(self) -> dict[str, Any]:
         return {

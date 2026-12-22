@@ -300,7 +300,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 | `TDateTime` | `mask` (padrão `dd/mm/yyyy hh:ii`), `change_action`, `exit_action` | texto na máscara |
 | `TColor` | `change_action` | `#rrggbb` |
 | `TIcon` | `change_action` | ícone, `fas:user` |
-| `TFile` | `service` (`{class, params}`), `extensions`, `limit_size` (MB), `gallery` (`{width, height}`), `complete_action`, `error_action` | objeto ou `null` |
+| `TFile` | `service` (`{class, params}`; `class` é a página do campo, onde o servidor confere a permissão), `extensions`, `limit_size` (MB), `gallery` (`{width, height}`), `complete_action`, `error_action` | objeto ou `null` |
 | `TMultiFile` | as de `TFile` | lista de objetos |
 | `TArrowStep` | `items: [[chave, título, cor?]]`, `action`, `filled_color`, `filled_font_color`, `unfilled_color`, `unfilled_font_color`, `hide_text`, `height` | chave |
 | `TSortList` | `items` (na ordem em que aparecem), `orientation`, `limit`, `connected_to: [nome]`, `item_icon`, `change_action` | lista de chaves, na ordem |

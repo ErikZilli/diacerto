@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import socket
 import threading
@@ -22,6 +23,7 @@ from nucleo.core.arquivos import assinar_envio, consumir_envio, novo_arquivo_de_
 from nucleo.core.contexto import devolver_dados, requisicao_atual
 from nucleo.engine import criar_app
 from nucleo.registry import MemorySessionHandler, TSession
+from nucleo.widget.form import TFile
 
 EXEMPLO = Path(__file__).resolve().parent.parent / "exemplo"
 H = {"X-Requested-With": "nucleo"}
@@ -49,6 +51,11 @@ class ApoioPage(TPage):
     @staticmethod
     def on_assinar(param: Any) -> None:
         devolver_dados(assinar_envio("foto", ["png"]))
+
+    def on_campo(self, param: Any) -> None:
+        campo = TFile("foto")
+        campo.set_allowed_extensions(["png"])
+        self.add(campo)
 
     @staticmethod
     def on_usar(param: Any) -> None:
@@ -251,6 +258,20 @@ def test_envio_de_arquivo(cliente: TestClient) -> None:
     assert sem_arquivo.status_code == 400
     negada = cliente.post("/engine/upload?class=X", files={"file": b"a"}, data={"name": "foto"}, headers=H)
     assert negada.status_code == 401
+
+
+def test_envio_com_o_que_o_campo_manda_para_o_navegador(cliente: TestClient) -> None:
+    pagina = json.dumps(pedir(cliente, "class=ApoioPage&method=on_campo").json()["page"])
+    achado = re.search(r'"service": (\{"class": "\w*", "params": \{"signed": "[^"]+"\}\})', pagina)
+    assert achado is not None
+    servico = json.loads(achado[1])
+    resposta = cliente.post(
+        f"/engine/upload?class={servico['class']}",
+        files={"file": ("foto.png", b"abc")},
+        data={"name": "foto", "params": json.dumps(servico["params"])},
+        headers=H,
+    )
+    assert resposta.status_code == 200 and resposta.json()["data"]["file_name"] == "foto.png"
 
 
 def test_download(cliente: TestClient) -> None:
