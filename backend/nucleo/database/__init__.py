@@ -3,6 +3,7 @@
 from nucleo.database.driver import Connection, Result
 from nucleo.database.tconnection import TConnection
 from nucleo.database.tcriteria import TCriteria
+from nucleo.database.tdatabase import TDatabase
 from nucleo.database.texpression import TExpression
 from nucleo.database.tfilter import TFilter
 from nucleo.database.trecord import TRecord
@@ -20,6 +21,7 @@ __all__ = [
     "Result",
     "TConnection",
     "TCriteria",
+    "TDatabase",
     "TExpression",
     "TFilter",
     "TRecord",
