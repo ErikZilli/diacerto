@@ -287,3 +287,32 @@ def test_8_csrf_do_formulario_de_dentro_vale_para_o_de_fora() -> None:
     dentro.validate()
 
 
+# --- 10 ----------------------------------------------------------------------------------------------
+
+
+def test_10_codigo_de_arquivo_inventado_e_recusado() -> None:
+    parte, inventado = AdiantiFileSaveTrait(), {"file_id": "inventado", "file_name": "x"}
+    pasta = "files/fichas"
+    with TTransaction.open("teste"):
+        for ruim in (inventado, {"file_name": "x"}):
+            for gravar in (
+                lambda v: parte.save_file(Ficha(1), StdClass(arquivo=v), "arquivo", "files/fichas"),
+                lambda v: parte.save_binary_file(Ficha(1), StdClass(dados=v), "dados", "dados_nome"),
+                lambda v: parte.save_files(
+                    Ficha(9), StdClass(lista=[v]), "lista", pasta, Ficha, "arquivo", "unidade"
+                ),
+                lambda v: parte.save_files_by_comma(
+                    Ficha(1), StdClass(arquivo=[v]), "arquivo", "files/fichas"
+                ),
+            ):
+                with pytest.raises(NucleoError):
+                    gravar(ruim)
+    caminho = _anexar()
+    with TTransaction.open("teste"), pytest.raises(NucleoError):
+        parte.save_file(Ficha(1), StdClass(arquivo=inventado), "arquivo", "files/fichas")
+    mesmo = {"file_id": _valor(caminho)["file_id"]}
+    with TTransaction.open("teste"):
+        parte.save_file(Ficha(1), StdClass(arquivo=mesmo), "arquivo", "files/fichas")
+        assert Ficha(1).arquivo == caminho
+
+

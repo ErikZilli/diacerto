@@ -50,6 +50,8 @@ class AdiantiFileSaveTrait:
         novo = antigo if valor else None
         if valor and valor.get("upload_id"):
             novo = _mover(valor["upload_id"], input_name, pasta)
+        elif valor and (not antigo or valor.get("file_id") != id_do_arquivo(antigo)):
+            raise NucleoError(_t("File not found"))  # código inventado, ou o arquivo já mudou em outra tela
         _gravar(object, {input_name: novo})
         if antigo and antigo != novo:
             _apagar(antigo, pasta)
@@ -84,6 +86,7 @@ class AdiantiFileSaveTrait:
                 finais.append(registro)
             elif str(valor.get("file_id")) in atuais:  # de outro registro: ignora
                 finais.append(atuais.pop(str(valor["file_id"])))
+        _conferir_se_sobrou(data, input_name, finais)
         for tirado in atuais.values():
             caminho = getattr(tirado, file_field)
             tirado.delete()
@@ -106,6 +109,7 @@ class AdiantiFileSaveTrait:
                 finais.append(_mover(valor["upload_id"], input_name, pasta))
             elif valor.get("file_id") in atuais:
                 finais.append(atuais.pop(valor["file_id"]))
+        _conferir_se_sobrou(data, input_name, finais)
         novo = ",".join(finais) or None
         _gravar(object, {input_name: novo})
         for caminho in atuais.values():
@@ -127,6 +131,8 @@ class AdiantiFileSaveTrait:
             _gravar(object, {attr_file: conteudo, attr_file_name: nome})
         elif valor:
             nome = _colunas(object, attr_file_name)[attr_file_name]
+            if not nome or valor.get("file_id") != str(object.get_primary_key_value()):
+                raise NucleoError(_t("File not found"))
         else:
             nome = None
             _gravar(object, {attr_file: None, attr_file_name: None})
@@ -160,6 +166,7 @@ class AdiantiFileSaveTrait:
                 finais.append(registro)
             elif str(valor.get("file_id")) in atuais:
                 finais.append(atuais.pop(str(valor["file_id"])))
+        _conferir_se_sobrou(data, attr_file_data, finais)
         for tirado in atuais.values():
             tirado.delete()
         campos = [_para_o_campo(getattr(o, attr_file_name), str(o.get_primary_key_value())) for o in finais]
@@ -214,6 +221,12 @@ def _lista(data: Any, nome: str) -> list[dict[str, Any]]:
     if valor is not None and not isinstance(valor, list):
         raise NucleoError(_t("Invalid request"))
     return [_conferir(item) for item in valor or ()]
+
+
+def _conferir_se_sobrou(data: Any, nome: str, finais: list[Any]) -> None:
+    """Só com códigos inventados a lista passaria por preenchida e gravaria vazia."""
+    if _lista(data, nome) and not finais:
+        raise NucleoError(_t("File not found"))
 
 
 def _para_o_campo(caminho: str, id_: str) -> dict[str, str]:
