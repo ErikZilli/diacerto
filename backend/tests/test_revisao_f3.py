@@ -20,10 +20,15 @@ from nucleo.core.arquivos import (
     url_de_download,
 )
 from nucleo.core.assinatura import assinar
+from nucleo.core.contexto import escopo_requisicao, requisicao_atual
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TRecord, TTransaction
+from nucleo.registry import TSession
+from nucleo.util.adianti_template_handler import AdiantiTemplateHandler
 from nucleo.util.std_class import StdClass
-from nucleo.widget.form import TFile, TMultiFile
+from nucleo.widget.form import TEntry, TFieldList, TFile, TForm, TMultiFile
+from nucleo.widget.wrapper import TDBUniqueSearch
+from nucleo.wrapper import BootstrapFormBuilder
 
 
 class Ficha(TRecord):
@@ -162,3 +167,27 @@ def test_1_anexo_apagado_sai_do_registro(tmp_path: Path) -> None:
         AdiantiFileSaveTrait().save_file(Ficha(1), StdClass(arquivo=None), "arquivo", "files/fichas")
     Path(caminho).write_text("outro arquivo no mesmo lugar")
     assert "url" not in _valor(caminho) and list((tmp_path / "files/.registro").iterdir()) == []
+
+
+# --- 6 -----------------------------------------------------------------------------------------------
+
+
+def test_6_texto_do_registro_nunca_e_lido_como_modelo() -> None:
+    with TTransaction.open("teste"):
+        ficha = Ficha(1)
+        ficha.nome = "x {custo} {apelido()}"
+        ficha.store()
+        for modelo in ("{apelido()}", "{nome}"):
+            assert AdiantiTemplateHandler.replace(modelo, ficha, None, True) == ficha.nome
+        misturado = "{apelido()}|{custo}|{nada()}|{% set x = {apelido()} %}"
+        esperado = f"{ficha.nome}|10|{{nada()}}|{{% set x = {ficha.nome} %}}"
+        assert AdiantiTemplateHandler.replace(misturado, ficha, None, True) == esperado
+
+
+def test_6_mascara_com_metodo_vale_no_campo_preenchido() -> None:
+    campo = TDBUniqueSearch("ficha", "teste", Ficha, "id", "nome")
+    campo.set_mask("{apelido()} ({unidade})")
+    campo.set_value(2)
+    assert (campo.show() or {})["props"]["items"] == [["2", "Ficha 2 (2)"]]
+
+

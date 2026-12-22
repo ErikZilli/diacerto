@@ -16,7 +16,10 @@ from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TCriteria, TRepository, TTransaction
 from nucleo.database.trecord import resolver_classe
+from nucleo.util.adianti_template_handler import AdiantiTemplateHandler
 from nucleo.util.std_class import ler_propriedade, to_text
+
+_POR_CONSULTA = 500  # os bancos limitam quantos valores cabem em um IN
 
 
 class AdiantiDatabaseWidgetTrait:
@@ -79,7 +82,10 @@ def transacao(database: str) -> Any:
 
 
 def descrever(objeto: Any, value: str) -> str:
-    return objeto.render(value) if "{" in value else to_text(ler_propriedade(objeto, value))
+    """`value` é do programador, então o modelo pode chamar método: `"{nome_completo()}"`."""
+    if "{" not in value:
+        return to_text(ler_propriedade(objeto, value))
+    return AdiantiTemplateHandler.replace(value, objeto, None, True)
 
 
 def rotulos_das_chaves(regra: dict[str, Any], valores: Iterable[Any]) -> dict[str, str]:
@@ -95,8 +101,11 @@ def rotulos_das_chaves(regra: dict[str, Any], valores: Iterable[Any]) -> dict[st
     chaves = [chave for chave in (_chave(v, regra, modelo) for v in valores) if chave is not None]
     if not chaves:
         return {}
-    criterio = deepcopy(regra["criteria"]) if regra["criteria"] is not None else TCriteria()
-    criterio.add(TFilter(regra["key"], "in", chaves, literal=True))
+    rotulos = {}
     with transacao(regra["database"]):
-        objetos = TRepository(modelo).load(criterio, False)
-        return {to_text(ler_propriedade(o, regra["key"])): descrever(o, regra["mask"]) for o in objetos}
+        for inicio in range(0, len(chaves), _POR_CONSULTA):
+            criterio = deepcopy(regra["criteria"]) if regra["criteria"] is not None else TCriteria()
+            criterio.add(TFilter(regra["key"], "in", chaves[inicio : inicio + _POR_CONSULTA], literal=True))
+            for objeto in TRepository(modelo).load(criterio, False):
+                rotulos[to_text(ler_propriedade(objeto, regra["key"]))] = descrever(objeto, regra["mask"])
+    return rotulos

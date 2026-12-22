@@ -20,7 +20,9 @@ from nucleo.util.expressao import avaliar
 from nucleo.util.std_class import is_scalar, ler_propriedade, to_text
 
 _MARCA = re.compile(r"\{(.*?)\}")
-_METODO = re.compile(r"\{([A-Za-z]\w*)\(\)\}")
+_METODO = r"\{([A-Za-z]\w*)\(\)\}"
+# Método e propriedade na mesma passada. O trecho comum para antes de um método, que pode estar dentro dele.
+_MARCA_OU_METODO = re.compile(rf"{_METODO}|\{{((?:(?!{_METODO.replace('(', '(?:', 1)}).)*?)\}}")
 _CONTA = re.compile(r"[-+*/\d.\s()]*")
 _DATA = re.compile(r"date_format\((\s*|\d{4}-\d\d-\d\d(?: \d\d:\d\d:\d\d(?:\.\d+)?)?),\s*'([^']*)'\)")
 _NUMERO = re.compile(r"number_format\(\s*(-?[\d.]*)\s*,\s*(\d+)\s*,\s*'([,.]*)'\s*,\s*'([,.]*)'\s*\)")
@@ -61,17 +63,15 @@ class AdiantiTemplateHandler:
         `{cidade?->nome}` devolve texto vazio se `cidade` for nulo; sem o `?`, é erro. Com
         `replace_methods`, `{metodo()}` chama métodos públicos: use só com modelo escrito pelo programador.
         """
-        content = content or ""
-        if replace_methods:
 
-            def chamar(achado: re.Match[str]) -> str:
-                metodo = getattr(object, achado[1], None)
-                return to_text(metodo()) if callable(metodo) else achado[0]
-
-            content = _METODO.sub(chamar, content)
+        def trocar_ou_chamar(achado: re.Match[str]) -> str:
+            if achado[1] is None:
+                return trocar(achado)
+            metodo = getattr(object, achado[1], None)
+            return to_text(metodo()) if callable(metodo) else achado[0]
 
         def trocar(achado: re.Match[str]) -> str:
-            propriedade = achado[1]
+            propriedade = achado[achado.lastindex or 1]
             if "->" in propriedade:
                 valor = _percorrer(object, propriedade)
             elif propriedade.isidentifier():
@@ -81,7 +81,10 @@ class AdiantiTemplateHandler:
             return to_text(cast(valor) if cast and valor is not None else valor)
 
         try:
-            return _MARCA.sub(trocar, content)
+            # uma passada só: o que um método ou uma coluna devolve é dado, nunca lido de novo como modelo
+            if replace_methods:
+                return _MARCA_OU_METODO.sub(trocar_ou_chamar, content or "")
+            return _MARCA.sub(trocar, content or "")
         except _CaminhoOpcionalVazio:
             return ""
 
