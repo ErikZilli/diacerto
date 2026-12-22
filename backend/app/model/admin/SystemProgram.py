@@ -13,6 +13,7 @@ from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
 from app.model.admin.SystemUserProgram import SystemUserProgram
+from app.model.administradores import manter_administrador
 from app.model.apoio import onde
 from app.model.ligacoes import apagar
 from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
@@ -56,6 +57,7 @@ class SystemProgram(SystemChangeLogTrait, TRecord):
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
-        for ligacao in (SystemGroupProgram, SystemUserProgram, SystemProgramMethodRole):
-            apagar(ligacao, system_program_id=id)
-        return super().delete(id)
+        with manter_administrador():
+            for ligacao in (SystemGroupProgram, SystemUserProgram, SystemProgramMethodRole):
+                apagar(ligacao, system_program_id=id)
+            return super().delete(id)

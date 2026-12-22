@@ -15,6 +15,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
+from app.model.administradores import exigir_administrador, ha_administrador
 from app.model.ligacoes import sincronizar
 from app.service.system.SystemProgramService import SystemProgramService
 from nucleo.control import TAction
@@ -88,6 +89,11 @@ class SystemProgramForm(CadastroDoTemplate):
             TForm.send_data("form_SystemProgram", {"name": nome})
         TCombo.reload("form_SystemProgram", "method_name", _metodos(classe), True)
 
+    def on_save(self, param: Any = None) -> Any:
+        with TTransaction.open("permission"):
+            self._havia_administrador = ha_administrador()
+        return super().on_save(param)
+
     def _ligar(self, programa: Any, dados: Any) -> None:
         aceitos = _metodos(str(programa.controller))
         dono = {"system_program_id": programa.id}
@@ -100,6 +106,8 @@ class SystemProgramForm(CadastroDoTemplate):
                 papel = SystemRole(linha.granted_role)
                 regras.append({"method_name": linha.method_name, "system_role_id": papel.id})
         sincronizar(SystemProgramMethodRole, dono, regras)
+        if self._havia_administrador:
+            exigir_administrador()
 
     def on_edit(self, param: Any = None) -> Any:
         programa = super().on_edit(param)

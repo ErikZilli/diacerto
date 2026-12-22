@@ -353,5 +353,6 @@
   { "en": "E-mail changed", "pt": "E-mail trocado", "es": "Correo cambiado" },
   { "en": "Your e-mail was changed", "pt": "Seu e-mail foi trocado", "es": "Su correo fue cambiado" },
   { "en": "Hello, ^1. The e-mail of your account was changed, and this address no longer receives its messages. If you did not ask for it, talk to the system administrator", "pt": "Olá, ^1. O e-mail da sua conta foi trocado, e este endereço não recebe mais as mensagens dela. Se não foi você, fale com o administrador do sistema", "es": "Hola, ^1. El correo de su cuenta fue cambiado, y esta dirección ya no recibe sus mensajes. Si no fue usted, hable con el administrador del sistema" },
-  { "en": "The mail server changed, so the SMTP password was erased. Type it again", "pt": "O servidor de e-mail mudou, então a senha do SMTP foi apagada. Digite de novo", "es": "El servidor de correo cambió, así que la contraseña del SMTP fue borrada. Escríbala de nuevo" }
+  { "en": "The mail server changed, so the SMTP password was erased. Type it again", "pt": "O servidor de e-mail mudou, então a senha do SMTP foi apagada. Digite de novo", "es": "El servidor de correo cambió, así que la contraseña del SMTP fue borrada. Escríbala de nuevo" },
+  { "en": "The system needs at least one active administrator", "pt": "O sistema precisa de pelo menos um administrador ativo", "es": "El sistema necesita al menos un administrador activo" }
 ]

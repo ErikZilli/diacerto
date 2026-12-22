@@ -385,3 +385,47 @@ def test_10_sem_remetente_a_troca_vale_e_fica_no_log(admin: Navegador) -> None:
     assert not erros(admin("SystemUserForm", "on_save", **dados, email="nova@exemplo.com.br"))
     with TTransaction.open("log"):
         assert onde(SystemAuthLog, event="email_changed").count() == 1
+
+
+# --- 11. último administrador ----------------------------------------------------------------------------
+
+
+def test_11_o_sistema_nunca_fica_sem_administrador(admin: Navegador) -> None:
+    eu = {"id": "1", "name": "Administrador", "login": "admin", "email": "admin@exemplo.com.br"}
+    eu |= {"system_unit_id": "1", "unit_list": ["1", "2"]}
+    with TTransaction.open("permission"):
+        cadastro = programa("SystemUserForm").id
+        todos = [p.id for p in SystemGroup(1).get_system_programs() if p.id != cadastro]
+    tentativas = [
+        ("SystemUserForm", "on_save", {**eu, "group_list": ["2"]}),
+        ("SystemGroupForm", "on_save", {"id": "1", "name": "A", "program_list": ["1"], "user_list": ["1"]}),
+        ("SystemGroupForm", "on_save", {"id": "1", "name": "A", "program_list": todos, "user_list": ["1"]}),
+        ("SystemGroupForm", "on_save", {"id": "1", "name": "A", "user_list": []}),
+        ("SystemGroupList", "delete", {"id": "1", "key": "1"}),
+        ("SystemProgramList", "delete", {"id": cadastro, "key": cadastro}),
+        (
+            "SystemProgramForm",
+            "on_save",
+            {"id": cadastro, "name": "U", "controller": "SystemUserForm", "group_list": []},
+        ),
+    ]
+    for classe, metodo, dados in tentativas:
+        assert "administrador" in textos(admin(classe, metodo, **dados)), (classe, metodo, dados)
+        with TTransaction.open("permission"):
+            assert SystemUser(1).get_system_user_group_ids()[0] == 1
+            assert "SystemUserForm" in SystemUser(1).get_programs()
+
+
+def test_11_com_outro_administrador_pode_sair(admin: Navegador) -> None:
+    chefe = criar("chefe", (1, 2))
+    eu = {"id": "1", "name": "Administrador", "login": "admin", "email": "admin@exemplo.com.br"}
+    eu |= {"system_unit_id": "1", "unit_list": ["1", "2"], "group_list": ["2"]}
+    with TTransaction.open("permission"):
+        SystemUser.where("id", "=", chefe).set("active", "N").update()
+    assert "administrador" in textos(admin("SystemUserForm", "on_save", **eu))  # o outro está inativo
+    with TTransaction.open("permission"):
+        SystemUser.where("id", "=", chefe).set("active", "Y").update()
+    assert not erros(admin("SystemUserForm", "on_save", **eu))
+    entrar(admin, "chefe")
+    assert not erros(admin("SystemUserList", "delete", id="1", key="1"))
+    assert "próprio usuário" in textos(admin("SystemUserList", "on_turn_on_off", id=chefe))

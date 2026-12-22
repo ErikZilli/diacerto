@@ -16,6 +16,7 @@ from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserGroup import SystemUserGroup
+from app.model.administradores import exigir_administrador, ha_administrador
 from app.model.ligacoes import sincronizar
 from nucleo.database import TTransaction
 from nucleo.widget.dialog import TAlert
@@ -54,11 +55,18 @@ class SystemGroupForm(CadastroDoTemplate):
         self.form.add_fields([self._usuarios])
         self._botoes()
 
+    def on_save(self, param: Any = None) -> Any:
+        with TTransaction.open("permission"):
+            self._havia_administrador = ha_administrador()
+        return super().on_save(param)
+
     def _ligar(self, grupo: Any, dados: Any) -> None:
         dono = {"system_group_id": grupo.id}
         programas, usuarios = marcados(self._programas), marcados(self._usuarios)
         sincronizar(SystemGroupProgram, dono, [{"system_program_id": id} for id in programas])
         sincronizar(SystemUserGroup, dono, [{"system_user_id": id} for id in usuarios])
+        if self._havia_administrador:
+            exigir_administrador()
 
     def on_edit(self, param: Any = None) -> Any:
         grupo = super().on_edit(param)

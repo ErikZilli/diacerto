@@ -25,6 +25,7 @@ from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.admin.SystemUserProgram import SystemUserProgram
 from app.model.admin.SystemUserRole import SystemUserRole
 from app.model.admin.SystemUserUnit import SystemUserUnit
+from app.model.administradores import manter_administrador
 from app.model.apoio import onde
 from app.model.ligacoes import apagar
 from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
@@ -122,11 +123,12 @@ class SystemUser(SystemChangeLogTrait, TRecord):
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
-        for ligacao in _LIGACOES:
-            apagar(ligacao, system_user_id=id)
-        for tabela in (SystemUserOldPassword, SystemPasswordReset):
-            onde(tabela, system_user_id=id).delete()
-        return super().delete(id)
+        with manter_administrador():
+            for ligacao in _LIGACOES:
+                apagar(ligacao, system_user_id=id)
+            for tabela in (SystemUserOldPassword, SystemPasswordReset):
+                onde(tabela, system_user_id=id).delete()
+            return super().delete(id)
 
     # --- grupos, unidades, papéis e programas --------------------------------------------------------
 

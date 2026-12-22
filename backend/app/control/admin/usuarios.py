@@ -14,6 +14,7 @@ from app.control.admin.cadastro import CadastroDoTemplate, codigo, texto
 from app.control.lista import ListaDoTemplate, sim_ou_nao
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
+from app.model.administradores import manter_administrador
 from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.auth.SystemEmailService import SystemEmailService
@@ -105,7 +106,8 @@ class ListaDeUsuarios(ListaDoTemplate):
     def on_turn_on_off(self, param: Any) -> None:
         def trocar(usuario: SystemUser) -> None:
             usuario.active = "N" if usuario.active == "Y" else "Y"
-            usuario.store()
+            with manter_administrador():
+                usuario.store()
 
         self._mudar(param, trocar)
         self.on_reload({})
@@ -207,7 +209,8 @@ class CadastroDeUsuario(CadastroDoTemplate):
             self.form.validate()
             dados = self.form.get_data()
             with TTransaction.open("permission"):
-                usuario = self._gravar(dados)
+                with manter_administrador():
+                    usuario = self._gravar(dados)
                 self.form.set_data(usuario)
         except Exception as erro:
             self._falhou(erro)

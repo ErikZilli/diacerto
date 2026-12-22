@@ -12,6 +12,7 @@ from typing import Any
 from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUserGroup import SystemUserGroup
+from app.model.administradores import manter_administrador
 from app.model.apoio import onde
 from app.model.ligacoes import apagar
 from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
@@ -65,5 +66,6 @@ class SystemGroup(SystemChangeLogTrait, TRecord):
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
-        self._apagar_partes(id)
-        return super().delete(id)
+        with manter_administrador():
+            self._apagar_partes(id)
+            return super().delete(id)
