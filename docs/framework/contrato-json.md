@@ -320,8 +320,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 
 ## 12. Datagrid completo
 ```json
-"columns": [ { "name": "valor", "label": "Valor", "search": { "type": "TEntry", "props": { "name": "valor" } } } ],
-"search": { "form": "busca_grade", "action": { "class": "X", "method": "on_search", "post": true } },
+"columns": [ { "name": "valor", "label": "Valor", "searchable": true } ],
 "search_input": "input_search",
 "actions": [ { "kind": "group", "label": "Ações", "icon": "fas:bars", "items": [ { "header": "Registro" }, { "label": "Ver", "icon": "fas:eye" }, { "separator": true } ] } ],
 "rows": [
@@ -336,7 +335,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 - **Edição na célula:** `edits[coluna]` traz o texto a editar e a ação já resolvida. O cliente soma `field` e `value` aos `params`. Enter ou sair do campo grava, Esc desiste. A célula **não** muda sozinha: o servidor responde com `reload` (ou página) se gravou, ou com `message` se recusou.
 - **Agrupamento:** o servidor manda as linhas de grupo e de subtotal já no lugar, com o texto pronto.
 - **Popover:** aparece ao passar o mouse ou ao focar algo na linha. `content` é lista de textos e nós.
-- **Busca na coluna:** `columns[].search` é um campo no cabeçalho. Enter, ou a troca de um combo ou data, chama `search.action` com os dados do formulário `search.form`.
+- **Busca na coluna** (`TDataGridColumn.enable_search`): `searchable: true` põe um campo no cabeçalho, que filtra as linhas da página atual pelo texto da célula. Como na origem, é no navegador.
 - **Busca rápida** (`enable_search`): `search_input` é o `name` de um campo da página. O filtro é no navegador, sobre `search_text` de cada linha, sem acento e sem diferença de maiúscula.
 - **Grupo de ações:** `rows[].actions[n]` vira lista, com a mesma ordem de `items` (`null` para cabeçalho, separador ou ação escondida).
 
