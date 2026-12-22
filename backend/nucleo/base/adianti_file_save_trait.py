@@ -18,7 +18,17 @@ from pathlib import Path
 from typing import Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.arquivos import consumir_envio, id_do_arquivo, nome_seguro
+from nucleo.core.arquivos import (
+    codigo_do_servidor,
+    conferir_pasta_de_anexos,
+    consumir_envio,
+    esquecer_anexo,
+    id_do_arquivo,
+    nome_do_anexo,
+    nome_seguro,
+    pasta_dos_arquivos_do_banco,
+    registrar_anexo,
+)
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TCriteria, TDatabase, TFilter, TTransaction
 from nucleo.database.trecord import resolver_classe
@@ -161,8 +171,7 @@ class AdiantiFileSaveTrait:
         linha = _colunas(object, attr_file, attr_file_name)
         if not linha[attr_file]:
             return None
-        pasta = f"tmp/{object.get_entity()}/{_pasta_da_chave(object)}"
-        caminho = _escrever(pasta, linha[attr_file_name], linha[attr_file])
+        caminho = _escrever(object, linha[attr_file_name], linha[attr_file])
         setattr(object, attr_file, caminho)
         return caminho
 
@@ -175,8 +184,7 @@ class AdiantiFileSaveTrait:
         for registro in modelo.where(foreign_key, "=", object.get_primary_key_value()).load():
             conteudo = getattr(registro, file_field)
             if conteudo:
-                pasta = f"tmp/{modelo.get_entity()}/{_pasta_da_chave(registro)}"
-                caminho = _escrever(pasta, getattr(registro, attr_file_name), conteudo)
+                caminho = _escrever(registro, getattr(registro, attr_file_name), conteudo)
                 caminhos[registro.get_primary_key_value()] = caminho
         setattr(object, attr_file_name, caminhos)
         return caminhos
@@ -209,7 +217,7 @@ def _lista(data: Any, nome: str) -> list[dict[str, Any]]:
 
 
 def _para_o_campo(caminho: str, id_: str) -> dict[str, str]:
-    return {"file_id": id_, "file_name": str(caminho).rsplit("/", 1)[-1]}
+    return {"file_id": id_, "file_name": nome_do_anexo(caminho) or str(caminho).rsplit("/", 1)[-1]}
 
 
 # --- banco -------------------------------------------------------------------------------------------
@@ -245,20 +253,25 @@ def _pasta_da_chave(objeto: Any) -> str:
 
 
 def _mover(upload_id: Any, campo: str, pasta: str) -> str:
-    """Tira o arquivo da área de envio. Nome repetido ganha um código, para não cobrir o outro."""
+    """Tira o arquivo da área de envio e registra como anexo.
+
+    O nome no disco leva um código sorteado: sem ele, quem grava a coluna como texto acertaria o caminho do
+    anexo de outro registro.
+    """
+    conferir_pasta_de_anexos(pasta)
     origem, nome = consumir_envio(upload_id, campo)
     Path(pasta).mkdir(parents=True, exist_ok=True)
-    destino = Path(pasta) / nome
-    if destino.exists():
-        destino = destino.with_name(f"{secrets.token_hex(4)}_{nome}")
+    destino = f"{pasta}/{secrets.token_hex(8)}_{nome}"
     shutil.move(origem, destino)
-    return f"{pasta}/{destino.name}"
+    registrar_anexo(destino, nome)
+    return destino
 
 
 def _apagar(caminho: str, pasta: str) -> None:
     """Só apaga dentro da pasta do registro, qualquer que seja o caminho gravado."""
     arquivo = Path(caminho).resolve()
     if arquivo.parent == Path(pasta).resolve():
+        esquecer_anexo(caminho)
         arquivo.unlink(missing_ok=True)
 
 
@@ -269,8 +282,13 @@ def _ler_envio(upload_id: Any, campo: str) -> tuple[str, str]:
     return conteudo, nome
 
 
-def _escrever(pasta: str, nome: Any, conteudo: Any) -> str:
-    Path(pasta).mkdir(parents=True, exist_ok=True)
-    caminho = f"{pasta}/{nome_seguro(str(nome or 'arquivo'))}"
+def _escrever(objeto: Any, nome: Any, conteudo: Any) -> str:
+    """O mesmo registro vai sempre para o mesmo lugar, que só o servidor sabe calcular."""
+    nome = nome_seguro(str(nome or "arquivo"))
+    chave = f"{objeto.get_entity()}/{objeto.get_primary_key_value()}"
+    pasta = pasta_dos_arquivos_do_banco() / nome_seguro(objeto.get_entity()) / codigo_do_servidor(chave)
+    pasta.mkdir(parents=True, exist_ok=True)
+    caminho = (pasta / nome).as_posix()
     Path(caminho).write_bytes(base64.b64decode(conteudo))
+    registrar_anexo(caminho, nome)
     return caminho

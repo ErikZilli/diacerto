@@ -131,6 +131,9 @@ def test_hyper_link(tmp_path: Path) -> None:
     link = THyperLink("Site", "https://exemplo.com.br", icon=TImage("fas:link"))
     assert props(link) == {"value": "Site", "href": "https://exemplo.com.br", "icon": "fas:link"}
     assert "href" not in props(THyperLink("x", "java\nscript:alert(1)"))
+    AdiantiApplicationConfig.load(
+        {"general": {"seed": "s" * 32}, "files": {"download_dirs": [str(tmp_path)]}}
+    )
     arquivo = tmp_path / "nota.pdf"
     arquivo.write_text("x")
     assert props(THyperLink("x", arquivo))["href"].startswith("/engine/download?signed=")

@@ -643,7 +643,7 @@ def test_arquivo(monkeypatch: pytest.MonkeyPatch) -> None:
     saida = props(campo)
     valor, servico = saida.pop("value"), saida.pop("service")
     assert valor["file_name"] == "eu.jpg" and "files" not in valor["file_id"]
-    assert valor["url"].startswith("/engine/download?signed=")
+    assert "url" not in valor, "só anexo registrado pelo envio (tests/test_revisao_f3.py)"
     assert servico["class"] == "AdiantiUploaderService" and set(servico["params"]) == {"signed"}
     assert saida == {
         "name": "foto",

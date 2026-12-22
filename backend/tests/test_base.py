@@ -115,7 +115,11 @@ def preparo(banco: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
     config = {
         "general": {"application": "teste", "seed": "s" * 32},
         "permission": {"public_classes": [c.__name__ for c in classes] + ["TStandardSeek"]},
-        "files": {"output_dir": str(tmp_path / "out"), "upload_dir": str(tmp_path / "up")},
+        "files": {
+            "output_dir": str(tmp_path / "out"),
+            "upload_dir": str(tmp_path / "up"),
+            "attachments_dir": str(tmp_path / "fotos"),
+        },
     }
     AdiantiApplicationConfig.load(config)
     with TTransaction.open("teste") as conn:
@@ -451,8 +455,13 @@ def test_arquivo_em_pasta(tmp_path: Path) -> None:
         dados = StdClass(foto=_enviar("foto", "a.png", b"1"))
         parte.save_file(produto, dados, "foto", alvo)
         primeiro = Path(produto.foto)
-        assert Produto(1).foto == f"{alvo}/1/a.png" and primeiro.read_bytes() == b"1"
-        assert set(dados.foto) == {"file_id", "file_name"} and alvo not in str(dados.foto)
+        assert primeiro.as_posix().startswith(f"{alvo}/1/") and primeiro.name.endswith("_a.png")
+        assert Produto(1).foto == produto.foto and primeiro.read_bytes() == b"1"
+        assert (
+            set(dados.foto) == {"file_id", "file_name"}
+            and dados.foto["file_name"] == "a.png"
+            and alvo not in str(dados.foto)
+        )
 
         parte.save_file(produto, StdClass(foto=""), "foto", alvo)
         parte.save_file(produto, dados, "foto", alvo)
@@ -489,13 +498,14 @@ def test_varios_arquivos(tmp_path: Path) -> None:
         dados.fotos = [segundo, {"file_id": "50", "file_name": "x"}]
         ficaram = parte.save_files(produto, dados, "fotos", alvo, Foto, "arquivo", "produto_id")
         assert [str(f.id) for f in ficaram] == [segundo["file_id"]] and Foto(50).produto_id == 2
-        assert not (tmp_path / "fotos/1/a.png").exists() and (tmp_path / "fotos/1/b.png").exists()
+        assert [a.name[17:] for a in (tmp_path / "fotos/1").iterdir()] == ["b.png"]
 
         dados = StdClass(foto=[_enviar("foto", "c.png"), _enviar("foto", "d.png")])
         parte.save_files_by_comma(produto, dados, "foto", alvo)
-        assert Produto(1).foto == f"{alvo}/1/c.png,{alvo}/1/d.png"
+        c, d = Produto(1).foto.split(",")
+        assert c.startswith(f"{alvo}/1/") and [c[-5:], d[-5:]] == ["c.png", "d.png"]
         parte.save_files_by_comma(produto, StdClass(foto=dados.foto[1:]), "foto", alvo)
-        assert Produto(1).foto == f"{alvo}/1/d.png" and not (tmp_path / "fotos/1/c.png").exists()
+        assert Produto(1).foto == d and not Path(c).exists()
 
 
 def test_arquivo_no_banco(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

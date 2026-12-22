@@ -406,6 +406,18 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Permissão negada",
         "Permiso denegado",
     ),
+    "This screen has expired. Reload the page": (
+        "Esta tela venceu. Recarregue a página",
+        "Esta pantalla ha vencido. Recargue la página",
+    ),
+    "The option chosen in ^1 is not available": (
+        "A opção escolhida em ^1 não está disponível",
+        "La opción elegida en ^1 no está disponible",
+    ),
+    "The list ^1 accepts up to ^2 rows": (
+        "A lista ^1 aceita até ^2 linhas",
+        "La lista ^1 acepta hasta ^2 líneas",
+    ),
     "Extension not allowed": (
         "Extensão não permitida",
         "Extensión no permitida",

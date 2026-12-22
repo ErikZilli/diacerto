@@ -1,0 +1,164 @@
+"""Reproduz os achados de docs/revisao/2026-12-22-seguranca-f3.md. O número no nome é o do achado."""
+
+from __future__ import annotations
+
+import io
+import logging
+import os
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from nucleo.base import AdiantiFileSaveTrait
+from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
+from nucleo.core.arquivos import (
+    arquivo_para_baixar,
+    assinar_envio,
+    guardar_envio,
+    novo_arquivo_de_saida,
+    url_de_download,
+)
+from nucleo.core.assinatura import assinar
+from nucleo.core.excecoes import NucleoError
+from nucleo.database import TRecord, TTransaction
+from nucleo.util.std_class import StdClass
+from nucleo.widget.form import TFile, TMultiFile
+
+
+class Ficha(TRecord):
+    TABLENAME = "ficha"
+    PRIMARYKEY = "id"
+    IDPOLICY = "max"
+
+    def apelido(self) -> str:
+        return str(self.nome)
+
+
+@pytest.fixture(autouse=True)
+def preparo(banco: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setitem(AdiantiApplicationLoader._carregadas, "Ficha", Ficha)
+    monkeypatch.chdir(tmp_path)
+    AdiantiApplicationConfig.load({"general": {"application": "teste", "seed": "s" * 32}})
+    with TTransaction.open("teste") as conn:
+        conn.query(
+            "CREATE TABLE ficha (id integer primary key, nome varchar(80), custo integer, unidade integer,"
+            " arquivo text, dados text, dados_nome varchar(80))"
+        )
+        for i, unidade in ((1, 1), (2, 2), (3, 1)):
+            Ficha.create({"id": i, "nome": f"Ficha {i}", "custo": i * 10, "unidade": unidade})
+
+
+def _enviado(campo: str = "arquivo", nome: str = "a.pdf") -> dict[str, str]:
+    return guardar_envio(io.BytesIO(b"conteudo"), nome, campo, assinar_envio(campo))
+
+
+def _anexar(id_: int = 1, nome: str = "a.pdf") -> str:
+    with TTransaction.open("teste"):
+        ficha = Ficha(id_)
+        AdiantiFileSaveTrait().save_file(
+            ficha, StdClass(arquivo=_enviado(nome=nome)), "arquivo", "files/fichas"
+        )
+        return str(Ficha(id_).arquivo)
+
+
+def _valor(caminho: Any) -> Any:
+    campo = TFile("arquivo")
+    campo.set_value(caminho)
+    return campo.get_value()
+
+
+# --- 1 -----------------------------------------------------------------------------------------------
+
+
+def test_1_anexo_enviado_pode_ser_baixado() -> None:
+    caminho = _anexar()
+    valor = _valor(caminho)
+    assert valor["file_name"] == "a.pdf"
+    arquivo, nome = arquivo_para_baixar(valor["url"].partition("signed=")[2])
+    assert (arquivo.read_bytes(), nome) == (b"conteudo", "a.pdf")
+    varios = TMultiFile("arquivos")
+    varios.set_value({7: caminho, 8: "../segredo.env"})
+    assert ["url" in item for item in varios.get_value()] == [True, False]
+
+
+def test_1_caminho_do_anexo_nao_da_para_adivinhar() -> None:
+    um, outro = _anexar(1), _anexar(3)
+    assert Path(um).name != Path(outro).name and not Path("files/fichas/1/a.pdf").exists()
+
+
+def test_1_caminho_de_fora_nao_gera_endereco(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    segredo = tmp_path / "segredo.env"
+    segredo.write_text("seed=x")
+    _anexar()
+    solto = tmp_path / "files/fichas/solto.txt"  # na pasta certa, mas não veio pelo envio
+    solto.write_text("x")
+    ruins = [segredo, "segredo.env", "files/../segredo.env", "files/fichas/../../segredo.env", solto]
+    ruins += ["files", "files/.registro", "\0", "//servidor/pasta/x", "C:x", "x" * 5000]
+    registro = next((tmp_path / "files/.registro").iterdir())
+    with caplog.at_level(logging.WARNING, "nucleo.engine"):
+        for ruim in (*ruins, registro):
+            valor = _valor(str(ruim))
+            assert valor and "url" not in valor, ruim
+    assert len(caplog.records) == len(ruins) + 1
+
+
+def test_1_link_simbolico_para_fora(tmp_path: Path) -> None:
+    caminho, segredo = Path(_anexar()), tmp_path / "segredo.env"
+    segredo.write_text("seed=x")
+    endereco = _valor(str(caminho))["url"].partition("signed=")[2]
+    caminho.unlink()
+    try:
+        os.symlink(segredo, caminho)
+    except OSError:
+        pytest.skip("sem permissão para criar link simbólico")
+    assert "url" not in _valor(str(caminho))
+    with pytest.raises(NucleoError):
+        arquivo_para_baixar(endereco)
+
+
+def test_1_download_confere_a_pasta_de_novo(tmp_path: Path) -> None:
+    segredo = tmp_path / "segredo.env"
+    segredo.write_text("seed=x")
+    with pytest.raises(NucleoError):
+        url_de_download(segredo)
+    for dados in ({"path": str(segredo)}, {"dir": "anexos", "file": "../segredo.env"}, {"dir": "x"}, {}):
+        assinado = assinar({"name": "x", **dados}, "AdiantiDownload", validade=60)
+        with pytest.raises(NucleoError):
+            arquivo_para_baixar(assinado)
+
+
+def test_1_pastas_de_download_da_configuracao(tmp_path: Path) -> None:
+    manual = tmp_path / "manuais/uso.pdf"
+    manual.parent.mkdir()
+    manual.write_bytes(b"x")
+    AdiantiApplicationConfig.load({"general": {"seed": "s" * 32}, "files": {"download_dirs": ["manuais"]}})
+    assert arquivo_para_baixar(url_de_download(manual).partition("signed=")[2])[0].samefile(manual)
+    saida = novo_arquivo_de_saida("csv")
+    saida.write_text("a")
+    assert arquivo_para_baixar(url_de_download(saida, "x.csv").partition("signed=")[2])[1] == "x.csv"
+
+
+def test_1_salvar_fora_da_pasta_de_anexos_e_recusado() -> None:
+    with TTransaction.open("teste"), pytest.raises(NucleoError, match="attachments_dir"):
+        dados = StdClass(arquivo=_enviado())
+        AdiantiFileSaveTrait().save_file(Ficha(1), dados, "arquivo", "outra/pasta")
+
+
+def test_1_arquivo_guardado_no_banco_tambem_baixa() -> None:
+    parte = AdiantiFileSaveTrait()
+    with TTransaction.open("teste"):
+        dados = StdClass(dados=_enviado("dados", "x.bin"))
+        parte.save_binary_file(Ficha(1), dados, "dados", "dados_nome")
+        caminho = parte.load_binary_file(Ficha(1), "dados", "dados_nome")
+        assert caminho == parte.load_binary_file(Ficha(1), "dados", "dados_nome"), "não acumula cópias"
+    valor = _valor(caminho)
+    assert valor["file_name"] == "x.bin" and "url" in valor
+
+
+def test_1_anexo_apagado_sai_do_registro(tmp_path: Path) -> None:
+    caminho = _anexar()
+    with TTransaction.open("teste"):
+        AdiantiFileSaveTrait().save_file(Ficha(1), StdClass(arquivo=None), "arquivo", "files/fichas")
+    Path(caminho).write_text("outro arquivo no mesmo lugar")
+    assert "url" not in _valor(caminho) and list((tmp_path / "files/.registro").iterdir()) == []

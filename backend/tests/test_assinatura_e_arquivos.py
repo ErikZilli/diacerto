@@ -29,6 +29,7 @@ def pasta(tmp_path: Path) -> Path:
             "files": {
                 "upload_dir": str(tmp_path / "up"),
                 "output_dir": str(tmp_path / "out"),
+                "download_dirs": [str(tmp_path / "manuais")],
                 "max_upload_mb": 1,
             },
         }
@@ -140,7 +141,8 @@ def test_envio_limites(pasta: Path) -> None:
 
 
 def test_download_assinado(pasta: Path) -> None:
-    arquivo = pasta / "a.csv"
+    arquivo = pasta / "manuais/a.csv"
+    arquivo.parent.mkdir()
     arquivo.write_text("x")
     assinado = url_de_download(arquivo, "../lista.csv").partition("signed=")[2]
     assert arquivo_para_baixar(assinado) == (arquivo, "lista.csv")

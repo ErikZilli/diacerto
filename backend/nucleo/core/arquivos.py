@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -13,20 +14,23 @@ from typing import Any, BinaryIO
 
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.assinatura import abrir, assinar
+from nucleo.core.assinatura import _hmac, abrir, assinar
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NaoEncontradoError, NucleoError, PermissaoNegadaError
 
 UMA_HORA = 3600
+_MAXIMO_PENDENTE = 100  # por sessão, para ninguém encher o disco
 _CODIGO = re.compile(r"[A-Za-z0-9_-]{32}")
 _ENVIO = "AdiantiUploaderService"
 _DOWNLOAD = "AdiantiDownload"
+_REGISTRO = ".registro"
 # Recusadas mesmo que a tela não limite extensões
 _PERIGOSAS = frozenset(
     "php php3 php4 php5 phtml phar pl cgi py sh bash exe bat cmd com msi scr ps1 vbs js jar dll "
     "htaccess".split()
 )
 _RESERVADOS = re.compile(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?")
+_log = logging.getLogger("nucleo.engine")
 _t = AdiantiCoreTranslator.translate
 
 
@@ -63,6 +67,19 @@ def _dono() -> str:
     return hashlib.sha256(TSession.get_id().encode()).hexdigest()
 
 
+def _pendentes() -> list[list[Any]]:
+    """`[código, vencimento]` do que esta sessão enviou e ainda não salvou."""
+    from nucleo.registry.tsession import TSession
+
+    return [par for par in TSession.get_value("envios_pendentes") or [] if par[1] > time.time()]
+
+
+def _guardar_pendentes(pendentes: list[list[Any]]) -> None:
+    from nucleo.registry.tsession import TSession
+
+    TSession.set_value("envios_pendentes", pendentes)
+
+
 def assinar_envio(campo: str, extensoes: list[str] | None = None, limite_mb: float | None = None) -> str:
     """O campo de arquivo da página atual põe isto em `service.params.signed`."""
     pagina = str(requisicao_atual().params.get("class") or "")
@@ -77,6 +94,11 @@ def tamanho_maximo() -> int:
 def guardar_envio(arquivo: BinaryIO, nome: str, campo: str, assinado: Any) -> dict[str, str]:
     """Guarda o arquivo recebido e devolve `{file_name, upload_id}`."""
     regra = abrir(assinado, _ENVIO, "", campo)
+    if regra["page"] != str(requisicao_atual().params.get("class") or ""):
+        raise PermissaoNegadaError(_t("Permission denied"))  # permissão conferida em outra classe
+    pendentes = _pendentes()
+    if len(pendentes) >= _MAXIMO_PENDENTE:
+        raise NucleoError(_t("The file exceeds the upload limit"))
     nome = nome_seguro(nome)
     extensao = nome.rpartition(".")[2].lower() if "." in nome else ""
     aceitas = [str(e).lower().lstrip(".") for e in regra["ext"] or ()]
@@ -108,6 +130,7 @@ def guardar_envio(arquivo: BinaryIO, nome: str, campo: str, assinado: Any) -> di
         "vence": time.time() + UMA_HORA,
     }
     (pasta / f"{codigo}.json").write_text(json.dumps(ficha), "utf-8")
+    _guardar_pendentes([*pendentes, [codigo, ficha["vence"]]])
     return {"file_name": nome, "upload_id": codigo}
 
 
@@ -129,6 +152,7 @@ def consumir_envio(codigo: Any, campo: str) -> tuple[Path, str]:
     except OSError:
         raise NucleoError(_t("File not found")) from None
     tomada.unlink(missing_ok=True)
+    _guardar_pendentes([par for par in _pendentes() if par[0] != codigo])
     return pasta / f"{codigo}.dados", ficha["nome"]
 
 
@@ -142,26 +166,136 @@ def _limpar(pasta: Path, idade: int) -> None:
             continue  # em uso por outro pedido
 
 
+# --- anexos ------------------------------------------------------------------------------------------
+# O caminho gravado no banco pode ter entrado por outra porta (outro formulário, o serviço REST). Por isso
+# só é anexo o arquivo que o próprio envio registrou, em `.registro`, dentro de uma destas pastas.
+
+
+def _pastas_de_anexos() -> dict[str, Path]:
+    return {
+        "anexos": Path(_config("attachments_dir", "files")),
+        "banco": pasta_dos_arquivos_do_banco(),
+    }
+
+
+def codigo_do_servidor(texto: str) -> str:
+    """Sempre o mesmo para o mesmo texto, e ninguém calcula sem a chave do servidor."""
+    return _hmac(f"arquivo:{texto}".encode()).hex()[:32]
+
+
+def pasta_dos_arquivos_do_banco() -> Path:
+    """Cópias em disco dos arquivos guardados em coluna."""
+    return Path(_config("binary_dir", "tmp/anexos"))
+
+
+def _dentro(caminho: str | Path, pasta: Path) -> str | None:
+    """Caminho a partir de `pasta`, ou None se estiver fora dela, mesmo por `..` ou link simbólico."""
+    try:
+        inteiro = os.path.abspath(caminho)
+        # primeiro só pelo texto: resolver um endereço de rede já faria o servidor conectar nele
+        if not Path(inteiro).is_relative_to(os.path.abspath(pasta)):
+            return None
+        relativo = Path(inteiro).resolve().relative_to(pasta.resolve())
+    except (ValueError, OSError):
+        return None
+    return None if relativo.parts[:1] in ((), (_REGISTRO,)) else relativo.as_posix()
+
+
+def _achar(caminho: str | Path, pastas: dict[str, Path]) -> tuple[str, str] | None:
+    for nome, pasta in pastas.items():
+        if relativo := _dentro(caminho, pasta):
+            return nome, relativo
+    return None
+
+
+def _ficha_do_anexo(pasta: Path, relativo: str) -> Path:
+    return pasta / _REGISTRO / f"{hashlib.sha256(relativo.encode()).hexdigest()[:32]}.json"
+
+
+def registrar_anexo(caminho: str | Path, nome: str) -> None:
+    """Marca o arquivo como anexo. Só quem grava o envio chama: é o que libera o download."""
+    achado = _achar(caminho, _pastas_de_anexos())
+    if achado is None:
+        raise NucleoError("Anexo fora da pasta de files.attachments_dir")
+    ficha = _ficha_do_anexo(_pastas_de_anexos()[achado[0]], achado[1])
+    ficha.parent.mkdir(parents=True, exist_ok=True)
+    ficha.write_text(json.dumps({"arquivo": achado[1], "nome": nome}), "utf-8")
+
+
+def conferir_pasta_de_anexos(pasta: str | Path) -> None:
+    if _achar(Path(pasta) / "x", _pastas_de_anexos()) is None:
+        raise NucleoError("Anexo fora da pasta de files.attachments_dir")
+
+
+def esquecer_anexo(caminho: str | Path) -> None:
+    if achado := _achar(caminho, _pastas_de_anexos()):
+        _ficha_do_anexo(_pastas_de_anexos()[achado[0]], achado[1]).unlink(missing_ok=True)
+
+
+def nome_do_anexo(caminho: str | Path) -> str | None:
+    """Nome que o arquivo tinha ao ser enviado, ou None se não é um anexo registrado."""
+    achado = _achar(caminho, _pastas_de_anexos())
+    if achado is None:
+        return None
+    try:
+        ficha = json.loads(_ficha_do_anexo(_pastas_de_anexos()[achado[0]], achado[1]).read_text("utf-8"))
+    except (FileNotFoundError, ValueError):
+        return None
+    return str(ficha["nome"]) if ficha["arquivo"] == achado[1] else None
+
+
+def url_do_anexo(caminho: str) -> str | None:
+    """Endereço do anexo, ou None (com aviso no log) se o arquivo não é um anexo registrado."""
+    nome = nome_do_anexo(caminho)
+    if nome is None:
+        _log.warning("Caminho que não é de um anexo em um campo de arquivo: %.200r", caminho)
+        return None
+    return url_de_download(caminho, nome)
+
+
 # --- saída -------------------------------------------------------------------------------------------
+
+
+def _pasta_de_saida() -> Path:
+    return Path(_config("output_dir", "app/output"))
+
+
+def _pastas_de_download() -> dict[str, Path]:
+    extras = {f"extra{i}": Path(pasta) for i, pasta in enumerate(_config("download_dirs", ()))}
+    return {**_pastas_de_anexos(), "saida": _pasta_de_saida(), **extras}
+
+
+def _pode_baixar(caminho: Path) -> tuple[str, str] | None:
+    """Nome da pasta permitida e caminho dentro dela. Em pasta de anexos, só o que está registrado."""
+    achado = _achar(caminho, _pastas_de_download())
+    if achado and achado[0] in _pastas_de_anexos() and nome_do_anexo(caminho) is None:
+        return None
+    return achado
 
 
 def novo_arquivo_de_saida(extensao: str) -> Path:
     """Caminho novo para uma exportação. Aproveita e apaga as que já passaram de uma hora."""
-    pasta = Path(_config("output_dir", "app/output"))
+    pasta = _pasta_de_saida()
     pasta.mkdir(parents=True, exist_ok=True)
     _limpar(pasta, UMA_HORA)
     return pasta / f"{secrets.token_hex(16)}.{extensao}"
 
 
 def url_de_download(caminho: str | Path, nome: str | None = None) -> str:
-    """Endereço que baixa o arquivo, só para o usuário atual e por uma hora."""
+    """Endereço que baixa o arquivo, só para o usuário atual e por uma hora.
+
+    Só sai arquivo das pastas de anexos, de `files.output_dir` e de `files.download_dirs`.
+    """
+    if _pode_baixar(Path(caminho)) is None:
+        _log.warning("Download fora das pastas permitidas: %.200r", str(caminho))
+        raise NucleoError("Arquivo fora das pastas de files.download_dirs")
     dados = {"path": str(caminho), "name": nome_seguro(nome or Path(caminho).name)}
     return f"/engine/download?signed={assinar(dados, _DOWNLOAD, validade=UMA_HORA)}"
 
 
 def arquivo_para_baixar(assinado: Any) -> tuple[Path, str]:
     dados = abrir(assinado, _DOWNLOAD)
-    caminho = Path(dados["path"])
-    if not caminho.is_file():
+    caminho = Path(str(dados.get("path") or ""))
+    if _pode_baixar(caminho) is None or not caminho.is_file():
         raise NaoEncontradoError(_t("File not found"))
     return caminho, dados["name"]

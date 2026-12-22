@@ -15,7 +15,7 @@ from typing import Any
 
 from nucleo.control.taction import TAction
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
-from nucleo.core.arquivos import id_do_arquivo, tamanho_maximo, url_de_download
+from nucleo.core.arquivos import id_do_arquivo, nome_do_anexo, tamanho_maximo, url_do_anexo
 from nucleo.core.excecoes import NucleoError
 from nucleo.util.std_class import to_text
 from nucleo.widget.form.acao_do_campo import acao_json, exigir_estatica
@@ -91,13 +91,19 @@ def recebido(valor: Any) -> dict[str, str] | None:
 
 
 def guardado(valor: Any, id_: Any = None) -> dict[str, Any] | None:
-    """O que o campo mostra. `valor` é o caminho gravado no banco ou um valor já no formato do contrato."""
+    """O que o campo mostra. `valor` é o caminho gravado no banco ou um valor já no formato do contrato.
+
+    Sem `url` se o caminho não for de um anexo que o envio registrou: a coluna pode ter sido gravada como
+    texto por outra tela.
+    """
     if not valor or isinstance(valor, Mapping):
         return dict(valor) if valor else None
     caminho = to_text(valor)
-    nome = caminho.replace("\\", "/").rsplit("/", 1)[-1]
+    nome = nome_do_anexo(caminho) or caminho.replace("\\", "/").rsplit("/", 1)[-1]
     identificador = id_do_arquivo(caminho) if id_ is None else to_text(id_)
-    return {"file_id": identificador, "file_name": nome, "url": url_de_download(caminho)}
+    campo = {"file_id": identificador, "file_name": nome}
+    url = url_do_anexo(caminho)
+    return {**campo, "url": url} if url else campo
 
 
 class TFile(CampoDeArquivo):
