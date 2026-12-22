@@ -1,0 +1,12 @@
+# Exemplo para rodar só nesta máquina: sem login e sem HTTPS.
+[general]
+application = "exemplo"
+title = "Diacerto"
+language = "pt"
+timezone = "America/Sao_Paulo"
+debug = "0"
+secure_cookie = "0"
+
+[permission]
+login_class = "LoginForm"
+public_classes = ["AssinanteList", "AssinanteForm"]

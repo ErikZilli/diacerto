@@ -3,10 +3,18 @@ name = "diacerto-backend"
 version = "0.1.0"
 description = "Backend do Diacerto. O pacote nucleo é derivado do Adianti Framework (ver LICENSE-ORIGEM)."
 requires-python = ">=3.12"
-dependencies = ["psycopg[binary]>=3.2", "tzdata"]
+dependencies = [
+    "fastapi>=0.168",
+    "openpyxl>=3.1",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.37",
+    "reportlab>=5.2",
+    "tzdata",
+    "uvicorn>=0.58",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff", "mypy", "pgserver>=0.1.4"]
+dev = ["httpx>=0.29", "pytest>=8", "ruff", "mypy", "pgserver>=0.1.4"]
 
 [build-system]
 requires = ["setuptools>=75"]
@@ -23,6 +31,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+extend-exclude = ["demo"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -35,3 +44,7 @@ python_version = "3.12"
 packages = ["nucleo"]
 check_untyped_defs = true
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["openpyxl.*", "reportlab.*"]
+ignore_missing_imports = true
