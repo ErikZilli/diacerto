@@ -8,3 +8,4 @@ dist/
 .pytest_cache/
 test-results/
 playwright-report/
+backend/demo/demo_f1.html
