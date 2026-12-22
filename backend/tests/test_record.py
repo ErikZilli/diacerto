@@ -478,3 +478,21 @@ def test_cache_nao_devolve_registro_excluido() -> None:
     assert NotaEmCache.find_cache_by("a", "texto") is None
     Nota.pre_cache(Nota.with_trashed().load())
     assert Nota.find_cache(1) is None
+
+
+def test_registro_excluido_so_muda_para_quem_pediu_os_excluidos(relogio: Any) -> None:
+    Nota.create({"id": 1, "texto": "a"})
+    TSession.set_value("userid", "3")
+    Nota(1).delete()
+    TSession.set_value("userid", "4")
+    with pytest.raises(NucleoError, match="não encontrado"):
+        Nota.create({"id": 1, "texto": "por cima"})
+    assert Nota().delete(1) == 0
+    nota = Nota.find(1, with_trashed=True)
+    assert (nota.texto, nota.excluido_por) == ("a", "3")
+    nota.texto = "corrigida"
+    nota.store()
+    nota = Nota.with_trashed().where("id", "=", 1).first()
+    assert nota.texto == "corrigida"
+    nota.restore()
+    assert Nota(1).texto == "corrigida"

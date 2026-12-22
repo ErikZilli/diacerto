@@ -252,6 +252,7 @@ class TRepository:
             apagados = 0
             for chave in chaves:
                 objeto = self._class()
+                objeto._trashed = self._trashed
                 objeto[self._class.PRIMARYKEY] = chave
                 apagados += objeto.delete()
             return apagados

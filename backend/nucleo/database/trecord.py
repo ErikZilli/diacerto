@@ -349,6 +349,13 @@ class TRecord(metaclass=MetaRecord):
             criterio.add(TCriteria.create(self.PREFILTERS))
         return criterio
 
+    def _criterio_ativo(self, id: Any) -> TCriteria:
+        """Para ler e mudar. Registro excluído logicamente só entra se o objeto foi lido com os excluídos."""
+        criterio = self._criterio_da_chave(id)
+        if self.DELETEDAT and not self._trashed:
+            criterio.add(TFilter(self.DELETEDAT, "IS", None))
+        return criterio
+
     def _colunas_para_gravar(self) -> dict[str, Any]:
         if self._attributes:
             return self.to_array()
@@ -418,7 +425,7 @@ class TRecord(metaclass=MetaRecord):
         pk = self.PRIMARYKEY
         sql = TSqlUpdate()
         sql.set_entity(self.get_entity())
-        sql.set_criteria(self._criterio_da_chave(self._data[pk]))
+        sql.set_criteria(self._criterio_ativo(self._data[pk]))
         for coluna, valor in self._colunas_para_gravar().items():
             if coluna not in (pk, self.CREATEDAT):
                 sql.set_row_data(coluna, valor, literal=True)
@@ -427,7 +434,9 @@ class TRecord(metaclass=MetaRecord):
         if self.UPDATEDBY:
             sql.set_row_data(self.UPDATEDBY, self.get_by_user_session_identificator(), literal=True)
         self._run_writers(partial(sql.set_row_data, literal=True))
-        sql.execute(conn)
+        resultado = sql.execute(conn)
+        if self.DELETEDAT and resultado is not None and not resultado.row_count:
+            raise NucleoError(_t("Object ^1 not found in ^2", self._data[pk], self.get_entity()))
 
     def save(self) -> None:
         self.store()
@@ -496,13 +505,10 @@ class TRecord(metaclass=MetaRecord):
 
     def _ler_do_banco(self, id: Any) -> dict[str, Any] | None:
         conn = self._conexao("load")
-        criterio = self._criterio_da_chave(id)
-        if self.DELETEDAT and not self._trashed:
-            criterio.add(TFilter(self.DELETEDAT, "IS", None))
         sql = TSqlSelect()
         sql.set_entity(self.get_entity())
         sql.add_column(self.get_attribute_list())
-        sql.set_criteria(criterio)
+        sql.set_criteria(self._criterio_ativo(id))
         resultado = sql.execute(conn)
         return resultado.fetch() if resultado is not None else None
 
@@ -528,7 +534,7 @@ class TRecord(metaclass=MetaRecord):
         else:
             sql = TSqlDelete()
         sql.set_entity(self.get_entity())
-        sql.set_criteria(self._criterio_da_chave(id))
+        sql.set_criteria(self._criterio_ativo(id))
         resultado = sql.execute(conn)
         cache = self.get_cache_control()
         chave = f"{type(self).__name__}[{id}]"
