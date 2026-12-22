@@ -28,6 +28,7 @@ H = {"X-Requested-With": "nucleo"}
 
 class Pedido(TRecord):
     TABLENAME = "pedido"
+    IDPOLICY = "max"
 
 
 class PedidoList(TPage):

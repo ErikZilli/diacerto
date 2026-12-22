@@ -387,6 +387,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - Modelo com `PREFILTERS` não usa cache. `update` e `delete` limpam o cache das chaves.
 
 **PostgreSQL**
+- O padrão de `IDPOLICY` é `serial` (na origem, `max`): o banco numera e o código nunca se repete. `max` só para quem declarar, e política desconhecida dá erro.
 - Id de coluna serial vem por `RETURNING`; a constante `SEQUENCE` não é usada.
 - Gravar uma transação que já falhou lança `BancoError`, em vez de desfazer em silêncio.
 - O fuso da sessão é o da aplicação. Coluna JSON chega como texto.

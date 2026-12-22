@@ -92,8 +92,11 @@ def resolver_classe(classe: ClasseOuNome) -> type[TRecord]:
 class TRecord(metaclass=MetaRecord):
     """Base dos modelos.
 
-    A subclasse define TABLENAME e PRIMARYKEY e, se quiser, IDPOLICY (max, serial, uuid, uuid7), CREATEDAT,
+    A subclasse define TABLENAME e PRIMARYKEY e, se quiser, IDPOLICY (serial, max, uuid, uuid7), CREATEDAT,
     UPDATEDAT, DELETEDAT, CREATEDBY, UPDATEDBY, DELETEDBY, CREATEDIN, USERBYATT, PREFILTERS e CACHECONTROL.
+
+    `serial`, o padrão, deixa o banco numerar: a coluna precisa ser identidade (AUTOINCREMENT no SQLite, para
+    não repetir o número de um registro apagado). `max` é o maior id mais um: repete e disputa o número.
 
     Colunas viram atributos (`pessoa.nome`). Coluna com o mesmo nome de um método se lê por índice:
     `pessoa["count"]`. Atributo que começa com `_` é do objeto Python e nunca vai para o banco.
@@ -101,7 +104,7 @@ class TRecord(metaclass=MetaRecord):
 
     TABLENAME: ClassVar[str]
     PRIMARYKEY: ClassVar[str] = "id"
-    IDPOLICY: ClassVar[str] = "max"
+    IDPOLICY: ClassVar[str] = "serial"
     CREATEDAT: ClassVar[str | None] = None
     UPDATEDAT: ClassVar[str | None] = None
     DELETEDAT: ClassVar[str | None] = None
@@ -403,6 +406,10 @@ class TRecord(metaclass=MetaRecord):
                 self._data[pk] = str(uuid.uuid4())
             elif self.IDPOLICY == "uuid7":
                 self._data[pk] = _uuid7()
+            elif self.IDPOLICY != "max":
+                raise NucleoError(
+                    _t("Unknown id policy: ^1", f"{type(self).__name__}.IDPOLICY={self.IDPOLICY!r}")
+                )
             else:
                 self._data[pk] = int(self._extremo("max", com_prefiltros=False) or 0) + 1
         sql = TSqlInsert()

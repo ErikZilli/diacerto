@@ -35,16 +35,19 @@ class Cliente(TRecord):
 class Contato(TRecord):
     TABLENAME = "contato"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
 
 
 class Grupo(TRecord):
     TABLENAME = "grupo"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
 
 
 class ClienteGrupo(TRecord):
     TABLENAME = "cliente_grupo"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
 
 
 class Nota(TRecord):
@@ -52,6 +55,7 @@ class Nota(TRecord):
 
     TABLENAME = "nota"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
     DELETEDAT = "excluido_em"
     DELETEDBY = "excluido_por"
 
@@ -61,6 +65,7 @@ class NotaDaUnidade(TRecord):
 
     TABLENAME = "nota"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
     PREFILTERS = {"unidade_id": "{session.userunitid}"}
 
 
@@ -73,6 +78,7 @@ class Etiqueta(TRecord):
 class CidadeEmCache(TRecord):
     TABLENAME = "cidade"
     PRIMARYKEY = "id"
+    IDPOLICY = "max"
     CACHECONTROL = TAPCache
 
 

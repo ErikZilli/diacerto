@@ -338,6 +338,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Entrada",
         "Entrada",
     ),
+    "Unknown id policy: ^1": (
+        "Política de id desconhecida: ^1",
+        "Política de id desconocida: ^1",
+    ),
     "Class ^1 not found": (
         "Classe ^1 não encontrada",
         "Classe ^1 no encontrada",
