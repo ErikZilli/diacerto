@@ -50,33 +50,52 @@ class TDBMultiSearch(AdiantiDatabaseWidgetTrait, TMultiSearch):
             "id_search": True,
             "id_text_search": politica.startswith("uuid"),
         }
+        self._lidos: dict[str, str | None] = {}
 
     def set_service(self, service: str) -> None:
         """Outra classe com `on_search` estático. Recebe `signed` e `value`."""
         self._service_class = service
 
+    def _mudar(self, **dados: Any) -> None:
+        self._busca.update(dados)
+        self._lidos = {}
+
     def disable_id_search(self) -> None:
         """Número digitado não procura mais pela chave."""
-        self._busca["id_search"] = False
+        self._mudar(id_search=False)
 
     def enable_id_textual_search(self) -> None:
         """Para chave que é texto."""
-        self._busca["id_text_search"] = True
+        self._mudar(id_text_search=True)
 
     def set_operator(self, operator: str) -> None:
-        self._busca["operator"] = operator
+        self._mudar(operator=operator)
 
     def set_mask(self, mask: str) -> None:
         """Texto do item: `"{nome} ({uf})"`."""
-        self._busca["mask"] = mask
+        self._mudar(mask=mask)
 
     def set_filter_columns(self, columns: str | Iterable[str]) -> None:
-        self._busca["column"] = columns if isinstance(columns, str) else ",".join(columns)
+        self._mudar(column=columns if isinstance(columns, str) else ",".join(columns))
+
+    def ler_rotulos(self, valores: Iterable[Any]) -> None:
+        """Lê do banco, de uma vez, o rótulo das chaves que ainda não foram lidas."""
+        chaves = dict.fromkeys(chave for valor in valores for chave in self._chaves(valor))
+        novas = [chave for chave in chaves if chave not in self._lidos]
+        if novas:
+            achados = rotulos_das_chaves({**self._busca, "id_text": self._busca["id_text_search"]}, novas)
+            self._lidos.update({chave: achados.get(chave) for chave in novas})
+
+    def _chaves(self, valor: Any) -> list[str]:
+        if self._separator and isinstance(valor, str):
+            valor = valor.split(self._separator) if valor else None
+        return lista_de_textos(valor)
 
     def _rotulos(self) -> dict[str, str]:
         """Só do que está escolhido. O resto o cliente procura pelo serviço."""
-        regra = {**self._busca, "id_text": self._busca["id_text_search"]}
-        return rotulos_das_chaves(regra, lista_de_textos(self._value))
+        self.ler_rotulos([self._value])
+        lidos = ((chave, self._lidos[chave]) for chave in self._chaves(self._value))
+        return {chave: rotulo for chave, rotulo in lidos if rotulo is not None}
 
     def _props(self) -> dict[str, Any]:
         from nucleo.service import AdiantiMultiSearchService

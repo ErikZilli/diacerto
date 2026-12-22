@@ -42,6 +42,7 @@ class TFieldList(TField):
         self._clonable = False
         self._allow_post_empty = True
         self._empty_rows = 0
+        self._max_rows = 500
         self._height: Any = None
         self._row_actions: list[dict[str, Any]] = []
         self._sort_action: TAction | None = None
@@ -104,6 +105,10 @@ class TFieldList(TField):
         """Quantas linhas vazias mostrar quando não há nenhum item."""
         self._empty_rows = rows
 
+    def set_max_rows(self, rows: int) -> None:
+        """Quantas linhas o servidor aceita receber. O padrão é 500."""
+        self._max_rows = rows
+
     def disable_post_empty_row(self) -> None:
         """Linha sem nada preenchido não chega ao programa."""
         self._allow_post_empty = False
@@ -152,17 +157,24 @@ class TFieldList(TField):
         linha = {}
         for nome, campo in self._fields.items():
             copia = copy(campo)
-            valor = ler_propriedade(item, nome)
-            copia.set_value(ler_propriedade(item, self._sem_prefixo(nome)) if valor is None else valor)
+            copia.set_value(self._valor_da_linha(item, nome))
             if callback is not None:
                 callback(copia)
             linha[nome] = copia
         self._rows.append(linha)
 
+    def _valor_da_linha(self, item: Any, nome: str) -> Any:
+        valor = ler_propriedade(item, nome)
+        return ler_propriedade(item, self._sem_prefixo(nome)) if valor is None else valor
+
     def set_value(self, value: Any) -> None:
         """Lista de objetos ou de dicionários. Troca todas as linhas."""
         self._rows = []
-        for item in value or ():
+        itens = list(value or ())
+        for nome, campo in self._fields.items():
+            if hasattr(campo, "ler_rotulos"):  # uma consulta para a coluna inteira, não uma por linha
+                campo.ler_rotulos([self._valor_da_linha(item, nome) for item in itens])
+        for item in itens:
             self.add_detail(item)
         super().set_value(value)
 
@@ -176,7 +188,12 @@ class TFieldList(TField):
 
     def _enviadas(self) -> list[Mapping[str, Any]]:
         enviado = requisicao_atual().params.get(self._name)
-        return [linha for linha in enviado if isinstance(linha, Mapping)] if isinstance(enviado, list) else []
+        if not isinstance(enviado, list):
+            return []
+        if len(enviado) > self._max_rows:  # antes de criar um campo por célula
+            nome = self._label or self._name
+            raise NucleoError(_t("The list ^1 accepts up to ^2 rows", nome, self._max_rows))
+        return [linha for linha in enviado if isinstance(linha, Mapping)]
 
     def get_post_data(self) -> list[StdClass]:
         """Objeto de cada linha, na ordem da tela. Só entram os campos da lista."""

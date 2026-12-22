@@ -169,6 +169,44 @@ def test_1_anexo_apagado_sai_do_registro(tmp_path: Path) -> None:
     assert "url" not in _valor(caminho) and list((tmp_path / "files/.registro").iterdir()) == []
 
 
+# --- 5 -----------------------------------------------------------------------------------------------
+
+
+def _lista(*campos: Any) -> tuple[TForm, TFieldList]:
+    form, lista = TForm("form"), TFieldList("itens")
+    for campo in campos:
+        lista.add_field(campo.get_name(), campo)
+    form.add_field(lista)
+    return form, lista
+
+
+def test_5_lista_de_campos_tem_limite_de_linhas() -> None:
+    form, lista = _lista(TEntry("nome"))
+    with escopo_requisicao({"itens": [{"nome": "x"}] * 501}):
+        for ler in (form.get_data, form.validate, lista.get_row_count):
+            with pytest.raises(NucleoError, match="500"):
+                ler()
+        lista.set_max_rows(501)
+        assert len(form.get_data().itens) == 501
+
+
+def test_5_busca_na_lista_faz_uma_consulta_por_coluna(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nucleo.database import TRepository
+
+    consultas = []
+    original = TRepository.load
+    monkeypatch.setattr(
+        TRepository, "load", lambda self, *a, **k: consultas.append(1) or original(self, *a, **k)
+    )
+    form, lista = _lista(TDBUniqueSearch("ficha", "teste", Ficha, "id", "nome"))
+    enviadas = [{"ficha": str(1 + i % 4)} for i in range(200)]
+    with escopo_requisicao({"itens": enviadas}):
+        form.set_data(form.get_data())
+        props = (lista.show() or {})["props"]
+    assert len(props["rows"]) == 200 and len(consultas) == 1
+    assert dict(props["fields"][0]["field"]["props"]["items"]) == {str(i): f"Ficha {i}" for i in (1, 2, 3)}
+
+
 # --- 6 -----------------------------------------------------------------------------------------------
 
 
