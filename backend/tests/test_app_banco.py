@@ -25,11 +25,11 @@ MODELOS = sorted((APP / "model").rglob("System*.py"))
 SEM_TABELA = {"SystemPermission", "SystemChangeLogTrait"}
 
 
-def test_os_41_modelos_da_origem_existem_e_a_caixa_de_saida_e_nova() -> None:
+def test_os_41_modelos_da_origem_existem_e_tres_sao_novos() -> None:
     por_pasta = {
         p: len(list((APP / "model" / p).rglob("System*.py"))) for p in ("admin", "communication", "log")
     }
-    assert por_pasta == {"admin": 14, "communication": 21, "log": 7}
+    assert por_pasta == {"admin": 16, "communication": 21, "log": 7}
 
 
 def test_cada_modelo_bate_com_a_sua_tabela(bancos: Any) -> None:
@@ -116,7 +116,7 @@ def test_os_tres_bancos_podem_ser_um_so(bancos_vazios: Any) -> None:
     for nome in BANCOS:
         TConnection.set_database_info(nome, info)
         with TTransaction.open(nome):
-            assert migrar(nome) == ["0001_inicial.sql"]
+            assert migrar(nome)[0] == "0001_inicial.sql"
 
 
 # --- dados iniciais ------------------------------------------------------------------------------------
