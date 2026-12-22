@@ -613,3 +613,19 @@ def test_criterio_vale_para_o_formulario(grupos: Navegador, pagina: str) -> None
     grupos(pagina, "on_save", id=1, nome="meu")
     grupos(pagina, "on_save", id="", nome="novo")
     assert (nome_de(1), nome_de(13)) == ("meu", "novo")
+
+
+def test_so_ordena_pelo_que_a_tela_mostra(nav: Navegador) -> None:
+    """A ordem das linhas revela o valor de uma coluna escondida."""
+    for escondida in ("grupo", "dados"):
+        resposta = nav("ProdutoList", "on_reload", order=escondida)
+        assert resposta["commands"][0]["kind"] == "error" and ids(resposta) == []
+    lista = ProdutoList()
+    lista.set_default_order("grupo")
+    lista.set_order_command("por_tamanho", "length(nome)")
+    lista.datagrid.get_columns()[1].set_action(TAction([lista, "on_reload"], {"order": "foto"}))
+    for permitida in ("grupo", "por_tamanho", "foto", "preco", "nome"):
+        assert len(lista.on_reload({"order": permitida}) or []) == 10, permitida
+    lista.datagrid.get_columns()[2].set_visibility(False)
+    lista.datagrid.get_columns()[2].remove_action()
+    assert lista.on_reload({"order": "preco"}) is None

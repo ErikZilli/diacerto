@@ -10,6 +10,7 @@ from nucleo.control.taction import TAction
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import requisicao_atual
+from nucleo.core.excecoes import NucleoError
 from nucleo.core.permissao import exige_permissao_de, metodo_web
 from nucleo.database import TCriteria, TRepository, TTransaction
 from nucleo.util.chamada import chamar
@@ -60,6 +61,19 @@ class CargaDaLista(AdiantiStandardControlTrait):
         """Filtros a mais, vindos da busca."""
         return None
 
+    def _ordens_aceitas(self) -> set[str | None]:
+        """A ordem padrão, as colunas visíveis e o que a página pôs no título delas.
+
+        Ordenar por uma coluna escondida revelaria o valor dela pela posição das linhas.
+        """
+        colunas = getattr(self.datagrid, "get_columns", list)()
+        acoes = [coluna.get_action() for coluna in colunas]
+        return {
+            self._order,
+            *(coluna.get_name() for coluna in colunas if coluna.is_visible()),
+            *(acao.get_parameters().get("order") for acao in acoes if acao is not None),
+        }
+
     @metodo_web
     def on_reload(self, param: Any = None) -> list[Any] | None:
         """Carrega o datagrid com a página, a ordem e os filtros pedidos."""
@@ -76,7 +90,10 @@ class CargaDaLista(AdiantiStandardControlTrait):
                 if self._order:
                     criterio.set_property("order", self._order)
                     criterio.set_property("direction", self._direction)
-                comando = (self._order_commands or {}).get(str(param.get("order") or ""))
+                pedida = str(param.get("order") or "")
+                comando = (self._order_commands or {}).get(pedida)
+                if pedida and not comando and pedida not in self._ordens_aceitas():
+                    raise NucleoError(f"{_t('Invalid name')}: {pedida}")
                 criterio.set_properties({**param, "order": None} if comando else param)
                 if comando:
                     criterio.set_property("order", comando)
