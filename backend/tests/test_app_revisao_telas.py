@@ -322,6 +322,27 @@ def test_7_preferencia_secreta_nao_aparece(admin: Navegador) -> None:
     assert not [m for m in valores if m[5] in (cifrada, "muito-secreta")]
 
 
+# --- 8. senha do SMTP ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("campo", ["smtp_host", "smtp_port", "smtp_user"])
+def test_8_trocar_o_servidor_zera_a_senha(admin: Navegador, campo: str) -> None:
+    dados = {"smtp_host": "ssl://a.exemplo.com.br", "smtp_port": "465", "smtp_user": "u", "smtp_auth": "1"}
+    admin("SystemPreferenceForm", "on_save", **dados, smtp_pass="secreta")
+
+    def gravada() -> str | None:
+        with TTransaction.open("permission"):
+            return SystemPreference.get_preference("smtp_pass")
+
+    admin("SystemPreferenceForm", "on_save", **dados, mail_support="s@exemplo.com.br")
+    assert gravada()  # nada do servidor mudou
+    outro = {**dados, campo: "587"}
+    aviso = admin("SystemPreferenceForm", "on_save", **outro)
+    assert not gravada() and "senha do SMTP" in textos(aviso)
+    admin("SystemPreferenceForm", "on_save", **dados, smtp_pass="nova")
+    assert decifrar(str(gravada()), "system_preference.value:smtp_pass") == "nova"
+
+
 # --- 10. e-mail ------------------------------------------------------------------------------------------
 
 

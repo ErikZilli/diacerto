@@ -18,11 +18,12 @@ from nucleo.control import TAction, TPage
 from nucleo.database import TTransaction
 from nucleo.util.std_class import StdClass
 from nucleo.validator import TEmailValidator, TFieldValidator
-from nucleo.widget.dialog import TToast
+from nucleo.widget.dialog import TMessage, TToast
 from nucleo.widget.form import TCombo, THtmlEditor, TLabel, TPassword
 from nucleo.wrapper import BootstrapFormBuilder
 
 SENHA = "smtp_pass"
+DO_SERVIDOR = ("smtp_host", "smtp_port", "smtp_user")
 CONTEXTO_DA_SENHA = f"system_preference.value:{SENHA}"
 
 
@@ -79,14 +80,20 @@ class SystemPreferenceForm(TPage):
                 aceitaram = SystemUser.where("accepted_term_policy", "=", "Y")
                 aceitaram.set("accepted_term_policy", "N").set("accepted_term_policy_at", None)
                 aceitaram.set("accepted_term_policy_data", None).update()
+            gravadas = SystemPreference.get_all_preferences()
+            # senha guardada só vai para o servidor em que foi digitada: trocar o endereço não a leva junto
+            mudou = any(str(gravadas.get(nome) or "") != str(dados[nome] or "") for nome in DO_SERVIDOR)
+            zerar = not senha and mudou and bool(gravadas.get(SENHA))
             for nome, valor in dados.items():
                 SystemPreference.set_preference(nome, valor)
             if senha:  # cifrada, para não aparecer nem no banco nem no log de SQL
                 SystemPreference.set_preference(SENHA, cifrar(senha, CONTEXTO_DA_SENHA))
-            elif dados["smtp_auth"] == "0":
+            elif zerar or dados["smtp_auth"] == "0":
                 SystemPreference.set_preference(SENHA, None)
         self.form.set_data(StdClass(**dados))
         TToast.show("success", _t("Record saved"))
+        if zerar and dados["smtp_auth"] != "0":
+            TMessage("warning", _t("The mail server changed, so the SMTP password was erased. Type it again"))
 
 
 class _Porta(TFieldValidator):
