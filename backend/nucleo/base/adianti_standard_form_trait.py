@@ -52,6 +52,9 @@ class AdiantiStandardFormTrait(AdiantiStandardControlTrait):
             with TTransaction.open(banco):
                 objeto = self.form.get_data(modelo)
                 self.form.validate()
+                chave = objeto.get_primary_key_value()
+                if self._criteria is not None and modelo().exists(chave):
+                    self._conferir_criterio(modelo, chave)
                 objeto.store()
                 if self._after_save_callback is not None:
                     chamar(self._after_save_callback, objeto, self.form.get_data())
@@ -98,6 +101,7 @@ class AdiantiStandardFormTrait(AdiantiStandardControlTrait):
         try:
             banco, modelo = self._definicoes()
             with TTransaction.open(banco):
+                self._conferir_criterio(modelo, chave)
                 objeto = modelo(chave)
                 self.form.set_data(objeto)
             return objeto

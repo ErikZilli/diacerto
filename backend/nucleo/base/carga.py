@@ -25,7 +25,6 @@ class CargaDaLista(AdiantiStandardControlTrait):
     _limit: int | None = None
     _order: str | None = None
     _direction = "asc"
-    _criteria: TCriteria | None = None
     _order_commands: dict[str, str] | None = None
     _transform_callback: Callable[..., Any] | None = None
     _after_load_callback: Callable[..., Any] | None = None
@@ -39,9 +38,6 @@ class CargaDaLista(AdiantiStandardControlTrait):
 
     def set_default_order(self, order: str, direction: str = "asc") -> None:
         self._order, self._direction = order, direction
-
-    def set_criteria(self, criteria: TCriteria) -> None:
-        self._criteria = criteria
 
     def set_transformer(self, callback: Callable[..., Any]) -> None:
         """`callback(objetos, param)`, chamado antes de preencher o datagrid."""
@@ -132,6 +128,7 @@ class ExclusaoDaLista(CargaDaLista):
             banco, modelo = self._definicoes()
             chave = exigir_chave(param)
             with TTransaction.open(banco):
+                self._conferir_criterio(modelo, chave)
                 modelo(chave, False).delete()
             self._recarregar(param)
             self._avisar(_t("Record deleted"))

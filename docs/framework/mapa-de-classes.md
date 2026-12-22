@@ -321,7 +321,8 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 **Páginas prontas**
 - A busca fica na sessão pela classe da página. Na origem é pelo modelo, e duas listas do mesmo modelo trocavam filtros. `dados_da_busca()` preenche o formulário.
-- O texto digitado na busca é sempre dado, nunca SQL. `on_inline_edit` só aceita coluna editável e exige `key`.
+- O texto digitado na busca é sempre dado, nunca SQL, mesmo depois do `filter_transformer`. Se ele precisar de SQL, devolve um `TFilter` pronto. `on_inline_edit` só aceita coluna editável e exige `key`.
+- `set_criteria` também vale para editar, gravar e excluir, e existe no `TStandardForm`. Na origem só filtra o que a lista mostra. Ele é de cada página: a separação por unidade ou por dono se faz com `PREFILTERS` no modelo, que vale em todo lugar.
 - Gravar com aviso rápido e ação seguinte não redesenha o formulário: responde só com os comandos, para o "voltar" do navegador reabrir o registro.
 - `on_export_xls` gera `.xlsx`. No CSV, texto que o Excel leria como fórmula ganha apóstrofo.
 - `TStandardSeek` recebe banco, modelo e critério em um parâmetro assinado (`assinar_busca`). A origem aceita do navegador, o que deixa ler qualquer tabela.

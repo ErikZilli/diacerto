@@ -550,3 +550,66 @@ def test_transformador_do_filtro_nao_abre_porta_para_sql() -> None:
 
 def test_transformador_pode_devolver_o_filtro_pronto() -> None:
     assert _buscar(lambda v: TFilter("id", "IN", "(SELECT 3)"), "x")[0] == [3]
+
+
+class ProdutoDoGrupoList(ProdutoList):
+    """Só mostra o grupo 1."""
+
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        self.set_criteria(TCriteria.create({"grupo": 1}))
+
+
+class ProdutoDoGrupoForm(ProdutoFormList):
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        self.set_criteria(TCriteria.create({"grupo": 1}))
+
+
+class ProdutoDoGrupoCadastro(ProdutoForm):
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        self.set_criteria(TCriteria.create({"grupo": 1}))
+
+
+@pytest.fixture
+def grupos(nav: Navegador, monkeypatch: pytest.MonkeyPatch) -> Navegador:
+    """Produtos 1 e 3 no grupo 1; o 2 em outro."""
+    publicas = AdiantiApplicationConfig.get()["permission"]["public_classes"]
+    for classe in (ProdutoDoGrupoList, ProdutoDoGrupoForm, ProdutoDoGrupoCadastro):
+        monkeypatch.setitem(AdiantiApplicationLoader._carregadas, classe.__name__, classe)
+        publicas.append(classe.__name__)
+    with TTransaction.open("teste"):
+        Produto.where("id", "IN", [1, 3]).set("grupo", 1).update()
+        Produto.where("id", "=", 2).set("grupo", 2).update()
+    return nav
+
+
+def _recusou(resposta: dict[str, Any]) -> bool:
+    comando = resposta["commands"][0]
+    return comando["kind"] == "error" and "não encontrado" in comando["text"]
+
+
+def test_criterio_da_lista_vale_para_editar_e_excluir(grupos: Navegador) -> None:
+    lista = "ProdutoDoGrupoList"
+    assert ids(grupos(lista)) == [1, 3]
+    assert _recusou(grupos(lista, "on_inline_edit", key=2, field="nome", value="invadido"))
+    assert _recusou(grupos(lista, "delete", key=2))
+    assert _recusou(grupos(lista, "delete_collection", selected=["1", "2"]))
+    assert (nome_de(1), nome_de(2)) == ("Produto 01", "Produto 02"), "nada muda, nem o que podia"
+    grupos(lista, "on_inline_edit", key=1, field="nome", value="meu")
+    assert nome_de(1) == "meu"
+    grupos(lista, "delete", key=1)
+    grupos(lista, "delete_collection", selected=["3"])
+    assert (nome_de(1), nome_de(3)) == (None, None)
+
+
+@pytest.mark.parametrize("pagina", ["ProdutoDoGrupoForm", "ProdutoDoGrupoCadastro"])
+def test_criterio_vale_para_o_formulario(grupos: Navegador, pagina: str) -> None:
+    assert _recusou(grupos(pagina, "on_edit", key=2))
+    assert _recusou(grupos(pagina, "on_save", id=2, nome="invadido"))
+    assert nome_de(2) == "Produto 02"
+    assert grupos(pagina, "on_edit", key=1)["commands"] == []
+    grupos(pagina, "on_save", id=1, nome="meu")
+    grupos(pagina, "on_save", id="", nome="novo")
+    assert (nome_de(1), nome_de(13)) == ("meu", "novo")

@@ -51,6 +51,7 @@ class AdiantiStandardListTrait(
             if campo not in [c.get_name() for c in colunas if c.get_edit_action() is not None]:
                 raise NucleoError(_t("Invalid parameter (^1) in ^2", campo, "field"))
             with TTransaction.open(banco):
+                self._conferir_criterio(modelo, chave)
                 objeto = modelo(chave)
                 setattr(objeto, campo, param.get("value"))
                 objeto.store()
@@ -83,6 +84,7 @@ class AdiantiStandardListTrait(
                 return
             with TTransaction.open(banco):
                 for id_ in marcados:
+                    self._conferir_criterio(modelo, id_)
                     modelo().delete(id_)
             self._recarregar({k: v for k, v in param.items() if k != "selected"})
             self._avisar(_t("Records deleted"))

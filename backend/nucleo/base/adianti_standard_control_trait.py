@@ -12,7 +12,7 @@ from typing import Any
 from nucleo.core.adianti_core_loader import AdiantiCoreLoader
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.excecoes import NucleoError
-from nucleo.database import TRecord
+from nucleo.database import TCriteria, TFilter, TRecord, TRepository
 
 _t = AdiantiCoreTranslator.translate
 
@@ -20,6 +20,7 @@ _t = AdiantiCoreTranslator.translate
 class AdiantiStandardControlTrait:
     database: str | None = None
     active_record: type[TRecord] | None = None
+    _criteria: TCriteria | None = None
 
     def set_database(self, database: str) -> None:
         self.database = database
@@ -43,6 +44,25 @@ class AdiantiStandardControlTrait:
             )
             raise NucleoError(_t(mensagem, nome, "TRecord"))
         self.active_record = classe
+
+    def set_criteria(self, criteria: TCriteria) -> None:
+        """Registros que a página alcança: vale para listar, abrir, gravar e excluir.
+
+        É de cada página. Para separar por unidade ou dono em todo lugar, use PREFILTERS no modelo.
+        """
+        self._criteria = criteria
+
+    def _conferir_criterio(self, modelo: type[Any], chave: Any) -> None:
+        """A chave vem do navegador: registro fora do critério responde como se não existisse."""
+        if self._criteria is None:
+            return
+        da_pagina = self._criteria.clone()
+        da_pagina.reset_properties()
+        criterio = TCriteria()
+        criterio.add(TFilter(modelo.get_primary_key(), "=", chave, literal=True))
+        criterio.add(da_pagina)
+        if not TRepository(modelo).count(criterio):
+            raise NucleoError(_t("Object ^1 not found in ^2", chave, modelo.get_entity()))
 
     def _definicoes(self) -> tuple[str, type[Any]]:
         """Banco e modelo, ou erro dizendo qual faltou."""
