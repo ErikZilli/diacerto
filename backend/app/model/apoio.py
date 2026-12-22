@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from typing import Any
 
-from nucleo.database import TFilter, TRepository, TTransaction
+from nucleo.database import TConnection, TFilter, TRepository, TTransaction
 from nucleo.registry import TSession
 from nucleo.util.std_class import to_text
 
@@ -27,11 +27,13 @@ def onde(classe: Any, **iguais: Any) -> TRepository:
 
 @contextmanager
 def transacao(banco: str) -> Iterator[None]:
-    """Usa a transação atual se já for desse banco; senão abre outra.
+    """Usa a transação atual se já for desse banco, mesmo com outro nome; senão abre outra.
 
     Abrir uma segunda no mesmo banco faria o SQLite esperar por ele mesmo.
     """
-    if TTransaction.get_database() == banco:
+    if TTransaction.get() is not None and TTransaction.get_database_info() == TConnection.get_database_info(
+        banco
+    ):
         yield
         return
     with TTransaction.open(banco):

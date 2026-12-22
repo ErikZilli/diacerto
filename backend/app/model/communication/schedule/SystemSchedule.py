@@ -29,5 +29,6 @@ class SystemSchedule(TRecord):
             "minute",
             "active",
             "schedule_type",
+            "last_run",
         ):
             self.add_attribute(coluna)

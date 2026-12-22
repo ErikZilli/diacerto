@@ -15,6 +15,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.lib.util.senha import conferir, gerar_hash, precisa_refazer
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemGroupProgram import SystemGroupProgram
+from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
 from app.model.admin.SystemRole import SystemRole
@@ -28,6 +29,7 @@ from app.model.apoio import onde
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TFilter, TRecord, TRepository
 
+_DA_PESSOA = ("password", "otp_secret", "otp_last_step", "session_hash", "custom_code")
 _LIGACOES = (SystemUserGroup, SystemUserUnit, SystemUserProgram, SystemUserRole)
 
 
@@ -55,6 +57,8 @@ class SystemUser(TRecord):
             "accepted_term_policy_data",
             "custom_code",
             "otp_secret",
+            "otp_last_step",
+            "session_hash",
         ):
             self.add_attribute(coluna)
 
@@ -87,7 +91,7 @@ class SystemUser(TRecord):
         self["name"] = f"{self['name']} (clone)"
         self["login"] = self._login_livre(f"{self['login']}-clone")
         for coluna in self.get_attributes():
-            if coluna in ("password", "otp_secret", "custom_code") or coluna.startswith("accepted_term"):
+            if coluna in _DA_PESSOA or coluna.startswith("accepted_term"):
                 self[coluna] = None
         self.store()
         for grupo in grupos:
@@ -113,7 +117,7 @@ class SystemUser(TRecord):
 
     def delete(self, id: Any = None) -> int:
         id = id or self.id
-        for ligacao in (*_LIGACOES, SystemUserOldPassword):
+        for ligacao in (*_LIGACOES, SystemUserOldPassword, SystemPasswordReset):
             onde(ligacao, system_user_id=id).delete()
         return super().delete(id)
 
