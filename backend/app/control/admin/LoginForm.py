@@ -35,19 +35,19 @@ class LoginForm(TPage):
         param = param or {}
         config = AdiantiApplicationConfig.get()
         geral, permissao = config.get("general", {}), config.get("permission", {})
-        self.set_page_title(_t("Login"))
+        self.set_page_title(_t("Log in"))
 
         login, senha = TEntry("login"), TPassword("password")
         for campo in (login, senha):
             campo.set_size("100%")
         login.set_property("autofocus", "autofocus")
-        login.add_validation(_t("Login"), TRequiredValidator())
+        login.add_validation(_t("Login name"), TRequiredValidator())
         senha.add_validation(_t("Password"), TRequiredValidator())
         senha.disable_toggle_visibility()
 
         self.form = TModalForm("form_login")
-        self.form.set_form_title(str(geral.get("title") or _t("Login")))
-        self.form.add_row_field(_t("Login"), login, True)
+        self.form.set_form_title(str(geral.get("title") or _t("Log in")))
+        self.form.add_row_field(_t("Login name"), login, True)
         self.form.add_row_field(_t("Password"), senha, True)
         if str(geral.get("multi_lang")) == "1" and geral.get("lang_options"):
             idioma = TCombo("lang_id")

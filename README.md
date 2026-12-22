@@ -62,6 +62,21 @@ npm run dev        # abra http://127.0.0.1:5180
 ```
 Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db`. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
+### Template: login, Administração e Logs
+```powershell
+# 1. servidor Python (guarde o seed: as chaves do 2FA e a senha do SMTP são cifradas com ele)
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
+$env:DIACERTO_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
+.venv\Scripts\python -m app.database              # só na primeira vez: mostra a senha do admin
+.venv\Scripts\python -m uvicorn app.servidor:app --port 8019
+
+# 2. tela
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
+$env:NUCLEO_BACKEND = "http://127.0.0.1:8019"
+npm run dev        # abra http://127.0.0.1:5180
+```
+`npm run app` testa as telas no navegador, com bancos temporários, e refaz os prints de `design/prints-app/`.
+
 ## Créditos e licença
 - O Núcleo é **derivado do Adianti Framework** (Adianti Solutions Ltd.). Licença de origem em [`LICENSE-ORIGEM`](LICENSE-ORIGEM); cada arquivo portado traz o aviso. O Núcleo vive dentro deste projeto e não é distribuído como ferramenta separada.
 - Infraestrutura inspirada no [fastapi-async-sqlmodel-starter](https://github.com/joaoflaviosantos/fastapi-async-sqlmodel-starter) de João Flávio (MIT).

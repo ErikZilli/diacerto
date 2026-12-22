@@ -35,7 +35,7 @@ class SystemRegistrationForm(TPage):
         self.set_page_title(_t("User registration"))
         self.form = TModalForm("form_registration")
         self.form.set_form_title(_t("User registration"))
-        for nome, rotulo in (("login", _t("Login")), ("name", _t("Name")), ("email", _t("Email"))):
+        for nome, rotulo in (("login", _t("Login name")), ("name", _t("Name")), ("email", _t("Email"))):
             campo = TEntry(nome)
             campo.set_size("100%")
             campo.add_validation(rotulo, TRequiredValidator())

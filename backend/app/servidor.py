@@ -8,8 +8,10 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 from app.casca import casca
+from app.lib.util.registro_de_erros import ligar
 from app.partida import iniciar
 from nucleo.engine import criar_app
 
 iniciar()
+ligar()
 app = criar_app(casca)

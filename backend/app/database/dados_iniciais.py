@@ -87,6 +87,7 @@ PROGRAMAS = (
     (2, "Contatos", "SystemContactsList"),
     (2, "Editor de texto", "SystemTextDocumentEditor"),
     (2, "Novo documento", "SystemDriveDocumentCreateForm"),
+    (1, "Log de segurança", "SystemAuthLogList"),
 )
 
 

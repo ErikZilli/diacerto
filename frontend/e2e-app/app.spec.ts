@@ -1,0 +1,108 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page } from '@playwright/test';
+
+const pasta = new URL('../../design/prints-app/', import.meta.url);
+const senha = process.env.APP_E2E_SENHA!;
+
+/** Print da página inteira. A janela cresce para o menu fixo ocupar tudo. */
+const foto = async (page: Page, nome: string) => {
+  const antes = page.viewportSize()!;
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => document.fonts.ready);
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: antes.width, height: Math.max(antes.height, altura) });
+  await page.screenshot({ path: fileURLToPath(new URL(`${nome}.png`, pasta)), animations: 'disabled' });
+  await page.setViewportSize(antes);
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect.soft(sobra, `${nome}: rolagem horizontal`).toBeLessThanOrEqual(0);
+};
+const vigiar = (page: Page) => {
+  const falhas: string[] = [];
+  page.on('pageerror', (e) => falhas.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('401')) falhas.push(m.text()); });
+  return falhas;
+};
+const entrar = async (page: Page, print = '') => {
+  await page.goto('/');
+  await expect(page.getByRole('textbox', { name: 'Login' })).toBeVisible();
+  if (print) await foto(page, print);
+  await page.getByRole('textbox', { name: 'Login' }).fill('admin');
+  await page.locator('input[type=password]').fill(senha);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
+  await unidade.getByRole('combobox').selectOption({ label: 'Unidade A' });
+  if (print) await page.screenshot({ path: fileURLToPath(new URL(`${print.replace('01', '01b')}-unidade.png`, pasta)), animations: 'disabled' });
+  await unidade.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('button', { name: 'Administração' }).or(page.getByRole('button', { name: 'Abrir ou fechar o menu' })).first()).toBeVisible();
+};
+const TELAS = [
+  ['02-painel', 'SystemAdministrationDashboard'], ['03-programas', 'SystemProgramList'], ['04-grupos', 'SystemGroupList'],
+  ['05-unidades', 'SystemUnitList'], ['06-papeis', 'SystemRoleList'], ['07-usuarios', 'SystemUserList'],
+  ['08-usuarios-da-unidade', 'SystemUnitUsersList'], ['09-preferencias', 'SystemPreferenceForm&method=on_edit'],
+  ['10-painel-de-logs', 'SystemLogDashboard'], ['11-log-de-acesso', 'SystemAccessLogList'], ['12-log-de-alteracoes', 'SystemChangeLogView'],
+  ['13-log-de-sql', 'SystemSqlLogList'], ['14-log-de-requisicoes', 'SystemRequestLogList'], ['15-log-de-agendamentos', 'SystemScheduleLogList'],
+  ['16-log-de-erros', 'SystemPHPErrorLogView'], ['17-variaveis-da-sessao', 'SystemSessionVarsView'], ['18-perfil', 'SystemProfileView&method=on_load'], ['19-log-de-seguranca', 'SystemAuthLogList'],
+  ['20-requisicao', 'SystemRequestLogView&method=on_load&id=2'],
+] as const;
+
+for (const [tamanho, sufixo] of [[{ width: 1440, height: 900 }, ''], [{ width: 390, height: 844 }, '-celular']] as const) {
+  test(`todas as telas abrem${sufixo}`, async ({ page }) => {
+    const falhas = vigiar(page);
+    await page.setViewportSize(tamanho);
+    await entrar(page, `01-entrada${sufixo}`);
+    for (const [arquivo, classe] of TELAS) {
+      await page.goto(`/?class=${classe}`);
+      await expect(page.locator('main, [role=dialog]').first()).toBeVisible();
+      await foto(page, arquivo + sufixo);
+      await expect.soft(page.getByRole('alertdialog'), arquivo).toHaveCount(0);
+    }
+    expect(falhas).toEqual([]);
+  });
+}
+
+test('cadastra um usuário, busca, edita e filtra', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await entrar(page);
+  await page.goto('/?class=SystemUserList');
+  await page.getByRole('link', { name: 'Novo' }).or(page.getByRole('button', { name: 'Novo' })).first().click();
+  const nome = page.getByRole('textbox', { name: /^Nome/ });
+  await expect(nome).toBeVisible();
+  await foto(page, '07b-usuario-novo');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByText(/O campo Nome é obrigatório/)).toBeVisible();
+  await nome.fill('Gisele Prates');
+  await page.getByRole('textbox', { name: /^Login/ }).last().fill('gisele');
+  await page.getByRole('textbox', { name: 'E-mail', exact: true }).last().fill('gisele@exemplo.com.br');
+  await page.locator('input[type=password]').first().fill(senha);
+  await page.locator('input[type=password]').last().fill(senha);
+  await page.getByRole('tab', { name: 'Grupos' }).click();
+  await foto(page, '07c-usuario-grupos');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('cell', { name: 'Gisele Prates' })).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Buscar' }).first().fill('gisele');
+  await page.getByRole('textbox', { name: 'Buscar' }).first().press('Enter');
+  await expect(page.getByText('Filtros (1)')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Ana Prado' })).toHaveCount(0);
+  await page.getByText('Filtros (1)').click();
+  await expect(page.getByRole('dialog', { name: 'Filtros' })).toBeVisible();
+  await foto(page, '07d-usuarios-filtros');
+  await page.getByRole('button', { name: 'Limpar' }).or(page.getByRole('link', { name: 'Limpar' })).last().click();
+  await expect(page.getByRole('cell', { name: 'Ana Prado' })).toBeVisible();
+
+  await page.goto('/?class=SystemProgramForm&method=on_edit&key=5');
+  await page.getByRole('tab', { name: 'Métodos restritos' }).click();
+  await foto(page, '03b-programa-metodos');
+  await page.goto('/?class=SystemGroupForm&method=on_edit&key=2');
+  await page.getByRole('tab', { name: 'Programas' }).click();
+  await foto(page, '04b-grupo-programas');
+  await page.goto('/?class=SystemProfileForm&method=on_edit');
+  await foto(page, '18b-perfil-editar');
+  await page.goto('/?class=SystemProfile2FAForm&method=on_load');
+  await page.locator('input[type=password]').fill(senha);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByText('Ou digite esta chave')).toBeVisible();
+  await foto(page, '18c-duas-etapas');
+  expect(falhas).toEqual([]);
+});

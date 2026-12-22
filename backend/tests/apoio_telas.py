@@ -91,7 +91,9 @@ def textos(envelope: dict[str, Any]) -> str:
 
 
 def erros(envelope: dict[str, Any]) -> list[Any]:
-    return [c for c in envelope["commands"] if c.get("kind") == "error"]
+    """Mensagens de erro e campos recusados."""
+    campos = (envelope.get("errors") or {}).get("fields") or {}
+    return [c for c in envelope["commands"] if c.get("kind") == "error"] + list(campos.items())
 
 
 def nos(arvore: Any, tipo: str) -> list[dict[str, Any]]:

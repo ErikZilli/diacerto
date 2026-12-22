@@ -19,6 +19,7 @@ from app.service.auth.ApplicationAuthenticationService import ApplicationAuthent
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.log.SystemAccessLogService import SystemAccessLogService
+from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from app.service.system.SystemHookService import SystemHookService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
@@ -52,7 +53,7 @@ class ListaDeUsuarios(ListaDoTemplate):
         self._filtro(_t("Active"), ativo, "=")
         self._coluna("id", "Id", "center", 70)
         self._coluna("name", _t("Name"))
-        self._coluna("login", _t("Login"), some_em=820)
+        self._coluna("login", _t("Login name"), some_em=820)
         self._coluna("email", _t("Email"), some_em=1100)
         # o segredo cifrado não pode sair no arquivo exportado
         self._coluna(
@@ -115,6 +116,7 @@ class ListaDeUsuarios(ListaDoTemplate):
         def desligar(usuario: SystemUser) -> None:
             usuario.otp_secret = usuario.otp_last_step = None
             usuario.store()
+            SystemAuthLogService.register(AuthEvent.TWO_FACTOR_OFF, usuario.id)
 
         self._mudar(param, desligar)
         self.on_reload({})
@@ -174,7 +176,7 @@ class CadastroDeUsuario(CadastroDoTemplate):
         self.form.append_page(_t("User"))
         self.form.add_fields([TLabel("Id")], [codigo()])
         self.form.add_fields([TLabel(_t("Name"))], [texto("name", _t("Name"), True)])
-        self.form.add_fields([TLabel(_t("Login"))], [texto("login", _t("Login"), True)])
+        self.form.add_fields([TLabel(_t("Login name"))], [texto("login", _t("Login name"), True)])
         self.form.add_fields([TLabel(_t("Email"))], [email])
         if com_extras():
             for nome, rotulo in EXTRAS:

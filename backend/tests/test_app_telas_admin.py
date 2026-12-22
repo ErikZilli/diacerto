@@ -99,6 +99,15 @@ def test_busca_rapida_conta_os_filtros_e_limpa(admin: Navegador) -> None:
     assert len(linhas(admin("SystemProgramList", "on_clear_filters"))) == 10
 
 
+def test_enter_na_busca_rapida_aciona_a_lupa(admin: Navegador) -> None:
+    lupa = [
+        no["props"]
+        for no in nos(admin("SystemProgramList")["page"], "TButton")
+        if no["props"]["name"] == "find"
+    ]
+    assert lupa[0]["principal"] is True and lupa[0]["tip"] == "Buscar"
+
+
 def test_itens_por_pagina(admin: Navegador) -> None:
     troca = admin("SystemProgramList", "on_change_limit", limit="20", static="1")
     assert destino(troca)["class"] == "SystemProgramList"

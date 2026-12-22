@@ -60,6 +60,10 @@
                 <icon>fas:key</icon>
                 <action>SystemAccessLogList</action>
             </menuitem>
+            <menuitem label="_t{Security Log}">
+                <icon>fas:shield-halved</icon>
+                <action>SystemAuthLogList</action>
+            </menuitem>
             <menuitem label="_t{Change Log}">
                 <icon>fas:film</icon>
                 <action>SystemChangeLogView</action>

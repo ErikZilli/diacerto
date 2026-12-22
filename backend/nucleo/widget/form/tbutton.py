@@ -23,6 +23,7 @@ class TButton(TField):
         self._class: str | None = None
         self._post = True
         self._close_window = False
+        self._principal = False
         self._function: str | None = None
 
     @classmethod
@@ -52,6 +53,10 @@ class TButton(TField):
         """Fecha a janela de cima ao clicar, antes de executar a ação."""
         self._close_window = True
 
+    def set_default(self) -> None:
+        """É o botão que o Enter aciona em um TForm. No BootstrapFormBuilder já é a primeira ação."""
+        self._principal = True
+
     def add_style_class(self, class_name: str) -> None:
         self._class = f"{self._class} {class_name}" if self._class else class_name
 
@@ -66,6 +71,7 @@ class TButton(TField):
             "function": self._function,
             "form": self._form_name or None,
             "close_window": self._close_window or None,
+            "principal": self._principal or None,
         }
 
 

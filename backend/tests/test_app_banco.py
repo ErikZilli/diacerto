@@ -153,9 +153,9 @@ def test_senha_muda_de_uma_instalacao_para_outra(bancos: Any) -> None:
 def test_programas_dos_dados_iniciais(bancos: Any) -> None:
     comando.preparar()
     with TTransaction.open("permission"):
-        assert SystemProgram.count() == len(PROGRAMAS) == 66
+        assert SystemProgram.count() == len(PROGRAMAS) == 67
         de_admin, de_usuario, livre = (SystemGroup(id).get_system_programs() for id in (1, 2, 3))
-        assert (len(de_admin), len(de_usuario), len(livre)) == (36, 28, 0)
+        assert (len(de_admin), len(de_usuario), len(livre)) == (37, 28, 0)
         # default_screen = 30 no application.toml
         assert SystemProgram(30).controller == "WelcomeView"
 

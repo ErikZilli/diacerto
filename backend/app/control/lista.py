@@ -7,7 +7,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +19,7 @@ from nucleo.core.excecoes import NucleoError
 from nucleo.database import TConnection
 from nucleo.registry import TSession
 from nucleo.widget.base import TElement
-from nucleo.widget.container import TPanelGroup
+from nucleo.widget.container import THBox, TPanelGroup
 from nucleo.widget.datagrid import TDataGrid, TDataGridAction, TDataGridColumn, TPageNavigation
 from nucleo.widget.form import TButton, TEntry, TForm, TLabel
 from nucleo.widget.form.tfield import TField
@@ -49,7 +49,6 @@ class ListaDoTemplate(TStandardList):
         self.set_after_search_callback(lambda grade, dados: self._mostrar_busca())
         self.set_use_toast(True)
         self.form = BootstrapFormBuilder(f"form_search_{type(self).__name__}")
-        self.form.set_form_title(_t("Filters"))
         self.datagrid = BootstrapDatagridWrapper(TDataGrid())
 
     def _filtro(
@@ -93,8 +92,9 @@ class ListaDoTemplate(TStandardList):
         campos: tuple[str, ...] = ("id",),
         grava: bool = False,
         se: Callable[[Any], bool] | None = None,
+        parametros: Mapping[str, Any] | None = None,
     ) -> None:
-        acao = TDataGridAction(alvo)
+        acao = TDataGridAction(alvo, parametros)
         acao.set_field(campos[0])
         acao.set_fields(list(campos))
         if grava:
@@ -120,24 +120,28 @@ class ListaDoTemplate(TStandardList):
         self.page_navigation.set_action(TAction([self, "on_reload"]))
 
         painel = TPanelGroup()
+        cabecalho = THBox()  # quebra em mais de uma linha no celular
+        painel.add_header_widget(cabecalho)
         if self._busca_rapida:
             self._rapida = TEntry(self._busca_rapida)
             self._rapida.set_property("aria-label", _t("Search"))
             self._rapida.set_property("placeholder", _t("Search"))
             procurar = TButton.create("find", [self, "on_search"], "", "fas:search")
-            procurar.set_property("aria-label", _t("Find"))
+            procurar.set_tip(_t("Find"))
+            procurar.set_default()
             form = TForm(f"form_quick_search_{type(self).__name__}")
             form.add_field(self._rapida)
             form.add_field(procurar)
-            caixa = TElement.tag("div", None, {"class": "busca-rapida"})
-            caixa.add(self._rapida, procurar)
-            form.add(caixa)
-            painel.add_header_widget(form)
+            self._rapida.set_size(150)
+            form.add(THBox.pack(self._rapida, procurar))
+            cabecalho.add(form)
         if cadastro:
-            painel.add_header_action_link(_t("New"), TAction([cadastro, "on_edit"]), "fas:plus green")
-        self._filtros_ao_lado = painel.add_header_action_link(
-            "", TAction([self, "on_show_curtain_filters"]), "fas:filter"
-        )
+            novo = TButton.create("new", [cadastro, "on_edit"], _t("New"), "fas:plus green")
+            novo.set_action(TAction([cadastro, "on_edit"]), post=False)
+            cabecalho.add(novo)
+        self._filtros_ao_lado = TButton("filters")
+        self._filtros_ao_lado.set_image("fas:filter")
+        cabecalho.add(self._filtros_ao_lado)
         self._mostrar_busca()
 
         exportar = TDropDown(_t("Export"), "fas:list")
@@ -147,13 +151,13 @@ class ListaDoTemplate(TStandardList):
             (_t("Save as XML"), "xml", "fas:code green"),
         ):
             exportar.add_action(rotulo, TAction([self, f"on_export_{formato}"], {"static": "1"}), icone)
-        painel.add_header_widget(exportar)
+        cabecalho.add(exportar)
         por_pagina = TDropDown(str(self._limit), "fas:list-ol")
         for limite in LIMITES:
             por_pagina.add_action(
                 str(limite), TAction([self, "on_change_limit"], {"static": "1", "limit": str(limite)})
             )
-        painel.add_header_widget(por_pagina)
+        cabecalho.add(por_pagina)
         painel.add(self.datagrid)
         painel.add_footer(self.page_navigation)
         self.add(painel)

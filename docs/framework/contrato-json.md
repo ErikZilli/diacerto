@@ -154,7 +154,7 @@ Etiquetas de status usam `TElement` com classe `label label-success`, `label-dan
 | `TDate` | `mask` (padrão `dd/mm/yyyy`), `change_action`, `exit_action`. `value` em ISO ou já na máscara |
 | `THidden` | nenhuma |
 | `TLabel` | `value`, `color`, `font_size`, `decoration` (`b`, `i`, `u` combinados), `for` |
-| `TButton` | `label`, `icon`, `class`, `action`, `function` (nome registrado, ver `script`), `tip`, `form` (nome, se estiver fora do formulário) |
+| `TButton` | `label`, `icon`, `class`, `action`, `function` (nome registrado, ver `script`), `tip`, `form` (nome, se estiver fora do formulário), `principal` (o Enter aciona) |
 
 Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais caracteres fixos; `9!`, `A!` e `S!` repetem sem limite.
 

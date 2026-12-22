@@ -10,7 +10,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "prints": "node e2e/prints.mjs",
-    "vitrine": "playwright test -c playwright.vitrine.config.ts"
+    "vitrine": "playwright test -c playwright.vitrine.config.ts",
+    "app": "playwright test -c playwright.app.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.2",
