@@ -27,7 +27,7 @@ for (const [viewport, escala, sufixo] of [[{ width: 1440, height: 900 }, 1.5, ''
   await foto('02-formulario');
   await page.getByRole('textbox', { name: 'E-mail' }).fill('');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await page.getByText('O campo E-mail é obrigatório.').waitFor();
+  await page.getByText(/O campo E-mail é obrigatório/).waitFor();
   await foto('03-validacao');
   await ir('/?class=ExemploComponentes', 'Campos');
   await foto('04-componentes');
@@ -35,6 +35,26 @@ for (const [viewport, escala, sufixo] of [[{ width: 1440, height: 900 }, 1.5, ''
   await page.getByRole('button', { name: 'Pergunta' }).click();
   await page.getByRole('dialog').waitFor();
   await foto('05-pergunta-e-toasts', false);
+  for (const [n, classe, titulo] of [['07-campos', 'ExemploCampos', 'Todos os campos'], ['08-listas', 'ExemploListas', 'Venda'], ['09-datagrid', 'ExemploGrade', 'Vendas por plano'], ['10-recipientes', 'ExemploRecipientes', 'Recipientes']]) {
+    await ir(`/?class=${classe}`, titulo);
+    if (n === '10-recipientes') await page.frameLocator('iframe').getByText('Subtotal').first().waitFor();
+    await foto(n);
+    if (n === '07-campos') {
+      await page.getByRole('combobox', { name: 'Cidade' }).click();
+      await foto('07b-combo', false);
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Procurar' }).click();
+      await page.getByRole('dialog').waitFor();
+      await foto('07c-seek', false);
+      await page.getByRole('button', { name: 'Fechar janela' }).click();
+      await page.getByRole('tab', { name: 'Texto e número' }).click();
+      await foto('07d-texto');
+    }
+    if (n === '09-datagrid') {
+      await page.getByRole('row', { name: /Elisa/ }).getByRole('button', { name: 'Ações' }).click();
+      await foto('09b-acoes', false);
+    }
+  }
   if (sufixo) {
     await ir('/', 'Assinantes');
     await page.getByRole('button', { name: 'Abrir ou fechar o menu' }).click();

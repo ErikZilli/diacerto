@@ -29,12 +29,12 @@ test('lista, busca, edita com validação, salva e exclui', async ({ page }) => 
   await page.getByRole('tab', { name: 'Assinatura' }).click();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('textbox', { name: 'E-mail' })).toBeFocused();
-  await expect(page.getByText('O campo E-mail é obrigatório.')).toBeVisible();
+  await expect(page.getByText(/O campo E-mail é obrigatório/)).toBeVisible();
   await page.getByRole('textbox', { name: 'E-mail' }).fill('marina@exemplo.com.br');
   await page.getByRole('textbox', { name: 'Telefone' }).fill('48911112222');
   await expect(page.getByRole('textbox', { name: 'Telefone' })).toHaveValue('(48) 91111-2222');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Registro salvo.')).toBeVisible();
+  await expect(page.getByText(/Registro salvo/)).toBeVisible();
 
   // O filtro continua na sessão e a mudança aparece
   const linha = page.getByRole('row', { name: /Marina Couto Lima/ });
@@ -53,7 +53,7 @@ test('lista, busca, edita com validação, salva e exclui', async ({ page }) => 
   await expect(linha).toBeVisible();
   await linha.getByRole('button', { name: 'Excluir' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
-  await expect(page.getByText('Registro excluído.')).toBeVisible();
+  await expect(page.getByText(/Registro excluído/)).toBeVisible();
   await expect(page.getByText(/Nenhum registro encontrado/)).toBeVisible();
   expect(falhas).toEqual([]);
 });

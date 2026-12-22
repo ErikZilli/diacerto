@@ -1,12 +1,13 @@
 // Servidor falso do engine: faz o papel do Python, seguindo docs/framework/contrato-json.md.
 // Serve de exemplo de como uma TPage vira JSON. Dados fictícios.
+import { criarExemplos } from './exemplos.ts';
 import type { Acao, Casca, Comando, Erros, Filho, No, Pagina, Resposta } from '../src/engine/contrato.ts';
 
 interface Assinante {
   id: number; nome: string; email: string; fone: string; cadastro: string; plano: string; ciclo: string; pagamento: string;
   proxima: string | null; valor: number; status: string; obs: string;
 }
-type Param = Record<string, unknown>;
+export type Param = Record<string, unknown>;
 
 const PLANOS: Record<string, { nome: string; valor: number }> = {
   essencial: { nome: 'Essencial', valor: 5990 }, completo: { nome: 'Completo', valor: 9990 }, estudio: { nome: 'Estúdio', valor: 17990 },
@@ -17,15 +18,15 @@ const STATUS: Record<string, [string, string]> = {
 };
 const LEITURA = new Set(['', 'on_reload', 'on_edit', 'on_view', 'on_show', 'on_clear']);
 
-const no = (type: string, props: Record<string, unknown> = {}, children?: Filho[]): No => ({ type, props, ...(children && { children }) });
-const acao = (classe: string, method: string, extra: Partial<Acao> = {}): Acao => ({ class: classe, method, params: {}, ...extra });
+export const no = (type: string, props: Record<string, unknown> = {}, children?: Filho[]): No => ({ type, props, ...(children && { children }) });
+export const acao = (classe: string, method: string, extra: Partial<Acao> = {}): Acao => ({ class: classe, method, params: {}, ...extra });
 const opcoes = (mapa: Record<string, string>) => Object.entries(mapa);
 const NOMES_PLANOS = Object.fromEntries(Object.entries(PLANOS).map(([k, p]) => [k, p.nome]));
 const NOMES_STATUS = Object.fromEntries(Object.entries(STATUS).map(([k, s]) => [k, s[0]]));
 const dataBr = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '');
 const reais = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const txt = (v: unknown) => (v === null || v === undefined ? '' : String(v)).trim();
-const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const txt = (v: unknown) => (v === null || v === undefined ? '' : String(v)).trim();
+export const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 function semear(): Assinante[] {
   const topo: [string, string, string, string, string, string][] = [
@@ -60,7 +61,11 @@ const casca: Casca = {
   company: { name: 'Estúdio Fôlego', subtitle: 'Pilates e ioga online' },
   home: { class: 'AssinanteList' },
   menu: [
-    { label: 'Visão geral', icon: 'fas:sliders', items: [{ label: 'Componentes', icon: 'fas:cubes', action: { class: 'ExemploComponentes' } }] },
+    { label: 'Visão geral', icon: 'fas:sliders', items: [
+      { label: 'Componentes', icon: 'fas:cubes', action: { class: 'ExemploComponentes' } }, { label: 'Campos', icon: 'fas:keyboard', action: { class: 'ExemploCampos' } },
+      { label: 'Listas e arquivos', icon: 'fas:list-check', action: { class: 'ExemploListas' } }, { label: 'Datagrid', icon: 'fas:table', action: { class: 'ExemploGrade' } },
+      { label: 'Recipientes', icon: 'fas:box-open', action: { class: 'ExemploRecipientes' } },
+    ] },
     { label: 'Cadastros', icon: 'fas:folder-open', items: [
       { label: 'Assinantes', icon: 'fas:users', action: { class: 'AssinanteList' }, related: ['AssinanteForm'] },
     ] },
@@ -177,7 +182,7 @@ export function criarServidorFalso() {
   function salvar(p: Param): Resposta {
     const e: Erros['fields'] = {};
     for (const [campo, rotulo] of [['nome', 'Nome'], ['email', 'E-mail'], ['plano', 'Plano'], ['pagamento', 'Pagamento']] as const) {
-      if (!txt(p[campo])) e[campo] = [`O campo ${rotulo} é obrigatório.`];
+      if (!txt(p[campo])) e[campo] = [`O campo ${rotulo} é obrigatório`];
     }
     if (!e.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(txt(p.email))) e.email = ['Informe um e-mail válido.'];
     if (Object.keys(e).length) return erros('form_assinante', e);
@@ -194,7 +199,7 @@ export function criarServidorFalso() {
       proxima: data ? `${data[3]}-${data[2]}-${data[1]}` : null, valor: plano.valor * (ciclo === 'anual' ? 10 : 1),
     };
     assinantes = antigo ? assinantes.map((a) => (a === antigo ? novo : a)) : [...assinantes, novo];
-    return comandos({ command: 'toast', kind: 'success', text: 'Registro salvo.' }, { command: 'load_page', action: acao('AssinanteList', 'on_reload') });
+    return comandos({ command: 'toast', kind: 'success', text: 'Registro salvo' }, { command: 'load_page', action: acao('AssinanteList', 'on_reload') });
   }
 
   const PAGINAS: Record<string, Record<string, (p: Param) => Resposta>> = {
@@ -210,7 +215,7 @@ export function criarServidorFalso() {
       },
       delete: (p) => {
         assinantes = assinantes.filter((x) => String(x.id) !== txt(p.id));
-        return comandos({ command: 'toast', kind: 'success', text: 'Registro excluído.' }, { command: 'reload' });
+        return comandos({ command: 'toast', kind: 'success', text: 'Registro excluído' }, { command: 'reload' });
       },
     },
     AssinanteForm: {
@@ -220,6 +225,7 @@ export function criarServidorFalso() {
         return a ? formulario(a) : comandos({ command: 'message', kind: 'error', text: 'Registro não encontrado.', action: acao('AssinanteList', 'on_reload') });
       },
     },
+    ...criarExemplos({ resposta, comandos, erros, linha }),
     ExemploComponentes: { '': exemplo, on_comando: (p) => comandos(...(EXEMPLOS[txt(p.qual)] ?? [])) },
   };
 
@@ -264,5 +270,12 @@ export function criarServidorFalso() {
     if (pedido.from_url && !LEITURA.has(nome)) return falha(403, 'Esta ação não pode ser aberta por link.');
     return { status: 200, corpo: tratar({ ...pedido.params, ...pedido.form?.data }) };
   }
-  return { atender };
+  /** POST /engine/upload. Aqui o arquivo é descartado; o Python guarda e confere extensão e tamanho de novo. */
+  function receberArquivo(cabecalhos: Record<string, unknown>, dados: FormData): { status: number; corpo: unknown } {
+    const arquivo = dados.get('file');
+    if (cabecalhos['x-requested-with'] !== 'nucleo' || !(arquivo instanceof File)) return { status: 400, corpo: comandos({ command: 'message', kind: 'error', text: 'Envio inválido.' }) };
+    if (/\.(php\d?|phtml|py|exe|sh|cgi|html?)$/i.test(arquivo.name)) return { status: 200, corpo: comandos({ command: 'message', kind: 'error', text: 'Tipo de arquivo não aceito.' }) };
+    return { status: 200, corpo: resposta({ data: { file_name: arquivo.name, upload_id: `u${++pedidos}` } }) };
+  }
+  return { atender, receberArquivo };
 }
