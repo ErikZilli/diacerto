@@ -568,6 +568,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 
 **Log**
 - Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
+- O bloqueio por tentativas depende do endereço de quem pede. Atrás de proxy, rode o uvicorn com `--proxy-headers --forwarded-allow-ips=<endereço do proxy>`: sem isso todos dividem o mesmo endereço e se bloqueiam. O agendador apaga as contas vencidas.
 - O log de requisição guarda uma lista fechada de cabeçalhos e corta o corpo em 20.000 caracteres. O de SQL liga com `slog = "SystemSqlLogService"` no banco desejado.
 - A agenda roda cada tarefa no máximo uma vez por minuto, mesmo com duas chamadas juntas, e só classes de job. O domingo funciona (a origem procurava o dia 8).
 - `communication` e `log` numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id.

@@ -10,8 +10,10 @@ import pytest
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
 from app.service.auth.SystemLoginAttemptService import BloqueadoError
+from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
+from nucleo.database import TTransaction
 from tests.apoio_app import bancos, bancos_vazios
 from tests.test_app_entrada import SENHA, ambiente, errar
 
@@ -26,6 +28,11 @@ def insistir(vezes: int, login: str = "ana") -> None:
     for _ in range(vezes):
         with pytest.raises(NucleoError):
             Entrada.login(login, "errada")
+
+
+def contas() -> list[Any]:
+    with TTransaction.open("permission") as conn:
+        return conn.query("SELECT * FROM system_login_attempt ORDER BY id").fetch_all()
 
 
 # --- 1. um endereço só não bloqueia o login de outra pessoa ---------------------------------------------
@@ -62,3 +69,27 @@ def test_1_muitos_enderecos_nao_travam_quem_ja_entrou_do_seu() -> None:
     de("10.0.0.1")
     errar(4)  # o limite da dupla continua valendo aqui
     assert Entrada.login("ana", SENHA) is LoginStep.DONE
+
+
+# --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------
+
+
+def test_12_tentativa_recusada_nao_grava_nada() -> None:
+    errar(5)
+    antes = contas()
+    insistir(3)
+    assert contas() == antes
+    for n in range(45):
+        errar(1, f"login{n}")
+    antes = contas()
+    insistir(3, "outro login inventado")
+    assert contas() == antes
+
+
+def test_12_o_agendador_apaga_as_contas_vencidas(relogio: Any) -> None:
+    errar(1)
+    SystemScheduleService.run()
+    assert len(contas()) == 3
+    relogio.momento += timedelta(minutes=15)
+    SystemScheduleService.run()
+    assert contas() == []
