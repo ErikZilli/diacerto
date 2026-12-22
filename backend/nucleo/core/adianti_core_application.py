@@ -219,7 +219,9 @@ class AdiantiCoreApplication:
             return
         if isinstance(erro, NaoAutenticadoError):
             requisicao.status = 401
-            emitir_comando("load_page", action=_acao(classe_de_login(), None, None))
+            # quem abriu um endereço volta para ele depois de entrar
+            origem = requisicao.params if requisicao.from_url else None
+            emitir_comando("load_page", action=_acao(classe_de_login(), None, origem))
             return
         if isinstance(erro, PermissaoNegadaError):
             requisicao.status = 403

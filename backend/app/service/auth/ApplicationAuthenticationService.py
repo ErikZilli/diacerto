@@ -229,7 +229,7 @@ class ApplicationAuthenticationService:
             "userunitids": user.get_system_user_unit_ids(),
             "userroleids": user.get_system_user_role_ids(),
             "userroles": user.get_system_user_role_codes(),
-            "programs": {**user.get_programs(), "LoginForm": True},
+            "programs": {**user.get_programs(), "LoginForm": True, "EmptyPage": True},
             "methods": user.get_methods(),
             "password_mark": marca_da_senha(user),
             "permission_mark": marca_das_permissoes(user.id),

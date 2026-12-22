@@ -1,0 +1,133 @@
+"""Tela de entrada.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from app.control.admin.etapas import ANTERIOR, fechar_etapa, seguir
+from app.lib.util.ApplicationTranslator import _t
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService, LoginStep
+from app.service.system.SystemPermissionService import SystemPermissionService
+from nucleo.control import TAction, TPage
+from nucleo.core import AdiantiApplicationConfig, AdiantiCoreTranslator
+from nucleo.core.adianti_core_application import AdiantiCoreApplication
+from nucleo.core.excecoes import NaoAutenticadoError
+from nucleo.core.permissao import abre_por_link
+from nucleo.registry import TSession
+from nucleo.validator import TRequiredValidator
+from nucleo.widget.base import TScript
+from nucleo.widget.form import TCombo, TEntry, THidden, TModalForm, TPassword
+
+
+class LoginForm(TPage):
+    """A unidade é escolhida depois da senha: a origem mostra as unidades de qualquer login digitado."""
+
+    LAYOUT = "blank"
+
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        param = param or {}
+        config = AdiantiApplicationConfig.get()
+        geral, permissao = config.get("general", {}), config.get("permission", {})
+        self.set_page_title(_t("Login"))
+
+        login, senha = TEntry("login"), TPassword("password")
+        for campo in (login, senha):
+            campo.set_size("100%")
+        login.set_property("autofocus", "autofocus")
+        login.add_validation(_t("Login"), TRequiredValidator())
+        senha.add_validation(_t("Password"), TRequiredValidator())
+        senha.disable_toggle_visibility()
+
+        self.form = TModalForm("form_login")
+        self.form.set_form_title(str(geral.get("title") or _t("Login")))
+        self.form.add_row_field(_t("Login"), login, True)
+        self.form.add_row_field(_t("Password"), senha, True)
+        if str(geral.get("multi_lang")) == "1" and geral.get("lang_options"):
+            idioma = TCombo("lang_id")
+            idioma.add_items(geral["lang_options"])
+            idioma.set_default_option(False)
+            idioma.set_value(AdiantiCoreTranslator.get_language())
+            idioma.set_size("100%")
+            self.form.add_row_field(_t("Language"), idioma, True)
+        for nome, valor in _pagina_pedida(param).items():
+            escondido = THidden(nome)
+            escondido.set_value(valor)
+            self.form.add_field(escondido)
+            self.form.add_row_content(escondido)
+
+        self.form.add_action(_t("Log in"), TAction([self, "on_login"], {"static": "1"}), "")
+        if str(permissao.get("user_register")) == "1":
+            self.form.add_footer_action_link(
+                _t("Create account"), TAction(["SystemRegistrationForm", "on_load"]), ""
+            )
+        if str(permissao.get("reset_password")) == "1":
+            self.form.add_footer_action_link(
+                _t("Reset password"), TAction(["SystemRequestPasswordResetForm", "on_load"]), ""
+            )
+        self.add(self.form)
+
+    @abre_por_link
+    def on_load(self, param: Any = None) -> None:
+        """Só abre a tela."""
+
+    def on_login(self, param: Any = None) -> None:
+        self.form.validate()
+        dados = self.form.get_data()
+        # um passo pendente de outra tentativa não pode valer para esta
+        seguir(
+            ApplicationAuthenticationService.login(dados.login, dados.password, None, param.get("lang_id")),
+            param,
+        )
+
+    @classmethod
+    def on_confirm_code(cls, param: Any) -> None:
+        cls._etapa(ApplicationAuthenticationService.confirm_code(str(param.get("two_factor") or "")), param)
+
+    @classmethod
+    def on_accept_terms(cls, param: Any) -> None:
+        cls._etapa(ApplicationAuthenticationService.accept_terms(), param)
+
+    @classmethod
+    def on_choose_unit(cls, param: Any) -> None:
+        TRequiredValidator().validate(_t("Unit"), param.get("unit_id"))
+        cls._etapa(ApplicationAuthenticationService.choose_unit(param["unit_id"]), param)
+
+    @staticmethod
+    def _etapa(passo: LoginStep, param: Any) -> None:
+        fechar_etapa()
+        seguir(passo, param)
+
+    @staticmethod
+    def reload_permissions(param: Any = None) -> None:
+        if not TSession.get_value("logged"):
+            raise NaoAutenticadoError(_t("Your session has expired"))
+        SystemPermissionService.reload_permissions()
+        TScript.create("reload_shell")
+
+    @staticmethod
+    def on_logout(param: Any = None) -> None:
+        ApplicationAuthenticationService.logout()
+        AdiantiCoreApplication.goto_page("LoginForm")
+
+
+def _pagina_pedida(param: dict[str, Any]) -> dict[str, str]:
+    """De onde a pessoa veio, para voltar depois de entrar. O engine manda quando a sessão acabou."""
+    if not param.get("previous_class") or param["previous_class"] == "LoginForm":
+        return {}
+    if param.get("previous_parameters"):
+        outros = str(param["previous_parameters"])
+    else:
+        fora = ("class", "method", "static", "login", "password", "lang_id", *ANTERIOR)
+        outros = json.dumps({k: v for k, v in param.items() if k not in fora})
+    return {
+        "previous_class": str(param["previous_class"]),
+        "previous_method": str(param.get("previous_method") or ""),
+        "previous_parameters": outros,
+    }

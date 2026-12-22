@@ -1,0 +1,87 @@
+"""O que fica em volta das páginas do template: menu, barra do topo, usuário e rodapé.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from app.control.admin.etapas import VAZIA
+from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
+from app.lib.util.ApplicationTranslator import _t
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from nucleo.core import AdiantiApplicationConfig
+from nucleo.core.permissao import classe_de_login
+from nucleo.registry import TSession
+from nucleo.widget.util import TActionLink, TDropDown
+
+_MENUS = Path(__file__).resolve().parent / "config"
+
+
+def casca() -> dict[str, Any]:
+    geral = AdiantiApplicationConfig.get().get("general", {})
+    nome = str(geral.get("title") or "")
+    partes: dict[str, Any] = {"app": {"name": nome}, "company": {"name": nome}, "footer": {"left": nome}}
+    if not ApplicationAuthenticationService.check_session():
+        if str(geral.get("public_view")) != "1":
+            return {**partes, "menu": [], "home": {"class": classe_de_login()}}
+        return {
+            **partes,
+            "public": ["toolbar"],
+            "menu": _menu("menu-public.xml"),
+            "toolbar": _atalhos("menu-top-public.xml"),
+            "home": {"class": geral.get("public_entry") or classe_de_login()},
+        }
+    unidade = TSession.get_value("userunitname")
+    return {
+        **partes,
+        "company": {"name": unidade or nome},
+        "menu": _menu("menu.xml"),
+        "toolbar": _atalhos("menu-top.xml"),
+        "home": {"class": TSession.get_value("frontpage") or VAZIA},
+        "user": {
+            "name": TSession.get_value("username"),
+            "email": TSession.get_value("usermail"),
+            "role": TSession.get_value("login"),
+            "menu": [
+                _item("Profile", "far:user", "SystemProfileView", "on_load"),
+                _item("Two factor authentication", "fas:shield-halved", "SystemProfile2FAForm", "on_load"),
+                _item("Reload permissions", "fas:rotate", "LoginForm", "reload_permissions", grava=True),
+                _item("Log out", "fas:right-from-bracket", "LoginForm", "on_logout", grava=True),
+            ],
+        },
+    }
+
+
+def _item(rotulo: str, icone: str, classe: str, metodo: str, grava: bool = False) -> dict[str, Any]:
+    acao = {"class": classe, "method": metodo, "static": grava, "post": grava}
+    return {"label": _t(rotulo), "icon": icone, "action": acao}
+
+
+def _menu(arquivo: str) -> list[dict[str, Any]]:
+    """O cadastro que a lista abre mantém aceso o item da lista."""
+    grupos = AdiantiMenuBuilder.parse(_MENUS / arquivo)
+    for grupo in grupos:
+        for item in grupo.get("items") or ():
+            classe = str((item.get("action") or {}).get("class") or "")
+            if classe.endswith("List"):
+                item["related"] = [f"{classe.removesuffix('List')}Form"]
+    return grupos
+
+
+def _atalhos(arquivo: str) -> list[Any]:
+    nos = []
+    for item in AdiantiMenuBuilder.parse_nav_bar(_MENUS / arquivo):
+        if item.get("items"):
+            lista = TDropDown(item["label"], item.get("icon"))
+            for dentro in item["items"]:
+                lista.add_item({"kind": "action", **dentro})
+            nos.append(lista.show())
+        elif item.get("action"):
+            atalho = TActionLink(item["label"], icon=item.get("icon")).show() or {}
+            nos.append({**atalho, "props": {**atalho["props"], "action": item["action"]}})
+    return nos
