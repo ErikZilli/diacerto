@@ -37,9 +37,9 @@
     "es": "Ya has usado esta contraseña"
   },
   {
-    "en": "Password should be at least 6 characters and include at least one upper case letter, one lower case letter, one number, and one special character",
-    "pt": "A senha precisa de pelo menos 6 caracteres, com uma letra maiúscula, uma minúscula, um número e um caractere especial",
-    "es": "La contraseña debe tener al menos 6 caracteres, con una letra mayúscula, una minúscula, un número y un carácter especial"
+    "en": "Password should be at least 10 characters and include at least one upper case letter, one lower case letter, one number, and one special character",
+    "pt": "A senha precisa de pelo menos 10 caracteres, com uma letra maiúscula, uma minúscula, um número e um caractere especial",
+    "es": "La contraseña debe tener al menos 10 caracteres, con una letra mayúscula, una minúscula, un número y un carácter especial"
   },
   {
     "en": "The field ^1 is not a valid date (^2)",
@@ -63,6 +63,7 @@
   { "en": "The system address is not configured (general.url)", "pt": "O endereço do sistema não está configurado (general.url)", "es": "La dirección del sistema no está configurada (general.url)" },
   { "en": "Unauthorized access to that unit", "pt": "Você não tem acesso a essa unidade", "es": "No tiene acceso a esa unidad" },
   { "en": "Class ^1 is not a job", "pt": "A classe ^1 não é uma tarefa agendável", "es": "La clase ^1 no es una tarea programable" },
+  { "en": "This password is too common and easy to guess. Choose another one", "pt": "Essa senha é muito comum e fácil de adivinhar. Escolha outra", "es": "Esa contraseña es muy común y fácil de adivinar. Elija otra" },
   { "en": "Account security", "pt": "Segurança da sua conta", "es": "Seguridad de su cuenta" },
   { "en": "Two factor authentication was turned on in your account at ^1", "pt": "A verificação em duas etapas foi ligada na sua conta em ^1", "es": "La verificación en dos pasos fue activada en su cuenta en ^1" },
   { "en": "Two factor authentication was turned off in your account at ^1", "pt": "A verificação em duas etapas foi desligada na sua conta em ^1", "es": "La verificación en dos pasos fue desactivada en su cuenta en ^1" },

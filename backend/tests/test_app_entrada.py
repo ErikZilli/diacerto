@@ -36,7 +36,7 @@ from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
 
 pytestmark = pytest.mark.usefixtures("bancos")
-SENHA = "Certa#1"
+SENHA = "Certa#12345"
 
 
 @pytest.fixture(autouse=True)
@@ -248,7 +248,7 @@ def test_a_etapa_pendente_vence_e_cai_se_a_senha_mudar(relogio: Any) -> None:
     with pytest.raises(NaoAutenticadoError):
         Entrada.confirm_code(codigo(relogio))
     Entrada.login("ana", SENHA)
-    mudar(password=SystemUser.password_hash("Outra#1"))
+    mudar(password=SystemUser.password_hash("OutraForte#1"))
     with pytest.raises(NaoAutenticadoError):
         Entrada.confirm_code(codigo(relogio))
     with pytest.raises(NaoAutenticadoError):  # sem ter passado pela senha
@@ -337,19 +337,19 @@ def test_etapas_na_ordem() -> None:
     assert Entrada.accept_terms() is LoginStep.RENEW_PASSWORD
     assert ana().accepted_term_policy_data == "ip=10.0.0.1 user_agent="
     with pytest.raises(NucleoError, match="não conferem"):
-        Entrada.renew_password("Nova#12", "Nova#13")
+        Entrada.renew_password("NovaForte#12", "NovaForte#13")
     with pytest.raises(NucleoError, match="já usou"):
         Entrada.renew_password(SENHA, SENHA)
-    assert Entrada.renew_password("Nova#12", "Nova#12") is LoginStep.UNIT
+    assert Entrada.renew_password("NovaForte#12", "NovaForte#12") is LoginStep.UNIT
     assert Entrada.get_unit_options() == {1: "Matriz", 2: "Filial"}
     with pytest.raises(PermissaoNegadaError):
         Entrada.choose_unit(3)
     assert TSession.get_value("logged") is None
-    assert Entrada.login("ana", "Nova#12") is LoginStep.UNIT
+    assert Entrada.login("ana", "NovaForte#12") is LoginStep.UNIT
     assert Entrada.choose_unit("2") is LoginStep.DONE
     assert (TSession.get_value("userunitid"), TSession.get_value("userunitname")) == (2, "Filial")
     assert TSession.get_value("user_language") is None  # a segunda entrada não pediu idioma
-    assert Entrada.login("ana", "Nova#12", unit_id=1, lang_id="en") is LoginStep.DONE
+    assert Entrada.login("ana", "NovaForte#12", unit_id=1, lang_id="en") is LoginStep.DONE
     assert (TSession.get_value("userunitcustomcode"), TSession.get_value("user_language")) == ("M", "en")
 
 
@@ -378,15 +378,15 @@ def link() -> tuple[str, str]:
 
 def test_trocar_a_propria_senha() -> None:
     with pytest.raises(NaoAutenticadoError):
-        Senha.change(SENHA, "Nova#12", "Nova#12")
+        Senha.change(SENHA, "NovaForte#12", "NovaForte#12")
     Entrada.login("ana", SENHA)
     with pytest.raises(NucleoError, match="senha incorreta"):
-        Senha.change("errada", "Nova#12", "Nova#12")
+        Senha.change("errada", "NovaForte#12", "NovaForte#12")
     with pytest.raises(ValidacaoError):
         Senha.change(SENHA, "fraca", "fraca")
     with pytest.raises(NucleoError, match="obrigatório"):
         Senha.change(SENHA, "", "")
-    Senha.change(SENHA, "Nova#12", "Nova#12")
+    Senha.change(SENHA, "NovaForte#12", "NovaForte#12")
     assert Entrada.check_session()  # quem trocou continua dentro
 
 
@@ -403,10 +403,10 @@ def test_recuperar_a_senha() -> None:
     with pytest.raises(ValidacaoError):  # senha recusada não gasta o link
         Senha.reset(token, "fraca", "fraca")
     errar(5)
-    Senha.reset(token, "Nova#12", "Nova#12")
-    assert Entrada.login("ana", "Nova#12") is LoginStep.DONE  # e desfaz o bloqueio
+    Senha.reset(token, "NovaForte#12", "NovaForte#12")
+    assert Entrada.login("ana", "NovaForte#12") is LoginStep.DONE  # e desfaz o bloqueio
     with pytest.raises(NucleoError, match="não vale mais"):
-        Senha.reset(token, "Outra#1", "Outra#1")
+        Senha.reset(token, "OutraForte#1", "OutraForte#1")
 
 
 def test_link_vence_e_cai_quando_a_senha_muda(relogio: Any) -> None:
@@ -417,12 +417,12 @@ def test_link_vence_e_cai_quando_a_senha_muda(relogio: Any) -> None:
     relogio.momento += timedelta(minutes=60)
     for token in (primeiro, segundo, "", "x"):
         with pytest.raises(NucleoError, match="não vale mais"):
-            Senha.reset(token, "Nova#12", "Nova#12")
+            Senha.reset(token, "NovaForte#12", "NovaForte#12")
     Senha.request_reset("ana")
     Entrada.login("ana", SENHA)
-    Senha.change(SENHA, "Nova#12", "Nova#12")  # trocar a senha também anula
+    Senha.change(SENHA, "NovaForte#12", "NovaForte#12")  # trocar a senha também anula
     with pytest.raises(NucleoError, match="não vale mais"):
-        Senha.reset(link()[1], "Outra#1", "Outra#1")
+        Senha.reset(link()[1], "OutraForte#1", "OutraForte#1")
 
 
 def test_senha_repetida_nao_gasta_o_link() -> None:
@@ -430,7 +430,7 @@ def test_senha_repetida_nao_gasta_o_link() -> None:
     Senha.request_reset("ana")
     with pytest.raises(NucleoError, match="já usou"):
         Senha.reset(link()[1], SENHA, SENHA)
-    Senha.reset(link()[1], "Nova#12", "Nova#12")
+    Senha.reset(link()[1], "NovaForte#12", "NovaForte#12")
 
 
 def test_pedido_de_link_responde_igual_para_todos() -> None:
@@ -467,7 +467,7 @@ def test_inativo_nao_usa_o_link() -> None:
     esperar()
     mudar(active="N")
     with pytest.raises(NucleoError, match="não vale mais"):
-        Senha.reset(link()[1], "Nova#12", "Nova#12")
+        Senha.reset(link()[1], "NovaForte#12", "NovaForte#12")
 
 
 # --- queda da sessão -----------------------------------------------------------------------------------
@@ -498,7 +498,7 @@ def test_sessao_cai(motivo: str, relogio: Any) -> None:
         assert Entrada.check_action("ClienteList")
         assert not Entrada.check_action("OutraList")
     if motivo == "senha":
-        mudar(password=SystemUser.password_hash("Outra#1"))
+        mudar(password=SystemUser.password_hash("OutraForte#1"))
     elif motivo == "inativo":
         mudar(active="N")
     elif motivo == "apagado":

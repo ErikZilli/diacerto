@@ -135,14 +135,16 @@ def test_traducoes_completas_e_sem_repeticao() -> None:
 # --- validadores ---------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("senha", ["", None, "Abc1#x", "Ação#12"])
+@pytest.mark.parametrize("senha", ["", None, "Abc1#xyzkw", "Ação#12lua", "Cavalo-verde7"])
 def test_senha_forte(senha: Any) -> None:
     TStrongPasswordValidator().validate("Senha", senha)
 
 
-@pytest.mark.parametrize("senha", ["Ab1#x", "abc1#xyz", "ABC1#XYZ", "Abcd#xyz", "Abc1xyz9", "Abc_1xyz"])
+@pytest.mark.parametrize(
+    "senha", ["Abc1#xyzk", "abc1#xyzkw", "ABC1#XYZKW", "Abcd#xyzkw", "Abc1xyz9kw", "Abc_1xyzkw"]
+)
 def test_senha_fraca(senha: str) -> None:
-    with pytest.raises(ValidacaoError, match="pelo menos 6 caracteres"):
+    with pytest.raises(ValidacaoError, match="pelo menos 10 caracteres"):
         TStrongPasswordValidator().validate("Senha", senha)
 
 

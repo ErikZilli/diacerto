@@ -581,7 +581,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 
 **E-mail e validadores**
 - `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). O link de senha não vai para o banco nem para o log de SQL: a mensagem inteira fica só em `general.mail_dir`, por uma hora (`MailService.send(..., secret=codigo)`). Do anexo ficam nome e tamanho.
-- `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` também exige minúscula na mensagem, como já exigia na regra.
+- `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` pede 10 caracteres (a origem, 6) e recusa palavra comum com enfeite, como `Senha@1234`. A lista está em `app/config/senhas-comuns.txt`.
 
 **Configuração**
 - `debug` e o cadastro público (`user_register`) começam desligados. `general.seed` vem da variável `DIACERTO_SEED`.

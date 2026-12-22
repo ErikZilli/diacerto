@@ -36,7 +36,7 @@ from app.service.system.SystemScheduleService import SystemScheduleService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.contexto import requisicao_atual
-from nucleo.core.excecoes import NucleoError
+from nucleo.core.excecoes import NucleoError, ValidacaoError
 from nucleo.core.relogio import definir_relogio
 from nucleo.database import TConnection, TTransaction
 from nucleo.database.tsql_statement import literal_para_log
@@ -392,6 +392,16 @@ def test_9_a_casca_nao_mostra_dados_de_quem_foi_desativado(monkeypatch: pytest.M
     with TTransaction.open("permission") as conn:
         conn.query("UPDATE system_users SET active = 'N'")
     assert cliente.get("/engine/shell").json()["company"]["name"] == "ninguém"
+
+
+# --- 10. senha nova com dez caracteres e fora da lista das comuns -----------------------------------------
+
+
+@pytest.mark.parametrize("senha", ["Abc123!", "Senha@1234", "P@ssw0rd!2", "Mudar@2026", "BrasilBrasil#1"])
+def test_10_senha_curta_ou_comum_e_recusada(senha: str) -> None:
+    Entrada.login("ana", SENHA)
+    with pytest.raises(ValidacaoError):
+        Senha.change(SENHA, senha, senha)
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------
