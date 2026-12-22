@@ -14,7 +14,7 @@ ESCALARES = (str, int, float, bool, Decimal, date, time, UUID, bytes)
 class StdClass:
     """Objeto de atributos livres. Atributo ausente vale None, como no PHP."""
 
-    def __init__(self, dados: Mapping[str, Any] | None = None, **campos: Any) -> None:
+    def __init__(self, dados: Mapping[str, Any] | None = None, /, **campos: Any) -> None:
         self.__dict__.update(dados or {})
         self.__dict__.update(campos)
 

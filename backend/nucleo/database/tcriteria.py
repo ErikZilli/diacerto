@@ -46,6 +46,17 @@ class TCriteria(TExpression):
         novo._properties = dict(self._properties)
         return novo
 
+    def to_dict(self) -> dict[str, Any]:
+        """Para guardar na sessão ou em parâmetro assinado."""
+        return {"expressions": self._expressions, "properties": self._properties}
+
+    @classmethod
+    def from_dict(cls, dados: dict[str, Any]) -> TCriteria:
+        criteria = cls()
+        criteria._expressions = list(dados["expressions"])
+        criteria._properties = dados["properties"]
+        return criteria
+
     def add(self, expression: TExpression, operator: str = TExpression.AND_OPERATOR) -> None:
         # o operador da primeira expressão é ignorado
         self._expressions.append((operator if self._expressions else "", expression))

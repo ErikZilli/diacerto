@@ -22,6 +22,7 @@ from nucleo.registry.session_handler import FileSessionHandler, SessionHandler
 @dataclass
 class _Sessao:
     handler: SessionHandler | None = None
+    guardada: bool = False  # já existe no handler
     id: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     dados: dict[str, Any] = field(default_factory=dict)
 
@@ -59,7 +60,7 @@ class TSession(AdiantiRegistryInterface):
             except ValueError:
                 dados = None
             if dados is not None:
-                sessao.id, sessao.dados = session_id, dados
+                sessao.id, sessao.dados, sessao.guardada = session_id, dados, True
         _sessao.set(sessao)
 
     @classmethod
@@ -73,11 +74,21 @@ class TSession(AdiantiRegistryInterface):
         return _atual().id
 
     @classmethod
-    def save(cls) -> None:
-        """Grava a sessão no handler. O engine chama no fim da requisição (session_write_close)."""
+    def save(cls) -> bool:
+        """Grava a sessão no handler. O engine chama no fim da requisição (session_write_close).
+
+        Devolve se há sessão guardada. Sessão vazia não ocupa lugar: visitante e robô não criam arquivo.
+        """
         sessao = _atual()
-        if sessao.handler is not None:
+        if sessao.handler is None:
+            return False
+        if any(sessao.dados.values()):
             sessao.handler.write(sessao.id, sessao.dados)
+            sessao.guardada = True
+        elif sessao.guardada:
+            sessao.handler.destroy(sessao.id)
+            sessao.guardada = False
+        return sessao.guardada
 
     @staticmethod
     def with_context(name: str, callback: Callable[[], Any]) -> Any:
@@ -116,6 +127,7 @@ class TSession(AdiantiRegistryInterface):
         if sessao.handler is not None:
             sessao.handler.destroy(antigo)
             sessao.handler.write(sessao.id, sessao.dados)
+            sessao.guardada = True
 
     @classmethod
     def clear(cls) -> None:

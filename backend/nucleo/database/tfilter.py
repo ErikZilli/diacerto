@@ -32,6 +32,22 @@ class TFilter(TExpression):
     def clone(self) -> TFilter:
         return copy.copy(self)
 
+    def to_dict(self) -> dict[str, Any]:
+        """Para guardar na sessão ou em parâmetro assinado."""
+        return {
+            "variable": self._variable,
+            "operator": self._operator,
+            "value": self._value,
+            "value2": self._value2,
+            "literal": self._literal,
+        }
+
+    @classmethod
+    def from_dict(cls, dados: dict[str, Any]) -> TFilter:
+        return cls(
+            dados["variable"], dados["operator"], dados["value"], dados["value2"], literal=dados["literal"]
+        )
+
     def _transformar(self, valor: Any, prepared: bool) -> str:
         if isinstance(valor, TSqlStatement):
             instrucao = valor.get_instruction(prepared)
