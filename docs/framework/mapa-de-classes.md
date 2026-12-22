@@ -526,13 +526,13 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `model/communication/posts` | `SystemPost`, `SystemPostComment`, `SystemPostLike`, `SystemPostShareGroup`, `SystemPostTag` | pronto (com teste) |
 | `model/communication/schedule` | `SystemSchedule` | pronto (com teste) |
 | `model/communication` | `SystemNotification` | pronto (com teste) |
-| `model/log` | `SystemAccessLog`, `SystemAccessNotificationLog`, `SystemChangeLog`, `SystemChangeLogTrait`, `SystemRequestLog`, `SystemScheduleLog`, `SystemSqlLog` | pronto (com teste) |
+| `model/log` | `SystemAccessLog`, `SystemAccessNotificationLog`, `SystemAuthLog` (novo), `SystemChangeLog`, `SystemChangeLogTrait`, `SystemRequestLog`, `SystemScheduleLog`, `SystemSqlLog` | pronto (com teste) |
 | `lib/menu` | `AdiantiMenuBuilder` (junta o `AdiantiNavBarParser`) | pronto (com teste) |
 | `lib/validator` | `TDateValidator`, `TStrongPasswordValidator` | pronto (com teste) |
 | `lib/util` | `ApplicationTranslator`, `MailService`, `TMail` | pronto (com teste) |
 | `lib/util` | `totp` (novo: segundo fator, RFC 6238), `cifra` (novo: segredo no banco) | pronto (com teste) |
 | `model/admin` | `SystemLoginAttempt`, `SystemPasswordReset` (novos) | pronto (com teste) |
-| `service/log` | `SystemAccessLogService`, `SystemAccessNotificationLogService`, `SystemChangeLogService`, `SystemRequestLogService`, `SystemSqlLogService` | pronto (com teste) |
+| `service/log` | `SystemAccessLogService`, `SystemAccessNotificationLogService`, `SystemAuthLogService` (novo), `SystemChangeLogService`, `SystemRequestLogService`, `SystemSqlLogService` | pronto (com teste) |
 | `service/auth` | `ApplicationAuthenticationService`, `SystemLoginAttemptService`, `SystemPasswordService`, `SystemTwoFactorService` | pronto (com teste) |
 | `service/system` | `SystemHookService`, `SystemPermissionService`, `SystemScheduleService` | pronto (com teste) |
 | `service/jobs` | `SystemAccessNotificationJob`, `MyExampleJob` | pronto (com teste) |
@@ -570,6 +570,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
 - Permissão ou unidade retirada vale na próxima requisição: `check_session` compara, em uma consulta, um retrato das permissões com o da sessão e recarrega se mudou. Quem perde a unidade em que está sai do sistema. A sessão dura no máximo `permission.session_max_hours` (12).
 - `AdiantiCoreApplication.set_session_verification` (novo) confere a sessão antes da casca, da página, do envio e do download. O template liga em `app/partida.py`.
+- `system_auth_log` guarda bloqueios, trocas de senha e mudanças do segundo fator, com data, endereço e a conta atingida. O que foi digitado nunca entra.
 - Todo link de senha vale até o prazo, e a troca da senha anula todos. Pedir outro não anula o anterior: um estranho cancelaria o link da pessoa.
 - `SystemTwoFactorService.begin(password)` pede a senha atual. Ligar ou desligar o segundo fator derruba as outras sessões da pessoa e avisa por e-mail.
 - O bloqueio por tentativas depende do endereço de quem pede. Atrás de proxy, rode o uvicorn com `--proxy-headers --forwarded-allow-ips=<endereço do proxy>`: sem isso todos dividem o mesmo endereço e se bloqueiam. O agendador apaga as contas vencidas.

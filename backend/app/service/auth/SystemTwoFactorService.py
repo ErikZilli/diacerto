@@ -15,6 +15,7 @@ from app.lib.util.MailService import MailService
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import usuario_da_sessao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
+from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.excecoes import NaoAutenticadoError, NucleoError
 from nucleo.core.relogio import agora
@@ -120,6 +121,7 @@ def _gravar(id: int, segredo: str | None, passo: int | None) -> None:
         usuario = SystemUser(id)
         usuario.otp_secret, usuario.otp_last_step = segredo, passo
         usuario.store()
+        SystemAuthLogService.register(AuthEvent.TWO_FACTOR_ON if segredo else AuthEvent.TWO_FACTOR_OFF, id)
     TSession.set_value("password_mark", marca_da_senha(usuario))
 
 

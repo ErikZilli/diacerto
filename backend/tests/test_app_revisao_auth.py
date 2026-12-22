@@ -24,6 +24,7 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
+from app.model.log.SystemAuthLog import SystemAuthLog
 from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
@@ -108,7 +109,7 @@ def tudo_que_esta_no(banco: str) -> str:
         tabelas = {
             "permission": ("system_password_reset",),
             "communication": ("system_mail_outbox",),
-            "log": ("system_sql_log", "system_request_log"),
+            "log": ("system_sql_log", "system_request_log", "system_auth_log"),
         }[banco]
         return str([conn.query(f"SELECT * FROM {tabela}").fetch_all() for tabela in tabelas])
 
@@ -402,6 +403,45 @@ def test_10_senha_curta_ou_comum_e_recusada(senha: str) -> None:
     Entrada.login("ana", SENHA)
     with pytest.raises(ValidacaoError):
         Senha.change(SENHA, senha, senha)
+
+
+# --- 11. bloqueios e trocas de senha ficam registrados ----------------------------------------------------
+
+
+def eventos() -> list[tuple[Any, ...]]:
+    with TTransaction.open("log"):
+        linhas = SystemAuthLog.order_by("id").load()
+    return [(linha.event, linha.system_user_id, linha.by_user_id, linha.access_ip) for linha in linhas]
+
+
+def test_11_bloqueio_registrado_uma_vez_por_periodo_e_sem_o_digitado(relogio: Any) -> None:
+    errar(5)
+    insistir(3)
+    errar(5, "MinhaSenha#1")
+    insistir(3, "MinhaSenha#1")
+    esperado: list[tuple[Any, ...]] = [
+        ("login_blocked", 1, None, "10.0.0.1"),
+        ("login_blocked", None, None, "10.0.0.1"),
+    ]
+    assert eventos() == esperado
+    assert "minhasenha" not in tudo_que_esta_no("log").lower()
+    relogio.momento += timedelta(minutes=15)
+    errar(5)
+    insistir(1)
+    assert eventos() == [*esperado, esperado[0]]
+
+
+def test_11_troca_de_senha_e_segundo_fator_registrados(relogio: Any) -> None:
+    Senha.request_reset("ana")
+    Senha.reset(link()[1], "NovaForte#12", "NovaForte#12")
+    Entrada.login("ana", "NovaForte#12")
+    Senha.change("NovaForte#12", "OutraForte#1", "OutraForte#1")
+    DoisFatores.enable(codigo(relogio, DoisFatores.begin("OutraForte#1")["secret"]))
+    assert eventos() == [
+        ("password_changed", 1, None, "10.0.0.1"),
+        ("password_changed", 1, 1, "10.0.0.1"),
+        ("two_factor_on", 1, 1, "10.0.0.1"),
+    ]
 
 
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------

@@ -22,6 +22,7 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.apoio import onde
 from app.service.auth.SystemLoginAttemptService import BloqueadoError, SystemLoginAttemptService
+from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.excecoes import NaoAutenticadoError, NucleoError, ValidacaoError
 from nucleo.core.relogio import agora, agora_texto
@@ -54,6 +55,7 @@ class SystemPasswordService:
         user.password = SystemUser.password_hash(password)
         user.store()
         _anular_links(user.id)
+        SystemAuthLogService.register(AuthEvent.PASSWORD_CHANGED, user.id)
 
     @classmethod
     def change(cls, current: str, password1: str, password2: str) -> None:

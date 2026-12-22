@@ -7,8 +7,10 @@ from datetime import datetime, timedelta
 from ipaddress import ip_address, ip_network
 
 from app.lib.util.ApplicationTranslator import _t
+from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import onde, transacao
 from app.model.log.SystemAccessLog import SystemAccessLog
+from app.service.log.SystemAuthLogService import SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NucleoError
@@ -62,6 +64,22 @@ class SystemLoginAttemptService:
     @classmethod
     def register(cls, tipo: str, login: str) -> None:
         """Conta uma tentativa. Lança BloqueadoError se passou do limite, exista o login ou não."""
+        try:
+            cls._contar(tipo, login)
+        except BloqueadoError:
+            with transacao("permission"):
+                usuario = (
+                    SystemUser.find(int(login))
+                    if tipo == "2fa"
+                    else SystemUser.new_from_login(login.strip(), case_sensitive=False)
+                )
+            SystemAuthLogService.register_block(
+                usuario.id if usuario else None, cls._config("login_lock_minutes", 15)
+            )
+            raise
+
+    @classmethod
+    def _contar(cls, tipo: str, login: str) -> None:
         momento = agora().replace(tzinfo=None)
         vence = momento + timedelta(minutes=cls._config("login_lock_minutes", 15))
         with TTransaction.open("permission") as conn:
