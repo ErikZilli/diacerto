@@ -276,6 +276,21 @@ def test_5_pedidos_de_estranho_nao_anulam_o_link_nem_impedem_outro() -> None:
         Senha.reset(segundo, "OutraForte#1", "OutraForte#1")
 
 
+# --- 6. o código da sessão troca logo depois da senha ----------------------------------------------------
+
+
+def test_6_a_sessao_troca_de_codigo_antes_da_segunda_etapa() -> None:
+    with TTransaction.open("permission"):
+        usuario = SystemUser.new_from_login("ana")
+        assert usuario is not None
+        usuario.otp_secret = "ligado"
+        usuario.store()
+    TSession.set_value("visitante", "1")
+    plantado = TSession.get_id()
+    assert Entrada.login("ana", SENHA) is LoginStep.TWO_FACTOR
+    assert TSession.get_id() != plantado
+
+
 # --- 12. endereço bloqueado não grava mais, e as contas vencidas somem ----------------------------------
 
 

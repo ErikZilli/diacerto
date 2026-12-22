@@ -58,6 +58,8 @@ class ApplicationAuthenticationService:
         """Confere a senha e devolve a próxima etapa. `LoginStep.DONE`: já entrou."""
         TSession.free_session()
         usuario = cls.authenticate(login, password, False)
+        # já aqui, e não só no fim: quem plantou um código de sessão não acompanha as etapas seguintes
+        TSession.regenerate()
         pendente = {
             "userid": usuario.id,
             "marca": marca_da_senha(usuario),
