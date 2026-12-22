@@ -1,0 +1,13 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Ícone em texto, como no TImage da origem: "fa:search", "far:edit blue", "fas:plus #1d8a55".
+
+const CORES = new Set(['blue', 'red', 'green', 'orange', 'gray']);
+
+export function lerIcone(texto: string | null | undefined): { classe: string; cor?: string } | null {
+  const partes = /^(fa[srb]?):([\w-]+)((?:\s+[\w#-]+)*)$/.exec(texto?.trim() ?? '');
+  if (!partes) return null;
+  const extras = partes[3]!.split(/\s+/).filter(Boolean);
+  const cor = extras.find((e) => /^#([\da-f]{3}|[\da-f]{6})$/i.test(e));
+  const classes = extras.filter((e) => !e.startsWith('#')).map((e) => (CORES.has(e) ? `cor-${e}` : e));
+  return { classe: [partes[1], `fa-${partes[2]}`, ...classes].join(' '), cor };
+}

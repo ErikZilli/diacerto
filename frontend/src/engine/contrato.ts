@@ -1,0 +1,74 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Tipos do contrato entre o Núcleo e o React. A referência é docs/framework/contrato-json.md.
+
+export type Escalar = string | number | boolean | null;
+
+export interface Acao {
+  class?: string;
+  method?: string;
+  params?: Record<string, unknown>;
+  static?: boolean;
+  post?: boolean;
+  register_state?: boolean;
+  disabled?: boolean;
+}
+
+export interface No {
+  type: string;
+  id?: string;
+  // As props de cada componente são tipadas no próprio componente.
+  props?: Record<string, unknown>;
+  children?: Filho[];
+}
+export type Filho = No | string | number | null;
+
+export interface Migalha { label: string; action?: Acao | null }
+
+export interface Pagina {
+  class: string;
+  title?: string | null;
+  layout?: 'shell' | 'blank';
+  breadcrumb?: Migalha[] | null;
+  tree: No;
+}
+
+export interface Erros { form: string; fields: Record<string, string[]> }
+
+export type ItemDeCombo = [string | number, string];
+export type TipoDeAviso = 'show' | 'info' | 'success' | 'warning' | 'error';
+
+export type Comando =
+  | { command: 'message'; kind: 'info' | 'warning' | 'error'; text: string; title?: string; action?: Acao | null }
+  | { command: 'question'; text: string; title?: string; action_yes?: Acao | null; action_no?: Acao | null; label_yes?: string; label_no?: string }
+  | { command: 'toast'; kind: TipoDeAviso; text: string; place?: string; icon?: string | null }
+  | { command: 'load_page'; action: Acao; form?: string | null }
+  | { command: 'redirect'; url: string }
+  | { command: 'reload' }
+  | { command: 'send_data'; form: string; data: Record<string, unknown> }
+  | { command: 'reload_combo'; form: string; field: string; items: ItemDeCombo[]; default_option?: string | false }
+  | { command: 'field_state'; form: string; field: string; state: 'enable' | 'disable' | 'clear' }
+  | { command: 'script'; function: string; args?: unknown[] }
+  | { command: 'dump'; title?: string; text: string; time: string };
+
+export interface Resposta {
+  version: number;
+  request_id?: string;
+  page: Pagina | null;
+  commands: Comando[];
+  errors: Erros | null;
+}
+
+export interface ItemDeMenu { label: string; icon?: string; action: Acao; related?: string[] }
+export interface GrupoDeMenu { label: string; icon?: string; items: ItemDeMenu[] }
+
+export interface Casca {
+  app: { name: string };
+  company?: { name: string; subtitle?: string };
+  home: Acao;
+  menu: GrupoDeMenu[];
+  menu_note?: string;
+  toolbar?: No[];
+  notifications?: { count: number; items: { label: string; text?: string; action: Acao }[] };
+  user?: { name: string; email?: string; role?: string; menu?: { label: string; icon?: string; action: Acao }[] };
+  footer?: { left?: string; right?: string };
+}
