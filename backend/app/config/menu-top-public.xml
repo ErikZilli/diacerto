@@ -1,0 +1,10 @@
+<!-- Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM -->
+<menu>
+    <menuitem>
+        <icon>fas:sign-in-alt</icon>
+        <action>LoginForm</action>
+        <title>_t{Login}</title>
+        <label>_t{Login}</label>
+        <mobile>Y</mobile>
+    </menuitem>
+</menu>

@@ -1,0 +1,15 @@
+<!-- Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM -->
+<menu>
+    <menuitem label="_t{Shortcuts}">
+        <icon>fas:bolt</icon>
+        <mobile>N</mobile>
+        <menu>
+            <menuitem label="_t{Dashboard}">
+                <icon>fas:tachometer-alt</icon>
+                <action>SystemAdministrationDashboard</action>
+                <title>_t{Dashboard}</title>
+                <mobile>N</mobile>
+            </menuitem>
+        </menu>
+    </menuitem>
+</menu>

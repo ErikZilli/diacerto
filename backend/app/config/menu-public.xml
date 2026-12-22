@@ -1,0 +1,20 @@
+<!-- Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM -->
+<menu>
+    <menuitem label="_t{Login}">
+        <icon>fas:sign-in-alt</icon>
+        <menu>
+            <menuitem label="_t{Login}">
+                <icon>fas:sign-in-alt</icon>
+                <action>LoginForm</action>
+            </menuitem>
+            <menuitem label="_t{Create account}">
+                <icon>fas:user-plus</icon>
+                <action>SystemRegistrationForm</action>
+            </menuitem>
+            <menuitem label="_t{Reset password}">
+                <icon>fas:eraser</icon>
+                <action>SystemRequestPasswordResetForm</action>
+            </menuitem>
+        </menu>
+    </menuitem>
+</menu>

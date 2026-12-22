@@ -1,0 +1,98 @@
+<!-- Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM -->
+<menu>
+    <menuitem label="_t{Administration}">
+        <icon>fas:sliders</icon>
+        <menu>
+            <menuitem label="_t{Dashboard}">
+                <icon>fas:tachometer-alt</icon>
+                <action>SystemAdministrationDashboard</action>
+            </menuitem>
+            <menuitem label="_t{Programs}">
+                <icon>far:file-code</icon>
+                <action>SystemProgramList</action>
+            </menuitem>
+            <menuitem label="_t{Groups}">
+                <icon>fas:users</icon>
+                <action>SystemGroupList</action>
+            </menuitem>
+            <menuitem label="_t{Units}">
+                <icon>fas:university</icon>
+                <action>SystemUnitList</action>
+            </menuitem>
+            <menuitem label="_t{Roles}">
+                <icon>fas:user-tag</icon>
+                <action>SystemRoleList</action>
+            </menuitem>
+            <menuitem label="_t{Users}">
+                <icon>fas:user</icon>
+                <action>SystemUserList</action>
+            </menuitem>
+            <menuitem label="_t{Unit users}">
+                <icon>fas:users-cog</icon>
+                <action>SystemUnitUsersList</action>
+            </menuitem>
+            <menuitem label="_t{Page management}">
+                <icon>fab:wikipedia-w</icon>
+                <action>SystemWikiList</action>
+            </menuitem>
+            <menuitem label="_t{News management}">
+                <icon>fas:pen-square</icon>
+                <action>SystemPostList</action>
+            </menuitem>
+            <menuitem label="_t{Schedules}">
+                <icon>fas:clock</icon>
+                <action>SystemScheduleList#method=on_reload</action>
+            </menuitem>
+            <menuitem label="_t{Preferences}">
+                <icon>fas:cog</icon>
+                <action>SystemPreferenceForm#method=on_edit</action>
+            </menuitem>
+        </menu>
+    </menuitem>
+    <menuitem label="_t{Logs}">
+        <icon>fas:desktop</icon>
+        <menu>
+            <menuitem label="_t{Dashboard}">
+                <icon>fas:tachometer-alt</icon>
+                <action>SystemLogDashboard</action>
+            </menuitem>
+            <menuitem label="_t{Access Log}">
+                <icon>fas:key</icon>
+                <action>SystemAccessLogList</action>
+            </menuitem>
+            <menuitem label="_t{Change Log}">
+                <icon>fas:film</icon>
+                <action>SystemChangeLogView</action>
+            </menuitem>
+            <menuitem label="_t{SQL Log}">
+                <icon>fas:database</icon>
+                <action>SystemSqlLogList</action>
+            </menuitem>
+            <menuitem label="_t{Request Log}">
+                <icon>fas:globe</icon>
+                <action>SystemRequestLogList</action>
+            </menuitem>
+            <menuitem label="_t{Schedules}">
+                <icon>fas:clock</icon>
+                <action>SystemScheduleLogList</action>
+            </menuitem>
+            <menuitem label="_t{Error Log}">
+                <icon>fas:exclamation-triangle</icon>
+                <action>SystemPHPErrorLogView</action>
+            </menuitem>
+            <menuitem label="_t{Session vars}">
+                <icon>fas:code</icon>
+                <action>SystemSessionVarsView</action>
+            </menuitem>
+        </menu>
+    </menuitem>
+    <menuitem label="_t{Common pages}">
+        <icon>fas:file</icon>
+        <menu>
+            <menuitem label="_t{Common page}">
+                <icon>far:file</icon>
+                <action>CommonPage</action>
+            </menuitem>
+        </menu>
+    </menuitem>
+</menu>

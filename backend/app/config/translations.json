@@ -1,0 +1,55 @@
+[
+  { "en": "Start", "pt": "Início", "es": "Inicio" },
+  { "en": "Administration", "pt": "Administração", "es": "Administración" },
+  { "en": "Dashboard", "pt": "Painel", "es": "Panel" },
+  { "en": "Programs", "pt": "Programas", "es": "Programas" },
+  { "en": "Groups", "pt": "Grupos", "es": "Grupos" },
+  { "en": "Units", "pt": "Unidades", "es": "Unidades" },
+  { "en": "Roles", "pt": "Papéis", "es": "Roles" },
+  { "en": "Users", "pt": "Usuários", "es": "Usuarios" },
+  { "en": "Unit users", "pt": "Usuários da unidade", "es": "Usuarios de la unidad" },
+  { "en": "Page management", "pt": "Gestão de páginas", "es": "Gestión de páginas" },
+  { "en": "News management", "pt": "Gestão de notícias", "es": "Gestión de noticias" },
+  { "en": "Schedules", "pt": "Agendamentos", "es": "Tareas programadas" },
+  { "en": "Preferences", "pt": "Preferências", "es": "Preferencias" },
+  { "en": "Logs", "pt": "Logs", "es": "Logs" },
+  { "en": "Access Log", "pt": "Log de acesso", "es": "Log de acceso" },
+  { "en": "Change Log", "pt": "Log de alterações", "es": "Log de modificaciones" },
+  { "en": "SQL Log", "pt": "Log de SQL", "es": "Log de SQL" },
+  { "en": "Request Log", "pt": "Log de requisições", "es": "Log de solicitudes" },
+  { "en": "Error Log", "pt": "Log de erros", "es": "Log de errores" },
+  { "en": "Session vars", "pt": "Variáveis da sessão", "es": "Variables de sesión" },
+  { "en": "Common pages", "pt": "Páginas comuns", "es": "Páginas comunes" },
+  { "en": "Common page", "pt": "Página comum", "es": "Página común" },
+  { "en": "Shortcuts", "pt": "Atalhos", "es": "Atajos" },
+  { "en": "Login", "pt": "Entrar", "es": "Entrar" },
+  { "en": "Create account", "pt": "Criar conta", "es": "Crear cuenta" },
+  { "en": "Reset password", "pt": "Redefinir senha", "es": "Cambiar contraseña" },
+  { "en": "Inactive user", "pt": "Usuário inativo", "es": "Usuario desactivado" },
+  {
+    "en": "User not found or wrong password",
+    "pt": "Usuário não encontrado ou senha incorreta",
+    "es": "Usuario no encontrado o contraseña incorrecta"
+  },
+  {
+    "en": "You have already registered this password",
+    "pt": "Você já usou essa senha",
+    "es": "Ya has usado esta contraseña"
+  },
+  {
+    "en": "Password should be at least 6 characters and include at least one upper case letter, one lower case letter, one number, and one special character",
+    "pt": "A senha precisa de pelo menos 6 caracteres, com uma letra maiúscula, uma minúscula, um número e um caractere especial",
+    "es": "La contraseña debe tener al menos 6 caracteres, con una letra mayúscula, una minúscula, un número y un carácter especial"
+  },
+  {
+    "en": "The field ^1 is not a valid date (^2)",
+    "pt": "O campo ^1 não tem uma data válida (^2)",
+    "es": "El campo ^1 no tiene una fecha válida (^2)"
+  },
+  {
+    "en": "No e-mail sender configured",
+    "pt": "E-mail de origem não configurado",
+    "es": "Correo electrónico de origen no configurado"
+  },
+  { "en": "No e-mail recipient", "pt": "E-mail sem destinatário", "es": "Correo electrónico sin destinatario" }
+]

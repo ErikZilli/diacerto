@@ -1,0 +1,90 @@
+# Configuração da aplicação. ${NOME} lê a variável de ambiente, para nenhum segredo ficar no repositório.
+# Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+
+[general]
+application = "diacerto"
+title = "Diacerto"
+timezone = "America/Sao_Paulo"
+language = "pt"
+seed = "${DIACERTO_SEED}" # 32 caracteres ou mais: python -c "import secrets; print(secrets.token_hex(32))"
+rest_key = "" # vazia: serviços REST por chave desligados. Para ligar, use "${DIACERTO_REST_KEY}"
+debug = "0"
+secure_cookie = "1"
+strict_request = "0"
+multiunit = "1"
+multi_database = "0"
+multi_lang = "1"
+public_view = "0"
+public_entry = ""
+require_terms = "0"
+concurrent_sessions = "1"
+validate_strong_pass = "1"
+password_renewal_interval = 0 # dias. 0: a senha não vence
+notification_login = "0"
+welcome_message = "Tenha um ótimo dia!"
+request_log = "0"
+request_log_service = "SystemRequestLogService"
+request_log_types = "cli,web,rest"
+
+[general.lang_options]
+pt = "Português"
+en = "English"
+es = "Español"
+
+[recaptcha]
+enabled = "0"
+key = ""
+secret = ""
+
+[permission]
+login_class = "LoginForm"
+public_classes = [
+    "SystemRequestPasswordResetForm",
+    "SystemPasswordResetForm",
+    "SystemRegistrationForm",
+    "SystemPasswordRenewalForm",
+    "SystemConcurrentAccessView",
+    "SystemInvalidAccessView",
+]
+# ids criados por app/database/dados_iniciais.py
+admin_groups = ["1"]
+default_groups = "2"
+default_screen = "30" # WelcomeView
+default_units = "1"
+user_register = "0"
+reset_password = "1"
+user_deletion = "1"
+
+[hooks]
+after_user_creation = []
+after_unit_creation = []
+after_login = []
+before_logout = []
+
+[login]
+logo = ""
+background = ""
+
+[template.navbar]
+has_program_search = "1"
+has_notifications = "1"
+has_messages = "1"
+has_docs = "1"
+has_contacts = "1"
+has_support_form = "1"
+has_wiki = "1"
+has_news = "1"
+has_menu_mode_switch = "1"
+has_main_mode_switch = "1"
+has_master_menu = "1"
+always_collapse = "0"
+allow_page_tabs = "0"
+only_top_menu = "0"
+header_display = "visible"
+footer_display = "visible"
+
+[template.theme]
+login_mode = "light"
+menu_mode = "dark"
+main_mode = "light"
+box_layout = "0"

@@ -1,0 +1,10 @@
+<!-- Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM -->
+<menu>
+    <menuitem>
+        <icon>fas:user-plus</icon>
+        <action>SystemRegistrationForm</action>
+        <title>_t{Create account}</title>
+        <label>_t{Create account}</label>
+        <mobile>Y</mobile>
+    </menuitem>
+</menu>

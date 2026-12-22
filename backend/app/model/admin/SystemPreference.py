@@ -1,0 +1,39 @@
+"""Preferências do sistema: uma linha por nome.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from nucleo.database import TRecord
+
+
+class SystemPreference(TRecord):
+    TABLENAME = "system_preference"
+    PRIMARYKEY = "id"
+    IDPOLICY = "max"
+
+    def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
+        super().__init__(id, call_object_load)
+        for coluna in ("value",):
+            self.add_attribute(coluna)
+
+    @classmethod
+    def get_preference(cls, id: str) -> str | None:
+        """Valor gravado, ou None se a preferência nunca foi preenchida."""
+        preferencia = cls.find(id)
+        return preferencia.value if preferencia else None
+
+    @classmethod
+    def set_preference(cls, id: str, value: Any) -> None:
+        preferencia = cls()
+        preferencia.id, preferencia.value = id, value
+        preferencia.store()
+
+    @classmethod
+    def get_all_preferences(cls) -> dict[str, Any]:
+        return {preferencia.id: preferencia.value for preferencia in cls.all()}
