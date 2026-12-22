@@ -19,7 +19,8 @@ async function abrir(viewport, deviceScaleFactor, sufixo) {
   return { page, foto, ir };
 }
 
-for (const [viewport, escala, sufixo] of [[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, height: 844 }, 2, '-celular']]) {
+// Computador e celular ao mesmo tempo.
+await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, height: 844 }, 2, '-celular']].map(async ([viewport, escala, sufixo]) => {
   const { page, foto, ir } = await abrir(viewport, escala, sufixo);
   await ir('/', 'Assinantes');
   await foto('01-lista');
@@ -55,6 +56,17 @@ for (const [viewport, escala, sufixo] of [[{ width: 1440, height: 900 }, 1.5, ''
       await foto('09b-acoes', false);
     }
   }
+  for (const [n, classe, texto] of [['11-pecas', 'ExemploPecas', 'Peças simples'], ['12-quadro', 'ExemploQuadro', 'Contato'], ['13-agenda', 'ExemploAgenda', 'Dezembro 2026'], ['14-graficos', 'ExemploGraficos', null]]) {
+    if (texto) await ir(`/?class=${classe}`, texto);
+    else { await page.goto(`${base}/?class=${classe}`); await page.getByRole('figure').first().waitFor(); }
+    if (n === '11-pecas') await page.getByRole('img', { name: /Código de barras/ }).waitFor();
+    await foto(n);
+    if (n === '12-quadro') { await page.getByRole('button', { name: 'Mover Joana Prates' }).click(); await foto('12b-mover', false); }
+    if (n === '13-agenda') { await page.getByRole('button', { name: 'Semana', exact: true }).click(); await foto('13b-semana', false); await page.getByRole('button', { name: 'Lista', exact: true }).click(); await foto('13c-lista', false); }
+    if (n === '14-graficos') { await page.getByRole('group', { name: /Receita por plano/ }).hover(); await foto('14b-dica', false); }
+    const largo = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (largo > 0) console.warn(`${n}: rolagem horizontal de ${largo}px${sufixo}`);
+  }
   if (sufixo) {
     await ir('/', 'Assinantes');
     await page.getByRole('button', { name: 'Abrir ou fechar o menu' }).click();
@@ -62,5 +74,5 @@ for (const [viewport, escala, sufixo] of [[{ width: 1440, height: 900 }, 1.5, ''
   }
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (sobra > 0) console.warn(`Rolagem horizontal de ${sobra}px${sufixo}`);
-}
+}));
 await navegador.close();

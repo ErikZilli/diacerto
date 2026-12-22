@@ -1,6 +1,7 @@
 // Servidor falso do engine: faz o papel do Python, seguindo docs/framework/contrato-json.md.
 // Serve de exemplo de como uma TPage vira JSON. Dados fictícios.
 import { criarExemplos } from './exemplos.ts';
+import { criarExemplosDaF4 } from './exemplos-f4.ts';
 import type { Acao, Casca, Comando, Erros, Filho, No, Pagina, Resposta } from '../src/engine/contrato.ts';
 
 interface Assinante {
@@ -65,6 +66,8 @@ const casca: Casca = {
       { label: 'Componentes', icon: 'fas:cubes', action: { class: 'ExemploComponentes' } }, { label: 'Campos', icon: 'fas:keyboard', action: { class: 'ExemploCampos' } },
       { label: 'Listas e arquivos', icon: 'fas:list-check', action: { class: 'ExemploListas' } }, { label: 'Datagrid', icon: 'fas:table', action: { class: 'ExemploGrade' } },
       { label: 'Recipientes', icon: 'fas:box-open', action: { class: 'ExemploRecipientes' } },
+      { label: 'Peças', icon: 'fas:puzzle-piece', action: { class: 'ExemploPecas' } }, { label: 'Quadro e cartões', icon: 'fas:table-columns', action: { class: 'ExemploQuadro' } },
+      { label: 'Agenda e Gantt', icon: 'fas:calendar-days', action: { class: 'ExemploAgenda' } }, { label: 'Gráficos', icon: 'fas:chart-line', action: { class: 'ExemploGraficos' } },
     ] },
     { label: 'Cadastros', icon: 'fas:folder-open', items: [
       { label: 'Assinantes', icon: 'fas:users', action: { class: 'AssinanteList' }, related: ['AssinanteForm'] },
@@ -226,6 +229,7 @@ export function criarServidorFalso() {
       },
     },
     ...criarExemplos({ resposta, comandos, erros, linha }),
+    ...criarExemplosDaF4({ resposta, comandos }),
     ExemploComponentes: { '': exemplo, on_comando: (p) => comandos(...(EXEMPLOS[txt(p.qual)] ?? [])) },
   };
 
