@@ -1,0 +1,54 @@
+# Diacerto
+
+Plataforma de assinaturas brasileira (multiempresa, Pix Automático simulado, régua de cobrança, painel de MRR) construída sobre o **Núcleo**, um framework em **Python + React** que traz as classes e o jeito de programar do Adianti Framework 8.7 (PHP).
+
+> **Em construção.** Ordem: (1) Núcleo, (2) template administrativo completo, (3) Diacerto. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
+
+## Andamento
+| Etapa | Situação |
+|---|---|
+| Núcleo F1: banco, sessão, log, validadores (48 classes) | pronta, 335 testes em SQLite e PostgreSQL 16 |
+| Núcleo F2: TPage, TAction, TStandardList/Form, engine, permissão | pronta, 503 testes no total |
+| Núcleo F3: componentes de tela (95 classes) | React pronto, Python em andamento |
+| Núcleo F4: calendário, kanban, gráficos, árvore | em andamento |
+| Template (administração, logs, comunicação) | a fazer |
+| Diacerto (planos, assinantes, faturas, Pix, régua, simulador) | documentado, a fazer |
+
+Classe por classe: [`docs/framework/mapa-de-classes.md`](docs/framework/mapa-de-classes.md).
+
+## Como o Núcleo funciona
+A página é uma classe Python, como no framework de origem. O servidor monta a árvore de componentes e devolve JSON; o React desenha.
+
+```python
+class ClienteList(TPage):
+    def on_reload(self, param=None):
+        with TTransaction.open("demo"):
+            criteria = TCriteria()
+            criteria.add(TFilter("saldo", ">", 100))
+            for cliente in TRepository(Cliente).load(criteria):
+                self.datagrid.add_item(cliente)
+```
+
+Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato entre Python e React em [`docs/framework/contrato-json.md`](docs/framework/contrato-json.md).
+
+## Documentação do produto
+- [Visão](docs/01-visao.md) · [Requisitos e regras](docs/02-requisitos.md) · [Modelo de dados](docs/03-modelo-de-dados.md) · [Fluxos](docs/04-fluxos.md) · [Arquitetura](docs/05-arquitetura.md)
+- Decisões técnicas em [`docs/adr/`](docs/adr/) · Pesquisa de originalidade e regras do Pix Automático em [`docs/pesquisa.md`](docs/pesquisa.md)
+- Desenho das telas em [`design/`](design/)
+
+## Rodar
+```sh
+# backend (Python 3.12)
+cd backend && py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
+sh testar.sh                         # testes em SQLite e PostgreSQL embutido
+.venv/Scripts/python demo/demo_f1.py # gera demo/demo_f1.html
+
+# frontend
+cd frontend && npm install && npm run dev   # http://127.0.0.1:5180
+```
+
+## Créditos e licença
+- O Núcleo é **derivado do Adianti Framework** (Adianti Solutions Ltd.). Licença de origem em [`LICENSE-ORIGEM`](LICENSE-ORIGEM); cada arquivo portado traz o aviso. O Núcleo vive dentro deste projeto e não é distribuído como ferramenta separada.
+- Infraestrutura inspirada no [fastapi-async-sqlmodel-starter](https://github.com/joaoflaviosantos/fastapi-async-sqlmodel-starter) de João Flávio (MIT).
+
+Erik Zilli · 2026
