@@ -31,13 +31,25 @@ export async function chamarEngine(acao: Acao, form: DadosDoForm | null, { busca
   if (acao.method) query.set('method', acao.method);
   if (acao.static) query.set('static', '1');
 
-  const { corpo, status } = await pedir(`/engine?${query}`, {
+  return lerEnvelope(await pedir(`/engine?${query}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'nucleo' },
     body: JSON.stringify({ params: acao.params ?? {}, form, ...(doEndereco && { from_url: true }) }),
     signal: sinal,
-  }, buscar);
+  }, buscar));
+}
 
+/** Manda um arquivo. O servidor guarda e devolve em `data` o nome e um código, nunca um caminho. */
+export async function enviarArquivo(servico: Acao, nome: string, arquivo: File, buscar: typeof fetch = fetch): Promise<Resposta> {
+  const corpo = new FormData();
+  corpo.set('name', nome);
+  corpo.set('params', JSON.stringify(servico.params ?? {}));
+  corpo.set('file', arquivo);
+  const query = new URLSearchParams({ class: servico.class ?? '' });
+  return lerEnvelope(await pedir(`/engine/upload?${query}`, { method: 'POST', headers: { 'X-Requested-With': 'nucleo' }, body: corpo }, buscar));
+}
+
+function lerEnvelope({ corpo, status }: { corpo: unknown; status: number }): Resposta {
   const r = corpo as Partial<Resposta> | null;
   if (typeof r?.version !== 'number') throw new ErroDeEngine(`O servidor respondeu sem o envelope esperado (código ${status}).`);
   if (r.version !== VERSAO) throw new ErroDeEngine('O servidor usa outra versão do contrato. Recarregue a página.');
@@ -45,7 +57,7 @@ export async function chamarEngine(acao: Acao, form: DadosDoForm | null, { busca
   if (status >= 500 && r.request_id) {
     for (const c of comandos) if (c.command === 'message') c.text += `\n\nCódigo do erro: ${r.request_id}`;
   }
-  return { version: r.version, request_id: r.request_id, page: r.page ?? null, commands: comandos, errors: r.errors ?? null };
+  return { version: r.version, request_id: r.request_id, page: r.page ?? null, commands: comandos, errors: r.errors ?? null, data: r.data };
 }
 
 export async function buscarCasca(buscar: typeof fetch = fetch): Promise<Casca> {

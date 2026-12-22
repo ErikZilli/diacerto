@@ -18,7 +18,7 @@ export function TButton({ no }: { no: No }) {
     if (p.action.post && form instanceof EstadoDoForm) form.limparErros();
     void executar(p.action, form);
   };
-  const travado = p.action?.disabled || (p.name ? contexto?.form.travas[p.name] : false);
+  const travado = p.action?.disabled || (!!p.action?.post && !!contexto?.form.espera) || (p.name ? contexto?.form.travas[p.name] : false);
   return (
     // O principal é type=submit para o Enter funcionar em qualquer campo.
     <button id={no.id} type={p.principal ? 'submit' : 'button'} className={`botao ${p.class ?? ''}`} title={p.tip} disabled={travado}

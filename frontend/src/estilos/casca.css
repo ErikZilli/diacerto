@@ -62,3 +62,6 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
   .suspenso > div, .suspenso > div.estreito { position: fixed; inset: 58px 8px auto; width: auto; }
   main { padding: 12px 12px 24px; }
 }
+.bloqueio { position: fixed; inset: 0; z-index: 28; background: #0006; display: grid; place-items: center; }
+.bloqueio p { background: #fff; padding: 16px 24px; border-radius: 8px; box-shadow: var(--sombra-alta); font-weight: 600; }
+main.no-quadro { padding: 12px; }

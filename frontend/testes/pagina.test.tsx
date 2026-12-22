@@ -195,4 +195,16 @@ describe('casca', () => {
     expect(await screen.findByText('entrar')).toBeVisible();
     expect(screen.queryByRole('navigation', { name: 'Principal' })).toBeNull();
   });
+
+  it('block_ui, unblock_ui e set_page_title', async () => {
+    const { usuario } = abrir(pagina([no('TButton', { label: 'Ir', action: { class: 'T', static: true } })]),
+      soComandos({ command: 'script', function: 'block_ui', args: ['Gerando relatório'] }, { command: 'script', function: 'set_page_title', args: ['Relatório'] }),
+      soComandos({ command: 'script', function: 'unblock_ui', args: [] }));
+    const botao = await screen.findByRole('button', { name: 'Ir' });
+    await usuario.click(botao);
+    expect(await screen.findByText('Gerando relatório')).toBeVisible();
+    expect(document.title).toBe('Relatório | Diacerto');
+    await usuario.click(botao);
+    await waitFor(() => expect(screen.queryByText('Gerando relatório')).toBeNull());
+  });
 });

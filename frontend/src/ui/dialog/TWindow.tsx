@@ -1,0 +1,37 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Janela sobre a tela (page.target = "window"). A de trás continua viva: é nela que o TSeekButton escreve.
+import { useEffect, useRef } from 'react';
+import { useMotor, type Janela } from '../../engine/Motor.tsx';
+import { TIcon } from '../base/TIcon.tsx';
+import { Desenho } from '../Desenho.tsx';
+import { Protecao } from '../Protecao.tsx';
+import { medida } from '../form/TField.tsx';
+import { Avisos } from './TToast.tsx';
+
+export function Janelas() {
+  const { janelas } = useMotor();
+  return janelas.map((j, i) => <TWindow key={j.class} janela={j} deCima={i === janelas.length - 1} />);
+}
+
+function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
+  const { fecharJanela } = useMotor();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const anterior = document.activeElement as HTMLElement | null;
+    if (!el.open) el.showModal();
+    return () => { el.close(); if (anterior?.isConnected) anterior.focus(); };
+  }, []);
+  const fechar = () => fecharJanela(janela.class);
+  return (
+    <dialog ref={ref} className="dialogo janela" aria-label={janela.title ?? janela.class} style={{ width: medida(janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
+      <header className="cartao-topo">
+        <h2>{janela.title}</h2>
+        <button type="button" className="botao-icone" aria-label="Fechar janela" onClick={fechar}><TIcon icone="fas:xmark" /></button>
+      </header>
+      <div className="cartao-corpo janela-corpo" style={{ height: medida(janela.window?.height) }}><Protecao key={janela.chave}><Desenho no={janela.tree} /></Protecao></div>
+      {/* O que está fora do dialog fica atrás do fundo escuro. */}
+      {deCima && <Avisos />}
+    </dialog>
+  );
+}

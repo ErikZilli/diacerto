@@ -30,15 +30,17 @@ export interface Pedido { class: string | null; method: string | null; static: s
 /** Sobe o app inteiro com um servidor que responde na ordem dada (a última resposta se repete). */
 export function abrir(...respostas: (Resposta | Promise<Resposta> | (() => Promise<Resposta>))[]) {
   const pedidos: Pedido[] = [];
+  const envios: { url: string; corpo: FormData }[] = [];
   const buscar = (async (url: string, op?: RequestInit) => {
     if (url === '/engine/shell') return new Response(JSON.stringify(casca));
     const q = new URL(url, 'http://x').searchParams;
-    pedidos.push({ class: q.get('class'), method: q.get('method'), static: q.get('static'), corpo: JSON.parse(op!.body as string) });
+    if (op!.body instanceof FormData) envios.push({ url, corpo: op!.body });
+    else pedidos.push({ class: q.get('class'), method: q.get('method'), static: q.get('static'), corpo: JSON.parse(op!.body as string) });
     const proxima = respostas.length > 1 ? respostas.shift()! : respostas[0]!;
     const r = await (typeof proxima === 'function' ? proxima() : proxima);
     return new Response(JSON.stringify(r));
   }) as unknown as typeof fetch;
   history.replaceState(null, '', '/');
   const tela = render(<App buscar={buscar} />);
-  return { pedidos, usuario: userEvent.setup(), ...tela };
+  return { pedidos, envios, usuario: userEvent.setup(), ...tela };
 }

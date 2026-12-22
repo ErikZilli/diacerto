@@ -1,5 +1,5 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Acao, Filho, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { Abas, painelDaAba } from '../container/Abas.tsx';
@@ -42,15 +42,17 @@ function Corpo({ p }: { p: Props }) {
 
   // Erro em campo de outra aba: abre a aba dele e só então dá o foco.
   const foco = form.foco;
+  const aFocar = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const campo = foco && document.getElementById(form.campos.get(foco.campo)?.id ?? '');
     const aba = campo ? paginas.findIndex((_, i) => document.getElementById(`${base}_painel_${i}`)?.contains(campo)) : -1;
     if (aba < 0) return;
+    if (aba === atual) { campo!.focus(); return; }
+    aFocar.current = campo;
     setAtual(aba);
-    const quadro = requestAnimationFrame(() => campo!.focus());
-    return () => cancelAnimationFrame(quadro);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só reage a um novo pedido de foco
   }, [foco]);
+  useEffect(() => { aFocar.current?.focus(); aFocar.current = null; }, [atual]);
 
   const mudar = (i: number) => {
     setAtual(i);
@@ -68,7 +70,8 @@ function Corpo({ p }: { p: Props }) {
   );
 }
 
-const RECIPIENTES = new Set(['TElement', 'TPanelGroup', 'TNotebook', 'TVBox', 'THBox', 'TForm', 'BootstrapFormBuilder', 'TDataGrid', 'BootstrapDatagridWrapper', 'TButton', 'TLabel', 'THidden']);
+const RECIPIENTES = new Set(['TElement', 'TPanelGroup', 'TNotebook', 'TVBox', 'THBox', 'TForm', 'BootstrapFormBuilder', 'TDataGrid', 'BootstrapDatagridWrapper', 'TButton', 'TLabel', 'THidden',
+  'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator']);
 const ehNo = (f: Filho | undefined): f is No => typeof f === 'object' && f !== null;
 const ehCampo = (f: Filho | undefined): f is No => ehNo(f) && !!f.props?.name && !RECIPIENTES.has(f.type);
 /** col-sm-4 vira 4 das 12 colunas. */
@@ -95,7 +98,7 @@ function LinhaDoForm({ linha, nomeDoForm, tamanho }: { linha: Linha; nomeDoForm:
       if (!ehCampo(f)) return f;
       const semRotulo = vistos++ > 0 || !ligado;
       const nome = texto(f.props?.label) || (ligado ? texto(rotulo.props?.value) : '');
-      return { ...f, props: { ...(tamanho && { size: tamanho }), ...f.props, ...(semRotulo && nome && { rotulo_aria: nome }) } };
+      return { ...f, props: { ...(tamanho && { size: tamanho }), ...f.props, ...(nome && { nome_do_rotulo: nome }), ...(semRotulo && nome && { rotulo_aria: nome }) } };
     });
   };
 

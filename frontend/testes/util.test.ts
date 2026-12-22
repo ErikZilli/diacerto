@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarMascara, aplicarMascaraNumerica, dataParaIso, isoParaData } from '../src/util/mascara.ts';
+import { aplicarMascara, aplicarMascaraNumerica, dataParaIso, isoParaData, lerNumero, numeroDaMascara } from '../src/util/mascara.ts';
 import { lerIcone } from '../src/util/icone.ts';
 import { urlSegura } from '../src/util/url.ts';
 import { acaoDaUrl, urlDaAcao } from '../src/engine/endereco.ts';
@@ -42,6 +42,26 @@ describe('máscara', () => {
     expect(dataParaIso('22/12', 'dd/mm/yyyy')).toBe('');
     expect(isoParaData('2026-12-22', 'dd/mm/yyyy')).toBe('22/12/2026');
     expect(isoParaData('2026-12-22', 'yyyy-mm-dd')).toBe('2026-12-22');
+    expect(dataParaIso('22/12/2026 14:30', 'dd/mm/yyyy hh:ii')).toBe('2026-12-22T14:30');
+    expect(dataParaIso('22/12/2026 24:30', 'dd/mm/yyyy hh:ii')).toBe('');
+    expect(isoParaData('2026-12-22T14:30:00', 'dd/mm/yyyy hh:ii')).toBe('22/12/2026 14:30');
+    expect(isoParaData('2026-12-22', 'dd/mm/yyyy hh:ii')).toBe('22/12/2026 00:00');
+    expect(dataParaIso('14:30', 'hh:ii')).toBe('14:30');
+    expect(dataParaIso('14:61', 'hh:ii')).toBe('');
+    expect(isoParaData('14:30:15', 'hh:ii')).toBe('14:30');
+  });
+  it('lê o número do servidor e mostra na máscara, sem perder precisão', () => {
+    const br = { decimals: 2, decimal_separator: ',', thousand_separator: '.' };
+    expect(lerNumero('1234.5', br)).toBe('1.234,50');
+    expect(lerNumero(7, br)).toBe('7,00');
+    expect(lerNumero('-0.005', br)).toBe('-0,01');
+    expect(lerNumero('0.999', br)).toBe('1,00');
+    expect(lerNumero('12345678901234567890.12', br)).toBe('12.345.678.901.234.567.890,12');
+    expect(lerNumero('1.234,56', br)).toBe('1.234,56');
+    expect(lerNumero(null, br)).toBe('');
+    expect(lerNumero('1234', { ...br, decimals: 0 })).toBe('1.234');
+    expect(numeroDaMascara('1.234,56', br)).toBe(1234.56);
+    expect(numeroDaMascara('', br)).toBe(0);
   });
 });
 

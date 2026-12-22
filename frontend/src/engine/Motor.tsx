@@ -2,8 +2,8 @@
 // Motor da tela: executa ações, troca a página e roda os comandos que o servidor devolve.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { urlSegura } from '../util/url.ts';
-import { buscarCasca, chamarEngine, type DadosDoForm } from './cliente.ts';
-import type { Acao, Casca, Comando, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
+import { buscarCasca, chamarEngine, enviarArquivo, type DadosDoForm } from './cliente.ts';
+import type { Acao, Casca, Comando, EstadoDeCampo, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
 import { acaoDaUrl, urlDaAcao } from './endereco.ts';
 import { chamarFuncao } from './funcoes.ts';
 
@@ -13,7 +13,8 @@ export interface ControleDoForm {
   aplicar(dados: Record<string, unknown>): void;
   /** Mostra os erros e devolve os textos que não têm campo na tela. */
   mostrarErros(campos: Record<string, string[]>): string[];
-  estado(campo: string, estado: 'enable' | 'disable' | 'clear'): void;
+  estado(campo: string, estado: EstadoDeCampo): void;
+  inserir(campo: string, conteudo: string): void;
   recarregarCombo(campo: string, itens: ItemDeCombo[], opcaoVazia?: string | false): void;
 }
 
@@ -22,15 +23,22 @@ export interface Dialogo { chave: number; comando: ComandoDeDialogo; fechar: (ac
 export type Aviso = Extract<Comando, { command: 'toast' }> & { chave: number };
 export type Despejo = Extract<Comando, { command: 'dump' }> & { chave: number };
 
+export type Janela = Pagina & { chave: number };
+
 interface Motor {
   executar(acao: Acao | null | undefined, form?: ControleDoForm | null): Promise<void>;
   registrarForm(controle: ControleDoForm): () => void;
   obterForm(nome: string | undefined): ControleDoForm | undefined;
+  /** Chama um serviço e devolve o `data`, sem trocar a tela. Recusa vira null, com a mensagem do servidor na tela. */
+  consultar(acao: Acao): Promise<unknown>;
+  enviar(servico: Acao, nome: string, arquivo: File): Promise<unknown>;
+  fecharJanela(classe?: string): void;
+  janelas: Janela[];
   tirarAviso(chave: number): void;
   tirarDespejos(): void;
   ocupado: boolean;
   casca: Casca | null;
-  pagina: (Pagina & { chave: number }) | null;
+  pagina: Janela | null;
   dialogo: Dialogo | null;
   avisos: Aviso[];
   despejos: Despejo[];
@@ -49,7 +57,10 @@ interface Pedido { acao: Acao; form: DadosDoForm | null; historico: Historico; d
 
 export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; children: ReactNode }) {
   const [casca, setCasca] = useState<Casca | null>(null);
-  const [tela, setTela] = useState<{ pagina: Pagina & { chave: number }; comandos: Comando[] } | null>(null);
+  const [pagina, setPagina] = useState<Janela | null>(null);
+  const [janelas, setJanelas] = useState<Janela[]>([]);
+  // Comandos que esperam a página ou janela nova ser desenhada.
+  const [aRodar, setARodar] = useState<{ chave: number; comandos: Comando[] } | null>(null);
   const [dialogos, setDialogos] = useState<Dialogo[]>([]);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [despejos, setDespejos] = useState<Despejo[]>([]);
@@ -61,8 +72,27 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const emCurso = useRef<{ post: boolean; controle: AbortController } | null>(null);
   const estaticasEmCurso = useRef(new Set<string>());
   const pedidoDaTela = useRef<Pedido | null>(null);
+  const pilhaDeJanelas = useRef<{ janela: Janela; pedido: Pedido }[]>([]);
   const layoutAtual = useRef<string | null>(null);
   const comandosDaChave = useRef(0);
+
+  const trocarJanelas = useCallback((pilha: { janela: Janela; pedido: Pedido }[]) => {
+    pilhaDeJanelas.current = pilha;
+    setJanelas(pilha.map((p) => p.janela));
+  }, []);
+  /** Recarregar a janela repete só leitura: depois de gravar, volta para a classe dela. */
+  const abrirJanela = useCallback((pagina: Pagina, pedido: Pedido | null, comandos: Comando[]) => {
+    const k = ++chave.current;
+    const pilha = pilhaDeJanelas.current;
+    const mesma = pilha.findIndex((p) => p.janela.class === pagina.class);
+    const leitura = pedido && !pedido.acao.post ? pedido : { acao: { class: pagina.class }, form: null, historico: 'troca' as const };
+    trocarJanelas([...pilha.slice(0, mesma < 0 ? undefined : mesma), { janela: { ...pagina, chave: k }, pedido: leitura }]);
+    setARodar({ chave: k, comandos });
+  }, [trocarJanelas]);
+  const fecharJanela = useCallback((classe?: string) => {
+    const pilha = pilhaDeJanelas.current;
+    trocarJanelas(classe ? pilha.filter((p) => p.janela.class !== classe) : pilha.slice(0, -1));
+  }, [trocarJanelas]);
 
   const abrirDialogo = useCallback((comando: ComandoDeDialogo) => {
     filaDeDialogos.current = Promise.all([filaDeDialogos.current, new Promise<void>((feito) => {
@@ -111,7 +141,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   }, [pedir]);
 
   const rodar = useCallback((comandos: Comando[]) => {
-    for (const c of comandos) {
+    for (const [i, c] of comandos.entries()) {
       const depoisDosDialogos = (fn: () => void) => void filaDeDialogos.current.then(fn);
       switch (c.command) {
         case 'message': case 'question': abrirDialogo(c); break;
@@ -120,17 +150,21 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
         case 'load_page': depoisDosDialogos(() => void executar(c.action, c.form ? formularios.current.get(c.form) : null)); break;
         case 'redirect': { const url = urlSegura(c.url); if (url) depoisDosDialogos(() => location.assign(url)); break; }
         case 'reload': depoisDosDialogos(() => {
-          const p = pedidoDaTela.current;
+          const p = pilhaDeJanelas.current.at(-1)?.pedido ?? pedidoDaTela.current;
           if (p) void pedir({ ...p, historico: 'troca' });
         }); break;
         case 'send_data': formularios.current.get(c.form)?.aplicar(c.data); break;
         case 'reload_combo': formularios.current.get(c.form)?.recarregarCombo(c.field, c.items, c.default_option); break;
         case 'field_state': formularios.current.get(c.form)?.estado(c.field, c.state); break;
+        case 'insert_content': formularios.current.get(c.form)?.inserir(c.field, c.content); break;
+        // O resto espera a janela ser desenhada: pode ser para um formulário dela.
+        case 'open_window': abrirJanela(c.page, null, comandos.slice(i + 1)); return;
+        case 'close_window': fecharJanela(c.class); break;
         case 'script': chamarFuncao(c.function, c.args); break;
         default: console.warn('Comando desconhecido do servidor:', c);
       }
     }
-  }, [abrirDialogo, executar, pedir]);
+  }, [abrirDialogo, executar, pedir, abrirJanela, fecharJanela]);
 
   const carregarCasca = useCallback(async () => {
     try {
@@ -152,6 +186,9 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     if (!r.page) return rodar(r.commands);
 
     const pagina = r.page;
+    if (pagina.target === 'window') return abrirJanela(pagina, { acao, form, historico }, r.commands);
+    const k = ++chave.current;
+    trocarJanelas([]);
     // Recarregar repete só leitura: depois de gravar, volta para a classe, sem reenviar o formulário.
     pedidoDaTela.current = acao.post
       ? { acao: { class: pagina.class }, form: null, historico: 'troca' }
@@ -163,7 +200,8 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     const layout = pagina.layout ?? 'shell';
     if (layoutAtual.current === 'blank' && layout === 'shell') void carregarCasca();
     layoutAtual.current = layout;
-    setTela({ pagina: { ...pagina, layout, chave: ++chave.current }, comandos: r.commands });
+    setPagina({ ...pagina, layout, chave: k });
+    setARodar({ chave: k, comandos: r.commands });
   };
 
   // As funções acima se chamam em círculo; as refs quebram o ciclo sem recriar tudo a cada render.
@@ -174,10 +212,10 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
 
   // Os formulários da página nova já se registraram aqui: efeito de filho roda antes do efeito do pai.
   useEffect(() => {
-    if (!tela || comandosDaChave.current === tela.pagina.chave) return;
-    comandosDaChave.current = tela.pagina.chave;
-    rodar(tela.comandos);
-  }, [tela, rodar]);
+    if (!aRodar || comandosDaChave.current === aRodar.chave) return;
+    comandosDaChave.current = aRodar.chave;
+    rodar(aRodar.comandos);
+  }, [aRodar, rodar]);
 
   const iniciou = useRef(false);
   useEffect(() => {
@@ -200,13 +238,25 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     return () => { if (formularios.current.get(c.nome) === c) formularios.current.delete(c.nome); };
   }, []);
   const obterForm = useCallback((nome: string | undefined) => (nome ? formularios.current.get(nome) : undefined), []);
+  const servico = useCallback(async (chamada: () => Promise<Resposta>) => {
+    try {
+      const r = await chamada();
+      rodar(r.commands);
+      return r.data ?? null;
+    } catch (e) {
+      abrirDialogo({ command: 'message', kind: 'error', text: e instanceof Error ? e.message : String(e) });
+      return null;
+    }
+  }, [rodar, abrirDialogo]);
+  const consultar = useCallback((acao: Acao) => servico(() => chamarEngine({ ...acao, static: true }, null, { buscar })), [servico, buscar]);
+  const enviar = useCallback((s: Acao, nome: string, arquivo: File) => servico(() => enviarArquivo(s, nome, arquivo, buscar)), [servico, buscar]);
   const tirarAviso = useCallback((k: number) => setAvisos((a) => a.filter((x) => x.chave !== k)), []);
   const tirarDespejos = useCallback(() => setDespejos([]), []);
 
   const motor = useMemo<Motor>(() => ({
-    executar, registrarForm, obterForm, tirarAviso, tirarDespejos,
-    ocupado: pendentes > 0, casca, pagina: tela?.pagina ?? null, dialogo: dialogos[0] ?? null, avisos, despejos,
-  }), [executar, registrarForm, obterForm, tirarAviso, tirarDespejos, pendentes, casca, tela, dialogos, avisos, despejos]);
+    executar, registrarForm, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela,
+    ocupado: pendentes > 0, casca, pagina, janelas, dialogo: dialogos[0] ?? null, avisos, despejos,
+  }), [executar, registrarForm, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela, pendentes, casca, pagina, janelas, dialogos, avisos, despejos]);
 
   return <Contexto.Provider value={motor}>{children}</Contexto.Provider>;
 }

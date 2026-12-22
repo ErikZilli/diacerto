@@ -1,24 +1,13 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import type { Acao, Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
-import { urlDaAcao } from '../engine/endereco.ts';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
 import { useMotor } from '../engine/Motor.tsx';
+import { LinkDeAcao } from '../ui/base/LinkDeAcao.tsx';
 import { TIcon } from '../ui/base/TIcon.tsx';
 import { Filhos } from '../ui/Desenho.tsx';
+import { semAcento } from '../util/texto.ts';
 import { Marca } from './Marca.tsx';
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const LARGURA_CELULAR = 820;
-
-/** Link de verdade (abre em outra aba com Ctrl), mas o clique comum passa pelo motor. */
-function LinkDeAcao({ acao, children, ...resto }: { acao: Acao; children: ReactNode; className?: string; 'aria-current'?: 'page' }) {
-  const { executar } = useMotor();
-  const clicar = (e: MouseEvent) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    void executar(acao);
-  };
-  return <a href={urlDaAcao(acao)} onClick={clicar} {...resto}>{children}</a>;
-}
 
 function achar(casca: DadosDaCasca, classe: string) {
   for (const grupo of casca.menu) {

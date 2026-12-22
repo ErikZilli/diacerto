@@ -4,5 +4,5 @@ import { useCampo } from './TField.tsx';
 
 export function THidden({ no }: { no: No }) {
   const c = useCampo(no, { oculto: true });
-  return <input type="hidden" id={c.id} name={c.p.name} value={c.valor} />;
+  return <input type="hidden" id={c.id} name={c.nome} value={c.valor} />;
 }

@@ -1,3 +1,8 @@
+/** Só endereço do próprio sistema ("/arquivo/..."). Barra //fora.com e as variações que o navegador lê igual. */
+export function urlDoSistema(url: unknown): string | undefined {
+  return typeof url === 'string' && /^\/(?![/\\])/.test(url.replace(/[\u0000-\u0020]/g, '')) ? url : undefined;
+}
+
 /** Devolve a URL só quando ela é relativa ou usa protocolo conhecido. Barra javascript:, data: e parecidos. */
 export function urlSegura(url: string | null | undefined): string | undefined {
   if (!url) return undefined;

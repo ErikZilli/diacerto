@@ -1,8 +1,9 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Parte comum de todo campo (TField): nome, valor, erro, dica, tamanho e acessibilidade.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { No } from '../../engine/contrato.ts';
-import { useForm } from './EstadoDoForm.tsx';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { Acao, ItemDeCombo, No } from '../../engine/contrato.ts';
+import { useMotor } from '../../engine/Motor.tsx';
+import { useForm, type Extras } from './EstadoDoForm.tsx';
 
 export interface PropsDeCampo {
   name: string;
@@ -16,35 +17,63 @@ export interface PropsDeCampo {
 }
 
 export const texto = (v: unknown): string => (v === null || v === undefined ? '' : String(v));
+export const lista = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : texto(v) ? [String(v)] : []);
+export const medida = (v: string | number | null | undefined): string | undefined =>
+  (v === null || v === undefined || v === '' ? undefined : /^\d+(\.\d+)?$/.test(String(v)) ? `${v}px` : String(v));
+
+/** Linha de TFieldList em volta do campo: muda o nome interno e conta às ações de qual linha elas saíram. */
+export const ContextoDaLinha = createContext<{ prefixo: string; params: () => Record<string, unknown> } | null>(null);
 
 export function idDoCampo(no: No, nomeDoForm?: string): string {
   return no.id ?? `${nomeDoForm ?? 'campo'}_${texto(no.props?.name)}`;
 }
 
-export function useCampo(no: No, { ler = texto, oculto = false }: { ler?: (v: unknown) => unknown; oculto?: boolean } = {}) {
+/** Executa a ação de um campo dizendo ao servidor de onde ela veio. */
+export function useAcionar(nome: string) {
+  const { executar } = useMotor();
+  const form = useForm()?.form;
+  const linha = useContext(ContextoDaLinha);
+  return useCallback((acao: Acao | null | undefined, extra?: Record<string, unknown>) => {
+    if (acao) void executar({ ...acao, params: { ...acao.params, _field_name: nome, ...linha?.params(), ...extra } }, form);
+  }, [executar, form, linha, nome]);
+}
+
+interface Opcoes { ler?: (v: unknown) => unknown; oculto?: boolean; extras?: Extras }
+
+export function useCampo(no: No, { ler = texto, oculto = false, extras }: Opcoes = {}) {
   const p = (no.props ?? {}) as unknown as PropsDeCampo;
-  const contexto = useForm();
-  const form = contexto?.form;
-  const id = idDoCampo(no, form?.nome);
+  const linha = useContext(ContextoDaLinha);
+  const nome = linha ? `${linha.prefixo}.${p.name}` : p.name;
+  const form = useForm()?.form;
+  const id = linha ? `${form?.nome}_${nome}` : idDoCampo(no, form?.nome);
   const [solto, setSolto] = useState(() => ler(p.value));
   const inicial = useRef(solto);
+  const refExtras = useRef<Extras>({});
+  refExtras.current = extras ?? {};
+  const interno = !!linha;
 
   // Registra antes da pintura para que comandos e ações já encontrem o campo.
   useLayoutEffect(
-    () => form?.registrar(p.name, { valor: inicial.current, ler, id, oculto }),
+    () => form?.registrar(nome, { valor: inicial.current, ler, id, oculto, interno, extras: refExtras }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ler é estável por componente
-    [form, p.name, id, oculto],
+    [form, nome, id, oculto, interno],
   );
 
-  const erros = form?.erros[p.name];
+  const erros = form?.erros[nome];
   const idDoErro = `${id}_erro`;
+  const bruto = form?.campos.has(nome) ? form.campos.get(nome)!.valor : solto;
   return {
-    p, id, erros, idDoErro, form,
-    valor: texto(form?.campos.has(p.name) ? form.campos.get(p.name)!.valor : solto),
-    mudar: (v: unknown) => { setSolto(v); form?.mudar(p.name, v); },
-    travado: form?.travas[p.name] ?? p.editable === false,
+    p, id, nome, erros, idDoErro, form, bruto,
+    valor: texto(bruto),
+    valores: lista(bruto),
+    itens: (padrao: ItemDeCombo[] | undefined) => form?.itens[nome]?.itens ?? padrao ?? [],
+    mudar: (v: unknown) => { setSolto(v); form?.mudar(nome, v); },
+    acionar: useAcionar(p.name),
+    travado: form?.travas[nome] ?? p.editable === false,
+    rotulo: texto(no.props?.nome_do_rotulo) || p.label,
     aria: {
-      'aria-label': texto(no.props?.rotulo_aria) || undefined,
+      // Fora do construtor de formulário não há rótulo ligado ao campo: vale o label dele.
+      'aria-label': texto(no.props?.rotulo_aria) || (no.props?.nome_do_rotulo ? undefined : p.label),
       'aria-required': p.required || undefined,
       'aria-invalid': erros ? true : undefined,
       'aria-describedby': erros ? idDoErro : undefined,
@@ -52,15 +81,11 @@ export function useCampo(no: No, { ler = texto, oculto = false }: { ler?: (v: un
   };
 }
 
-function tamanho(size: string | number | undefined): CSSProperties | undefined {
-  if (size === undefined || size === null || size === '') return undefined;
-  const t = String(size);
-  return { width: /^\d+(\.\d+)?$/.test(t) ? `${t}px` : t, maxWidth: '100%' };
-}
-
 export function CaixaDoCampo({ p, erros, idDoErro, children }: { p: PropsDeCampo; erros?: string[]; idDoErro: string; children: ReactNode }) {
+  const largura = medida(p.size);
+  const estilo: CSSProperties | undefined = largura ? { width: largura, maxWidth: '100%' } : undefined;
   return (
-    <div className="campo" style={tamanho(p.size)} title={p.tip}>
+    <div className="campo" style={estilo} title={p.tip}>
       {children}
       {erros && <p className="campo-erro" id={idDoErro}>{erros.join(' ')}</p>}
     </div>
@@ -81,4 +106,3 @@ export function useCursor(valor: string) {
   }, [valor]);
   return { ref, guardar: (el: HTMLInputElement) => { doFim.current = el.value.length - (el.selectionStart ?? el.value.length); } };
 }
-

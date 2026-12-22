@@ -1,0 +1,99 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Editor de texto com formatação. Usa a edição do próprio navegador; todo HTML que entra ou sai passa por limparHtml.
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
+import type { No } from '../../engine/contrato.ts';
+import { limparHtml } from '../../util/html.ts';
+import { urlSegura } from '../../util/url.ts';
+import { TIcon } from '../base/TIcon.tsx';
+import { CaixaDoCampo, medida, texto, useCampo } from './TField.tsx';
+
+const BOTOES: [comando: string, rotulo: string, icone: string][] = [
+  ['bold', 'Negrito', 'fas:bold'], ['italic', 'Itálico', 'fas:italic'], ['underline', 'Sublinhado', 'fas:underline'], ['strikeThrough', 'Riscado', 'fas:strikethrough'],
+  ['insertUnorderedList', 'Lista', 'fas:list-ul'], ['insertOrderedList', 'Lista numerada', 'fas:list-ol'],
+  ['justifyLeft', 'Alinhar à esquerda', 'fas:align-left'], ['justifyCenter', 'Centralizar', 'fas:align-center'], ['justifyRight', 'Alinhar à direita', 'fas:align-right'],
+  ['removeFormat', 'Tirar formatação', 'fas:eraser'], ['undo', 'Desfazer', 'fas:rotate-left'], ['redo', 'Refazer', 'fas:rotate-right'],
+];
+const ler = (v: unknown) => limparHtml(texto(v));
+
+export function THtmlEditor({ no }: { no: No }) {
+  const p = (no.props ?? {}) as { height?: string | number; max_length?: number; toolbar?: boolean };
+  const area = useRef<HTMLDivElement>(null);
+  const emitido = useRef<string | null>(null);
+  const selecao = useRef<Range | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [tamanho, setTamanho] = useState(0);
+
+  const voltarSelecao = () => {
+    area.current!.focus();
+    const s = getSelection();
+    if (!s) return;
+    if (selecao.current) { s.removeAllRanges(); s.addRange(selecao.current); } else { s.selectAllChildren(area.current!); s.collapseToEnd(); }
+  };
+  const comandar = (comando: string, valor?: string) => {
+    document.execCommand('styleWithCSS', false, 'false');
+    document.execCommand(comando, false, valor);
+    emitir();
+  };
+  const inserir = (conteudo: string) => { voltarSelecao(); comandar('insertHTML', limparHtml(conteudo)); };
+  const c = useCampo(no, { ler, extras: { inserir } });
+  const emitir = () => {
+    const el = area.current!;
+    const vazio = !el.textContent?.trim() && !el.querySelector('img, hr, table');
+    emitido.current = vazio ? '' : limparHtml(el.innerHTML);
+    setTamanho(el.textContent?.length ?? 0);
+    c.mudar(emitido.current);
+  };
+
+  // Só reescreve quando o valor veio de fora: reescrever durante a digitação perderia o cursor.
+  useEffect(() => {
+    if (emitido.current === c.valor || !area.current) return;
+    area.current.innerHTML = limparHtml(c.valor);
+    emitido.current = c.valor;
+    selecao.current = null;
+    setTamanho(area.current.textContent?.length ?? 0);
+  }, [c.valor]);
+
+  const cabe = (mais: number) => !p.max_length || (area.current?.textContent?.length ?? 0) - (getSelection()?.toString().length ?? 0) + mais <= p.max_length;
+  const antes = (e: FormEvent<HTMLDivElement>) => { if (!cabe((e.nativeEvent as InputEvent).data?.length ?? 0)) e.preventDefault(); };
+  const colar = (e: ClipboardEvent) => {
+    e.preventDefault();
+    const [html, puro] = [e.clipboardData.getData('text/html'), e.clipboardData.getData('text/plain')];
+    if (!cabe(puro.length)) return;
+    comandar(html ? 'insertHTML' : 'insertText', html ? limparHtml(html) : puro);
+  };
+  const criarLink = () => {
+    const alvo = link?.trim() ?? '';
+    const url = urlSegura(/^([a-z][a-z\d+.-]*:|\/|#)/i.test(alvo) ? alvo : alvo && `https://${alvo}`);
+    setLink(null);
+    voltarSelecao();
+    if (url) comandar(getSelection()?.isCollapsed ? 'insertHTML' : 'createLink', getSelection()?.isCollapsed ? limparHtml(`<a href="${url.replace(/"/g, '%22')}">${alvo.replace(/</g, '&lt;')}</a>`) : url);
+  };
+
+  return (
+    <CaixaDoCampo {...c}>
+      <div className={`editor entrada ${c.travado ? 'travado' : ''}`}>
+        {p.toolbar !== false && !c.travado && (
+          <div className="editor-barra" role="toolbar" aria-label="Formatação" onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('select, input')) e.preventDefault(); }}>
+            <select aria-label="Estilo do texto" value="" onChange={(e) => { const v = e.target.value; voltarSelecao(); comandar('formatBlock', v); }}>
+              <option value="" hidden>Estilo</option><option value="p">Texto</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Citação</option><option value="pre">Código</option>
+            </select>
+            {BOTOES.map(([comando, rotulo, icone]) => <button key={comando} type="button" title={rotulo} aria-label={rotulo} onClick={() => { voltarSelecao(); comandar(comando); }}><TIcon icone={icone} /></button>)}
+            <button type="button" title="Link" aria-label="Link" aria-expanded={link !== null} onClick={() => setLink(link === null ? '' : null)}><TIcon icone="fas:link" /></button>
+            {link !== null && (
+              <span className="junto editor-link">
+                <input className="entrada" autoFocus aria-label="Endereço do link" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); criarLink(); } if (e.key === 'Escape') { e.preventDefault(); setLink(null); } }} />
+                <button type="button" className="botao" onClick={criarLink}>Aplicar</button>
+              </span>
+            )}
+          </div>
+        )}
+        <div ref={area} id={c.id} role="textbox" aria-multiline="true" className="editor-area" contentEditable={!c.travado} suppressContentEditableWarning style={{ height: medida(p.height) }}
+          {...c.aria} aria-label={c.rotulo} aria-disabled={c.travado || undefined} data-placeholder={c.valor ? undefined : c.p.placeholder}
+          onInput={emitir} onBeforeInput={antes} onPaste={colar} onDrop={(e) => e.preventDefault()}
+          onBlur={() => { const s = getSelection(); if (s?.rangeCount && area.current?.contains(s.anchorNode)) selecao.current = s.getRangeAt(0).cloneRange(); }} />
+        {!!p.max_length && <small className="editor-conta">{tamanho} de {p.max_length}</small>}
+      </div>
+    </CaixaDoCampo>
+  );
+}

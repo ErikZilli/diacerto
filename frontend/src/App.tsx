@@ -1,27 +1,23 @@
-import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Casca, Trilha } from './casca/Casca.tsx';
+import { registrarFuncao } from './engine/funcoes.ts';
 import { ProvedorDoMotor, useMotor } from './engine/Motor.tsx';
 import { Desenho } from './ui/Desenho.tsx';
 import { Despejos } from './ui/dialog/Despejos.tsx';
 import { Dialogos } from './ui/dialog/Dialogos.tsx';
 import { Avisos } from './ui/dialog/TToast.tsx';
+import { Janelas } from './ui/dialog/TWindow.tsx';
+import { Protecao } from './ui/Protecao.tsx';
 import './ui/registro.ts';
 
-/** Uma página com JSON inválido não pode derrubar o menu. */
-class Protecao extends Component<{ children: ReactNode }, { erro: boolean }> {
-  override state = { erro: false };
-  static getDerivedStateFromError() { return { erro: true }; }
-  override render() {
-    return this.state.erro ? <p className="cartao cartao-corpo" role="alert">Não deu para desenhar esta tela. Volte ou escolha outra no menu.</p> : this.props.children;
-  }
-}
-
 function Conteudo() {
-  const { pagina, casca, ocupado } = useMotor();
+  const { pagina, casca, ocupado, janelas } = useMotor();
   const main = useRef<HTMLElement>(null);
   const anterior = useRef<{ classe: string; foco: string } | null>(null);
   const classe = pagina?.class;
-  const comCasca = !!casca && pagina?.layout !== 'blank';
+  // Dentro de um TPageFrame só interessa a página.
+  const noQuadro = window.parent !== window;
+  const comCasca = !!casca && !noQuadro && pagina?.layout !== 'blank';
 
   // Mesma tela recarregada: devolve o foco ao campo em que a pessoa estava. Tela nova: começa do topo.
   useEffect(() => {
@@ -34,8 +30,18 @@ function Conteudo() {
 
   useEffect(() => { if (pagina) document.title = [pagina.title, casca?.app.name].filter(Boolean).join(' | '); }, [pagina, casca]);
 
+  // Funções da origem que o servidor chama pelo comando script.
+  const [bloqueio, setBloqueio] = useState<string | null>(null);
+  const nomeDoApp = casca?.app.name;
+  useEffect(() => {
+    registrarFuncao('block_ui', (mensagem) => setBloqueio(typeof mensagem === 'string' && mensagem ? mensagem : 'Aguarde...'));
+    registrarFuncao('unblock_ui', () => setBloqueio(null));
+    registrarFuncao('set_page_title', (titulo) => { document.title = [String(titulo ?? ''), nomeDoApp].filter(Boolean).join(' | '); });
+  }, [nomeDoApp]);
+  useEffect(() => setBloqueio(null), [pagina?.chave]);
+
   const conteudo = (
-    <main ref={main} tabIndex={-1} aria-busy={ocupado} className={comCasca ? '' : 'solta'}
+    <main ref={main} tabIndex={-1} aria-busy={ocupado} className={noQuadro ? 'no-quadro' : comCasca ? '' : 'solta'}
       onFocus={(e) => { if (anterior.current) anterior.current.foco = (e.target as HTMLElement).id; }}>
       {pagina && comCasca && <Trilha casca={casca} />}
       {pagina && <Protecao key={pagina.chave}><Desenho no={pagina.tree} /></Protecao>}
@@ -45,7 +51,9 @@ function Conteudo() {
     <>
       <div className="carregando" hidden={!ocupado} />
       {comCasca ? <Casca casca={casca}>{conteudo}</Casca> : conteudo}
-      <Dialogos /><Avisos /><Despejos />
+      {bloqueio && <div className="bloqueio" role="status"><p>{bloqueio}</p></div>}
+      <Janelas />
+      <Dialogos />{!janelas.length && <Avisos />}<Despejos />
     </>
   );
 }

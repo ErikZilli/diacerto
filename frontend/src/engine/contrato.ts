@@ -28,6 +28,8 @@ export interface Pagina {
   class: string;
   title?: string | null;
   layout?: 'shell' | 'blank';
+  target?: 'window' | null;
+  window?: { width?: number | string; height?: number | string };
   breadcrumb?: Migalha[] | null;
   tree: No;
 }
@@ -36,6 +38,8 @@ export interface Erros { form: string; fields: Record<string, string[]> }
 
 export type ItemDeCombo = [string | number, string];
 export type TipoDeAviso = 'show' | 'info' | 'success' | 'warning' | 'error';
+
+export type EstadoDeCampo = 'enable' | 'disable' | 'clear' | 'check_all' | 'check_none';
 
 export type Comando =
   | { command: 'message'; kind: 'info' | 'warning' | 'error'; text: string; title?: string; action?: Acao | null }
@@ -46,7 +50,10 @@ export type Comando =
   | { command: 'reload' }
   | { command: 'send_data'; form: string; data: Record<string, unknown> }
   | { command: 'reload_combo'; form: string; field: string; items: ItemDeCombo[]; default_option?: string | false }
-  | { command: 'field_state'; form: string; field: string; state: 'enable' | 'disable' | 'clear' }
+  | { command: 'field_state'; form: string; field: string; state: EstadoDeCampo }
+  | { command: 'insert_content'; form: string; field: string; content: string }
+  | { command: 'open_window'; page: Pagina }
+  | { command: 'close_window'; class?: string }
   | { command: 'script'; function: string; args?: unknown[] }
   | { command: 'dump'; title?: string; text: string; time: string };
 
@@ -56,6 +63,8 @@ export interface Resposta {
   page: Pagina | null;
   commands: Comando[];
   errors: Erros | null;
+  /** Só em resposta de serviço: busca remota e envio de arquivo. */
+  data?: unknown;
 }
 
 export interface ItemDeMenu { label: string; icon?: string; action: Acao; related?: string[] }
