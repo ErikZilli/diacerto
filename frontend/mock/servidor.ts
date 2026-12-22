@@ -64,7 +64,7 @@ const casca: Casca = {
   menu: [
     { label: 'Visão geral', icon: 'fas:sliders', items: [
       { label: 'Componentes', icon: 'fas:cubes', action: { class: 'ExemploComponentes' } }, { label: 'Campos', icon: 'fas:keyboard', action: { class: 'ExemploCampos' } },
-      { label: 'Listas e arquivos', icon: 'fas:list-check', action: { class: 'ExemploListas' } }, { label: 'Datagrid', icon: 'fas:table', action: { class: 'ExemploGrade' } },
+      { label: 'Listas e arquivos', icon: 'fas:list-check', action: { class: 'ExemploListas' } }, { label: 'Datagrid', icon: 'fas:table', action: { class: 'ExemploGrade' } }, { label: 'Acréscimos', icon: 'fas:puzzle-piece', action: { class: 'ExemploExtras' } },
       { label: 'Recipientes', icon: 'fas:box-open', action: { class: 'ExemploRecipientes' } },
       { label: 'Peças', icon: 'fas:puzzle-piece', action: { class: 'ExemploPecas' } }, { label: 'Quadro e cartões', icon: 'fas:table-columns', action: { class: 'ExemploQuadro' } },
       { label: 'Agenda e Gantt', icon: 'fas:calendar-days', action: { class: 'ExemploAgenda' } }, { label: 'Gráficos', icon: 'fas:chart-line', action: { class: 'ExemploGraficos' } },

@@ -1,27 +1,18 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // TTextDisplay, TActionLink, THyperLink, TImage, TMiniLoader, TProgressBar e TExceptionView.
-import { useState } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';
 import { chamarFuncao } from '../../engine/funcoes.ts';
 import { corSegura, estiloDoTexto, type PropsDeTexto } from '../../util/estilo.ts';
 import { urlDeImagem, urlSegura } from '../../util/url.ts';
 import { LinkDeAcao } from '../base/LinkDeAcao.tsx';
+import { Ocultavel } from '../base/Ocultavel.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { medida } from '../form/TField.tsx';
 
 export function TTextDisplay({ no }: { no: No }) {
   const p = (no.props ?? {}) as PropsDeTexto & { toggle_visibility?: boolean };
-  const [visivel, setVisivel] = useState(!p.toggle_visibility);
-  return (
-    <span id={no.id} className="texto-solto">
-      {visivel ? <span style={estiloDoTexto(p)}>{p.value}</span> : <span aria-hidden="true">••••••</span>}
-      {p.toggle_visibility && (
-        <button type="button" aria-label={visivel ? 'Esconder valor' : 'Mostrar valor'} title={visivel ? 'Esconder valor' : 'Mostrar valor'} onClick={() => setVisivel(!visivel)}>
-          <TIcon icone={visivel ? 'far:eye-slash' : 'far:eye'} />
-        </button>
-      )}
-    </span>
-  );
+  const valor = <span style={estiloDoTexto(p)}>{p.value}</span>;
+  return p.toggle_visibility ? <Ocultavel id={no.id}>{valor}</Ocultavel> : <span id={no.id} className="texto-solto">{valor}</span>;
 }
 
 export function TActionLink({ no }: { no: No }) {

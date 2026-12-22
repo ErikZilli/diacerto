@@ -1,10 +1,10 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 import { useState } from 'react';
-import type { Acao, No } from '../../engine/contrato.ts';
+import type { No } from '../../engine/contrato.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, useCampo } from './TField.tsx';
 
-interface Props { max_length?: number; toggle_visibility?: boolean; autocomplete?: boolean; inner_icon?: { icon: string; side?: string }; exit_action?: Acao }
+interface Props { max_length?: number; toggle_visibility?: boolean; autocomplete?: boolean; inner_icon?: { icon: string; side?: string } }
 
 export function TPassword({ no }: { no: No }) {
   const c = useCampo(no);
@@ -18,7 +18,7 @@ export function TPassword({ no }: { no: No }) {
           id={c.id} name={c.nome} type={visivel ? 'text' : 'password'} className="entrada" value={c.valor}
           placeholder={c.p.placeholder} disabled={c.travado} maxLength={p.max_length}
           autoComplete={p.autocomplete === false ? 'new-password' : undefined} {...c.aria}
-          onChange={(e) => c.mudar(e.target.value)} onBlur={() => c.acionar(p.exit_action)}
+          onChange={(e) => c.mudar(e.target.value)} onBlur={() => c.aoSair()}
         />
         {alterna
           ? <button type="button" className="botao-interno" aria-label={visivel ? 'Esconder senha' : 'Mostrar senha'} disabled={c.travado}

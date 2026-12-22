@@ -4,12 +4,13 @@ import type { Acao, No } from '../../engine/contrato.ts';
 import { aplicarMascara, aplicarMascaraNumerica, lerNumero, type MascaraNumerica } from '../../util/mascara.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { publicarBusca } from '../datagrid/busca.ts';
+import { useSugestoes } from './sugestoes.tsx';
 import { CaixaDoCampo, texto, useCampo, useCursor } from './TField.tsx';
 
 export interface PropsDeEntrada {
   mask?: string; numeric_mask?: MascaraNumerica; max_length?: number; min_length?: number; input_type?: string;
-  force_case?: 'upper' | 'lower'; completion?: string[]; autocomplete?: boolean; exit_on_enter?: boolean;
-  inner_icon?: { icon: string; side?: 'left' | 'right' }; exit_action?: Acao;
+  force_case?: 'upper' | 'lower'; completion?: string[]; completion_service?: Acao; delimiter?: string; autocomplete?: boolean; exit_on_enter?: boolean;
+  inner_icon?: { icon: string; side?: 'left' | 'right' };
 }
 const TIPOS = new Set(['text', 'email', 'tel', 'url', 'search', 'number', 'color']);
 
@@ -28,8 +29,8 @@ export function Entrada({ no, depois }: { no: No; depois?: (travado: boolean) =>
   const ler = useMemo(() => (v: unknown) => (p.numeric_mask ? lerNumero(v, p.numeric_mask) : texto(v)), [p.numeric_mask]);
   const c = useCampo(no, { ler });
   const cursor = useCursor(c.valor);
-  const idDaLista = p.completion?.length ? `${c.id}_lista` : undefined;
-  const mascarado = !!(p.mask || p.numeric_mask || p.force_case);
+  const mascara = c.form?.mascaras[c.nome] ?? p.mask;
+  const mascarado = !!(mascara || p.numeric_mask || p.force_case);
   const tipo = !mascarado && p.input_type && TIPOS.has(p.input_type) ? p.input_type : 'text';
 
   // O datagrid com busca rápida escuta este valor pelo nome do campo.
@@ -38,19 +39,24 @@ export function Entrada({ no, depois }: { no: No; depois?: (travado: boolean) =>
 
   const formatar = (v: string) => {
     if (p.numeric_mask) v = aplicarMascaraNumerica(v, p.numeric_mask);
-    else if (p.mask) v = aplicarMascara(v, p.mask);
+    else if (mascara) v = aplicarMascara(v, mascara);
     return formatarTexto(v, p);
   };
+  const novas = c.form?.sugestoes[c.nome];
+  const sugestoes = useSugestoes({
+    id: c.id, campo: cursor.ref, valor: c.valor, travado: c.travado, textos: novas ?? p.completion, servico: novas ? undefined : p.completion_service,
+    separador: p.delimiter, escolher: (v) => c.mudar(formatar(v)),
+  });
   const entrada = (
       <span className={p.inner_icon ? `com-icone ${p.inner_icon.side ?? 'right'}` : 'sem-icone'}>
         <input
           ref={cursor.ref} id={c.id} name={c.nome} type={tipo} className={`entrada ${p.numeric_mask ? 'numero' : ''}`}
           value={c.valor} placeholder={c.p.placeholder} disabled={c.travado} maxLength={p.max_length} minLength={p.min_length}
-          inputMode={p.numeric_mask || /^[9!\W]+$/.test(p.mask ?? '') ? 'numeric' : undefined}
-          autoComplete={p.autocomplete === false ? 'off' : undefined} list={idDaLista} {...c.aria}
-          onChange={(e) => { if (mascarado) cursor.guardar(e.target); c.mudar(formatar(e.target.value)); }}
-          onKeyDown={(e) => { if (p.exit_on_enter && e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
-          onBlur={() => { if (c.valor === '-') c.mudar(''); c.acionar(p.exit_action); }}
+          inputMode={p.numeric_mask || /^[9!\W]+$/.test(mascara ?? '') ? 'numeric' : undefined}
+          autoComplete={p.autocomplete === false ? 'off' : undefined} {...sugestoes.aria} {...c.aria}
+          onChange={(e) => { if (mascarado) cursor.guardar(e.target); c.mudar(formatar(e.target.value)); sugestoes.digitou(); }}
+          onKeyDown={(e) => { if (!sugestoes.tecla(e) && p.exit_on_enter && e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+          onBlur={() => { sugestoes.fechar(); if (c.valor === '-') c.mudar(''); c.aoSair(); }}
         />
         {p.inner_icon && <TIcon icone={p.inner_icon.icon} />}
       </span>
@@ -58,7 +64,7 @@ export function Entrada({ no, depois }: { no: No; depois?: (travado: boolean) =>
   return (
     <CaixaDoCampo {...c}>
       {depois ? <div className="junto">{entrada}{depois(c.travado)}</div> : entrada}
-      {idDaLista && <datalist id={idDaLista}>{p.completion!.map((t) => <option key={t} value={texto(t)} />)}</datalist>}
+      {sugestoes.painel}
     </CaixaDoCampo>
   );
 }

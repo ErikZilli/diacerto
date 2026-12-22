@@ -1,12 +1,12 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // TDate, TDateTime e TTime: texto com máscara e o seletor do próprio navegador no botão.
 import { useMemo, useRef } from 'react';
-import type { Acao, No } from '../../engine/contrato.ts';
+import type { No } from '../../engine/contrato.ts';
 import { aplicarMascara, dataParaIso, isoParaData, mascaraDaData } from '../../util/mascara.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, texto, useCampo, useCursor } from './TField.tsx';
 
-interface Props { mask?: string; change_action?: Acao; exit_action?: Acao }
+interface Props { mask?: string }
 const ISO = /^(\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}.*)?|\d{2}:\d{2}(:\d{2}.*)?)$/;
 
 function CampoDeData({ no, padrao }: { no: No; padrao: string }) {
@@ -23,9 +23,9 @@ function CampoDeData({ no, padrao }: { no: No; padrao: string }) {
   const mudar = (v: string) => {
     c.mudar(v);
     // Só avisa com o valor completo ou vazio, e não a cada tecla.
-    if (p.change_action && v !== avisado.current && (!v || dataParaIso(v, formato))) {
+    if (v !== avisado.current && (!v || dataParaIso(v, formato))) {
       avisado.current = v;
-      c.acionar(p.change_action);
+      c.aoMudar();
     }
   };
   return (
@@ -34,7 +34,7 @@ function CampoDeData({ no, padrao }: { no: No; padrao: string }) {
         <input ref={cursor.ref} id={c.id} name={c.nome} type="text" inputMode="numeric" autoComplete="off" className="entrada" value={c.valor}
           placeholder={c.p.placeholder} disabled={c.travado} {...c.aria}
           onChange={(e) => { cursor.guardar(e.target); mudar(aplicarMascara(e.target.value, mascaraDaData(formato))); }}
-          onBlur={() => c.acionar(p.exit_action)} />
+          onBlur={() => c.aoSair()} />
         <input ref={nativo} type={temData ? (temHora ? 'datetime-local' : 'date') : 'time'} className="data-nativa" tabIndex={-1} aria-hidden="true" disabled={c.travado}
           value={dataParaIso(c.valor, formato)} onChange={(e) => mudar(isoParaData(e.target.value, formato))} />
         <button type="button" className="botao-interno" aria-label={temData ? 'Abrir calendário' : 'Abrir relógio'} disabled={c.travado} onClick={() => nativo.current?.showPicker?.()}>

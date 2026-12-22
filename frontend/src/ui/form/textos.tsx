@@ -10,7 +10,7 @@ import { Entrada, formatarTexto } from './TEntry.tsx';
 import { CaixaDoCampo, medida, texto, useAcionar, useCampo } from './TField.tsx';
 
 export function TText({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { height?: string | number; max_length?: number; force_case?: 'upper' | 'lower'; vertical_resize?: boolean; exit_action?: Acao };
+  const p = (no.props ?? {}) as { height?: string | number; max_length?: number; force_case?: 'upper' | 'lower'; vertical_resize?: boolean };
   const area = useRef<HTMLTextAreaElement>(null);
   const inserir = (conteudo: string) => {
     const el = area.current;
@@ -24,7 +24,7 @@ export function TText({ no }: { no: No }) {
     <CaixaDoCampo {...c}>
       <textarea ref={area} id={c.id} name={c.nome} className="entrada area" style={{ height: medida(p.height), resize: p.vertical_resize === false ? 'none' : 'vertical' }}
         value={c.valor} placeholder={c.p.placeholder} disabled={c.travado} maxLength={p.max_length} {...c.aria}
-        onChange={(e) => c.mudar(formatarTexto(e.target.value, p))} onBlur={() => c.acionar(p.exit_action)} />
+        onChange={(e) => c.mudar(formatarTexto(e.target.value, p))} onBlur={() => c.aoSair()} />
     </CaixaDoCampo>
   );
 }
@@ -43,7 +43,7 @@ export function TSeekButton({ no }: { no: No }) {
 }
 
 export function TSpinner({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { min?: number; max?: number; step?: number; stepper?: boolean; exit_action?: Acao; change_action?: Acao };
+  const p = (no.props ?? {}) as { min?: number; max?: number; step?: number; stepper?: boolean };
   const c = useCampo(no);
   const passo = Number(p.step) || 1;
   const [min, max] = [p.min ?? -Infinity, p.max ?? Infinity];
@@ -53,14 +53,14 @@ export function TSpinner({ no }: { no: No }) {
     const novo = Math.min(max, Math.max(min, n)).toFixed(casas);
     if (novo === c.valor) return;
     c.mudar(novo);
-    c.acionar(p.change_action);
+    c.aoMudar();
   };
   const somar = (n: number) => { if (!c.travado) guardar(c.valor && Number.isFinite(atual) ? atual + n * passo : Math.max(min, 0)); };
   const sair = () => {
-    if (!c.valor) c.acionar(p.change_action);
+    if (!c.valor) c.aoMudar();
     else if (Number.isFinite(atual)) guardar(atual);
     else c.mudar('');
-    c.acionar(p.exit_action);
+    c.aoSair();
   };
   const botao = (rotulo: string, icone: string, n: number, limite: boolean) => (
     <button type="button" className="botao" tabIndex={-1} aria-label={rotulo} disabled={c.travado || limite} onClick={() => somar(n)}><TIcon icone={icone} /></button>
@@ -79,12 +79,12 @@ export function TSpinner({ no }: { no: No }) {
 }
 
 export function TSlider({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { min?: number; max?: number; step?: number; change_action?: Acao };
+  const p = (no.props ?? {}) as { min?: number; max?: number; step?: number };
   const min = p.min ?? 0;
   const c = useCampo(no, { ler: (v) => texto(v) || String(min) });
   const avisado = useRef(c.valor);
   // Arrastar muda o valor a cada passo; o servidor só fica sabendo quando a pessoa solta.
-  const soltar = () => { if (avisado.current !== c.valor) { avisado.current = c.valor; c.acionar(p.change_action); } };
+  const soltar = () => { if (avisado.current !== c.valor) { avisado.current = c.valor; c.aoMudar(); } };
   return (
     <CaixaDoCampo {...c}>
       <div className="deslizante">
@@ -98,10 +98,9 @@ export function TSlider({ no }: { no: No }) {
 
 const COR = /^#[\da-f]{6}$/i;
 export function TColor({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { change_action?: Acao };
   const c = useCampo(no);
   const avisado = useRef(c.valor);
-  const avisar = (v: string) => { if (avisado.current !== v) { avisado.current = v; c.acionar(p.change_action); } };
+  const avisar = (v: string) => { if (avisado.current !== v) { avisado.current = v; c.aoMudar(); } };
   const sair = () => {
     const curta = /^#?([\da-f])([\da-f])([\da-f])$/i.exec(c.valor);
     const v = curta ? `#${curta.slice(1).map((x) => x + x).join('')}` : /^[\da-f]{6}$/i.test(c.valor) ? `#${c.valor}` : c.valor;
@@ -121,12 +120,12 @@ export function TColor({ no }: { no: No }) {
 }
 
 export function CampoDeIcone({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { items?: ItemDeCombo[]; change_action?: Acao };
+  const p = (no.props ?? {}) as { items?: ItemDeCombo[] };
   const c = useCampo(no);
   return (
     <CaixaDoCampo {...c}>
       <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items ?? ICONES)} valores={c.valores} comIcone placeholder={c.p.placeholder ?? 'Escolha um ícone'}
-        mudar={([v = '']) => { c.mudar(v); c.acionar(p.change_action); }} />
+        mudar={([v = '']) => { c.mudar(v); c.aoMudar(); }} />
     </CaixaDoCampo>
   );
 }

@@ -5,18 +5,22 @@ import { useMotor } from '../../engine/Motor.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { EstadoDoForm, useForm } from './EstadoDoForm.tsx';
 
-interface Props { name?: string; label?: string; icon?: string; class?: string; action?: Acao; function?: string; tip?: string; form?: string; principal?: boolean }
+interface Props { name?: string; label?: string; icon?: string; class?: string; action?: Acao; function?: string; tip?: string; form?: string; close_window?: boolean; principal?: boolean }
 
 export function TButton({ no }: { no: No }) {
-  const { executar, obterForm } = useMotor();
+  const { executar, obterForm, fecharJanela } = useMotor();
   const contexto = useForm();
   const p = (no.props ?? {}) as Props;
   const clicar = () => {
     if (p.function) chamarFuncao(p.function);
-    if (!p.action) return;
+    // Os dados são lidos em executar, antes de a janela sair da tela.
+    if (p.action) enviar(p.action);
+    if (p.close_window) fecharJanela();
+  };
+  const enviar = (acao: Acao) => {
     const form = p.form ? obterForm(p.form) : contexto?.form;
-    if (p.action.post && form instanceof EstadoDoForm) form.limparErros();
-    void executar(p.action, form);
+    if (acao.post && form instanceof EstadoDoForm) form.limparErros();
+    void executar(acao, form);
   };
   const travado = p.action?.disabled || (!!p.action?.post && !!contexto?.form.espera) || (p.name ? contexto?.form.travas[p.name] : false);
   return (

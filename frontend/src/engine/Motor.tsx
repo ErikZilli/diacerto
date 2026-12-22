@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { urlSegura } from '../util/url.ts';
 import { buscarCasca, chamarEngine, enviarArquivo, type DadosDoForm } from './cliente.ts';
-import type { Acao, Casca, Comando, EstadoDeCampo, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
+import type { Acao, Casca, Comando, ComandoDeGrade, ComandoDeLista, EstadoDeCampo, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
 import { acaoDaUrl, urlDaAcao } from './endereco.ts';
 import { chamarFuncao } from './funcoes.ts';
 
@@ -15,6 +15,10 @@ export interface ControleDoForm {
   mostrarErros(campos: Record<string, string[]>): string[];
   estado(campo: string, estado: EstadoDeCampo): void;
   inserir(campo: string, conteudo: string): void;
+  tem(campo: string): boolean;
+  trocarSugestoes(campo: string, textos: string[]): void;
+  trocarMascara(campo: string, mascara: string): void;
+  comandarLista(comando: ComandoDeLista): void;
   recarregarCombo(campo: string, itens: ItemDeCombo[], opcaoVazia?: string | false): void;
 }
 
@@ -28,6 +32,8 @@ export type Janela = Pagina & { chave: number };
 interface Motor {
   executar(acao: Acao | null | undefined, form?: ControleDoForm | null): Promise<void>;
   registrarForm(controle: ControleDoForm): () => void;
+  /** O datagrid com id recebe os comandos grid_row. */
+  registrarGrade(id: string, receber: (comando: ComandoDeGrade) => void): () => void;
   obterForm(nome: string | undefined): ControleDoForm | undefined;
   /** Chama um serviço e devolve o `data`, sem trocar a tela. Recusa vira null, com a mensagem do servidor na tela. */
   consultar(acao: Acao): Promise<unknown>;
@@ -67,6 +73,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const [pendentes, setPendentes] = useState(0);
 
   const formularios = useRef(new Map<string, ControleDoForm>());
+  const grades = useRef(new Map<string, (comando: ComandoDeGrade) => void>());
   const chave = useRef(0);
   const filaDeDialogos = useRef<Promise<void>>(Promise.resolve());
   const emCurso = useRef<{ post: boolean; controle: AbortController } | null>(null);
@@ -140,6 +147,8 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     await pedir({ acao, form: dados, historico: acao.post || acao.register_state === false ? 'troca' : 'novo' });
   }, [pedir]);
 
+  const formDoCampo = (nome: string | null | undefined, campo: string) => (nome ? formularios.current.get(nome) : [...formularios.current.values()].find((f) => f.tem(campo)));
+
   const rodar = useCallback((comandos: Comando[]) => {
     for (const [i, c] of comandos.entries()) {
       const depoisDosDialogos = (fn: () => void) => void filaDeDialogos.current.then(fn);
@@ -157,6 +166,10 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
         case 'reload_combo': formularios.current.get(c.form)?.recarregarCombo(c.field, c.items, c.default_option); break;
         case 'field_state': formularios.current.get(c.form)?.estado(c.field, c.state); break;
         case 'insert_content': formularios.current.get(c.form)?.inserir(c.field, c.content); break;
+        case 'reload_completion': formDoCampo(c.form, c.field)?.trocarSugestoes(c.field, c.items); break;
+        case 'change_mask': formDoCampo(c.form, c.field)?.trocarMascara(c.field, c.mask); break;
+        case 'field_list': formDoCampo(c.form, c.field)?.comandarLista(c); break;
+        case 'grid_row': grades.current.get(c.grid)?.(c); break;
         // O resto espera a janela ser desenhada: pode ser para um formulário dela.
         case 'open_window': abrirJanela(c.page, null, comandos.slice(i + 1)); return;
         case 'close_window': if (c.all) trocarJanelas([]); else fecharJanela(c.class); break;
@@ -237,6 +250,10 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     formularios.current.set(c.nome, c);
     return () => { if (formularios.current.get(c.nome) === c) formularios.current.delete(c.nome); };
   }, []);
+  const registrarGrade = useCallback((id: string, receber: (comando: ComandoDeGrade) => void) => {
+    grades.current.set(id, receber);
+    return () => { if (grades.current.get(id) === receber) grades.current.delete(id); };
+  }, []);
   const obterForm = useCallback((nome: string | undefined) => (nome ? formularios.current.get(nome) : undefined), []);
   const servico = useCallback(async (chamada: () => Promise<Resposta>) => {
     try {
@@ -254,9 +271,9 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const tirarDespejos = useCallback(() => setDespejos([]), []);
 
   const motor = useMemo<Motor>(() => ({
-    executar, registrarForm, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela,
+    executar, registrarForm, registrarGrade, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela,
     ocupado: pendentes > 0, casca, pagina, janelas, dialogo: dialogos[0] ?? null, avisos, despejos,
-  }), [executar, registrarForm, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela, pendentes, casca, pagina, janelas, dialogos, avisos, despejos]);
+  }), [executar, registrarForm, registrarGrade, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela, pendentes, casca, pagina, janelas, dialogos, avisos, despejos]);
 
   return <Contexto.Provider value={motor}>{children}</Contexto.Provider>;
 }

@@ -56,13 +56,22 @@ await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, heigh
       await foto('09b-acoes', false);
     }
   }
-  for (const [n, classe, texto] of [['11-pecas', 'ExemploPecas', 'Peças simples'], ['12-quadro', 'ExemploQuadro', 'Contato'], ['13-agenda', 'ExemploAgenda', 'Dezembro 2026'], ['14-graficos', 'ExemploGraficos', null]]) {
+  for (const [n, classe, texto] of [['11-pecas', 'ExemploPecas', 'Peças simples'], ['12-quadro', 'ExemploQuadro', 'Contato'], ['13-agenda', 'ExemploAgenda', 'Dezembro 2026'], ['14-graficos', 'ExemploGraficos', null], ['15-extras', 'ExemploExtras', 'Matrícula']]) {
     if (texto) await ir(`/?class=${classe}`, texto);
     else { await page.goto(`${base}/?class=${classe}`); await page.getByRole('figure').first().waitFor(); }
     if (n === '11-pecas') await page.getByRole('img', { name: /Código de barras/ }).waitFor();
     await foto(n);
     if (n === '12-quadro') { await page.getByRole('button', { name: 'Mover Joana Prates' }).click(); await foto('12b-mover', false); }
     if (n === '13-agenda') { await page.getByRole('button', { name: 'Semana', exact: true }).click(); await foto('13b-semana', false); await page.getByRole('button', { name: 'Lista', exact: true }).click(); await foto('13c-lista', false); }
+    if (n === '15-extras') {
+      await page.getByLabel('Cidade').pressSequentially('Içara, fo');
+      await page.getByRole('option', { name: 'Forquilhinha' }).waitFor();
+      await foto('15b-sugestoes', false);
+      await page.keyboard.press('Escape');
+      await page.getByRole('combobox', { name: 'Outra turma' }).click();
+      await foto('15c-grupos', false);
+      await page.keyboard.press('Escape');
+    }
     if (n === '14-graficos') { await page.getByRole('group', { name: /Receita por plano/ }).hover(); await foto('14b-dica', false); }
     const largo = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (largo > 0) console.warn(`${n}: rolagem horizontal de ${largo}px${sufixo}`);

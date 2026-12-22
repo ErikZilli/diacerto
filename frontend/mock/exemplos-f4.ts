@@ -126,7 +126,53 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
       no('TBarChart', { title: 'Alunos por professor', x_labels: ['Manhã', 'Noite'], datasets: ['Ana', 'Bruno', 'Carla', 'Daniel', 'Elisa', 'Fábio', 'Gisele', 'Hugo', 'Iara', 'Jonas'].map((name, i) => ({ name, data: [30 - i * 2, 12 + ((i * 7) % 15)] })) }),
     ], { class: 'grade-de-paineis larga' }));
 
+  // Seção 19 do contrato: acréscimos da F3.
+  const linhaDaGrade = (id: number, nome: string) => ({ id, cells: { id: String(id), nome, plano: ['Essencial', 'Completo', 'Estúdio'][id % 3]! } });
+  const NOMES = ['Ana Prado', 'Bruno Reis', 'Carla Nunes', 'Daniel Rosa', 'Elisa Moura', 'Fábio Dutra', 'Gisele Luz', 'Hugo Paes'];
+  const TURMAS = [['>>>1', 'Pilates'], ['solo', 'Solo'], ['###aparelho', 'Aparelho (sem vaga)'], ['>>>2', 'Dança'], ['bale', 'Balé'], ['jazz', 'Jazz']];
+  const rotulo = (value: string, extra = {}) => [no('TLabel', { value, ...extra })];
+  const rodar = (label: string, metodo: string, extra = {}) => no('TButton', { label, action: estatica('ExemploExtras', metodo), ...extra });
+  const paginasDoCaderno = ['Dados', 'Plano', 'Pagamento'].map((title) => ({ title, children: [`Conteúdo de ${title.toLowerCase()}.`] }));
+  const extras = () => tela('ExemploExtras', 'Acréscimos',
+    no('TAlert', { kind: 'info', closable: true }, ['A cobrança de janeiro sai no dia 5.']), no('TAlert', { kind: 'success' }, ['Tudo certo com o seu cadastro.']),
+    no('TAlert', { kind: 'warning', closable: true }, ['Faltam ', el('b', ['3 dias']), ' para o fim do teste.']), no('TAlert', { kind: 'danger', closable: true }, ['A fatura 118 venceu.']),
+    no('BootstrapFormBuilder', {
+      name: 'form_extras', title: 'Matrícula', expandable: { label: 'Mostrar campos', icon: 'fas:sliders', start_hidden: false },
+      pages: [{ title: null, rows: [
+        { slots: [rotulo('Cidade'), [no('TEntry', { name: 'cidade', completion_service: estatica('ExemploExtras', 'on_cidade'), delimiter: ',', placeholder: 'Uma ou mais, com vírgula' })], rotulo('Professor'), [no('TEntry', { name: 'professor', completion: NOMES })]] },
+        { slots: [rotulo('Turma'), [no('TCombo', { name: 'turma', items: TURMAS })], rotulo('Outra turma'), [no('TCombo', { name: 'turma_2', items: TURMAS, search: true })]] },
+        { slots: [rotulo('Documento'), [no('TEntry', { name: 'documento', mask: '999.999.999-99', value: '123.456.789-01' })], rotulo('Saldo'), rotulo('R$ 1.840,00', { toggle_visibility: true, decoration: 'b' })] },
+        { slots: [rotulo('Responsável'), [no('TEntry', { name: 'responsavel' })]], hidden: true },
+        { slots: [rotulo('Aulas'), [no('TFieldList', { name: 'aulas', label: 'Aulas', fields: [{ label: 'Dia', field: no('TEntry', { name: 'dia' }) }, { label: 'Hora', field: no('TTime', { name: 'hora' }) }], rows: [{ dia: 'Terça', hora: '08:00' }] })]] },
+      ] }],
+      actions: [rodar('Mostrar responsável', 'on_mostrar'), rodar('Usar CNPJ', 'on_cnpj'), rodar('Mais duas aulas', 'on_aulas'), rodar('Limpar aulas', 'on_limpar'), rodar('Cancelar matrícula', 'on_janela')],
+    }),
+    el('div', [
+      no('TNotebook', { direction: 'left', divisions: [4, 8], pages: paginasDoCaderno }), no('TNotebook', { direction: 'right', divisions: [4, 8], pills: true, pages: paginasDoCaderno }),
+      no('TNotebook', { pills: true, pages: paginasDoCaderno }), no('TNotebook', { direction: 'below', pages: paginasDoCaderno }),
+    ], { class: 'grade-de-paineis larga' }),
+    no('TPanelGroup', { title: 'Alunos', header_actions: [rodar('Incluir', 'on_incluir'), rodar('Trocar o 1', 'on_trocar'), rodar('Tirar o 2', 'on_tirar')] }, [
+      { ...no('TDataGrid', { height: 220, columns: [{ name: 'id', label: 'Código', width: 90 }, { name: 'nome', label: 'Nome' }, { name: 'plano', label: 'Plano' }], rows: NOMES.map((n, i) => linhaDaGrade(i + 1, n)) }), id: 'grade_extras' },
+    ]));
+  const janelaDeMotivo = no('TPage', {}, [no('BootstrapFormBuilder', {
+    name: 'form_motivo', pages: [{ title: null, rows: [{ slots: [rotulo('Motivo'), [no('TEntry', { name: 'motivo' })]] }] }],
+    actions: [no('TButton', { label: 'Confirmar', class: 'btn-primary', close_window: true, action: acao('ExemploExtras', 'on_motivo', { static: true, post: true }) })],
+  })]);
+  const CIDADES = ['Içara', 'Criciúma', 'Florianópolis', 'Balneário Rincão', 'Forquilhinha', 'Nova Veneza'];
+  const semAcento = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
   return {
+    ExemploExtras: {
+      '': extras, on_cidade: (p) => resposta({ data: CIDADES.filter((c) => semAcento(c).includes(semAcento(txt(p.value)))) }),
+      on_mostrar: () => comandos({ command: 'field_state', form: 'form_extras', field: 'responsavel', state: 'show' }),
+      on_cnpj: () => comandos({ command: 'change_mask', form: 'form_extras', field: 'documento', mask: '99.999.999/9999-99' }),
+      on_aulas: () => comandos({ command: 'field_list', field: 'aulas', op: 'add_rows', rows: 2 }), on_limpar: () => comandos({ command: 'field_list', field: 'aulas', op: 'clear_rows' }),
+      on_janela: () => comandos({ command: 'open_window', page: { class: 'TInputDialog', title: 'Cancelar matrícula', target: 'window', window: { width: 500 }, tree: janelaDeMotivo } }),
+      on_motivo: () => comandos({ command: 'toast', kind: 'success', text: 'Matrícula cancelada' }),
+      on_incluir: () => comandos({ command: 'grid_row', grid: 'grade_extras', op: 'append', row: linhaDaGrade(9, 'Iara Campos') }),
+      on_trocar: () => comandos({ command: 'grid_row', grid: 'grade_extras', op: 'replace', id: 1, row: linhaDaGrade(1, 'Ana Prado Lima') }),
+      on_tirar: () => comandos({ command: 'grid_row', grid: 'grade_extras', op: 'remove', id: 2 }),
+    },
     ExemploPecas: { '': pecas, on_ver: avisar((p) => txt(p.texto)), on_item: avisar((p) => `Arquivo: ${txt(p.value)}`), on_dia: avisar((p) => `Dia ${txt(p.day)}/${txt(p.month)}/${txt(p.year)}`), on_nota: avisar((p) => `Nota ${txt(p.nota)}`), on_entrar: avisar(() => 'Entrou') },
     ExemploQuadro: {
       '': quadro, on_ver: avisar((p) => `Registro ${txt(p.id)}`), on_excluir: avisar((p) => `Excluir ${txt(p.id)}`), on_item: avisar((p) => `Cartão ${txt(p.id)} em ${txt(p.stage_id)}`), on_etapa: avisar((p) => `Ordem: ${(p.order as string[]).join(', ')}`),

@@ -1,7 +1,8 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Acao, Filho, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
+import { TIcon } from '../base/TIcon.tsx';
 import { Abas, painelDaAba } from '../container/Abas.tsx';
 import { Desenho, Filhos } from '../Desenho.tsx';
 import { Formulario, useForm } from '../form/EstadoDoForm.tsx';
@@ -11,6 +12,8 @@ interface Linha { kind?: 'fields' | 'content'; layout?: string[] | null; slots: 
 interface Props {
   name?: string; title?: string; current_page?: number; field_sizes?: string | number | null; tab_action?: Acao | null;
   header_actions?: No[]; pages?: { title: string | null; rows?: Linha[] }[]; actions?: No[];
+  /** Botão no topo que mostra e recolhe o corpo e o rodapé. */
+  expandable?: { label?: string; icon?: string; start_hidden?: boolean } | null;
 }
 
 export function BootstrapFormBuilder({ no }: { no: No }) {
@@ -18,21 +21,33 @@ export function BootstrapFormBuilder({ no }: { no: No }) {
   const primeira = p.actions?.findIndex((a) => a.type === 'TButton' && !(a.props?.action as Acao | undefined)?.disabled);
   const acoes = p.actions?.map((a, i) => (i === primeira ? { ...a, props: { ...a.props, principal: true } } : a));
   const aninhado = !!useForm();
+  const idDoCorpo = useId();
+  const [aberto, setAberto] = useState(!p.expandable?.start_hidden);
+  const miolo = (
+    <>
+      <Corpo p={p} aberto={aberto} abrir={() => setAberto(true)} />
+      {!!acoes?.length && <footer className="cartao-pe"><Filhos nos={aninhado ? p.actions : acoes} /></footer>}
+    </>
+  );
   return (
     <Formulario nome={p.name || 'my_form'} className={aninhado ? 'form-interno' : 'cartao'}>
-      {(p.title || !!p.header_actions?.length) && (
+      {(p.title || p.expandable || !!p.header_actions?.length) && (
         <header className="cartao-topo">
           <h2>{p.title}</h2>
-          {!!p.header_actions?.length && <div className="acoes"><Filhos nos={p.header_actions} /></div>}
+          {(p.expandable || !!p.header_actions?.length) && (
+            <div className="acoes">
+              <Filhos nos={p.header_actions} />
+              {p.expandable && <button type="button" className="botao" aria-expanded={aberto} aria-controls={idDoCorpo} onClick={() => setAberto(!aberto)}><TIcon icone={p.expandable.icon} />{p.expandable.label ?? 'Expandir'}</button>}
+            </div>
+          )}
         </header>
       )}
-      <Corpo p={p} />
-      {!!acoes?.length && <footer className="cartao-pe"><Filhos nos={aninhado ? p.actions : acoes} /></footer>}
+      {p.expandable ? <div id={idDoCorpo} className="recolhivel" hidden={!aberto}>{miolo}</div> : miolo}
     </Formulario>
   );
 }
 
-function Corpo({ p }: { p: Props }) {
+function Corpo({ p, aberto, abrir }: { p: Props; aberto: boolean; abrir: () => void }) {
   const { executar } = useMotor();
   const form = useForm()!.form;
   const base = useId();
@@ -40,19 +55,20 @@ function Corpo({ p }: { p: Props }) {
   const temAbas = paginas.some((x) => x.title);
   const [atual, setAtual] = useState(p.current_page ?? 0);
 
-  // Erro em campo de outra aba: abre a aba dele e só então dá o foco.
+  // Erro em campo de outra aba ou de formulário recolhido: abre e só então dá o foco.
   const foco = form.foco;
   const aFocar = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const campo = foco && document.getElementById(form.campos.get(foco.campo)?.id ?? '');
     const aba = campo ? paginas.findIndex((_, i) => document.getElementById(`${base}_painel_${i}`)?.contains(campo)) : -1;
     if (aba < 0) return;
-    if (aba === atual) { campo!.focus(); return; }
+    if (aba === atual && aberto) { campo!.focus(); return; }
     aFocar.current = campo;
     setAtual(aba);
+    abrir();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só reage a um novo pedido de foco
   }, [foco]);
-  useEffect(() => { aFocar.current?.focus(); aFocar.current = null; }, [atual]);
+  useEffect(() => { aFocar.current?.focus(); aFocar.current = null; }, [atual, aberto]);
 
   const mudar = (i: number) => {
     setAtual(i);
@@ -74,11 +90,17 @@ const RECIPIENTES = new Set(['TElement', 'TPanelGroup', 'TNotebook', 'TVBox', 'T
   'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator', 'TModalForm']);
 const ehNo = (f: Filho | undefined): f is No => typeof f === 'object' && f !== null;
 const ehCampo = (f: Filho | undefined): f is No => ehNo(f) && !!f.props?.name && !RECIPIENTES.has(f.type);
+const nomesDe = (nos: Filho[]): string[] => nos.flatMap((f) => (ehNo(f) ? [...(ehCampo(f) ? [texto(f.props?.name)] : []), ...nomesDe(f.children ?? [])] : []));
 /** col-sm-4 vira 4 das 12 colunas. */
 const colunas = (classe: string | undefined) => Number(/\bcol(?:-\w+)?-(\d+)\b/.exec(classe ?? '')?.[1] ?? 12);
 
 function LinhaDoForm({ linha, nomeDoForm, tamanho }: { linha: Linha; nomeDoForm: string; tamanho?: string | number | null }) {
   const { slots, layout } = linha;
+  const form = useForm()!.form;
+  const chaveDosNomes = JSON.stringify(slots.flatMap(nomesDe));
+  const nomes = useMemo(() => JSON.parse(chaveDosNomes) as string[], [chaveDosNomes]);
+  useLayoutEffect(() => (nomes.length ? form.registrarLinha(nomes, !!linha.hidden) : undefined), [form, nomes, linha.hidden]);
+  const escondida = form.escondidos[nomes[0] ?? ''] ?? linha.hidden;
   const soOculto = slots.every((s) => s.every((f) => ehNo(f) && f.type === 'THidden'));
   const pares = !layout && linha.kind !== 'content' && (slots.length === 2 || slots.length === 4);
 
@@ -103,7 +125,7 @@ function LinhaDoForm({ linha, nomeDoForm, tamanho }: { linha: Linha; nomeDoForm:
   };
 
   return (
-    <div id={linha.id} hidden={linha.hidden || soOculto} className={`linha ${pares ? `pares-${slots.length / 2}` : 'grade'} ${linha.class ?? ''}`}>
+    <div id={linha.id} hidden={escondida || soOculto} className={`linha ${pares ? `pares-${slots.length / 2}` : 'grade'} ${linha.class ?? ''}`}>
       {prontos.map((slot, i) => (
         <div key={i} className="slot" style={pares ? undefined : { gridColumn: `span ${layout ? colunas(layout[i]) : Math.max(1, Math.floor(12 / slots.length))}` }}>
           {nomear(slot, i).map((f, j) => (ehNo(f) ? <Desenho key={f.id ?? j} no={f} /> : <span key={j}>{f}</span>))}

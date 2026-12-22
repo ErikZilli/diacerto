@@ -1,7 +1,7 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Lista de campos (mestre e detalhe). Cada linha registra os seus campos no formulário como "lista.<linha>.campo", e o envio monta uma lista de objetos.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Acao, No } from '../../engine/contrato.ts';
+import type { Acao, ComandoDeLista, No } from '../../engine/contrato.ts';
 import { chamarFuncao } from '../../engine/funcoes.ts';
 import { lerNumero, numeroDaMascara, type MascaraNumerica } from '../../util/mascara.ts';
 import { moverPara, pegar, receber } from '../base/arrastar.ts';
@@ -42,6 +42,7 @@ export function TFieldList({ no }: { no: No }) {
   const c = useCampo(no, {
     ler: lerLinhas,
     extras: {
+      comandar: (comando) => comandar(comando),
       obter: () => atuais.current.map(dadosDe),
       aplicar: (v) => trocar(lerLinhas(v).map(novaLinha)),
       traduzir: (resto) => {
@@ -70,6 +71,14 @@ export function TFieldList({ no }: { no: No }) {
     if (primeiro) document.getElementById(primeiro.id)?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só depois de incluir linha
   }, [linhas]);
+  const comandar = ({ op, start = 0, length = 0, rows = 1 }: ComandoDeLista) => {
+    const linhas = atuais.current;
+    const vazia = () => novaLinha(comUnico({}));
+    if (op === 'add_rows') return trocar([...linhas, ...Array.from({ length: rows }, vazia)]);
+    // Como na origem: length 0 vai até o fim, e quem apaga até o fim deixa uma linha vazia.
+    const fim = length ? start + length : linhas.length;
+    trocar([...linhas.filter((_, i) => i < start || i >= fim), ...(fim >= linhas.length ? [vazia()] : [])]);
+  };
   const clonar = (i: number) => {
     const origem = atuais.current[i]!;
     const nova = novaLinha(comUnico(dadosDe(origem)));

@@ -2,8 +2,9 @@
 // Parte comum de todo campo (TField): nome, valor, erro, dica, tamanho e acessibilidade.
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Acao, ItemDeCombo, No } from '../../engine/contrato.ts';
+import { chamarFuncao } from '../../engine/funcoes.ts';
 import { useMotor } from '../../engine/Motor.tsx';
-import { useForm, type Extras } from './EstadoDoForm.tsx';
+import { useForm, type EstadoDoForm, type Extras } from './EstadoDoForm.tsx';
 
 export interface PropsDeCampo {
   name: string;
@@ -14,6 +15,11 @@ export interface PropsDeCampo {
   size?: string | number;
   tip?: string;
   placeholder?: string;
+  change_action?: Acao;
+  exit_action?: Acao;
+  /** Nome de função registrada no cliente. Recebe o valor do campo. */
+  change_function?: string;
+  exit_function?: string;
 }
 
 export const texto = (v: unknown): string => (v === null || v === undefined ? '' : String(v));
@@ -48,6 +54,7 @@ export function useCampo(no: No, { ler = texto, oculto = false, extras }: Opcoes
   const id = linha ? `${form?.nome}_${nome}` : idDoCampo(no, form?.nome);
   const [solto, setSolto] = useState(() => ler(p.value));
   const inicial = useRef(solto);
+  const ultimo = useRef(solto);
   const refExtras = useRef<Extras>({});
   refExtras.current = extras ?? {};
   const interno = !!linha;
@@ -59,6 +66,13 @@ export function useCampo(no: No, { ler = texto, oculto = false, extras }: Opcoes
     [form, nome, id, oculto, interno],
   );
 
+  const acionar = useAcionar(p.name);
+  // Lê na hora: quem chama acabou de mudar o valor, e a tela ainda não foi redesenhada.
+  const avisar = (acao: Acao | undefined, funcao: string | undefined) => {
+    acionar(acao);
+    if (funcao) chamarFuncao(funcao, [form?.campos.has(nome) ? form.campos.get(nome)!.valor : ultimo.current]);
+  };
+
   const erros = form?.erros[nome];
   const idDoErro = `${id}_erro`;
   const bruto = form?.campos.has(nome) ? form.campos.get(nome)!.valor : solto;
@@ -67,8 +81,10 @@ export function useCampo(no: No, { ler = texto, oculto = false, extras }: Opcoes
     valor: texto(bruto),
     valores: lista(bruto),
     itens: (padrao: ItemDeCombo[] | undefined) => form?.itens[nome]?.itens ?? padrao ?? [],
-    mudar: (v: unknown) => { setSolto(v); form?.mudar(nome, v); },
-    acionar: useAcionar(p.name),
+    mudar: (v: unknown) => { ultimo.current = v; setSolto(v); form?.mudar(nome, v); },
+    acionar,
+    aoMudar: () => avisar(p.change_action, p.change_function),
+    aoSair: () => avisar(p.exit_action, p.exit_function),
     travado: form?.travas[nome] ?? p.editable === false,
     rotulo: texto(no.props?.nome_do_rotulo) || p.label,
     aria: {
@@ -81,11 +97,11 @@ export function useCampo(no: No, { ler = texto, oculto = false, extras }: Opcoes
   };
 }
 
-export function CaixaDoCampo({ p, erros, idDoErro, children }: { p: PropsDeCampo; erros?: string[]; idDoErro: string; children: ReactNode }) {
+export function CaixaDoCampo({ p, nome, form, erros, idDoErro, children }: { p: PropsDeCampo; nome: string; form?: EstadoDoForm; erros?: string[]; idDoErro: string; children: ReactNode }) {
   const largura = medida(p.size);
   const estilo: CSSProperties | undefined = largura ? { width: largura, maxWidth: '100%' } : undefined;
   return (
-    <div className="campo" style={estilo} title={p.tip}>
+    <div className="campo" style={estilo} title={p.tip} hidden={form?.escondidos[nome]}>
       {children}
       {erros && <p className="campo-erro" id={idDoErro}>{erros.join(' ')}</p>}
     </div>

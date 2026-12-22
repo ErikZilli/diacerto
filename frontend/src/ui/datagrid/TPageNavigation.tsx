@@ -4,7 +4,7 @@ import type { Acao, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 
-interface Props { count?: number; limit?: number; page?: number; order?: string; direction?: string; action?: Acao; limits?: number[]; hidden?: boolean }
+interface Props { count?: number; limit?: number; page?: number; order?: string; direction?: string; action?: Acao; limits?: number[]; hidden?: boolean; counters?: boolean }
 const VISIVEIS = 5;
 const BLOCO = 10; // a origem agrupa as páginas de 10 em 10 em first_page
 
@@ -30,7 +30,7 @@ export function TPageNavigation({ no }: { no: No }) {
   };
   return (
     <div className="paginacao" id={no.id}>
-      <span>{total ? `${de + 1} a ${Math.min(de + limite, total)} de ${total} registros` : '0 registros'}</span>
+      {p.counters !== false && <span>{total ? `${de + 1} a ${Math.min(de + limite, total)} de ${total} registros` : '0 registros'}</span>}
       {p.limits && (
         <span className="por-pagina">
           <label htmlFor={id}>por página</label>

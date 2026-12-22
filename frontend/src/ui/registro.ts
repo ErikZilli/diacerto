@@ -5,6 +5,7 @@ import { THBox, TPage, TVBox } from './container/caixas.tsx';
 import { TExpander, TFrame, TPageFrame, TPanel, TScroll, TTable, TTableCell, TTableRow } from './container/recipientes.tsx';
 import { TNotebook } from './container/TNotebook.tsx';
 import { TPanelGroup } from './container/TPanelGroup.tsx';
+import { TAlert } from './dialog/TAlert.tsx';
 import { TDataGrid } from './datagrid/TDataGrid.tsx';
 import { TPageNavigation } from './datagrid/TPageNavigation.tsx';
 import { registrarComponentes } from './Desenho.tsx';
@@ -51,7 +52,7 @@ registrarComponentes({
   TCheckButton, TCheckGroup, TRadioGroup, TSelect, TMultiCombo, TMultiEntry, TMultiSearch, TUniqueSearch, TSeekButton, TNumeric, TSpinner, TSlider,
   TText, THtmlEditor, TTime, TDateTime, TColor, TIcon: CampoDeIcone, TFile, TMultiFile, TFieldList, TFormSeparator, TArrowStep, TSortList, TCheckList,
   TDataGrid, BootstrapDatagridWrapper, TPageNavigation,
-  TLikertScale, TModalForm, THtmlRenderer,
+  TAlert, TLikertScale, TModalForm, THtmlRenderer,
   TTextDisplay, TActionLink, THyperLink, TImage, TMiniLoader, TProgressBar, TExceptionView, TSourceCode, TBreadCrumb, TXMLBreadCrumb: TBreadCrumb, TPageStep, TPillBar,
   TDropDown, TCalendar, TTimeline, TTreeView, TCardView, TIconView, TKanban, TFullCalendar, TGantt, TQRCodeDisplay, TBarcodeDisplay,
   TBarChart, TLineChart, TPieChart, TNumericIndicator,

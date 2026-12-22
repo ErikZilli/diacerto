@@ -196,7 +196,8 @@ Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais carac
 | `reload` | nenhum; repete o pedido que abriu a tela atual | |
 | `send_data` | `form`, `data` | `TForm::sendData` |
 | `reload_combo` | `form`, `field`, `items`, `default_option?` | `TCombo::reload` |
-| `field_state` | `form`, `field`, `state` (`enable`, `disable`, `clear`) | `enableField`, `disableField`, `clearField` |
+| `field_state` | `form`, `field`, `state` (`enable`, `disable`, `clear`, e `show` e `hide` da seção 19) | `enableField`, `disableField`, `clearField` |
+| `reload_completion`, `change_mask`, `field_list`, `grid_row` | ver a seção 19 | `reloadCompletion`, `changeMask`, `addRows`, `clearRows` |
 | `script` | `function`, `args: []` | `TScript` |
 | `dump` | `title?`, `text`, `time`. Só em modo debug, texto puro | `a_dump` |
 
@@ -469,3 +470,36 @@ O servidor lê o arquivo do modelo, converte para nós permitidos e manda modelo
 - O servidor manda em `data` só as variáveis citadas no modelo, nunca o registro inteiro.
 - A lista permitida de tags e atributos vale dos dois lados: o cliente também descarta `on*`, `srcdoc`, `style` e tag fora da lista. Variável só existe em valor, nunca em nome de tag ou de atributo.
 - `|raw`, `RAW:` e `disableHtmlConversion` não existem. Quem precisa de marcação manda componente.
+
+## 19. Acréscimos da F3
+
+Tudo opcional: quem não manda fica como antes.
+
+**Campos**
+- `change_function` e `exit_function`: nome registrado com `registrarFuncao`, em todo campo que aceita `change_action` ou `exit_action`. A função recebe o valor do campo, depois da ação sair.
+- `TEntry.completion_service`: ação de serviço. O cliente manda o que foi digitado em `params.value`, e `data` é `[texto]`, mostrado como veio. `delimiter`: completa só o pedaço depois do último separador, e `value` leva só esse pedaço. Vale também para `completion`, que o cliente filtra sem acento.
+- `TLabel`: `toggle_visibility` (começa escondido, com botão de olho), `align`, `width`.
+- `items` de `TCombo` e `TSelect`: chave que começa com `>>>` abre um grupo com aquele rótulo, até o próximo. Com `###`, a opção aparece travada. Vale também em `reload_combo`. Nos outros campos, são chaves comuns.
+
+**Formulário e janela**
+- `TButton.close_window: true`: lê os dados, manda a ação e fecha a janela de cima. Sem `action`, só fecha. Erro de validação que voltar depois disso aparece em mensagem.
+- `TInputDialog` sai como `open_window`, com `page.class` `TInputDialog`.
+- `BootstrapFormBuilder.expandable: {label?, icon?, start_hidden?}`: botão no topo que recolhe o corpo e o rodapé. Recolhido, os campos continuam no envio. Se um deles tiver erro, o formulário abre.
+
+**Peças**
+- `TDataGrid.height`: altura máxima. As linhas rolam, com o título e o rodapé fixos.
+- `TAlert`: `kind` (`info`, `success`, `warning`, `danger`), `closable`, e `children`.
+- `TNotebook`: `pills`, `direction` (`left`, `right`, `below`) e `divisions` (largura das abas e do conteúdo, nessa ordem; padrão `[2, 10]`). No celular, as abas do lado vão para cima.
+- `TPageNavigation.counters`: o texto "1 a 10 de 200 registros" já aparece sempre. `false` esconde.
+
+**Comandos**
+
+| `command` | Campos | O que faz |
+|---|---|---|
+| `field_state` | `state`: `show` ou `hide` | Mostra ou some com a linha inteira do campo no `BootstrapFormBuilder`, inclusive a que veio com `hidden`. Fora dele, só com o campo. Escondido, ele continua no envio, e o erro dele aparece em mensagem |
+| `reload_completion` | `form?`, `field`, `items` | Troca as sugestões. Passa a valer no lugar do serviço |
+| `change_mask` | `form?`, `field`, `mask` | Troca a máscara e reformata o valor. Texto vazio tira a máscara |
+| `field_list` | `form?`, `field`, `op`, `rows?`, `start?`, `length?` | `add_rows` inclui `rows` linhas vazias. `clear_rows` tira `length` linhas a partir de `start`. Sem `length`, vai até o fim. Quem limpa até o fim deixa uma linha vazia |
+| `grid_row` | `grid`, `op`, `id?`, `row?` | `append`, `remove` ou `replace` no datagrid com esse `id` de nó. `row` é igual a um item de `rows` |
+
+Sem `form` (ou `null`), vale o primeiro campo da tela com aquele nome.

@@ -37,9 +37,9 @@ export function TArrowStep({ no }: { no: No }) {
 }
 
 export function TSortList({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { items?: ItemDeCombo[]; orientation?: 'vertical' | 'horizontal'; limit?: number; connected_to?: string[]; item_icon?: string; change_action?: Acao };
+  const p = (no.props ?? {}) as { items?: ItemDeCombo[]; orientation?: 'vertical' | 'horizontal'; limit?: number; connected_to?: string[]; item_icon?: string };
   const ler = useMemo(() => (v: unknown) => (v === undefined ? (p.items ?? []).map(([k]) => String(k)) : lista(v)), [p.items]);
-  const c = useCampo(no, { ler, extras: { itens: p.items, itensSaoValor: true, limite: p.limit, rotulo: texto(no.props?.nome_do_rotulo) || texto(no.props?.label), mudou: () => c.acionar(p.change_action) } });
+  const c = useCampo(no, { ler, extras: { itens: p.items, itensSaoValor: true, limite: p.limit, rotulo: texto(no.props?.nome_do_rotulo) || texto(no.props?.label), mudou: () => c.aoMudar() } });
   const { form, nome, valores } = c;
   const ligadas = p.connected_to ?? [];
   const horizontal = p.orientation === 'horizontal';
@@ -52,7 +52,7 @@ export function TSortList({ no }: { no: No }) {
   const extrasDe = (n: string) => form?.campos.get(n)?.extras?.current;
   const valoresDe = (n: string) => lista(form?.campos.get(n)?.valor);
   const cheia = (n: string) => { const max = extrasDe(n)?.limite; return !!max && valoresDe(n).length >= max; };
-  const ordenar = (de: number, para: number) => { if (de !== para && de >= 0) { c.mudar(moverPara(valores, de, para)); c.acionar(p.change_action); } };
+  const ordenar = (de: number, para: number) => { if (de !== para && de >= 0) { c.mudar(moverPara(valores, de, para)); c.aoMudar(); } };
   const levar = (de: string, para: string, chave: string, posicao: number) => {
     if (!form || cheia(para)) return;
     form.mudar(de, valoresDe(de).filter((v) => v !== chave));

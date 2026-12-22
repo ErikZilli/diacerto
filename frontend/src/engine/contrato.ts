@@ -42,7 +42,12 @@ export interface Erros { form: string; fields: Record<string, string[]> }
 export type ItemDeCombo = [string | number, string];
 export type TipoDeAviso = 'show' | 'info' | 'success' | 'warning' | 'error';
 
-export type EstadoDeCampo = 'enable' | 'disable' | 'clear' | 'check_all' | 'check_none';
+export type EstadoDeCampo = 'enable' | 'disable' | 'clear' | 'check_all' | 'check_none' | 'show' | 'hide';
+
+/** Sem `form`, vale o primeiro campo da tela com esse nome. */
+export interface ComandoDeLista { command: 'field_list'; form?: string | null; field: string; op: 'add_rows' | 'clear_rows'; start?: number; length?: number; rows?: number }
+/** `row` no formato de rows[] do TDataGrid. */
+export interface ComandoDeGrade { command: 'grid_row'; grid: string; op: 'append' | 'remove' | 'replace'; id?: string | number; row?: Record<string, unknown> }
 
 export type Comando =
   | { command: 'message'; kind: 'info' | 'warning' | 'error'; text: string; title?: string; action?: Acao | null }
@@ -54,6 +59,10 @@ export type Comando =
   | { command: 'send_data'; form: string; data: Record<string, unknown> }
   | { command: 'reload_combo'; form: string; field: string; items: ItemDeCombo[]; default_option?: string | false }
   | { command: 'field_state'; form: string; field: string; state: EstadoDeCampo }
+  | { command: 'reload_completion'; form?: string | null; field: string; items: string[] }
+  | { command: 'change_mask'; form?: string | null; field: string; mask: string }
+  | ComandoDeLista
+  | ComandoDeGrade
   | { command: 'insert_content'; form: string; field: string; content: string }
   | { command: 'open_window'; page: Pagina }
   | { command: 'close_window'; class?: string; all?: boolean }

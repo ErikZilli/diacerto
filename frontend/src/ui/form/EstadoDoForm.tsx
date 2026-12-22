@@ -1,8 +1,10 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Estado de um formulário na tela: valores, erros, campos travados e itens de combo trocados pelo servidor.
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode, type RefObject } from 'react';
-import type { EstadoDeCampo, ItemDeCombo } from '../../engine/contrato.ts';
+import type { ComandoDeLista, EstadoDeCampo, ItemDeCombo } from '../../engine/contrato.ts';
 import { useMotor, type ControleDoForm } from '../../engine/Motor.tsx';
+import { aplicarMascara } from '../../util/mascara.ts';
+import { primeiraEscolha } from './grupos.tsx';
 
 /** O que só alguns campos sabem fazer. Fica em ref para o formulário usar sempre a versão do último desenho. */
 export interface Extras {
@@ -18,6 +20,7 @@ export interface Extras {
   obter?: () => unknown;
   aplicar?: (valor: unknown) => void;
   traduzir?: (resto: string) => string | undefined;
+  comandar?: (comando: ComandoDeLista) => void;
 }
 
 interface Campo {
@@ -38,6 +41,11 @@ export class EstadoDoForm implements ControleDoForm {
   erros: Record<string, string[]> = {};
   travas: Record<string, boolean> = {};
   itens: Record<string, { itens: ItemDeCombo[]; opcaoVazia?: string | false }> = {};
+  sugestoes: Record<string, string[]> = {};
+  mascaras: Record<string, string> = {};
+  /** Campos que estão fora da vista. Os de uma mesma linha somem e voltam juntos. */
+  escondidos: Record<string, boolean> = {};
+  private linhas = new Set<string[]>();
   /** Campo que deve receber o foco. As abas usam para saber qual abrir. */
   foco: { campo: string; vez: number } | null = null;
   /** Arquivos subindo agora. Enquanto houver, não dá para gravar. */
@@ -48,6 +56,14 @@ export class EstadoDoForm implements ControleDoForm {
   registrar(nome: string, campo: Campo): () => void {
     this.campos.set(nome, campo);
     return () => { if (this.campos.get(nome) === campo) this.campos.delete(nome); };
+  }
+  registrarLinha(nomes: string[], escondida: boolean): () => void {
+    this.linhas.add(nomes);
+    if (escondida) for (const n of nomes) this.escondidos[n] ??= true;
+    return () => { this.linhas.delete(nomes); };
+  }
+  tem(nome: string): boolean {
+    return this.campos.has(nome);
   }
   mudar(nome: string, valor: unknown): void {
     const campo = this.campos.get(nome);
@@ -80,7 +96,7 @@ export class EstadoDoForm implements ControleDoForm {
   }
   mostrarErros(recebidos: Record<string, string[]>): string[] {
     const erros = Object.fromEntries(Object.entries(recebidos).map(([nome, textos]) => [this.nomeNaTela(nome), textos]));
-    const naTela = (nome: string) => this.campos.get(nome)?.oculto === false;
+    const naTela = (nome: string) => this.campos.get(nome)?.oculto === false && !this.escondidos[nome];
     this.erros = Object.fromEntries(Object.entries(erros).filter(([nome]) => naTela(nome)));
     // O primeiro com erro na ordem da tela, não na ordem em que o servidor respondeu.
     const primeiro = [...this.campos.keys()].find((nome) => this.erros[nome]);
@@ -92,10 +108,26 @@ export class EstadoDoForm implements ControleDoForm {
     const campo = this.campos.get(nome);
     if (estado === 'clear') { if (campo) this.aplicar({ [nome]: vazioDe(campo) }); }
     else if (estado === 'check_all' || estado === 'check_none') this.mudar(nome, estado === 'check_all' ? (campo?.extras?.current.chaves?.() ?? []) : []);
-    else { this.travas[nome] = estado === 'disable'; this.avisar(); }
+    else if (estado === 'show' || estado === 'hide') {
+      for (const n of [...this.linhas].find((l) => l.includes(nome)) ?? [nome]) this.escondidos[n] = estado === 'hide';
+      this.avisar();
+    } else { this.travas[nome] = estado === 'disable'; this.avisar(); }
   }
   inserir(nome: string, conteudo: string): void {
     this.campos.get(nome)?.extras?.current.inserir?.(conteudo);
+  }
+  trocarSugestoes(nome: string, textos: string[]): void {
+    this.sugestoes[nome] = textos;
+    this.avisar();
+  }
+  trocarMascara(nome: string, mascara: string): void {
+    this.mascaras[nome] = mascara;
+    const campo = this.campos.get(nome);
+    if (campo && mascara) campo.valor = aplicarMascara(String(campo.valor ?? ''), mascara);
+    this.avisar();
+  }
+  comandarLista(comando: ComandoDeLista): void {
+    this.campos.get(comando.field)?.extras?.current.comandar?.(comando);
   }
   /** Itens de um campo, já com a troca feita por reload_combo. */
   itensDe(nome: string): ItemDeCombo[] {
@@ -109,7 +141,7 @@ export class EstadoDoForm implements ControleDoForm {
     if (campo && Array.isArray(campo.valor)) {
       campo.valor = campo.extras?.current.itensSaoValor ? chaves : campo.valor.filter((v) => chaves.includes(v));
     } else if (campo && !chaves.includes(String(campo.valor))) {
-      campo.valor = opcaoVazia === false && itens[0] ? String(itens[0][0]) : '';
+      campo.valor = opcaoVazia === false ? primeiraEscolha(itens) : '';
     }
     this.avisar();
   }

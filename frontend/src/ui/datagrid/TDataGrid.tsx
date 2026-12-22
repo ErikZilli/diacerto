@@ -1,12 +1,13 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { Acao, Filho, No } from '../../engine/contrato.ts';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import type { Acao, ComandoDeGrade, Filho, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { textoDe } from '../../util/texto.ts';
 import { Flutuante } from '../base/Flutuante.tsx';
 import { useBalao, type Popover } from '../base/balao.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
+import { medida } from '../form/TField.tsx';
 import { useForm } from '../form/EstadoDoForm.tsx';
 import { filtroDe, useBuscaRapida } from './busca.ts';
 
@@ -24,7 +25,7 @@ interface Registro {
 type Linha = Registro | { kind: 'group'; level: number; label: string } | { kind: 'subtotal'; level: number; cells: Record<string, Filho> };
 interface Props {
   columns?: Coluna[]; actions?: (AcaoSimples | GrupoDeAcoes)[]; action_side?: 'left' | 'right'; rows?: Linha[];
-  footer?: Record<string, Filho> | null; empty_message?: string | null; search_input?: string;
+  footer?: Record<string, Filho> | null; empty_message?: string | null; search_input?: string; height?: string | number | null;
 }
 
 const ouvirJanela = (avisar: () => void) => {
@@ -47,10 +48,22 @@ function filtrar(linhas: Linha[], serve: (r: Registro) => boolean): Linha[] {
   return saida.reverse();
 }
 
+function aplicarNaGrade(linhas: Linha[], { op, id, row }: ComandoDeGrade): Linha[] {
+  const ehEla = (l: Linha) => !l.kind && String(l.id) === String(id);
+  if (op === 'remove') return linhas.filter((l) => !ehEla(l));
+  const nova = row as Registro | undefined;
+  if (!nova) return linhas;
+  return op === 'append' ? [...linhas, nova] : linhas.map((l) => (ehEla(l) ? nova : l));
+}
+
 export function TDataGrid({ no }: { no: No }) {
-  const { executar } = useMotor();
+  const { executar, registrarGrade } = useMotor();
   const form = useForm()?.form;
   const p = (no.props ?? {}) as Props;
+  const [origem, setOrigem] = useState(p.rows);
+  const [registros, setRegistros] = useState(p.rows ?? []);
+  if (origem !== p.rows) { setOrigem(p.rows); setRegistros(p.rows ?? []); }
+  useEffect(() => (no.id ? registrarGrade(no.id, (c) => setRegistros((r) => aplicarNaGrade(r, c))) : undefined), [no.id, registrarGrade]);
   const largura = useSyncExternalStore(ouvirJanela, () => window.innerWidth);
   const [buscas, setBuscas] = useState<Record<string, string>>({});
   const [editando, setEditando] = useState<string | null>(null);
@@ -64,7 +77,7 @@ export function TDataGrid({ no }: { no: No }) {
   const filtros = colunas.filter((c) => c.searchable && buscas[c.name]?.trim()).map((c) => [c.name, filtroDe(buscas[c.name]!)] as const);
   const serve = (r: Registro) => buscaRapida(r.search_text ?? '') && filtros.every(([n, f]) => f(textoDe(r.cells[n])));
   const filtrando = filtros.length > 0 || !buscaRapida('');
-  const linhas = filtrando ? filtrar(p.rows ?? [], serve) : p.rows ?? [];
+  const linhas = filtrando ? filtrar(registros, serve) : registros;
 
   const comAcoes = (celulas: ReactNode, doLado: ReactNode) => <>{!aDireita && doLado}{celulas}{aDireita && doLado}</>;
   const vaziaDasAcoes = acoes.length > 0 && <td />;
@@ -122,7 +135,7 @@ export function TDataGrid({ no }: { no: No }) {
   };
 
   return (
-    <div className="grade-rolagem" id={no.id} onScroll={esconder}>
+    <div className={`grade-rolagem ${p.height ? 'altura-fixa' : ''}`} id={no.id} tabIndex={p.height ? 0 : undefined} style={{ maxHeight: medida(p.height) }} onScroll={esconder}>
       <table className="tabela">
         <thead>
           <tr>

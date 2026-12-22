@@ -5,6 +5,7 @@ import type { ItemDeCombo } from '../../engine/contrato.ts';
 import { filtroDe } from '../datagrid/busca.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { usePosicao } from '../base/Flutuante.tsx';
+import { daParaEscolher, ehGrupo, filtrarComGrupos } from './grupos.tsx';
 
 interface Props {
   id: string; aria: Record<string, string | boolean | undefined>; travado?: boolean; placeholder?: string;
@@ -19,6 +20,8 @@ interface Props {
   semBusca?: boolean; semLimpar?: boolean;
   /** Mostra a chave como ícone ao lado do texto (TIcon). */
   comIcone?: boolean;
+  /** Itens com >>> (título de grupo) e ### (travado). */
+  comGrupos?: boolean;
 }
 const MAXIMO_NA_LISTA = 200;
 const ESPERA_DA_BUSCA = 250;
@@ -26,7 +29,7 @@ const ESPERA_DA_BUSCA = 250;
 export function Seletor(p: Props) {
   const [aberto, setAberto] = useState(false);
   const [digitado, setDigitado] = useState<string | null>(null); // null = mostrando o escolhido
-  const [ativo, setAtivo] = useState(0);
+  const [marcado, setAtivo] = useState(0);
   const [remotos, setRemotos] = useState<{ q: string; itens: ItemDeCombo[] } | null>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
@@ -57,9 +60,13 @@ export function Seletor(p: Props) {
   const achados = useMemo(() => {
     if (remoto) return curto || remotos?.q !== q ? [] : remotos.itens;
     const serve = filtroDe(q);
-    return p.itens.filter(([, r]) => serve(r));
-  }, [remoto, curto, remotos, q, p.itens]);
+    return p.comGrupos ? filtrarComGrupos(p.itens, serve) : p.itens.filter(([, r]) => serve(r));
+  }, [remoto, curto, remotos, q, p.itens, p.comGrupos]);
   const opcoes = achados.slice(0, MAXIMO_NA_LISTA);
+  const livre = (i: number) => !!opcoes[i] && (!p.comGrupos || daParaEscolher(opcoes[i]));
+  /** Próxima opção que dá para escolher. Sem nenhuma, fica onde está. */
+  const andar = (de: number, passo: number) => { let i = de + passo; while (opcoes[i] && !livre(i)) i += passo; return livre(i) ? i : de; };
+  const ativo = livre(marcado) ? marcado : andar(marcado, 1);
   const recado = curto ? `Digite pelo menos ${p.minimo} letra${p.minimo === 1 ? '' : 's'}.`
     : remoto && remotos?.q !== q ? 'Buscando...'
       : !opcoes.length ? 'Nada encontrado.'
@@ -88,10 +95,10 @@ export function Seletor(p: Props) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!aberto) return abrir();
-      setAtivo((a) => Math.max(0, Math.min(opcoes.length - 1, a + (e.key === 'ArrowDown' ? 1 : -1))));
+      setAtivo(andar(ativo, e.key === 'ArrowDown' ? 1 : -1));
     } else if (e.key === 'Enter') {
       if (p.livre && q.trim()) { e.preventDefault(); guardarLivre(); }
-      else if (temLista) { e.preventDefault(); const o = opcoes[ativo]; if (o) escolher(String(o[0])); }
+      else if (temLista) { e.preventDefault(); const o = opcoes[ativo]; if (o && livre(ativo)) escolher(String(o[0])); }
     } else if (e.key === 'Escape' && aberto) {
       e.preventDefault();
       e.stopPropagation();
@@ -129,10 +136,11 @@ export function Seletor(p: Props) {
           <ul role="listbox" id={`${p.id}_lista`} aria-multiselectable={p.multiplo || undefined}>
             {opcoes.map(([k, r], i) => {
               const chave = String(k);
-              const marcado = p.valores.includes(chave);
+              const escolhida = p.valores.includes(chave);
+              if (p.comGrupos && ehGrupo([k, r])) return <li key={chave} role="presentation" className="grupo-de-opcoes">{r}</li>;
               return (
-                <li key={chave} id={idDaOpcao(i)} role="option" aria-selected={marcado} aria-disabled={(!marcado && !cabe) || undefined} data-ativo={i === ativo || undefined}
-                  onMouseMove={() => { if (i !== ativo) setAtivo(i); }} onClick={(e) => { e.stopPropagation(); escolher(chave); }}>
+                <li key={chave} id={idDaOpcao(i)} role="option" aria-selected={escolhida} aria-disabled={!livre(i) || (!escolhida && !cabe) || undefined} data-ativo={i === ativo || undefined}
+                  onMouseMove={() => { if (i !== ativo && livre(i)) setAtivo(i); }} onClick={(e) => { e.stopPropagation(); if (livre(i)) escolher(chave); }}>
                   {p.comIcone && <TIcon icone={chave} />}{r}
                 </li>
               );
