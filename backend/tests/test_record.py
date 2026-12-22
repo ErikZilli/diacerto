@@ -456,3 +456,25 @@ def test_o_que_o_writer_devolve_e_o_autor_nunca_viram_sql() -> None:
     cidade.nome = " (SELECT nome FROM cidade WHERE id = 3)"
     cidade.store()
     assert (Cidade(1).nome, Cidade(1).uf) == ("(SELECT nome FROM cidade WHERE id = 3)", "NOESC:'x'")
+
+
+class NotaEmCache(TRecord):
+    TABLENAME = "nota"
+    PRIMARYKEY = "id"
+    DELETEDAT = "excluido_em"
+    CACHECONTROL = TAPCache
+
+
+def test_cache_nao_devolve_registro_excluido() -> None:
+    NotaEmCache.create({"id": 1, "texto": "a"})
+    NotaEmCache(1).delete()
+    NotaEmCache.find(1, with_trashed=True)
+    assert NotaEmCache.find(1) is None
+    NotaEmCache.with_trashed().load()
+    assert NotaEmCache.find(1) is None
+    assert NotaEmCache.find_cache(1, with_trashed=True) is not None
+    assert NotaEmCache.find_cache(1) is None
+    assert NotaEmCache.find_cache_by("a", "texto", with_trashed=True) is not None
+    assert NotaEmCache.find_cache_by("a", "texto") is None
+    Nota.pre_cache(Nota.with_trashed().load())
+    assert Nota.find_cache(1) is None

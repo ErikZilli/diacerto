@@ -172,6 +172,7 @@ class TRepository:
         objetos = []
         for linha in resultado.fetch_all() if resultado is not None else ():
             objeto = self._class()
+            objeto._trashed = self._trashed
             depois = objeto._metodo("on_after_load_collection")
             if depois is not None:
                 linha = _aplicar_gancho(depois, linha)
@@ -179,7 +180,7 @@ class TRepository:
             if load_proprio:
                 objeto.reload()
             objeto.run_readers()
-            if cache is not None:
+            if cache is not None and objeto._pode_ir_para_o_cache():
                 cache.set_value(self._chave_cache(objeto.get_primary_key_value()), objeto.to_array())
             for apelido, transformar in self._col_transformers.items():
                 if objeto[apelido] is not None:

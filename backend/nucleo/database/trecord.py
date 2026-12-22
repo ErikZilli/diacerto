@@ -373,11 +373,17 @@ class TRecord(metaclass=MetaRecord):
         cache = self.get_cache_control()
         if cache is not None:
             chave = f"{type(self).__name__}[{self._data[pk]}]"
-            if cache.set_value(chave, self.to_array()):
+            if not self._pode_ir_para_o_cache():
+                cache.del_value(chave)
+            elif cache.set_value(chave, self.to_array()):
                 TTransaction.log(f"{chave} stored in cache")
         depois = self._metodo("on_after_store")
         if depois is not None:
             depois(StdClass(self.to_array()))
+
+    def _pode_ir_para_o_cache(self) -> bool:
+        """O cache é de todos: registro excluído, ou lido junto com os excluídos, fica fora dele."""
+        return not self._trashed and not (self.DELETEDAT and self._data.get(self.DELETEDAT))
 
     def _inserir(self, conn: Connection) -> None:
         pk = self.PRIMARYKEY
@@ -479,11 +485,13 @@ class TRecord(metaclass=MetaRecord):
         if depois is not None:
             depois(bruto)
         objeto = type(self)()
+        objeto._trashed = self._trashed
         objeto.from_array(bruto)
         if not veio_do_cache:
             objeto.run_readers()
-            if cache is not None and cache.set_value(chave, objeto.to_array()):
-                TTransaction.log(f"{chave} stored in cache")
+            if cache is not None and objeto._pode_ir_para_o_cache():
+                if cache.set_value(chave, objeto.to_array()):
+                    TTransaction.log(f"{chave} stored in cache")
         return objeto
 
     def _ler_do_banco(self, id: Any) -> dict[str, Any] | None:
@@ -759,26 +767,26 @@ class TRecord(metaclass=MetaRecord):
         return objeto.load_trashed(id) if with_trashed else objeto.load(id)
 
     @classmethod
-    def _cache_do_atributo(cls, attr: str) -> dict[Any, Any]:
+    def _cache_do_atributo(cls, attr: str, with_trashed: bool) -> dict[Any, Any]:
         tudo = _cache_requisicao.get()
         if tudo is None:
             tudo = {}
             _cache_requisicao.set(tudo)
-        return tudo.setdefault((cls, attr), {})
+        return tudo.setdefault((cls, attr, with_trashed), {})
 
     @classmethod
     def find_cache(cls, id: Any, with_trashed: bool = False) -> Self | None:
         """find() que consulta o banco uma vez só por requisição."""
         if id is None:
             return None
-        guardados = cls._cache_do_atributo(cls.PRIMARYKEY)
+        guardados = cls._cache_do_atributo(cls.PRIMARYKEY, with_trashed)
         if id not in guardados:
             guardados[id] = cls.find(id, with_trashed)
         return guardados[id]
 
     @classmethod
     def find_cache_by(cls, id: Any, attr: str, with_trashed: bool = False) -> Self | None:
-        guardados = cls._cache_do_atributo(attr)
+        guardados = cls._cache_do_atributo(attr, with_trashed)
         if id not in guardados:
             guardados[id] = TRepository(cls, with_trashed).where(attr, "=", id).first()
         return guardados[id]
@@ -787,9 +795,8 @@ class TRecord(metaclass=MetaRecord):
     def pre_cache(cls, collection: Iterable[TRecord] | None, attr: str | None = None) -> None:
         """Deixa uma coleção já lida disponível para find_cache, evitando uma consulta por linha."""
         attr = attr or cls.PRIMARYKEY
-        guardados = cls._cache_do_atributo(attr)
         for objeto in collection or ():
-            guardados[objeto[attr]] = objeto
+            cls._cache_do_atributo(attr, objeto._trashed)[objeto[attr]] = objeto
 
     @classmethod
     def all(cls, indexed: bool = False, with_trashed: bool = False) -> Any:
