@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from app.control.admin.etapas import VAZIA
+from app.control.communication.messages.SystemMessageDropdown import SystemMessageDropdown
+from app.control.communication.SystemNotificationDropdown import SystemNotificationDropdown
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
@@ -43,8 +45,15 @@ def casca() -> dict[str, Any]:
         nome_da_pessoa = _t("^1 (opened by ^2)", nome_da_pessoa, abriu)
         rotulo = "Back to my account"
         voltar = [_item(rotulo, "fas:user-check", "LoginForm", "on_end_impersonation", grava=True)]
+    avisos = {
+        "notifications": SystemNotificationDropdown.get_data(),
+        "messages": SystemMessageDropdown.get_data(),
+    }
     return {
         **partes,
+        **{
+            icone: dados for icone, dados in avisos.items() if dados is not None
+        },  # sem o programa, sem o ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
         "toolbar": _atalhos("menu-top.xml"),
