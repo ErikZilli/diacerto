@@ -50,6 +50,7 @@ class TStandardSeek(TWindow):
         self.set_size(0.7, None)
         self.remove_padding()
         self._items: list[Any] = []
+        self._rotulo = ""
 
         self.form = BootstrapFormBuilder("form_standard_seek")
         busca = TEntry("display_field")
@@ -84,16 +85,19 @@ class TStandardSeek(TWindow):
 
     @staticmethod
     def _configuracao() -> dict[str, Any]:
+        """Abre de novo a cada pedido: confere prazo, unidade e permissão da página de origem, e o critério
+        nunca é o objeto do pedido anterior."""
         guardada = TSession.get_value("standard_seek")
         if not guardada:
             raise NucleoError(_t("Your session has expired"))
-        return guardada
+        return abrir(guardada, "TStandardSeek", "on_setup")
 
     @metodo_web
     def on_setup(self, param: Any = None) -> None:
         """Abre a busca com os dados assinados."""
-        configuracao = abrir((param or {}).get("signed"), "TStandardSeek", "on_setup")
-        TSession.set_value("standard_seek", configuracao)
+        assinado = (param or {}).get("signed")
+        abrir(assinado, "TStandardSeek", "on_setup")
+        TSession.set_value("standard_seek", assinado)
         TSession.set_value("tstandardseek_filter", None)
         TSession.set_value("tstandardseek_display_value", None)
         self.form.clear()
@@ -118,6 +122,7 @@ class TStandardSeek(TWindow):
         param = dict(param or {})
         try:
             configuracao = self._configuracao()
+            self._rotulo = configuracao["label"] or ""
             modelo = resolver_classe(configuracao["model"])
             chave, descricao = modelo.get_primary_key(), configuracao["display_field"]
             with TTransaction.open(configuracao["database"]):
@@ -150,7 +155,7 @@ class TStandardSeek(TWindow):
 
     def render(self) -> None:
         """Colunas do datagrid. O título da descrição só é conhecido depois do on_setup."""
-        rotulo = (TSession.get_value("standard_seek") or {}).get("label") or ""
+        rotulo = self._rotulo
         for nome, titulo, lado, largura in (
             ("id", "Id", "center", 50),
             ("display_field", rotulo, "left", None),

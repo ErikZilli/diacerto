@@ -89,7 +89,12 @@ def cliente(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestCli
 
 
 def pedir(cliente: TestClient, query: str, corpo: Any = None, **extra: Any) -> Any:
-    return cliente.post(f"/engine?{query}", json=corpo or {}, headers=H, **extra)
+    """Como o React: devolve em X-CSRF-Token o código da última resposta."""
+    codigo = getattr(cliente, "csrf", None)
+    cabecalhos = {**H, **({"X-CSRF-Token": codigo} if codigo else {})}
+    resposta = cliente.post(f"/engine?{query}", json=corpo or {}, headers=cabecalhos, **extra)
+    cliente.csrf = resposta.json().get("csrf_token", codigo)  # type: ignore[attr-defined]
+    return resposta
 
 
 def test_lista_e_cabecalhos(cliente: TestClient) -> None:

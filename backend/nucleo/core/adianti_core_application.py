@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import inspect
 import logging
+import secrets
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -85,6 +86,8 @@ class AdiantiCoreApplication:
             "commands": para_json(requisicao.comandos),
             "errors": para_json(requisicao.erros),
         }
+        if codigo := codigo_csrf(criar=True):
+            envelope["csrf_token"] = codigo
         if requisicao.dados is not None:
             envelope["data"] = para_json(requisicao.dados)
         return envelope
@@ -355,8 +358,26 @@ class AdiantiCoreApplication:
 
     @staticmethod
     def get_system_url() -> str:
-        """Endereço base do sistema, informado pelo engine ao abrir a requisição."""
-        return requisicao_atual().url.rstrip("/")
+        """Endereço base do sistema: `general.url`. Sem ela, o do pedido, que vem do cabeçalho Host e quem
+        chama pode inventar: não use em e-mail."""
+        configurado = AdiantiApplicationConfig.get().get("general", {}).get("url")
+        return str(configurado or requisicao_atual().url).rstrip("/")
+
+
+def codigo_csrf(criar: bool = False) -> str | None:
+    """Código que todo POST de quem está logado traz de volta em X-CSRF-Token. Visitante não tem.
+
+    Nasce na primeira resposta depois do login, porque `TSession.regenerate` apaga o anterior.
+    """
+    from nucleo.registry.tsession import TSession
+
+    if not TSession.get_value("logged"):
+        return None
+    codigo = TSession.get_value("csrf_token")
+    if not codigo and criar:
+        codigo = secrets.token_urlsafe(32)
+        TSession.set_value("csrf_token", codigo)
+    return codigo
 
 
 def _acao(class_name: str, method: str | None, parameters: Parametros) -> dict[str, Any]:

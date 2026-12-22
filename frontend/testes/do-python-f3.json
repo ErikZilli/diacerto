@@ -1109,7 +1109,7 @@
              "service": {
               "class": "AdiantiUploaderService",
               "params": {
-               "signed": "WyJBZGlhbnRpVXBsb2FkZXJTZXJ2aWNlIiwiIiwiYXJxdWl2byIsbnVsbCxudWxsLHsicGFnZSI6IiIsImV4dCI6bnVsbCwibWIiOm51bGx9XQ.2L5Ey36frbbKIYlA0UOEI4XIxTDKCWOTPJfM8FSqfyI"
+               "signed": "assinado"
               }
              },
              "limit_size": 10
@@ -1139,7 +1139,7 @@
              "service": {
               "class": "AdiantiUploaderService",
               "params": {
-               "signed": "WyJBZGlhbnRpVXBsb2FkZXJTZXJ2aWNlIiwiIiwiYXJxdWl2b3MiLG51bGwsbnVsbCx7InBhZ2UiOiIiLCJleHQiOm51bGwsIm1iIjpudWxsfV0.4--YO09T4tLGubL9Pie1obdUr6O-RGiw588QnX9Y0LE"
+               "signed": "assinado"
               }
              },
              "limit_size": 10

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { chamarEngine, ErroDeEngine } from '../src/engine/cliente.ts';
+import { buscarCasca, chamarEngine, enviarArquivo, ErroDeEngine } from '../src/engine/cliente.ts';
 
 const json = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
@@ -18,6 +18,22 @@ describe('cliente do engine', () => {
     expect(op).toMatchObject({ method: 'POST', credentials: 'same-origin' });
     expect(op!.headers).toMatchObject({ 'X-Requested-With': 'nucleo', 'Content-Type': 'application/json' });
     expect(JSON.parse(op!.body as string)).toEqual({ params: { id: 1 }, form: { name: 'f', data: { nome: 'Ana' } } });
+  });
+  it('devolve em X-CSRF-Token o último código recebido, também no envio de arquivo', async () => {
+    const vistos: unknown[] = [];
+    const respostas = [json({ ...vazio, csrf_token: 'novo' }), json(vazio), json(vazio), json({ csrf_token: 'da casca' }), json(vazio), json({}), json(vazio)];
+    const buscar = (async (_url: string, op?: RequestInit) => {
+      vistos.push((op!.headers as Record<string, string>)['X-CSRF-Token']);
+      return respostas.shift()!;
+    }) as unknown as typeof fetch;
+    await chamarEngine({ class: 'Login' }, null, { buscar });
+    await chamarEngine({ class: 'X' }, null, { buscar });
+    await enviarArquivo({ class: 'X' }, 'foto', new File(['x'], 'a.png'), buscar);
+    await buscarCasca(buscar);
+    await chamarEngine({ class: 'X' }, null, { buscar });
+    await buscarCasca(buscar); // sem login: esquece o código
+    await chamarEngine({ class: 'X' }, null, { buscar });
+    expect(vistos).toEqual([undefined, 'novo', 'novo', undefined, 'da casca', undefined, undefined]);
   });
   it('lê o envelope mesmo com status de erro', async () => {
     const r = await chamarEngine({ class: 'X' }, null, {

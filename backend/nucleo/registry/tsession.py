@@ -18,6 +18,9 @@ from nucleo.core.contexto import estado_requisicao
 from nucleo.registry.adianti_registry_interface import AdiantiRegistryInterface
 from nucleo.registry.session_handler import FileSessionHandler, SessionHandler
 
+# csrf_token é o código do engine; csrf_token_<formulário>, os do BootstrapFormBuilder
+PREFIXOS_DE_PROTECAO = ("csrf_token", "assinatura_da_sessao")
+
 
 @dataclass
 class _Sessao:
@@ -121,8 +124,14 @@ class TSession(AdiantiRegistryInterface):
 
     @classmethod
     def regenerate(cls) -> None:
-        """Troca o identificador, mantendo os dados. Chamar logo depois do login."""
+        """Troca o identificador, mantendo os dados. Chamar logo depois do login.
+
+        Os códigos de proteção da sessão anterior (CSRF e assinatura) não passam para a nova.
+        """
         sessao = _atual()
+        valores = cls._valores()
+        for chave in [c for c in valores if c.rpartition(".")[2].startswith(PREFIXOS_DE_PROTECAO)]:
+            del valores[chave]
         antigo, sessao.id = sessao.id, secrets.token_urlsafe(32)
         if sessao.handler is not None:
             sessao.handler.destroy(antigo)

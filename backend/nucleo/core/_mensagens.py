@@ -406,6 +406,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Permissão negada",
         "Permiso denegado",
     ),
+    "Too many files waiting. Save the form before sending more": (
+        "Há arquivos demais esperando. Salve o formulário antes de enviar outros",
+        "Hay demasiados archivos en espera. Guarde el formulario antes de enviar otros",
+    ),
     "This screen has expired. Reload the page": (
         "Esta tela venceu. Recarregue a página",
         "Esta pantalla ha vencido. Recargue la página",

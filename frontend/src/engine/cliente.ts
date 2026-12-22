@@ -8,6 +8,8 @@ export interface DadosDoForm { name: string; data: Record<string, unknown> }
 export class ErroDeEngine extends Error {}
 
 const VERSAO = 1;
+let codigoCsrf: string | undefined;
+const cabecalhos = () => ({ 'X-Requested-With': 'nucleo', ...(codigoCsrf && { 'X-CSRF-Token': codigoCsrf }) });
 interface Opcoes { buscar?: typeof fetch; sinal?: AbortSignal; doEndereco?: boolean }
 
 async function pedir(url: string, op: RequestInit, buscar: typeof fetch): Promise<{ corpo: unknown; status: number }> {
@@ -33,7 +35,7 @@ export async function chamarEngine(acao: Acao, form: DadosDoForm | null, { busca
 
   return lerEnvelope(await pedir(`/engine?${query}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'nucleo' },
+    headers: { 'Content-Type': 'application/json', ...cabecalhos() },
     body: JSON.stringify({ params: acao.params ?? {}, form, ...(doEndereco && { from_url: true }) }),
     signal: sinal,
   }, buscar));
@@ -46,13 +48,14 @@ export async function enviarArquivo(servico: Acao, nome: string, arquivo: File, 
   corpo.set('params', JSON.stringify(servico.params ?? {}));
   corpo.set('file', arquivo);
   const query = new URLSearchParams({ class: servico.class ?? '' });
-  return lerEnvelope(await pedir(`/engine/upload?${query}`, { method: 'POST', headers: { 'X-Requested-With': 'nucleo' }, body: corpo }, buscar));
+  return lerEnvelope(await pedir(`/engine/upload?${query}`, { method: 'POST', headers: cabecalhos(), body: corpo }, buscar));
 }
 
 function lerEnvelope({ corpo, status }: { corpo: unknown; status: number }): Resposta {
   const r = corpo as Partial<Resposta> | null;
   if (typeof r?.version !== 'number') throw new ErroDeEngine(`O servidor respondeu sem o envelope esperado (código ${status}).`);
   if (r.version !== VERSAO) throw new ErroDeEngine('O servidor usa outra versão do contrato. Recarregue a página.');
+  if (r.csrf_token) codigoCsrf = r.csrf_token;
   const comandos = r.commands ?? [];
   if (status >= 500 && r.request_id) {
     for (const c of comandos) if (c.command === 'message') c.text += `\n\nCódigo do erro: ${r.request_id}`;
@@ -63,5 +66,7 @@ function lerEnvelope({ corpo, status }: { corpo: unknown; status: number }): Res
 export async function buscarCasca(buscar: typeof fetch = fetch): Promise<Casca> {
   const { corpo, status } = await pedir('/engine/shell', { headers: { 'X-Requested-With': 'nucleo' } }, buscar);
   if (status !== 200) throw new ErroDeEngine(`Não deu para carregar o menu (código ${status}).`);
-  return corpo as Casca;
+  const casca = corpo as Casca;
+  codigoCsrf = casca.csrf_token;
+  return casca;
 }

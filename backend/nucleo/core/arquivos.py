@@ -98,7 +98,7 @@ def guardar_envio(arquivo: BinaryIO, nome: str, campo: str, assinado: Any) -> di
         raise PermissaoNegadaError(_t("Permission denied"))  # permissão conferida em outra classe
     pendentes = _pendentes()
     if len(pendentes) >= _MAXIMO_PENDENTE:
-        raise NucleoError(_t("The file exceeds the upload limit"))
+        raise NucleoError(_t("Too many files waiting. Save the form before sending more"))
     nome = nome_seguro(nome)
     extensao = nome.rpartition(".")[2].lower() if "." in nome else ""
     aceitas = [str(e).lower().lstrip(".") for e in regra["ext"] or ()]

@@ -237,8 +237,15 @@ def tela(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+def _sem_assinatura(valor: Any) -> Any:
+    """`signed` muda a cada sessão e a cada segundo: no arquivo fica um texto fixo."""
+    if isinstance(valor, dict):
+        return {k: "assinado" if k == "signed" else _sem_assinatura(v) for k, v in valor.items()}
+    return [_sem_assinatura(v) for v in valor] if isinstance(valor, list) else valor
+
+
 def test_exemplo_igual_ao_do_frontend() -> None:
-    gerado = json.dumps(para_json(exemplo()), ensure_ascii=False, indent=1) + "\n"
+    gerado = json.dumps(_sem_assinatura(para_json(exemplo())), ensure_ascii=False, indent=1) + "\n"
     if os.environ.get("NUCLEO_GRAVAR_EXEMPLO"):
         ARQUIVO.write_text(gerado, "utf-8", newline="\n")
     assert json.loads(gerado) == json.loads(ARQUIVO.read_text("utf-8"))

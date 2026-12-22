@@ -26,6 +26,7 @@ def pasta(tmp_path: Path) -> Path:
     AdiantiApplicationConfig.load(
         {
             "general": {"seed": "s" * 32},
+            "permission": {"public_classes": ["FotoForm"]},
             "files": {
                 "upload_dir": str(tmp_path / "up"),
                 "output_dir": str(tmp_path / "out"),

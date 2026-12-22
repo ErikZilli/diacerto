@@ -77,6 +77,8 @@ export interface Resposta {
   errors: Erros | null;
   /** Só em resposta de serviço: busca remota e envio de arquivo. */
   data?: unknown;
+  /** Só com login: volta em X-CSRF-Token em todo POST. Muda a cada login. */
+  csrf_token?: string;
 }
 
 export interface ItemDeMenu { label: string; icon?: string; action: Acao; related?: string[] }
@@ -92,4 +94,5 @@ export interface Casca {
   notifications?: { count: number; items: { label: string; text?: string; action: Acao }[] };
   user?: { name: string; email?: string; role?: string; menu?: { label: string; icon?: string; action: Acao }[] };
   footer?: { left?: string; right?: string };
+  csrf_token?: string;
 }

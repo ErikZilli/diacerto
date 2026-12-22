@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import io
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -141,6 +143,15 @@ class Navegador:
     """Guarda a sessão entre pedidos."""
 
     cookie: str | None = None
+
+    @contextmanager
+    def sessao(self) -> Iterator[None]:
+        """Código de servidor rodando na sessão deste navegador."""
+        with escopo_requisicao():
+            TSession(SESSOES, session_id=self.cookie)
+            yield
+            if TSession.save():
+                self.cookie = TSession.get_id()
 
     def __call__(self, classe: str, metodo: str = "", **params: Any) -> dict[str, Any]:
         with escopo_requisicao({"class": classe, "method": metodo, **params}):
@@ -280,7 +291,7 @@ def _baixar(nav: Navegador, metodo: str) -> bytes:
     assert len(ids(resposta)) == 10, "a tela continua com uma página"
     [comando] = resposta["commands"]
     assert comando["command"] == "redirect"
-    with escopo_requisicao():
+    with nav.sessao():
         caminho, nome = arquivo_para_baixar(comando["url"].partition("signed=")[2])
     assert nome.startswith("Produto.")
     return caminho.read_bytes()
@@ -380,7 +391,7 @@ def _assinar(nav: Navegador, **extra: Any) -> str:
     criterio = TCriteria()
     criterio.add(TFilter("id", "<=", 5))
     dados = {"label": "Produto", "criteria": criterio, **extra}
-    with escopo_requisicao():
+    with nav.sessao():
         return TStandardSeek.assinar_busca(
             "teste", "Produto", "nome", "produto_id", "produto_nome", "pedido", **dados
         )

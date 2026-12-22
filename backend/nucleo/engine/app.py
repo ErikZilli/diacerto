@@ -5,12 +5,14 @@ O Núcleo é síncrono, como o banco dele: cada pedido roda em uma thread, com o
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import threading
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
+from urllib.parse import urlsplit
 from weakref import WeakValueDictionary
 
 from fastapi import FastAPI, Request
@@ -18,12 +20,14 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
-from nucleo.core.adianti_core_application import AdiantiCoreApplication
+from nucleo.core.adianti_core_application import AdiantiCoreApplication, codigo_csrf
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.arquivos import arquivo_para_baixar, guardar_envio, tamanho_maximo
+from nucleo.core.assinatura import TELA_VENCIDA
 from nucleo.core.contexto import Requisicao, devolver_dados, emitir_comando, escopo_requisicao
 from nucleo.core.json_contrato import para_json
 from nucleo.core.permissao import classe_de_login
@@ -113,6 +117,8 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
     """
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(_LimiteDoCorpo)
+    if endereco := urlsplit(str(AdiantiApplicationConfig.get().get("general", {}).get("url") or "")).hostname:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=[endereco, "localhost", "127.0.0.1"])
     guarda = sessoes or MemorySessionHandler()
     guarda.gc()
     travas = _Travas()
@@ -135,6 +141,8 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
             try:
                 with travas.da_sessao(cookie):
                     TSession(guarda, session_id=cookie)
+                    if request.method == "POST":
+                        _exigir_csrf(request)
                     resposta = tratar(requisicao)
                     if TSession.save() and TSession.get_id() != cookie:
                         seguro = str(
@@ -185,7 +193,10 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
     @app.get("/engine/shell")
     async def engine_shell(request: Request) -> Response:
         def tratar(_: Requisicao) -> Response:
-            return _json(para_json(_so_o_permitido(dict(casca()))))
+            corpo = para_json(_so_o_permitido(dict(casca())))
+            if codigo := codigo_csrf(criar=True):
+                corpo["csrf_token"] = codigo
+            return _json(corpo)
 
         return await run_in_threadpool(executar, request, {}, tratar)
 
@@ -194,6 +205,15 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
         _exigir_cabecalho(request)
         _conferir_tamanho(request, _maximo_do_envio())
         classe = request.query_params.get("class") or ""
+
+        def conferir(_: Requisicao) -> Response:
+            AdiantiCoreApplication.exigir_permissao(classe)
+            return _json(None)
+
+        # antes de receber o arquivo: quem não pode enviar não ocupa memória nem disco
+        recusa = await run_in_threadpool(executar, request, {"class": classe}, conferir)
+        if recusa.status_code != 200:
+            return recusa
         async with request.form(max_files=1, max_fields=5) as formulario:
             arquivo, nome = formulario.get("file"), formulario.get("name")
             params = _objeto(formulario.get("params") or "{}")
@@ -229,7 +249,11 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
 
 
 def _so_o_permitido(casca: dict[str, Any]) -> dict[str, Any]:
-    """Tira do menu o que a pessoa não pode abrir. Sem permissão para a tela inicial, vai para o login."""
+    """Tira do menu o que a pessoa não pode abrir. Sem permissão para a tela inicial, vai para o login.
+
+    Sem login, saem `user`, `notifications` e `toolbar`. O que a casca listar em `public` fica: é para
+    demonstração, com dado fictício.
+    """
 
     def pode(acao: Mapping[str, Any] | None) -> bool:
         acao = acao or {}
@@ -248,6 +272,14 @@ def _so_o_permitido(casca: dict[str, Any]) -> dict[str, Any]:
                 )
         return ficam
 
+    publico = casca.pop("public", None) or ()
+    if not TSession.get_value("logged"):
+        for nome in ("user", "notifications", "toolbar"):
+            if nome not in publico:
+                casca.pop(nome, None)
+    usuario = casca.get("user")
+    if isinstance(usuario, Mapping) and usuario.get("menu"):
+        casca["user"] = {**usuario, "menu": filtrar(usuario["menu"])}
     casca["menu"] = filtrar(casca.get("menu") or ())
     if not pode(casca.get("home")):
         casca["home"] = _primeira_acao(casca["menu"]) or {"class": classe_de_login()}
@@ -277,6 +309,16 @@ def _exigir_cabecalho(request: Request) -> None:
     """Outro site não consegue mandar este cabeçalho sem o CORS deixar (proteção contra CSRF)."""
     if request.headers.get("x-requested-with") != "nucleo":
         raise _Recusado(403)
+
+
+def _exigir_csrf(request: Request) -> None:
+    """Quem está logado devolve o código que recebeu na casca ou na última resposta. Vale para todo POST,
+    chame a página `validate()` ou não. Aba aberta antes do último login para aqui e pede para recarregar."""
+    if not TSession.get_value("logged"):
+        return
+    enviado, esperado = request.headers.get("x-csrf-token", ""), codigo_csrf() or ""
+    if not esperado or not hmac.compare_digest(enviado.encode(), esperado.encode()):
+        raise _Recusado(403, TELA_VENCIDA)
 
 
 def _maximo_do_envio() -> int:
