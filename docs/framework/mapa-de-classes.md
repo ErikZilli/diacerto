@@ -280,7 +280,10 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - SQL sempre vai com parâmetros ligados. A opção `prep` da origem é ignorada, e o SQL com valores só existe no log, com senha e token trocados por `[REDACTED]`.
 - Os filtros automáticos (exclusão lógica e `PREFILTERS`) entram com o critério de quem chama entre parênteses. Na origem, um `OR` deixava passar registro apagado ou de outra unidade. O critério recebido não é alterado.
 - `{session.x}` em filtro vai como parâmetro. Sem valor na sessão, não traz nenhuma linha.
-- `:[x]:` só é trocado dentro de `(SELECT` e `NOESC:`. Gravar um `TRecord` trata todo valor como dado.
+- `:[x]:` só é trocado dentro de `(SELECT` e `NOESC:`. Gravar um `TRecord` trata todo valor como dado, inclusive o que um `writer` devolve, e `TDatabase.update_data` também. Para gravar uma expressão, monte um `TSqlUpdate`.
+- `NOESC:`, `(SELECT` e `:[x]:` são só para texto escrito pelo programador. Dado do usuário nunca entra ali, nem dentro do marcador: um valor com `]:` fecha o marcador antes da hora.
+- Nome de coluna no INSERT e no UPDATE precisa ser um identificador, puro ou entre aspas duplas. Outro texto dá erro.
+- Registro excluído logicamente não é alterado nem excluído de novo, e não entra no cache. Para mexer nele, leia com `with_trashed`.
 - `TCriteria.set_properties` só aceita nome de coluna em `order`, com `asc` ou `desc`.
 - `IN` com lista vazia não traz nada; `NOT IN` com lista vazia traz tudo.
 - `TRepository.count` ignora `order`, `limit` e `offset`. `delete` e `update` devolvem a quantidade de linhas. `TRecord.first` e `last` pulam os registros apagados.
@@ -311,6 +314,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - `methods[classe][metodo] = False` na sessão tira um método. Sem isso, método público escrito na aplicação fica liberado para quem tem a classe, como na origem (ADR 0006).
 - Método herdado do framework só é chamado pela rede se tiver a marca `@metodo_web`. `set_criteria` e `export_to_csv`, por exemplo, não são. Quem sobrescreve um método marcado não precisa marcar de novo.
 - `delete` exige a permissão de `on_delete`; `delete_collection`, as de `on_delete_collection` e de `on_delete`.
+- `AdiantiCoreApplication.execute` (REST) segue as mesmas regras do navegador. Só a linha de comando dispensa.
 - Tirar o `on_reload` de uma lista tira também a abertura, a busca e a exportação.
 - Pedido que nasce de um endereço (`from_url` ou GET) só roda método de leitura. Para liberar outro: `@abre_por_link`.
 - Botão sem permissão sai como `{"disabled": true}`.
@@ -323,6 +327,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 **Páginas prontas**
 - A busca fica na sessão pela classe da página. Na origem é pelo modelo, e duas listas do mesmo modelo trocavam filtros. `dados_da_busca()` preenche o formulário.
 - O texto digitado na busca é sempre dado, nunca SQL, mesmo depois do `filter_transformer`. Se ele precisar de SQL, devolve um `TFilter` pronto. `on_inline_edit` só aceita coluna editável e exige `key`.
+- A lista só ordena pelas colunas visíveis, pelo que a página pôs no título delas, por `set_order_command` e pela ordem padrão.
 - `set_criteria` também vale para editar, gravar e excluir, e existe no `TStandardForm`. Na origem só filtra o que a lista mostra. Ele é de cada página: a separação por unidade ou por dono se faz com `PREFILTERS` no modelo, que vale em todo lugar.
 - Gravar com aviso rápido e ação seguinte não redesenha o formulário: responde só com os comandos, para o "voltar" do navegador reabrir o registro.
 - `on_export_xls` gera `.xlsx`. No CSV, texto que o Excel leria como fórmula ganha apóstrofo.
