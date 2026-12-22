@@ -48,6 +48,20 @@ sh testar.sh                         # testes em SQLite e PostgreSQL embutido
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5180
 ```
 
+### Vitrine: o Núcleo inteiro no navegador
+Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. Dois terminais do PowerShell:
+```powershell
+# 1. servidor Python
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
+.venv\Scripts\python -m uvicorn exemplo.servidor:app --port 8017
+
+# 2. tela
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
+$env:NUCLEO_BACKEND = "http://127.0.0.1:8017"
+npm run dev        # abra http://127.0.0.1:5180
+```
+Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db`. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
+
 ## Créditos e licença
 - O Núcleo é **derivado do Adianti Framework** (Adianti Solutions Ltd.). Licença de origem em [`LICENSE-ORIGEM`](LICENSE-ORIGEM); cada arquivo portado traz o aviso. O Núcleo vive dentro deste projeto e não é distribuído como ferramenta separada.
 - Infraestrutura inspirada no [fastapi-async-sqlmodel-starter](https://github.com/joaoflaviosantos/fastapi-async-sqlmodel-starter) de João Flávio (MIT).
