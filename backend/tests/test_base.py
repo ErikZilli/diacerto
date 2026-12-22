@@ -530,3 +530,23 @@ def test_nome_do_arquivo_enviado_nunca_vira_sql() -> None:
         dados = StdClass(dados=_enviar("dados", nome))
         AdiantiFileSaveTrait().save_binary_file(Produto(1), dados, "dados", "dados_nome")
         assert Produto(1).dados_nome == nome and dados.dados["file_name"] == nome
+
+
+def _buscar(transformador: Any, digitado: str) -> tuple[list[int], list[Any]]:
+    """Busca com um filtro só, `nome =`, e o transformador dado."""
+    lista = ProdutoList()
+    lista._filtros_do_form = None
+    lista.add_filter_field("nome", "=", "nome", transformador)
+    with escopo_requisicao({"nome": digitado}) as requisicao:
+        lista.on_search({})
+        return [r["id"] for r in lista.datagrid.get_rows()], requisicao.comandos
+
+
+def test_transformador_do_filtro_nao_abre_porta_para_sql() -> None:
+    assert _buscar(str.strip, " Produto 02 ")[0] == [2]
+    for texto in (" (SELECT nome FROM produto WHERE id=2)", " NOESC:nome"):
+        assert _buscar(str.strip, texto) == ([], [])
+
+
+def test_transformador_pode_devolver_o_filtro_pronto() -> None:
+    assert _buscar(lambda v: TFilter("id", "IN", "(SELECT 3)"), "x")[0] == [3]

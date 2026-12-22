@@ -61,7 +61,11 @@ class AdiantiStandardCollectionTrait(CargaDaLista):
         filter_transformer: Callable[[Any], Any] | None = None,
         logic_operator: str = TExpression.AND_OPERATOR,
     ) -> None:
-        """Liga uma coluna a um campo do formulário de busca (`form_filter`, se o nome for outro)."""
+        """Liga uma coluna a um campo do formulário de busca (`form_filter`, se o nome for outro).
+
+        O que `filter_transformer` devolve é sempre dado. Se precisar de SQL, ele devolve um TFilter pronto,
+        e o texto digitado não pode ir parar dentro do SQL.
+        """
         filtro = _Filtro(
             filter_field, operator, form_filter or filter_field, filter_transformer, logic_operator
         )
@@ -87,6 +91,7 @@ class AdiantiStandardCollectionTrait(CargaDaLista):
         """
         modelo = self.active_record.__name__ if self.active_record else ""
         TSession.set_value(self._chave(f"filter_{indice}"), objeto)
+        TSession.set_value(self._chave(f"filter_{indice}_field"), filtro.campo)
         TSession.set_value(f"{modelo}_filter_{filtro.do_form}", objeto)
         TSession.set_value(f"{modelo}_filter_{indice}", objeto)
         TSession.set_value(f"{modelo}_{filtro.do_form}", valor)
@@ -107,11 +112,14 @@ class AdiantiStandardCollectionTrait(CargaDaLista):
                 self._guardar_filtro(indice, filtro, None, "")
                 continue
             valor = filtro.transformador(digitado) if filtro.transformador else digitado
-            if "like" in filtro.operador.lower():
-                valor = f"%{str(valor).replace(' ', '%')}%"
-            # sem transformador o valor é o que a pessoa digitou: nunca é lido como SQL
-            objeto = TFilter(filtro.campo, filtro.operador, valor, literal=filtro.transformador is None)
-            self._guardar_filtro(indice, filtro, objeto, digitado)
+            if isinstance(valor, TFilter):
+                self._guardar_filtro(indice, filtro, valor, digitado)
+            else:
+                if "like" in filtro.operador.lower():
+                    valor = f"%{str(valor).replace(' ', '%')}%"
+                # veio da pessoa, mesmo que transformado: nunca é lido como SQL
+                objeto = TFilter(filtro.campo, filtro.operador, valor, literal=True)
+                self._guardar_filtro(indice, filtro, objeto, digitado)
             quantos += 1
         self._guardar_dados(dados, quantos)
         self.form.set_data(dados)
@@ -145,6 +153,7 @@ class AdiantiStandardCollectionTrait(CargaDaLista):
         for indice, filtro in enumerate(self._filtros_do_form or []):
             guardado = TSession.get_value(self._chave(f"filter_{indice}"))
             # se a página mudou de filtros com a sessão aberta, o antigo não serve mais
-            if guardado is not None and guardado.to_dict()["variable"] == filtro.campo:
+            campo = TSession.get_value(self._chave(f"filter_{indice}_field"))
+            if guardado is not None and campo == filtro.campo:
                 criterio.add(guardado, filtro.logico)
         return None if criterio.is_empty() else criterio
