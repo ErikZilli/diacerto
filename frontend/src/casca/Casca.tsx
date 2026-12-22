@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import type { Acao, Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
+import { urlDaAcao } from '../engine/endereco.ts';
+import { useMotor } from '../engine/Motor.tsx';
+import { TIcon } from '../ui/base/TIcon.tsx';
+import { Filhos } from '../ui/Desenho.tsx';
+import { Marca } from './Marca.tsx';
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const LARGURA_CELULAR = 820;
+
+/** Link de verdade (abre em outra aba com Ctrl), mas o clique comum passa pelo motor. */
+function LinkDeAcao({ acao, children, ...resto }: { acao: Acao; children: ReactNode; className?: string; 'aria-current'?: 'page' }) {
+  const { executar } = useMotor();
+  const clicar = (e: MouseEvent) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    void executar(acao);
+  };
+  return <a href={urlDaAcao(acao)} onClick={clicar} {...resto}>{children}</a>;
+}
+
+function achar(casca: DadosDaCasca, classe: string) {
+  for (const grupo of casca.menu) {
+    const item = grupo.items.find((i) => i.action.class === classe) ?? grupo.items.find((i) => i.related?.includes(classe));
+    if (item) return { grupo, item };
+  }
+  return null;
+}
+
+function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
+  const [busca, setBusca] = useState('');
+  const [fechados, setFechados] = useState<Record<string, boolean>>({});
+  const ativo = achar(casca, classe)?.item;
+  const q = semAcento(busca.trim());
+  const grupos = casca.menu
+    .map((g) => ({ ...g, items: q ? g.items.filter((i) => semAcento(i.label).includes(q)) : g.items }))
+    .filter((g) => g.items.length);
+  return (
+    <>
+      <p className="menu-titulo">MENU</p>
+      <label className="menu-busca">
+        <TIcon icone="fas:magnifying-glass" />
+        <input type="search" placeholder="Buscar no menu" aria-label="Buscar no menu" value={busca} onChange={(e) => setBusca(e.target.value)} />
+      </label>
+      <nav aria-label="Principal">
+        {grupos.map((g) => {
+          const aberto = !!q || !fechados[g.label];
+          return (
+            <div className="menu-grupo" key={g.label}>
+              <button type="button" aria-expanded={aberto} onClick={() => setFechados({ ...fechados, [g.label]: aberto })}>
+                <TIcon icone={g.icon} />{g.label}<TIcon icone="fas:chevron-down" className="seta" />
+              </button>
+              {aberto && (
+                <ul>{g.items.map((i) => (
+                  <li key={i.label}>
+                    <LinkDeAcao acao={i.action} aria-current={i.label === ativo?.label ? 'page' : undefined}><TIcon icone={i.icon} />{i.label}</LinkDeAcao>
+                  </li>
+                ))}</ul>
+              )}
+            </div>
+          );
+        })}
+        {!grupos.length && !!q && <p className="menu-nota">Nada com esse nome.</p>}
+      </nav>
+      {casca.menu_note && <p className="menu-nota">{casca.menu_note}</p>}
+    </>
+  );
+}
+
+/** Botão da barra que abre um cartão. Fecha com Esc, clique fora ou ao escolher um item. */
+function Suspenso({ rotulo, botao, className, children }: { rotulo: string; botao: ReactNode; className?: string; children: ReactNode }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: Event) => { if (!caixa.current?.contains(e.target as Node)) setAberto(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setAberto(false);
+      caixa.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', fora); document.removeEventListener('keydown', esc); };
+  }, [aberto]);
+  return (
+    <span className="suspenso" ref={caixa}>
+      <button type="button" className="barra-botao" aria-label={rotulo} aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{botao}</button>
+      {aberto && <div className={className} onClick={(e) => { if ((e.target as HTMLElement).closest('button')) setAberto(false); }}>{children}</div>}
+    </span>
+  );
+}
+
+export function Trilha({ casca }: { casca: DadosDaCasca }) {
+  const pagina = useMotor().pagina!;
+  let itens: Migalha[] | null | undefined = pagina.breadcrumb;
+  if (!itens) {
+    const lugar = achar(casca, pagina.class);
+    const propria = lugar?.item.action.class === pagina.class;
+    itens = lugar
+      ? [{ label: lugar.grupo.label }, propria ? { label: lugar.item.label } : lugar.item, ...(propria ? [] : [{ label: pagina.title ?? pagina.class }])]
+      : [{ label: pagina.title ?? pagina.class }];
+  }
+  return (
+    <nav aria-label="Você está em">
+      <ol className="trilha">
+        {itens.map((m, i) => <li key={i}>{m.action ? <LinkDeAcao acao={m.action}>{m.label}</LinkDeAcao> : m.label}</li>)}
+      </ol>
+    </nav>
+  );
+}
+
+export function Casca({ casca, children }: { casca: DadosDaCasca; children: ReactNode }) {
+  const { executar, pagina } = useMotor();
+  // No computador o menu começa aberto; no celular ele abre por cima da página.
+  const [recolhido, setRecolhido] = useState(false);
+  const [gaveta, setGaveta] = useState(false);
+  useEffect(() => setGaveta(false), [pagina?.chave]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setGaveta(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, []);
+  const alternar = () => (window.innerWidth <= LARGURA_CELULAR ? setGaveta(!gaveta) : setRecolhido(!recolhido));
+  const { company, notifications, user, footer } = casca;
+
+  return (
+    <div className={`casca ${recolhido ? 'recolhida' : ''} ${gaveta ? 'gaveta' : ''}`}>
+      <aside className="lateral">
+        <div className="marca"><Marca />{casca.app.name}</div>
+        <Menu casca={casca} classe={pagina?.class ?? ''} />
+      </aside>
+      <div className="veu" onClick={() => setGaveta(false)} />
+      <div className="area">
+        <header className="barra">
+          <button type="button" className="barra-botao" aria-label="Abrir ou fechar o menu" onClick={alternar}><TIcon icone="fas:bars" /></button>
+          <span className="empresa">{company?.name}{company?.subtitle && <small>{company.subtitle}</small>}</span>
+          {!!casca.toolbar?.length && <span className="ferramentas"><Filhos nos={casca.toolbar} /></span>}
+          {notifications && (
+            <Suspenso rotulo={`Avisos: ${notifications.count}`} botao={<><TIcon icone="fas:bell" />{notifications.count > 0 && <span className="contador">{notifications.count}</span>}</>}>
+              {notifications.items.map((n, i) => (
+                <button key={i} type="button" onClick={() => void executar(n.action)}><b>{n.label}</b>{n.text && <><br /><small>{n.text}</small></>}</button>
+              ))}
+              {!notifications.items.length && <p>Nenhum aviso.</p>}
+            </Suspenso>
+          )}
+          {user && (
+            <Suspenso rotulo={`Usuário ${user.name}`} className="estreito"
+              botao={<><TIcon icone="fas:circle-user" /><span className="usuario">{user.name}</span><TIcon icone="fas:caret-down" className="usuario" /></>}>
+              <p>{user.email}{user.role && <><br />{user.role}</>}</p>
+              {!!user.menu?.length && <hr />}
+              {user.menu?.map((m) => <button key={m.label} type="button" onClick={() => void executar(m.action)}><TIcon icone={m.icon} /> {m.label}</button>)}
+            </Suspenso>
+          )}
+        </header>
+        {children}
+        {footer && <footer className="rodape"><b>{footer.left}</b><span>{footer.right}</span></footer>}
+      </div>
+    </div>
+  );
+}
+
