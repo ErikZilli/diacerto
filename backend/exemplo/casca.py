@@ -7,6 +7,17 @@ from typing import Any
 from nucleo.core.relogio import agora
 from nucleo.widget.base import TElement
 
+_VITRINE = (
+    ("Campos", "fas:pen-to-square", "VitrineCampos"),
+    ("Campos do banco", "fas:database", "VitrineBanco"),
+    ("Datagrid", "fas:table", "VitrineVendas"),
+    ("Diálogos", "far:window-restore", "VitrineDialogos"),
+    ("Kanban", "fas:table-columns", "VitrineKanban"),
+    ("Agenda e Gantt", "far:calendar-days", "VitrineAgenda"),
+    ("Timeline e árvore", "fas:sitemap", "VitrinePecas"),
+    ("Gráficos", "fas:chart-column", "VitrineGraficos"),
+)
+
 
 def casca() -> dict[str, Any]:
     dia = TElement.tag("b", agora().strftime("%d/%m/%Y"))
@@ -28,7 +39,15 @@ def casca() -> dict[str, Any]:
                         "related": ["AssinanteForm"],
                     }
                 ],
-            }
+            },
+            {
+                "label": "Vitrine",
+                "icon": "fas:shapes",
+                "items": [
+                    {"label": rotulo, "icon": icone, "action": {"class": classe}}
+                    for rotulo, icone, classe in _VITRINE
+                ],
+            },
         ],
         "menu_note": "Demonstração com dados fictícios, servidor em Python.",
         "toolbar": [TElement.tag("span", [relogio, " ", dia]).show()],

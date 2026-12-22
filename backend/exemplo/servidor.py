@@ -1,7 +1,8 @@
-"""Servidor do exemplo. Rodar: python -m uvicorn exemplo.servidor:app --port 8000"""
+"""Servidor do exemplo. Rodar: python -m uvicorn exemplo.servidor:app --port 8017"""
 
 from __future__ import annotations
 
+import secrets
 from pathlib import Path
 
 from exemplo.casca import casca
@@ -13,6 +14,8 @@ _AQUI = Path(__file__).resolve().parent
 
 
 AdiantiApplicationConfig.start(_AQUI / "config" / "application.toml")
+# Assina as buscas e os envios. Aqui muda a cada partida: tela aberta antes precisa ser recarregada.
+AdiantiApplicationConfig.get()["general"]["seed"] = secrets.token_hex(32)
 AdiantiApplicationLoader.set_root(_AQUI)
 preparar()
 app = criar_app(casca)

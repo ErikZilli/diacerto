@@ -6,6 +6,7 @@ import os
 import unicodedata
 from pathlib import Path
 
+from exemplo.dados_vitrine import criar_tabelas_e_dados
 from exemplo.model.Assinante import PLANOS, Assinante
 from nucleo.database import TConnection, TTransaction
 
@@ -79,3 +80,5 @@ def preparar(caminho: str | None = None) -> None:
             conn.query(_TABELA)
             for id in range(1, TOTAL + 1):
                 Assinante.create(_assinante(id))
+        if not conn.query("SELECT 1 FROM sqlite_master WHERE name = 'cidade'").fetch_all():
+            criar_tabelas_e_dados()

@@ -9,4 +9,9 @@ secure_cookie = "0"
 
 [permission]
 login_class = "LoginForm"
-public_classes = ["AssinanteList", "AssinanteForm"]
+public_classes = [
+    "AssinanteList", "AssinanteForm",
+    "VitrineCampos", "VitrineBanco", "VitrineVendas", "VitrineJanela", "VitrineCortina", "VitrineDialogos",
+    "VitrineKanban", "VitrineAgenda", "VitrinePecas", "VitrineGraficos",
+    "TStandardSeek", "AdiantiMultiSearchService", "AdiantiAutocompleteService", "AdiantiUploaderService",
+]
