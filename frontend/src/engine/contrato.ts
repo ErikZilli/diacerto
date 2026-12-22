@@ -33,6 +33,9 @@ export interface Pagina {
   layout?: 'shell' | 'blank';
   target?: 'window' | null;
   window?: { width?: number | string; height?: number | string };
+  /** `adianti_right_panel` abre em uma cortina à direita, sem trocar a tela. */
+  container?: string;
+  container_width?: number | string;
   breadcrumb?: Migalha[] | null;
   tree: No;
 }
@@ -84,6 +87,8 @@ export interface Resposta {
 export interface ItemDeMenu { label: string; icon?: string; action: Acao; related?: string[] }
 export interface GrupoDeMenu { label: string; icon?: string; items: ItemDeMenu[] }
 
+export interface Avisador { count: number; items: { label: string; text?: string; icon?: string; action: Acao }[]; actions?: { label: string; icon?: string; action: Acao }[] }
+
 export interface Casca {
   app: { name: string };
   company?: { name: string; subtitle?: string };
@@ -91,7 +96,8 @@ export interface Casca {
   menu: GrupoDeMenu[];
   menu_note?: string;
   toolbar?: No[];
-  notifications?: { count: number; items: { label: string; text?: string; action: Acao }[] };
+  notifications?: Avisador;
+  messages?: Avisador;
   user?: { name: string; email?: string; role?: string; menu?: { label: string; icon?: string; action: Acao }[] };
   footer?: { left?: string; right?: string };
   csrf_token?: string;

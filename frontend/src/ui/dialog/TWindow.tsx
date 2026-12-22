@@ -22,9 +22,10 @@ function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
     if (!el.open) el.showModal();
     return () => { el.close(); if (anterior?.isConnected) anterior.focus(); };
   }, []);
+  const cortina = !!janela.container;
   const fechar = () => fecharJanela(janela.class);
   return (
-    <dialog ref={ref} className="dialogo janela" aria-label={janela.title ?? janela.class} style={{ width: medida(janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
+    <dialog ref={ref} className={`dialogo janela ${cortina ? 'cortina' : ''}`} aria-label={janela.title ?? janela.class} style={{ width: medida(cortina ? janela.container_width : janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
       <header className="cartao-topo">
         <h2>{janela.title}</h2>
         <button type="button" className="botao-icone" aria-label="Fechar janela" onClick={fechar}><TIcon icone="fas:xmark" /></button>

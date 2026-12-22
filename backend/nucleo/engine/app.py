@@ -251,8 +251,8 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
 def _so_o_permitido(casca: dict[str, Any]) -> dict[str, Any]:
     """Tira do menu o que a pessoa não pode abrir. Sem permissão para a tela inicial, vai para o login.
 
-    Sem login, saem `user`, `notifications` e `toolbar`. O que a casca listar em `public` fica: é para
-    demonstração, com dado fictício.
+    Sem login, saem `user`, `notifications`, `messages` e `toolbar`. O que a casca listar em `public` fica:
+    é para demonstração, com dado fictício.
     """
 
     def pode(acao: Mapping[str, Any] | None) -> bool:
@@ -274,7 +274,7 @@ def _so_o_permitido(casca: dict[str, Any]) -> dict[str, Any]:
 
     publico = casca.pop("public", None) or ()
     if not TSession.get_value("logged"):
-        for nome in ("user", "notifications", "toolbar"):
+        for nome in ("user", "notifications", "messages", "toolbar"):
             if nome not in publico:
                 casca.pop(nome, None)
     usuario = casca.get("user")

@@ -5,7 +5,7 @@ import { urlSegura } from '../util/url.ts';
 import { buscarCasca, chamarEngine, enviarArquivo, type DadosDoForm } from './cliente.ts';
 import type { Acao, Casca, Comando, ComandoDeGrade, ComandoDeLista, EstadoDeCampo, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
 import { acaoDaUrl, urlDaAcao } from './endereco.ts';
-import { chamarFuncao } from './funcoes.ts';
+import { chamarFuncao, registrarFuncao } from './funcoes.ts';
 
 export interface ControleDoForm {
   nome: string;
@@ -190,6 +190,8 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     }
   }, [buscar, abrirDialogo]);
 
+  useEffect(() => registrarFuncao('reload_shell', () => void carregarCasca()), [carregarCasca]);
+
   const receber = (r: Resposta, { acao, form, historico, doEndereco }: Pedido) => {
     if (r.errors) {
       const { fields, form: nome } = r.errors;
@@ -199,7 +201,8 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     if (!r.page) return rodar(r.commands);
 
     const pagina = r.page;
-    if (pagina.target === 'window') return abrirJanela(pagina, { acao, form, historico }, r.commands);
+    // Aberta pelo endereço não há tela atrás: a cortina vira a própria tela.
+    if (pagina.target === 'window' || (pagina.container === 'adianti_right_panel' && pedidoDaTela.current)) return abrirJanela(pagina, { acao, form, historico }, r.commands);
     const k = ++chave.current;
     trocarJanelas([]);
     // Recarregar repete só leitura: depois de gravar, volta para a classe, sem reenviar o formulário.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
+import type { Avisador as DadosDoAvisador, Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
 import { useMotor } from '../engine/Motor.tsx';
 import { LinkDeAcao } from '../ui/base/LinkDeAcao.tsx';
 import { TIcon } from '../ui/base/TIcon.tsx';
@@ -81,6 +81,20 @@ function Suspenso({ rotulo, botao, className, children }: { rotulo: string; bota
   );
 }
 
+function Avisador({ rotulo, icone, vazio, dados }: { rotulo: string; icone: string; vazio: string; dados: DadosDoAvisador }) {
+  const { executar } = useMotor();
+  return (
+    <Suspenso rotulo={`${rotulo}: ${dados.count}`} botao={<><TIcon icone={icone} />{dados.count > 0 && <span className="contador">{dados.count}</span>}</>}>
+      {dados.items.map((n, i) => (
+        <button key={i} type="button" onClick={() => void executar(n.action)}><TIcon icone={n.icon} /><b>{n.label}</b>{n.text && <><br /><small>{n.text}</small></>}</button>
+      ))}
+      {!dados.items.length && <p>{vazio}</p>}
+      {!!dados.actions?.length && <hr />}
+      {dados.actions?.map((a) => <button key={a.label} type="button" onClick={() => void executar(a.action)}><TIcon icone={a.icon} /> {a.label}</button>)}
+    </Suspenso>
+  );
+}
+
 export function Trilha({ casca }: { casca: DadosDaCasca }) {
   const pagina = useMotor().pagina!;
   let itens: Migalha[] | null | undefined = pagina.breadcrumb;
@@ -112,7 +126,7 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
     return () => document.removeEventListener('keydown', esc);
   }, []);
   const alternar = () => (window.innerWidth <= LARGURA_CELULAR ? setGaveta(!gaveta) : setRecolhido(!recolhido));
-  const { company, notifications, user, footer } = casca;
+  const { company, messages, notifications, user, footer } = casca;
 
   return (
     <div className={`casca ${recolhido ? 'recolhida' : ''} ${gaveta ? 'gaveta' : ''}`}>
@@ -126,14 +140,8 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
           <button type="button" className="barra-botao" aria-label="Abrir ou fechar o menu" onClick={alternar}><TIcon icone="fas:bars" /></button>
           <span className="empresa">{company?.name}{company?.subtitle && <small>{company.subtitle}</small>}</span>
           {!!casca.toolbar?.length && <span className="ferramentas"><Filhos nos={casca.toolbar} /></span>}
-          {notifications && (
-            <Suspenso rotulo={`Avisos: ${notifications.count}`} botao={<><TIcon icone="fas:bell" />{notifications.count > 0 && <span className="contador">{notifications.count}</span>}</>}>
-              {notifications.items.map((n, i) => (
-                <button key={i} type="button" onClick={() => void executar(n.action)}><b>{n.label}</b>{n.text && <><br /><small>{n.text}</small></>}</button>
-              ))}
-              {!notifications.items.length && <p>Nenhum aviso.</p>}
-            </Suspenso>
-          )}
+          {messages && <Avisador rotulo="Mensagens" icone="fas:envelope" vazio="Nenhuma mensagem nova." dados={messages} />}
+          {notifications && <Avisador rotulo="Avisos" icone="fas:bell" vazio="Nenhum aviso." dados={notifications} />}
           {user && (
             <Suspenso rotulo={`Usuário ${user.name}`} className="estreito"
               botao={<><TIcon icone="fas:circle-user" /><span className="usuario">{user.name}</span><TIcon icone="fas:caret-down" className="usuario" /></>}>

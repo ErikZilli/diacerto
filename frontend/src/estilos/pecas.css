@@ -74,6 +74,8 @@
 .tempo-item { position: relative; padding-left: 50px; min-height: 36px; }
 .tempo-icone { position: absolute; left: 0; top: 0; width: 36px; height: 36px; display: grid; place-items: center; background: var(--cartao); border-radius: 50%; color: var(--tinta-2); }
 .tempo-icone .ico-fundo { width: 32px; height: 32px; line-height: 32px; border-radius: 50%; }
+.tempo-icone:has([class*="bg-"]) { color: #fff; background: var(--tinta-2); }
+.tempo-icone:has(.bg-green) { background: #1d8a55; } .tempo-icone:has(.bg-blue) { background: var(--azul); } .tempo-icone:has(.bg-red) { background: var(--vermelho); } .tempo-icone:has(.bg-orange) { background: var(--laranja); }
 .tempo-item .cartao { box-shadow: none; padding: 10px 14px; display: grid; gap: 6px; }
 .tempo-item header { display: flex; justify-content: space-between; gap: 12px; } .tempo-item h3 { font-size: 16px; font-weight: 600; }
 .tempo-item header span { display: inline-flex; align-items: center; gap: 4px; color: var(--tinta-2); font-size: 14.5px; white-space: nowrap; }
@@ -108,7 +110,7 @@
 .kanban .botao-interno:hover { background: #dfe4eb; }
 .kanban ul { display: grid; gap: 8px; align-content: start; min-height: 46px; } .kanban ul[style*="height"] { overflow-y: auto; }
 .kanban li:not(.flutuante li) { background: #fff; border: 1px solid var(--linha-cartao); border-radius: 6px; padding: 9px 11px; box-shadow: 0 1px 2px #0000000f; }
-.kanban li > strong { font-weight: 600; } .kanban li > footer { display: flex; align-items: center; margin-top: 7px; } .kanban li > footer .botao-interno { position: static; margin-left: auto; }
+.kanban li > strong { display: block; font-weight: 600; margin-bottom: 2px; } .kanban li > footer { display: flex; align-items: center; margin-top: 7px; } .kanban li > footer .botao-interno { position: static; margin-left: auto; }
 .kanban .botao-icone { width: 30px; height: 30px; } .kanban > section > footer { display: grid; gap: 2px; padding: 8px 4px 2px; } .kanban > section > footer button { display: flex; align-items: center; gap: 6px; min-height: 30px; }
 .kanban .flutuante ul { display: block; min-height: 0; } .barra-de-cima { overflow-x: auto; } .barra-de-cima i { display: block; height: 1px; }
 .puxavel { cursor: grab; } .pegavel { cursor: grab; }

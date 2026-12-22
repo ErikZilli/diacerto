@@ -204,7 +204,7 @@ Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais carac
 
 Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. No texto, `\n` quebra linha.
 
-**`script` não recebe código.** `function` é um nome registrado no React com `registrarFuncao('nome', fn)`. Já existem `block_ui(mensagem?)`, `unblock_ui()` e `set_page_title(titulo)`; página nova desbloqueia sozinha. Nome não registrado é ignorado com aviso no console. É a maior diferença para a origem, e é de propósito: o `TScript::create` da origem concatena texto e abre XSS.
+**`script` não recebe código.** `function` é um nome registrado no React com `registrarFuncao('nome', fn)`. Já existem `block_ui(mensagem?)`, `unblock_ui()`, `set_page_title(titulo)` e `reload_shell()` (busca a casca de novo: contadores, menu); página nova desbloqueia sozinha. Nome não registrado é ignorado com aviso no console. É a maior diferença para a origem, e é de propósito: o `TScript::create` da origem concatena texto e abre XSS.
 
 `TMessage` e `TQuestion` se enfileiram: o segundo só abre quando o primeiro fecha, e um `load_page`, `redirect` ou `reload` depois deles espera a fila. Os demais comandos não esperam. Fechar uma pergunta com Esc não chama nenhuma ação.
 
@@ -225,11 +225,14 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "menu_note": "Demonstração com dados fictícios.",
   "toolbar": [],
   "notifications": { "count": 20, "items": [ { "label": "Joana Prates", "text": "Suspensa", "action": {} } ] },
+  "messages": { "count": 1, "items": [], "actions": [ { "label": "Ver todas", "icon": "fas:inbox", "action": {} } ] },
   "user": { "name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora", "menu": [] },
   "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
 }
 ```
-Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
+`notifications` (sino) e `messages` (envelope) têm o mesmo formato. `icon` no item e `actions`, os botões do fim da lista, são opcionais.
+
+Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications`, `messages` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
 
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
@@ -266,6 +269,7 @@ O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda 
 ```
 - `target: "window"` abre por cima da tela atual, sem mexer no endereço. A mesma classe troca o conteúdo da janela aberta (paginação do seek); outra classe empilha.
 - Página sem `target` fecha as janelas e troca a tela.
+- Cortina: página com `container: "adianti_right_panel"` (`set_target_container`) abre à direita, por cima da tela, com as regras da janela, e `close_window` fecha. `container_width` dá a largura (padrão 650). O título e o botão de fechar são da cortina, então a página não repete nenhum dos dois. Aberta direto pelo endereço, sem tela atrás, aparece como página comum.
 - Comando `open_window` (`page`): o `TWindow.create(...).show()` chamado de dentro de um método. A página atual não muda. Os comandos que vêm depois dele esperam a janela ser desenhada.
 - Comando `close_window` (`class?`, `all?`): fecha a de cima, a da classe dada ou, com `all: true`, todas.
 - `reload` com janela aberta recarrega a janela. Se ela veio de `open_window` ou de uma gravação, chama a classe dela sem método.
