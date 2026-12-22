@@ -107,6 +107,8 @@ class SystemPasswordService:
             if usuario is None or usuario.active != "Y" or not _email_valido(usuario.email):
                 _log.info("Recuperação de senha pedida para um login sem envio possível")
                 return
+        # Gravar em outra transação: no SQLite, quem já leu não espera a vez, e o link se perderia
+        with TTransaction.open("permission"):
             # o pedido novo não anula os anteriores: um estranho cancelaria o link da pessoa
             SystemPasswordReset.create(
                 {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
@@ -12,7 +13,7 @@ import pytest
 
 from app.database import __main__ as comando
 from app.lib.util import cifra, totp
-from app.lib.util.segundo_plano import esperar
+from app.lib.util.segundo_plano import depois, esperar
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemUnit import SystemUnit
@@ -451,6 +452,20 @@ def test_pedido_de_link_responde_igual_para_todos() -> None:
     with TTransaction.open("permission"):
         SystemUser.new_from_login("ana").delete()  # type: ignore[union-attr]
         assert SystemPasswordReset.count() == 0
+
+
+def test_link_sai_com_outra_gravacao_no_banco() -> None:
+    """No SQLite, ler e gravar na mesma transação falha na hora se outra pessoa estiver gravando."""
+    with TTransaction.open("permission"):
+        mudanca = SystemUser.new_from_login("ana")
+        assert mudanca is not None
+        mudanca.phone = "1"
+        mudanca.store()
+        depois(Senha._mandar_link, "ana", "https://exemplo.com.br", 60)
+        time.sleep(0.4)
+    esperar()
+    with TTransaction.open("communication"):
+        assert SystemMailOutbox.count() == 1
 
 
 def test_recuperacao_desligada_ou_sem_endereco() -> None:
