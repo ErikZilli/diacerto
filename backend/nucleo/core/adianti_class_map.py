@@ -1,0 +1,100 @@
+"""Mapa das classes do framework: nome -> módulo:classe. Cada fase acrescenta as suas.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+_PACOTES: dict[str, dict[str, str]] = {
+    "core": {
+        "AdiantiApplicationConfig": "adianti_application_config",
+        "AdiantiApplicationLoader": "adianti_application_loader",
+        "AdiantiClassMap": "adianti_class_map",
+        "AdiantiCoreApplication": "adianti_core_application",
+        "AdiantiCoreLoader": "adianti_core_loader",
+        "AdiantiCoreTranslator": "adianti_core_translator",
+        "AdiantiHelpers": "adianti_helpers",
+        "AdiantiTemplateParser": "adianti_template_parser",
+    },
+    "database": {
+        "TConnection": "tconnection",
+        "TCriteria": "tcriteria",
+        "TDatabase": "tdatabase",
+        "TExpression": "texpression",
+        "TFilter": "tfilter",
+        "TRecord": "trecord",
+        "TRepository": "trepository",
+        "TSqlDelete": "tsql_delete",
+        "TSqlInsert": "tsql_insert",
+        "TSqlMultiInsert": "tsql_multi_insert",
+        "TSqlSelect": "tsql_select",
+        "TSqlStatement": "tsql_statement",
+        "TSqlUpdate": "tsql_update",
+        "TTransaction": "ttransaction",
+    },
+    "http": {"AdiantiHttpClient": "adianti_http_client"},
+    "log": {
+        "AdiantiLoggerInterface": "adianti_logger_interface",
+        "TLogger": "tlogger",
+        "TLoggerHTML": "tlogger_html",
+        "TLoggerSTD": "tlogger_std",
+        "TLoggerTPL": "tlogger_tpl",
+        "TLoggerTXT": "tlogger_txt",
+        "TLoggerXML": "tlogger_xml",
+    },
+    "registry": {
+        "AdiantiRegistryInterface": "adianti_registry_interface",
+        "TAPCache": "tapcache",
+        "TSession": "tsession",
+    },
+    "util": {
+        "AdiantiStringConversion": "adianti_string_conversion",
+        "AdiantiTemplateHandler": "adianti_template_handler",
+    },
+    "validator": {
+        "TCNPJValidator": "tcnpj_validator",
+        "TCPFValidator": "tcpf_validator",
+        "TEmailValidator": "temail_validator",
+        "TFieldValidator": "tfield_validator",
+        "TMaxLengthValidator": "tmax_length_validator",
+        "TMaxValueValidator": "tmax_value_validator",
+        "TMinLengthValidator": "tmin_length_validator",
+        "TMinValueValidator": "tmin_value_validator",
+        "TNumericValidator": "tnumeric_validator",
+        "TRequiredListValidator": "trequired_list_validator",
+        "TRequiredValidator": "trequired_validator",
+        "TStrippedTextMaxLengthValidator": "tstripped_text_max_length_validator",
+        "TStrippedTextMinLengthValidator": "tstripped_text_min_length_validator",
+    },
+}
+
+
+class AdiantiClassMap:
+    @staticmethod
+    def get_map() -> dict[str, str]:
+        return {
+            classe: f"nucleo.{pacote}.{modulo}:{classe}"
+            for pacote, classes in _PACOTES.items()
+            for classe, modulo in classes.items()
+        }
+
+    @staticmethod
+    def get_allowed_classes() -> list[str]:
+        """Classes do framework que o navegador pode chamar."""
+        return [
+            "AdiantiAutocompleteService",
+            "AdiantiMultiSearchService",
+            "AdiantiUploaderService",
+            "TStandardSeek",
+        ]
+
+    @classmethod
+    def get_internal_classes(cls) -> list[str]:
+        permitidas = cls.get_allowed_classes()
+        return [classe for classe in cls.get_map() if classe not in permitidas]
+
+    @staticmethod
+    def get_aliases() -> dict[str, str]:
+        return {"TAdiantiCoreTranslator": "AdiantiCoreTranslator"}

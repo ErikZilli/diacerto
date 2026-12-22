@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.core.adianti_helpers import AdiantiHelpers
 from nucleo.core.ambiente import expandir_ambiente
 from nucleo.core.excecoes import NucleoError
 from nucleo.core.relogio import definir_fuso
@@ -37,6 +38,7 @@ class AdiantiApplicationConfig:
             definir_fuso(geral["timezone"])
         AdiantiCoreTranslator.set_default_language(geral.get("language"))
         cls.apply()
+        AdiantiHelpers.register()
 
     @staticmethod
     def validate_extensions() -> None:
