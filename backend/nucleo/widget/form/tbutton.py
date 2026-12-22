@@ -20,6 +20,7 @@ class TButton(TField):
         self._icon: str | None = None
         self._class: str | None = None
         self._post = True
+        self._close_window = False
 
     @classmethod
     def create(cls, name: str, callback: Any, label: str, image: str | None = None) -> TButton:
@@ -40,6 +41,10 @@ class TButton(TField):
     def set_image(self, image: str | None) -> None:
         self._icon = image
 
+    def set_close_window(self) -> None:
+        """Fecha a janela de cima ao clicar, antes de executar a ação."""
+        self._close_window = True
+
     def add_style_class(self, class_name: str) -> None:
         self._class = f"{self._class} {class_name}" if self._class else class_name
 
@@ -51,4 +56,5 @@ class TButton(TField):
             "class": self._class,
             "tip": self._tip,
             "action": self._action.to_json(post=self._post) if self._action else None,
+            "close_window": self._close_window or None,
         }

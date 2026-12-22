@@ -9,9 +9,11 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from nucleo.core.json_contrato import para_json
 from nucleo.util.std_class import is_scalar, to_text
 
 
@@ -22,6 +24,8 @@ class TElement:
         self._children: list[Any] = []
         self._wrapped = False
         self._hidden = False
+        self._before: Any = None
+        self._after: Any = None
 
     @classmethod
     def tag(cls, tagname: str, value: Any = None, attributes: Mapping[str, Any] | None = None) -> TElement:
@@ -40,6 +44,19 @@ class TElement:
 
     def hide(self) -> None:
         self._hidden = True
+
+    def before(self, element: Any) -> None:
+        """Desenhado logo antes deste, no mesmo recipiente."""
+        self._before = element
+
+    def after(self, element: Any) -> None:
+        self._after = element
+
+    def get_before_element(self) -> Any:
+        return self._before
+
+    def get_after_element(self) -> Any:
+        return self._after
 
     def set_is_wrapped(self, bool: bool) -> None:
         """Página dentro de outra não executa o método da requisição."""
@@ -78,6 +95,17 @@ class TElement:
     def get(self, position: int) -> Any:
         return self._children[position]
 
+    def find(self, element: str, properties: Mapping[str, Any] | None = None) -> list[TElement]:
+        """Elementos com esta tag e estas propriedades, em qualquer nível abaixo deste."""
+        achados: list[TElement] = []
+        for filho in self._children:
+            if isinstance(filho, TElement):
+                pedidas = (properties or {}).items()
+                if filho._tag == element and all(filho.get_property(k) == v for k, v in pedidas):
+                    achados.append(filho)
+                achados.extend(filho.find(element, properties))
+        return achados
+
     def clear_children(self) -> None:
         self._children = []
 
@@ -107,12 +135,19 @@ class TElement:
             no["children"] = filhos
         return no
 
+    def get_contents(self) -> str:
+        """O nó em texto JSON. Na origem é o HTML."""
+        return json.dumps(para_json(self.show()), ensure_ascii=False)
+
 
 def desenhar(filhos: Iterable[Any]) -> list[Any]:
     """Nós de uma lista de componentes e textos. Texto é sempre texto, nunca HTML."""
-    nos = [
-        filho.show() if hasattr(filho, "show") else to_text(filho) for filho in filhos if filho is not None
-    ]
+    nos: list[Any] = []
+    for filho in filhos:
+        if isinstance(filho, TElement) and (filho._before is not None or filho._after is not None):
+            nos += [*desenhar([filho._before]), filho.show(), *desenhar([filho._after])]
+        elif filho is not None:
+            nos.append(filho.show() if hasattr(filho, "show") else to_text(filho))
     return [no for no in nos if no is not None]
 
 

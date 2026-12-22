@@ -37,7 +37,11 @@ _CORPO_MAXIMO = 2 * 1024 * 1024
 _GRANDE_DEMAIS = "The file exceeds the upload limit"
 _ESPERA_DA_SESSAO = 30
 _DA_QUERY = ("class", "method", "static")
-_CABECALHOS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+_CABECALHOS = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "frame-ancestors 'self'",
+}
 
 
 class _Recusado(Exception):

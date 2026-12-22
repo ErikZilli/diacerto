@@ -13,6 +13,7 @@ from typing import Any
 from nucleo.control.taction import TAction
 from nucleo.core.contexto import emitir_comando
 from nucleo.util.std_class import to_text
+from nucleo.widget.form.acao_do_campo import acao_json, exigir_estatica
 from nucleo.widget.form.tfield import TField
 
 
@@ -38,14 +39,7 @@ class TCombo(TField):
         self._default_option = option
 
     def set_change_action(self, action: TAction) -> None:
-        if not action.is_static():
-            from nucleo.core import AdiantiCoreTranslator, NucleoError
-
-            mensagem = "Action (^1) must be static to be used in ^2"
-            raise NucleoError(
-                AdiantiCoreTranslator.translate(mensagem, action.to_string(), "TCombo.set_change_action")
-            )
-        self._change_action = action
+        self._change_action = exigir_estatica(action, "TCombo.set_change_action")
 
     @staticmethod
     def reload(form_name: str, name: str, items: Mapping[Any, str], start_empty: bool = False) -> None:
@@ -64,5 +58,5 @@ class TCombo(TField):
             "items": [[to_text(chave), rotulo] for chave, rotulo in self._items.items()],
             "default_option": self._default_option,
             "search": self._search or None,
-            "change_action": self._change_action.to_json(post=True) if self._change_action else None,
+            "change_action": acao_json(self._change_action),
         }
