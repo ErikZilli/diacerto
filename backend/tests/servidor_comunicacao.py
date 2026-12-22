@@ -87,7 +87,8 @@ with TTransaction.open("communication"):
     for _titulo, _html, _tag in (
         (
             "Como pedir férias",
-            "<h3>Antes de pedir</h3><p>Combine a data com a equipe.</p><ol><li>Abra o pedido</li><li>Espere o aviso</li></ol>",
+            "<h3>Antes de pedir</h3><p>Combine a data com a equipe.</p>"
+            "<ol><li>Abra o pedido</li><li>Espere o aviso</li></ol>",
             "rh",
         ),
         ("Manual de atendimento", "<p>Responda em até <b>um dia útil</b>.</p>", "atendimento"),
@@ -102,7 +103,8 @@ with TTransaction.open("communication"):
     for _titulo, _html, _tag in (
         (
             "Feriado de fim de ano",
-            "<p>A Unidade A fecha nos dias <b>24 e 31</b>.</p><ul><li>Plantão com o Bruno</li><li>Volta no dia 2</li></ul>",
+            "<p>A Unidade A fecha nos dias <b>24 e 31</b>.</p>"
+            "<ul><li>Plantão com o Bruno</li><li>Volta no dia 2</li></ul>",
             "avisos",
         ),
         (

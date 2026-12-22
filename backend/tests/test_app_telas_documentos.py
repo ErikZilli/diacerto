@@ -63,7 +63,7 @@ def ver(tela: Navegador, visao: str = "my", **param: Any) -> list[str]:
 def enviar(tela: Navegador, nome: str, dados: bytes, **param: Any) -> dict[str, Any]:
     [campo] = nos(tela("SystemDriveDocumentUploadForm", "on_new")["page"], "TFile")
     envio = tela.cliente.post(
-        f"/engine/upload?class={campo["props"]["service"]["class"]}",
+        f"/engine/upload?class={campo['props']['service']['class']}",
         files={"file": (nome, dados)},
         data={"name": "filename", "params": json.dumps(campo["props"]["service"]["params"])},
         headers={"X-Requested-With": "nucleo", "X-CSRF-Token": tela.csrf},

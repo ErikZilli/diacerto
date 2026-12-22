@@ -1107,7 +1107,7 @@
             "props": {
              "name": "arquivo",
              "service": {
-              "class": "AdiantiUploaderService",
+              "class": "",
               "params": {
                "signed": "assinado"
               }
@@ -1137,7 +1137,7 @@
              "name": "arquivos",
              "value": [],
              "service": {
-              "class": "AdiantiUploaderService",
+              "class": "",
               "params": {
                "signed": "assinado"
               }
