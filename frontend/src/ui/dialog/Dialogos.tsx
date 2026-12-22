@@ -1,0 +1,40 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// TMessage e TQuestion: um diálogo por vez, na ordem em que o servidor mandou.
+import { useEffect, useId, useRef } from 'react';
+import { useMotor, type Dialogo } from '../../engine/Motor.tsx';
+import { TIcon } from '../base/TIcon.tsx';
+
+const TITULOS = { info: 'Informação', warning: 'Aviso', error: 'Erro', question: 'Pergunta' };
+const ICONES = { info: 'fas:circle-info blue', warning: 'fas:triangle-exclamation orange', error: 'fas:circle-xmark red', question: 'fas:circle-question blue' };
+
+export function Dialogos() {
+  const { dialogo } = useMotor();
+  return dialogo && <Caixa key={dialogo.chave} dialogo={dialogo} />;
+}
+
+function Caixa({ dialogo: { comando, fechar } }: { dialogo: Dialogo }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const tipo = comando.command === 'question' ? 'question' : comando.kind;
+  useEffect(() => {
+    const el = ref.current!;
+    const anterior = document.activeElement as HTMLElement | null;
+    if (!el.open) el.showModal();
+    return () => { el.close(); if (anterior?.isConnected) anterior.focus(); };
+  }, []);
+  return (
+    <dialog ref={ref} className="dialogo" aria-labelledby={`${id}t`} aria-describedby={`${id}m`}
+      onCancel={(e) => { e.preventDefault(); fechar(comando.command === 'message' ? comando.action : null); }}>
+      <header className="cartao-topo"><h2 id={`${id}t`}><TIcon icone={ICONES[tipo]} />{comando.title || TITULOS[tipo]}</h2></header>
+      <p className="cartao-corpo multilinha" id={`${id}m`}>{comando.text}</p>
+      <footer className="cartao-pe">
+        {comando.command === 'question' ? (
+          <>
+            <button type="button" className="botao" onClick={() => fechar(comando.action_no)}>{comando.label_no || 'Não'}</button>
+            <button type="button" className="botao btn-primary" autoFocus onClick={() => fechar(comando.action_yes)}>{comando.label_yes || 'Sim'}</button>
+          </>
+        ) : <button type="button" className="botao btn-primary" autoFocus onClick={() => fechar(comando.action)}>OK</button>}
+      </footer>
+    </dialog>
+  );
+}

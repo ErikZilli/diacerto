@@ -1,0 +1,28 @@
+/* CSS próprio, a partir de design/mockup-adianti.html. Cor, fonte e raio só pelos tokens. */
+:root {
+  color-scheme: light;
+  --fonte: "Source Sans 3 Variable", "Segoe UI", sans-serif;
+  --tinta: #25292e; --tinta-2: #5a626b; --tinta-3: #6b737c;
+  --fundo: #f2f3f7; --cartao: #fff; --pe: #fafbfc;
+  --linha: #dcdfe4; --linha-campo: #cfd4da; --linha-botao: #d3d7dd; --linha-cartao: #d9dce1;
+  --azul: #2b6cd0; --azul-2: #235bb3; --azul-claro: #eaf1fc; --foco: #7facf0;
+  --verde: #1d7f50; --vermelho: #bb303b; --laranja: #b86e00; --amarelo: #ffc63d; --sol: #ffb224;
+  --menu: #2c3137; --menu-texto: #c5cad1; --menu-ativo: #3b78d8;
+  --raio: 7px; --raio-campo: 6px;
+  --sombra: 0 8px 16px #2b2b2b14; --sombra-alta: 0 10px 26px #0000002b;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--fundo); color: var(--tinta); font: 16px/1.45 var(--fonte); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, pre { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.ico { width: 1.25em; text-align: center; flex: none; }
+.cor-blue { color: var(--azul); } .cor-red { color: #c0353f; } .cor-green { color: #1d8a55; } .cor-orange { color: var(--laranja); } .cor-gray { color: var(--tinta-3); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.multilinha { white-space: pre-line; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
