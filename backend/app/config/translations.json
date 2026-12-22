@@ -347,5 +347,6 @@
   { "en": "Two factor authentication turned off", "pt": "Duas etapas desligada", "es": "Dos pasos desactivada" },
   { "en": "Database", "pt": "Banco de dados", "es": "Base de datos" },
   { "en": "Check the units this person manages. Being in the unit is not enough", "pt": "Marque as unidades que esta pessoa gere. Estar na unidade não basta", "es": "Marque las unidades que esta persona administra. Estar en la unidad no basta" },
-  { "en": "Who manages a unit must also be in it", "pt": "Quem é gestor de uma unidade precisa estar nela", "es": "Quien administra una unidad debe estar en ella" }
+  { "en": "Who manages a unit must also be in it", "pt": "Quem é gestor de uma unidade precisa estar nela", "es": "Quien administra una unidad debe estar en ella" },
+  { "en": "The main unit must be one of the units checked", "pt": "A unidade principal precisa estar entre as unidades marcadas", "es": "La unidad principal debe estar entre las unidades marcadas" }
 ]

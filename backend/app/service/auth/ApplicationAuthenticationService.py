@@ -260,8 +260,12 @@ class ApplicationAuthenticationService:
         TSession.set_value("username", user["name"])
         TSession.set_value("usermail", user.email)
         TSession.set_value("usercustomcode", user.custom_code)
-        if user.unit:
+        # a principal só vale para quem ainda está nela
+        if user.unit and user.unit.id in user.get_system_user_unit_ids():
             cls.load_unit_mini_session_vars(user.unit)
+        else:
+            for nome in ("userunitid", "userunitname", "userunitcustomcode"):
+                TSession.set_value(nome, None)
 
     @staticmethod
     def load_unit_mini_session_vars(unit: SystemUnit) -> None:
@@ -335,9 +339,9 @@ class ApplicationAuthenticationService:
         """Recarrega o que mudou no banco. Falso se a pessoa saiu da unidade em que está."""
         if marca_das_permissoes(usuario.id) == TSession.get_value("permission_mark"):
             return True
-        unidade, antes = TSession.get_value("userunitid"), TSession.get_value("userunitids") or []
+        unidade = TSession.get_value("userunitid")
         cls._load_permissions(usuario)
-        return unidade not in antes or unidade in TSession.get_value("userunitids")
+        return unidade is None or unidade in TSession.get_value("userunitids")
 
 
 def marca_da_senha(usuario: SystemUser) -> str:

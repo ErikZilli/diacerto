@@ -67,6 +67,8 @@ class SystemUserForm(CadastroDeUsuario):
 
     def _completar(self, usuario: SystemUser, dados: Any) -> None:
         usuario.system_unit_id = dados.system_unit_id or None
+        if usuario.system_unit_id and int(usuario.system_unit_id) not in marcados(self._listas["unit"]):
+            raise NucleoError(_t("The main unit must be one of the units checked"))
 
     def _ligar(self, usuario: SystemUser, dados: Any) -> None:
         geridas = marcados(self._geridas)

@@ -212,3 +212,28 @@ def test_4_administrador_diz_de_qual_unidade(admin: Navegador) -> None:
     assert not erros(admin("SystemUserForm", "on_save", **ficha))
     with TTransaction.open("permission"):
         assert bia.get_managed_unit_ids() == [] and "SystemUnitUsersList" not in bia.get_programs()
+
+
+# --- 5. tirar a unidade tira o acesso ---------------------------------------------------------------------
+
+
+def test_5_sem_a_unidade_a_principal_nao_vale(gestora: Navegador) -> None:
+    eu = usuario_por_login("gestora")
+    colega = criar("colega")
+    with TTransaction.open("permission"):
+        conn = TTransaction.get()
+        assert conn is not None
+        conn.prepare("DELETE FROM system_user_unit WHERE system_user_id = ?").execute([eu.id])
+    gestora("SystemUnitUsersList")
+    assert gestora.status == 401  # cai na hora
+    entrar(gestora, "gestora")
+    assert erros(gestora("SystemUnitUserForm", "on_edit", key=colega))
+    assert erros(gestora("SystemUnitUsersList")) or not linhas(gestora("SystemUnitUsersList"))
+
+
+def test_5_cadastro_recusa_principal_fora_da_lista(admin: Navegador) -> None:
+    bia = criar("bia")
+    dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1"}
+    assert erros(admin("SystemUserForm", "on_save", **dados, unit_list=["2"]))
+    assert erros(admin("SystemUserForm", "on_save", **dados))
+    assert not erros(admin("SystemUserForm", "on_save", **dados, unit_list=["1", "2"]))
