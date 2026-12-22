@@ -237,3 +237,29 @@ def test_5_cadastro_recusa_principal_fora_da_lista(admin: Navegador) -> None:
     assert erros(admin("SystemUserForm", "on_save", **dados, unit_list=["2"]))
     assert erros(admin("SystemUserForm", "on_save", **dados))
     assert not erros(admin("SystemUserForm", "on_save", **dados, unit_list=["1", "2"]))
+
+
+# --- 6. a própria senha e o próprio e-mail ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("mudanca", [SENHAS, {"email": "outro@exemplo.com.br"}])
+def test_6_a_propria_conta_muda_so_no_perfil(admin: Navegador, mudanca: dict[str, str]) -> None:
+    antes = usuario(1)
+    dados = {
+        "id": "1",
+        "name": "Administrador",
+        "login": "admin",
+        "email": "admin@exemplo.com.br",
+        "group_list": ["1"],
+        **mudanca,
+    }
+    assert "Perfil" in textos(admin("SystemUserForm", "on_save", **dados))
+    assert (usuario(1).password, usuario(1).email) == (antes.password, antes.email)
+
+
+def test_6_gestora_tambem(gestora: Navegador) -> None:
+    eu = usuario_por_login("gestora")
+    dados = {"id": eu.id, "name": "G", "login": "gestora", "email": eu.email}
+    assert "Perfil" in textos(gestora("SystemUnitUserForm", "on_save", **dados, **SENHAS))
+    assert "Perfil" in textos(gestora("SystemUnitUserForm", "on_save", **{**dados, "email": ""}))
+    assert not erros(gestora("SystemUnitUserForm", "on_save", **dados))

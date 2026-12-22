@@ -15,7 +15,7 @@ from app.control.lista import ListaDoTemplate, sim_ou_nao
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao
-from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService, marca_da_senha
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.log.SystemAccessLogService import SystemAccessLogService
@@ -228,17 +228,20 @@ class CadastroDeUsuario(CadastroDoTemplate):
         do_login = SystemUser.new_from_login(dados.login, False)
         if do_login is not None and do_login.id != usuario.id:
             raise NucleoError(_t("An user with this login is already registered"))
-        nomes = ("name", "login", "email", "frontpage_id", "custom_code")
+        email = str(dados.email or "").strip() or None
+        if eh_o_usuario_da_sessao(usuario.id) and (dados.password or email != (usuario.email or None)):
+            # é pelo e-mail que se recupera a senha: a tela aberta não basta para trocar nenhum dos dois
+            raise NucleoError(_t("To change your own e-mail or password, use the Profile screen"))
+        nomes = ("name", "login", "frontpage_id", "custom_code")
         for nome in (*nomes, *(nome for nome, _ in EXTRAS if com_extras())):
             setattr(usuario, nome, getattr(dados, nome) or None)
+        usuario.email = email
         self._completar(usuario, dados)
         if dados.password:
             SystemPasswordService.check_new(dados.password, dados.repassword)
         usuario.store()
         if dados.password:
             SystemPasswordService.set_password(usuario, dados.password)
-            if eh_o_usuario_da_sessao(usuario.id):  # senão a própria pessoa cairia
-                TSession.set_value("password_mark", marca_da_senha(usuario))
         self._ligar(usuario, dados)
         if novo:
             SystemHookService.on_after_user_creation(usuario)
