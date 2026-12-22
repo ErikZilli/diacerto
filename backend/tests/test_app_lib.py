@@ -1,0 +1,268 @@
+"""Menu, tradutor, validadores, e-mail simulado e arquivos de configuração do template."""
+
+from __future__ import annotations
+
+import json
+import socket
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
+from app.lib.util.ApplicationTranslator import ApplicationTranslator
+from app.lib.util.MailService import MailService
+from app.lib.util.TMail import TMail
+from app.lib.validator.TDateValidator import TDateValidator
+from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
+from app.model.admin.SystemPreference import SystemPreference
+from app.model.communication.SystemMailOutbox import SystemMailOutbox
+from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, NucleoError, ValidacaoError
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.database import TConnection, TTransaction
+from nucleo.registry import TSession
+from tests.apoio_app import APP, bancos, bancos_vazios
+
+CONFIG = APP / "config"
+
+
+@pytest.fixture
+def aplicacao() -> Any:
+    AdiantiApplicationLoader.set_root(APP)
+    yield
+    AdiantiApplicationLoader.set_root("app")
+
+
+# --- menu ----------------------------------------------------------------------------------------------
+
+
+def entrar(*programas: str) -> None:
+    TSession.set_value("logged", True)
+    TSession.set_value("programs", dict.fromkeys(programas, True))
+
+
+def test_menu_so_mostra_o_que_a_pessoa_pode(aplicacao: Any) -> None:
+    assert AdiantiMenuBuilder.parse(CONFIG / "menu.xml") == []
+    entrar("SystemUserList", "SystemPreferenceForm", "CommonPage")
+    menu = AdiantiMenuBuilder.parse(CONFIG / "menu.xml")
+    assert menu == [
+        {
+            "label": "Administração",
+            "icon": "fas:sliders",
+            "items": [
+                {"label": "Usuários", "icon": "fas:user", "action": {"class": "SystemUserList"}},
+                {
+                    "label": "Preferências",
+                    "icon": "fas:cog",
+                    "action": {"class": "SystemPreferenceForm", "method": "on_edit"},
+                },
+            ],
+        },
+        {
+            "label": "Páginas comuns",
+            "icon": "fas:file",
+            "items": [{"label": "Página comum", "icon": "far:file", "action": {"class": "CommonPage"}}],
+        },
+    ]
+
+
+def test_todo_menu_aponta_para_programa_que_existe_e_tem_traducao(aplicacao: Any) -> None:
+    from app.database.dados_iniciais import PROGRAMAS
+    from nucleo.widget.menu import TMenuParser
+
+    conhecidos = {classe for _, _, classe in PROGRAMAS}
+    publicos = {"LoginForm", "SystemRegistrationForm", "SystemRequestPasswordResetForm"}
+    for arquivo in CONFIG.glob("menu*.xml"):
+        programas = TMenuParser(arquivo).get_indexed_programs()
+        assert set(programas) <= (publicos if "public" in arquivo.name else conhecidos), arquivo.name
+        assert "Message not found" not in str(programas)
+
+
+def test_barra_do_topo(aplicacao: Any) -> None:
+    assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "nao-existe.xml") == []
+    assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top.xml") == []
+    assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top-public.xml") == [
+        {
+            "label": "Entrar",
+            "icon": "fas:sign-in-alt",
+            "action": {"class": "LoginForm"},
+            "title": "Entrar",
+            "mobile": True,
+        }
+    ]
+    entrar("SystemAdministrationDashboard")
+    [atalhos] = AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top.xml")
+    assert (atalhos["label"], atalhos["mobile"]) == ("Atalhos", False)
+    assert atalhos["items"][0]["title"] == "Painel" and not atalhos["items"][0]["mobile"]
+
+
+def test_arquivo_de_menu_que_nao_existe(aplicacao: Any, tmp_path: Path) -> None:
+    with pytest.raises(NucleoError, match="Arquivo não encontrado"):
+        AdiantiMenuBuilder.parse(tmp_path / "x.xml")
+
+
+# --- tradutor ------------------------------------------------------------------------------------------
+
+
+def test_tradutor() -> None:
+    traduzir = ApplicationTranslator.translate
+    assert traduzir("Users") == "Usuários"
+    assert traduzir("Permission denied") == AdiantiCoreTranslator.translate("Permission denied")
+    assert traduzir("Usuários", source_language="pt") == "Usuários"
+    ApplicationTranslator.set_language("es")
+    assert ApplicationTranslator.get_language() == "es"
+    assert (
+        traduzir("The field ^1 is not a valid date (^2)", "F", "M")
+        == "El campo F no tiene una fecha válida (M)"
+    )
+    ApplicationTranslator.set_language("en")
+    assert traduzir("Users") == "Users"
+
+
+def test_traducoes_completas_e_sem_repeticao() -> None:
+    mensagens = json.loads((CONFIG / "translations.json").read_text("utf-8"))
+    assert all(set(m) == {"en", "pt", "es"} and all(m.values()) for m in mensagens)
+    assert len({m["en"] for m in mensagens}) == len(mensagens)
+
+
+# --- validadores ---------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("senha", ["", None, "Abc1#x", "Ação#12"])
+def test_senha_forte(senha: Any) -> None:
+    TStrongPasswordValidator().validate("Senha", senha)
+
+
+@pytest.mark.parametrize("senha", ["Ab1#x", "abc1#xyz", "ABC1#XYZ", "Abcd#xyz", "Abc1xyz9", "Abc_1xyz"])
+def test_senha_fraca(senha: str) -> None:
+    with pytest.raises(ValidacaoError, match="pelo menos 6 caracteres"):
+        TStrongPasswordValidator().validate("Senha", senha)
+
+
+@pytest.mark.parametrize(
+    ("valor", "mascara"),
+    [
+        ("29/02/2028", None),
+        ("", None),
+        (None, None),
+        ("2026-12-31", "yyyy-mm-dd"),
+        ("31/12/2026 23:59", "dd/mm/yyyy hh:ii"),
+    ],
+)
+def test_data_valida(valor: Any, mascara: str | None) -> None:
+    TDateValidator().validate("Data", valor, [mascara] if mascara else None)
+
+
+@pytest.mark.parametrize(
+    ("valor", "mascara"),
+    [
+        ("29/02/2026", None),
+        ("31-12-2026", None),
+        ("31/12/26", None),
+        ("31/12/2026x", None),
+        ("31/12/2026\n", None),
+        ("00/00/0000", None),
+        ("31/12/2026", "yyyy-mm-dd"),
+        ("31/12/2026 24:00", "dd/mm/yyyy hh:ii"),
+        ("٣١/12/2026", None),
+    ],
+)
+def test_data_invalida(valor: str, mascara: str | None) -> None:
+    with pytest.raises(ValidacaoError, match="O campo Data não tem uma data válida"):
+        TDateValidator().validate("Data", valor, [mascara] if mascara else None)
+
+
+# --- e-mail simulado -----------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def sem_rede(monkeypatch: pytest.MonkeyPatch) -> None:
+    def proibido(*_: Any, **__: Any) -> None:
+        raise AssertionError("e-mail simulado não pode abrir conexão")
+
+    monkeypatch.setattr(socket.socket, "connect", proibido)
+    monkeypatch.setattr(socket, "getaddrinfo", proibido)
+
+
+def test_mail_service_grava_na_caixa_de_saida(
+    bancos: Any, relogio: Any, tmp_path: Path, request: Any
+) -> None:
+    if bancos["type"] == "sqlite":  # no PostgreSQL a própria gravação usa um socket
+        request.getfixturevalue("sem_rede")
+    with pytest.raises(NucleoError, match="origem não configurado"):
+        MailService.send("a@x.com", "Oi", "Texto")
+    with TTransaction.open("permission"):
+        SystemPreference.set_preference("mail_from", " sistema@x.com ")
+    AdiantiApplicationConfig.get()["general"]["title"] = "Diacerto"
+    anexo = tmp_path / "nota.txt"
+    anexo.write_text("1234")
+    MailService.send(
+        "a@x.com, Bia <b@x.com>;", "Oi\r\nBcc: c@x.com", "<b>T</b>", "html", [(str(anexo), "n.txt")]
+    )
+    with TTransaction.open("communication"):
+        [email] = SystemMailOutbox.all()
+        assert (email.sender, email.body, email.body_type) == ("Diacerto <sistema@x.com>", "<b>T</b>", "html")
+        assert json.loads(email.recipients) == ["a@x.com", "Bia <b@x.com>"]
+        assert email.subject == "Oi  Bcc: c@x.com"
+        assert json.loads(email.attachments) == [{"name": "n.txt", "size": 4}]
+        assert email.created_at == "2026-12-22 10:30:00"
+
+
+def test_tmail(bancos: Any) -> None:
+    mail = TMail()
+    with pytest.raises(NucleoError, match="origem"):
+        mail.send()
+    mail.set_from("eu@x.com")
+    with pytest.raises(NucleoError, match="sem destinatário"):
+        mail.send()
+    for ruim in ("nada", "", "Ana <>", "a@x.com\nBcc: b@x.com"):
+        with pytest.raises(ValidacaoError):
+            mail.add_address(ruim)
+    mail.add_cc("c@x.com", "Cê")
+    mail.add_bcc("d@x.com")
+    mail.set_reply_to("r@x.com")
+    mail.set_text_body("oi")
+    with pytest.raises(NucleoError, match="Arquivo não encontrado: x.txt"):
+        mail.add_attach("/pasta/secreta/x.txt")
+    assert mail.send()
+    with TTransaction.open("communication"):
+        email = SystemMailOutbox.first()
+        assert email is not None
+        assert [json.loads(email[c]) for c in ("recipients", "cc", "bcc", "reply_to")] == [
+            [],
+            ["Cê <c@x.com>"],
+            ["d@x.com"],
+            ["r@x.com"],
+        ]
+
+
+# --- configuração --------------------------------------------------------------------------------------
+
+
+def test_application_toml(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DIACERTO_SEED", raising=False)
+    with pytest.raises(KeyError, match="DIACERTO_SEED"):
+        AdiantiApplicationConfig.start(CONFIG / "application.toml")
+    monkeypatch.setenv("DIACERTO_SEED", "s" * 32)
+    AdiantiApplicationConfig.start(CONFIG / "application.toml")
+    config = AdiantiApplicationConfig.get()
+    assert config["general"]["seed"] == "s" * 32
+    assert not AdiantiApplicationConfig.is_debug()
+    assert set(config["general"]["lang_options"]) == {"pt", "en", "es"}
+
+
+def test_config_dos_bancos(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(TConnection, "_cache", {})
+    monkeypatch.setattr(TConnection, "_config_path", CONFIG)
+    for nome in ("permission", "communication", "log"):
+        info = TConnection.get_database_info(nome)
+        assert info is not None and (info["type"], info["name"]) == ("sqlite", f"app/database/{nome}.db")
+
+
+def test_nenhum_segredo_no_repositorio() -> None:
+    import re
+
+    for arquivo in CONFIG.glob("*.toml"):
+        for linha in arquivo.read_text("utf-8").splitlines():
+            achado = re.match(r"#?\s*(seed|rest_key|pass|key|secret|user|host)\s*=\s*\"([^\"]*)\"", linha)
+            assert achado is None or achado[2] == "" or achado[2].startswith("${"), f"{arquivo.name}: {linha}"
