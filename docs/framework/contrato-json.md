@@ -227,10 +227,10 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
 }
 ```
-`menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
+A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
 
 ## 7. Fora da v1
-`TWindow`, edição na célula, busca na coluna, grupos e popover do datagrid, `TDataGridActionGroup`, upload de arquivo e os demais campos. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
+`TWindow`, edição na célula, busca na coluna, grupos e popover do datagrid, `TDataGridActionGroup`, `search` do `TCombo` (por enquanto aparece como combo comum), upload de arquivo e os demais campos. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.
 
 ## 8. Segurança no servidor
 Todo `params` e todo `form.data` vêm do cliente e **não são confiáveis**, mesmo os que o próprio servidor escreveu na ação.

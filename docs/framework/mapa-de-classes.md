@@ -69,57 +69,57 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F2 | `TAction` | `control/TAction.php` | 19 | 438 | Python (nucleo.control) | a fazer |
 | F2 | `TPage` | `control/TPage.php` | 15 | 251 | Python (nucleo.control) | a fazer |
 | F2 | `TWindow` | `control/TWindow.php` | 30 | 319 | Python (nucleo.control) | a fazer |
-| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | a fazer |
-| F3 | `TScript` | `widget/base/TScript.php` | 2 | 54 | Python (nucleo.widget.base) + React (ui/base) | a fazer |
+| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TScript` | `widget/base/TScript.php` | 2 | 54 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TStyle` | `widget/base/TStyle.php` | 11 | 173 | Python (nucleo.widget.base) + React (ui/base) | a fazer |
 | F3 | `TExpander` | `widget/container/TExpander.php` | 7 | 122 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TFrame` | `widget/container/TFrame.php` | 5 | 85 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `THBox` | `widget/container/THBox.php` | 4 | 72 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
+| F3 | `THBox` | `widget/container/THBox.php` | 4 | 72 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TJQueryDialog` | `widget/container/TJQueryDialog.php` | 27 | 355 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TNotebook` | `widget/container/TNotebook.php` | 13 | 280 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
+| F3 | `TNotebook` | `widget/container/TNotebook.php` | 13 | 280 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TPageFrame` | `widget/container/TPageFrame.php` | 8 | 117 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TPageWrapper` | `widget/container/TPageWrapper.php` | 8 | 126 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TPanel` | `widget/container/TPanel.php` | 5 | 93 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
+| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TScroll` | `widget/container/TScroll.php` | 5 | 90 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TTable` | `widget/container/TTable.php` | 6 | 180 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TTableCell` | `widget/container/TTableCell.php` | 1 | 27 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TTableRow` | `widget/container/TTableRow.php` | 4 | 82 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TVBox` | `widget/container/TVBox.php` | 4 | 73 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
-| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | a fazer |
-| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | a fazer |
+| F3 | `TVBox` | `widget/container/TVBox.php` | 4 | 73 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React parcial (faltam edição na célula, grupos, popover e busca), Python a fazer |
+| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TDataGridActionGroup` | `widget/datagrid/TDataGridActionGroup.php` | 9 | 106 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | a fazer |
-| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | a fazer |
-| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | a fazer |
+| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React parcial (faltam edição e busca na coluna), Python a fazer |
+| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TAlert` | `widget/dialog/TAlert.php` | 1 | 42 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
 | F3 | `TInputDialog` | `widget/dialog/TInputDialog.php` | 1 | 134 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
+| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
 | F3 | `AdiantiFormInterface` | `widget/form/AdiantiFormInterface.php` | 12 | 28 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `AdiantiWidgetInterface` | `widget/form/AdiantiWidgetInterface.php` | 5 | 21 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TArrowStep` | `widget/form/TArrowStep.php` | 37 | 627 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TBarCodeInputReader` | `widget/form/TBarCodeInputReader.php` | 4 | 116 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TCheckButton` | `widget/form/TCheckButton.php` | 5 | 127 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TCheckGroup` | `widget/form/TCheckGroup.php` | 23 | 494 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TCheckList` | `widget/form/TCheckList.php` | 30 | 484 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TColor` | `widget/form/TColor.php` | 10 | 226 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | React parcial (falta `search`), Python a fazer |
+| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TDateTime` | `widget/form/TDateTime.php` | 13 | 280 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | React parcial (faltam `exit_on_enter` e voz), Python a fazer |
 | F3 | `TField` | `widget/form/TField.php` | 35 | 481 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TFieldList` | `widget/form/TFieldList.php` | 37 | 905 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TFile` | `widget/form/TFile.php` | 21 | 403 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TFormSeparator` | `widget/form/TFormSeparator.php` | 4 | 78 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `THtmlEditor` | `widget/form/THtmlEditor.php` | 16 | 258 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TIcon` | `widget/form/TIcon.php` | 1 | 37 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TImageCapture` | `widget/form/TImageCapture.php` | 1 | 26 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TImageCropper` | `widget/form/TImageCropper.php` | 21 | 460 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TMultiCombo` | `widget/form/TMultiCombo.php` | 6 | 108 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
@@ -127,7 +127,7 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `TMultiFile` | `widget/form/TMultiFile.php` | 18 | 350 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TMultiSearch` | `widget/form/TMultiSearch.php` | 16 | 316 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TNumeric` | `widget/form/TNumeric.php` | 2 | 32 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
-| F3 | `TPassword` | `widget/form/TPassword.php` | 8 | 212 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TPassword` | `widget/form/TPassword.php` | 8 | 212 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TQRCodeInputReader` | `widget/form/TQRCodeInputReader.php` | 4 | 116 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TRadioButton` | `widget/form/TRadioButton.php` | 2 | 60 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TRadioGroup` | `widget/form/TRadioGroup.php` | 22 | 489 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
@@ -160,8 +160,8 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `TQuickForm` | `widget/wrapper/TQuickForm.php` | 20 | 425 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `TQuickGrid` | `widget/wrapper/TQuickGrid.php` | 2 | 74 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `TQuickNotebookForm` | `widget/wrapper/TQuickNotebookForm.php` | 6 | 111 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
+| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python a fazer |
+| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python a fazer |
 | F3 | `BootstrapFormWrapper` | `wrapper/BootstrapFormWrapper.php` | 17 | 305 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `BootstrapNotebookWrapper` | `wrapper/BootstrapNotebookWrapper.php` | 6 | 149 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
 | F4 | `AdiantiAutocompleteService` | `service/AdiantiAutocompleteService.php` | 1 | 112 | Python (nucleo.service) | a fazer |
