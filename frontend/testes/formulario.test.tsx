@@ -100,6 +100,18 @@ describe('formulário', () => {
     expect(senha).toHaveAttribute('type', 'text');
   });
 
+  it('TEntry com toggle_visibility começa escondido e mantém a máscara', async () => {
+    const { usuario } = abrir(pagina([form([linha('Chave', no('TEntry', { name: 'k', mask: '999-999', toggle_visibility: true }))])]));
+    const chave = await screen.findByLabelText('Chave');
+    expect(chave).toHaveAttribute('type', 'password');
+    await usuario.type(chave, '123456');
+    await usuario.click(screen.getByRole('button', { name: 'Mostrar valor' }));
+    expect(chave).toHaveAttribute('type', 'text');
+    expect(chave).toHaveValue('123-456');
+    await usuario.click(screen.getByRole('button', { name: 'Esconder valor' }));
+    expect(chave).toHaveAttribute('type', 'password');
+  });
+
   it('change_action manda o valor novo e o combo dependente recarrega', async () => {
     const { pedidos, usuario } = abrir(pagina([form([
       linha('UF', no('TCombo', { name: 'uf', items: [['SC', 'SC']], change_action: { class: 'F', method: 'on_uf', static: true, post: true } })),

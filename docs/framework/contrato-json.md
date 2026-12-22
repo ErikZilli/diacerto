@@ -478,6 +478,7 @@ Tudo opcional: quem não manda fica como antes.
 **Campos**
 - `change_function` e `exit_function`: nome registrado com `registrarFuncao`, em todo campo que aceita `change_action` ou `exit_action`. A função recebe o valor do campo, depois da ação sair.
 - `TEntry.completion_service`: ação de serviço. O cliente manda o que foi digitado em `params.value`, e `data` é `[texto]`, mostrado como veio. `delimiter`: completa só o pedaço depois do último separador, e `value` leva só esse pedaço. Vale também para `completion`, que o cliente filtra sem acento.
+- `TEntry`: `toggle_visibility` (o que foi digitado começa escondido; o botão de olho toma o lugar do `inner_icon`).
 - `TLabel`: `toggle_visibility` (começa escondido, com botão de olho), `align`, `width`.
 - `items` de `TCombo` e `TSelect`: chave que começa com `>>>` abre um grupo com aquele rótulo, até o próximo. Com `###`, a opção aparece travada. Vale também em `reload_combo`. Nos outros campos, são chaves comuns.
 
