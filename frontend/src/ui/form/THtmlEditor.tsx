@@ -34,7 +34,19 @@ export function THtmlEditor({ no }: { no: No }) {
     document.execCommand(comando, false, valor);
     emitir();
   };
-  const inserir = (conteudo: string) => { voltarSelecao(); comandar('insertHTML', limparHtml(conteudo)); };
+  const inserir = (conteudo: string) => {
+    const el = area.current!;
+    voltarSelecao();
+    if (document.activeElement === el) { comandar('insertHTML', limparHtml(conteudo)); return; }
+    // Com uma janela aberta por cima, o editor não recebe foco e o navegador ignora o comando.
+    const onde = selecao.current && el.contains(selecao.current.commonAncestorContainer) ? selecao.current : document.createRange();
+    if (onde !== selecao.current) { onde.selectNodeContents(el); onde.collapse(false); }
+    onde.deleteContents();
+    onde.insertNode(onde.createContextualFragment(limparHtml(conteudo)));
+    onde.collapse(false);
+    selecao.current = onde;
+    emitir();
+  };
   const c = useCampo(no, { ler, extras: { inserir } });
   const emitir = () => {
     const el = area.current!;
