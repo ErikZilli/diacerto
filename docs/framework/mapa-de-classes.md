@@ -52,24 +52,24 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F1 | `TRequiredValidator` | `validator/TRequiredValidator.php` | 1 | 38 | Python (nucleo.validator) | pronto (com teste) |
 | F1 | `TStrippedTextMaxLengthValidator` | `validator/TStrippedTextMaxLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | pronto (com teste) |
 | F1 | `TStrippedTextMinLengthValidator` | `validator/TStrippedTextMinLengthValidator.php` | 1 | 40 | Python (nucleo.validator) | pronto (com teste) |
-| F2 | `AdiantiFileSaveTrait` | `base/AdiantiFileSaveTrait.php` | 7 | 694 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiMasterDetailTrait` | `base/AdiantiMasterDetailTrait.php` | 2 | 124 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardCollectionTrait` | `base/AdiantiStandardCollectionTrait.php` | 3 | 428 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardControlTrait` | `base/AdiantiStandardControlTrait.php` | 0 | 53 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardFormListTrait` | `base/AdiantiStandardFormListTrait.php` | 13 | 330 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardFormTrait` | `base/AdiantiStandardFormTrait.php` | 7 | 203 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardListExportTrait` | `base/AdiantiStandardListExportTrait.php` | 4 | 334 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiStandardListTrait` | `base/AdiantiStandardListTrait.php` | 6 | 216 | Python (nucleo.base) | a fazer |
-| F2 | `TStandardForm` | `base/TStandardForm.php` | 0 | 20 | Python (nucleo.base) | a fazer |
-| F2 | `TStandardFormList` | `base/TStandardFormList.php` | 0 | 29 | Python (nucleo.base) | a fazer |
-| F2 | `TStandardList` | `base/TStandardList.php` | 0 | 22 | Python (nucleo.base) | a fazer |
-| F2 | `TStandardSeek` | `base/TStandardSeek.php` | 8 | 409 | Python (nucleo.base) | a fazer |
-| F2 | `AdiantiController` | `control/AdiantiController.php` | 0 | 14 | Python (nucleo.control) | a fazer |
-| F2 | `AdiantiPageControlTrait` | `control/AdiantiPageControlTrait.php` | 7 | 99 | Python (nucleo.control) | a fazer |
-| F2 | `TAction` | `control/TAction.php` | 19 | 438 | Python (nucleo.control) | a fazer |
-| F2 | `TPage` | `control/TPage.php` | 15 | 251 | Python (nucleo.control) | a fazer |
-| F2 | `TWindow` | `control/TWindow.php` | 30 | 319 | Python (nucleo.control) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python a fazer |
+| F2 | `AdiantiFileSaveTrait` | `base/AdiantiFileSaveTrait.php` | 7 | 694 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiMasterDetailTrait` | `base/AdiantiMasterDetailTrait.php` | 2 | 124 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardCollectionTrait` | `base/AdiantiStandardCollectionTrait.php` | 3 | 428 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardControlTrait` | `base/AdiantiStandardControlTrait.php` | 0 | 53 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardFormListTrait` | `base/AdiantiStandardFormListTrait.php` | 13 | 330 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardFormTrait` | `base/AdiantiStandardFormTrait.php` | 7 | 203 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardListExportTrait` | `base/AdiantiStandardListExportTrait.php` | 4 | 334 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiStandardListTrait` | `base/AdiantiStandardListTrait.php` | 6 | 216 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `TStandardForm` | `base/TStandardForm.php` | 0 | 20 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `TStandardFormList` | `base/TStandardFormList.php` | 0 | 29 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `TStandardList` | `base/TStandardList.php` | 0 | 22 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `TStandardSeek` | `base/TStandardSeek.php` | 8 | 409 | Python (nucleo.base) | pronto (com teste) |
+| F2 | `AdiantiController` | `control/AdiantiController.php` | 0 | 14 | Python (nucleo.control) | pronto (com teste) |
+| F2 | `AdiantiPageControlTrait` | `control/AdiantiPageControlTrait.php` | 7 | 99 | Python (nucleo.control) | pronto (com teste) |
+| F2 | `TAction` | `control/TAction.php` | 19 | 438 | Python (nucleo.control) | pronto (com teste) |
+| F2 | `TPage` | `control/TPage.php` | 15 | 251 | Python (nucleo.control) | pronto (com teste) |
+| F2 | `TWindow` | `control/TWindow.php` | 30 | 319 | Python (nucleo.control) | pronto (com teste) |
+| F3 | `TElement` | `widget/base/TElement.php` | 38 | 574 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TScript` | `widget/base/TScript.php` | 2 | 54 | Python (nucleo.widget.base) + React (ui/base) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TStyle` | `widget/base/TStyle.php` | 11 | 173 | Python (nucleo.widget.base) + React (ui/base) | a fazer |
 | F3 | `TExpander` | `widget/container/TExpander.php` | 7 | 122 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
@@ -80,46 +80,46 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `TPageFrame` | `widget/container/TPageFrame.php` | 8 | 117 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TPageWrapper` | `widget/container/TPageWrapper.php` | 8 | 126 | Python (nucleo.widget.container) + React (ui/container) | a fazer |
 | F3 | `TPanel` | `widget/container/TPanel.php` | 5 | 93 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TPanelGroup` | `widget/container/TPanelGroup.php` | 11 | 214 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TScroll` | `widget/container/TScroll.php` | 5 | 90 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TTable` | `widget/container/TTable.php` | 6 | 180 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TTableCell` | `widget/container/TTableCell.php` | 1 | 27 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TTableRow` | `widget/container/TTableRow.php` | 4 | 82 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TVBox` | `widget/container/TVBox.php` | 4 | 73 | Python (nucleo.widget.container) + React (ui/container) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TDataGrid` | `widget/datagrid/TDataGrid.php` | 60 | 1934 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `TDataGridAction` | `widget/datagrid/TDataGridAction.php` | 21 | 282 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TDataGridActionGroup` | `widget/datagrid/TDataGridActionGroup.php` | 9 | 106 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TDataGridColumn` | `widget/datagrid/TDataGridColumn.php` | 39 | 464 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `TPageNavigation` | `widget/datagrid/TPageNavigation.php` | 16 | 385 | Python (nucleo.widget.datagrid) + React (ui/datagrid) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TAlert` | `widget/dialog/TAlert.php` | 1 | 42 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
 | F3 | `TInputDialog` | `widget/dialog/TInputDialog.php` | 1 | 134 | Python (nucleo.widget.dialog) + React (ui/dialog) | a fazer |
-| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TMessage` | `widget/dialog/TMessage.php` | 1 | 66 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `TQuestion` | `widget/dialog/TQuestion.php` | 1 | 60 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `TToast` | `widget/dialog/TToast.php` | 1 | 39 | Python (nucleo.widget.dialog) + React (ui/dialog) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `AdiantiFormInterface` | `widget/form/AdiantiFormInterface.php` | 12 | 28 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `AdiantiWidgetInterface` | `widget/form/AdiantiWidgetInterface.php` | 5 | 21 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TArrowStep` | `widget/form/TArrowStep.php` | 37 | 627 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TBarCodeInputReader` | `widget/form/TBarCodeInputReader.php` | 4 | 116 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TButton` | `widget/form/TButton.php` | 14 | 254 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TCheckButton` | `widget/form/TCheckButton.php` | 5 | 127 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TCheckGroup` | `widget/form/TCheckGroup.php` | 23 | 494 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TCheckList` | `widget/form/TCheckList.php` | 30 | 484 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TColor` | `widget/form/TColor.php` | 10 | 226 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TCombo` | `widget/form/TCombo.php` | 19 | 431 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `TDate` | `widget/form/TDate.php` | 17 | 301 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TDateTime` | `widget/form/TDateTime.php` | 13 | 280 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste; voz depois), Python a fazer |
-| F3 | `TField` | `widget/form/TField.php` | 35 | 481 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
+| F3 | `TEntry` | `widget/form/TEntry.php` | 20 | 506 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste; voz depois), Python parcial (mínimo da F2) |
+| F3 | `TField` | `widget/form/TField.php` | 35 | 481 | Python (nucleo.widget.form) + React (ui/form) | Python parcial (mínimo da F2) |
 | F3 | `TFieldList` | `widget/form/TFieldList.php` | 37 | 905 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TFile` | `widget/form/TFile.php` | 21 | 403 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TForm` | `widget/form/TForm.php` | 30 | 548 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TFormSeparator` | `widget/form/TFormSeparator.php` | 4 | 78 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
-| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `THidden` | `widget/form/THidden.php` | 3 | 67 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `THtmlEditor` | `widget/form/THtmlEditor.php` | 16 | 258 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TIcon` | `widget/form/TIcon.php` | 1 | 37 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
 | F3 | `TImageCapture` | `widget/form/TImageCapture.php` | 1 | 26 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
 | F3 | `TImageCropper` | `widget/form/TImageCropper.php` | 21 | 460 | Python (nucleo.widget.form) + React (ui/form) | depois (câmera, assinatura ou voz) |
-| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
+| F3 | `TLabel` | `widget/form/TLabel.php` | 11 | 225 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `TLikertScale` | `widget/form/TLikertScale.php` | 14 | 299 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TModalForm` | `widget/form/TModalForm.php` | 26 | 404 | Python (nucleo.widget.form) + React (ui/form) | a fazer |
 | F3 | `TMultiCombo` | `widget/form/TMultiCombo.php` | 6 | 108 | Python (nucleo.widget.form) + React (ui/form) | React pronto (v1, com teste), Python a fazer |
@@ -160,8 +160,8 @@ Gerado a partir do framework de origem (versão 8.7, 195 arquivos, ~45 mil linha
 | F3 | `TQuickForm` | `widget/wrapper/TQuickForm.php` | 20 | 425 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `TQuickGrid` | `widget/wrapper/TQuickGrid.php` | 2 | 74 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `TQuickNotebookForm` | `widget/wrapper/TQuickNotebookForm.php` | 6 | 111 | Python (nucleo.widget.wrapper) + React (ui/wrapper) | a fazer |
-| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python a fazer |
-| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python a fazer |
+| F3 | `BootstrapDatagridWrapper` | `wrapper/BootstrapDatagridWrapper.php` | 6 | 94 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
+| F3 | `BootstrapFormBuilder` | `wrapper/BootstrapFormBuilder.php` | 53 | 1110 | Python (nucleo.wrapper) + React (ui/wrapper) | React pronto (v1, com teste), Python parcial (mínimo da F2) |
 | F3 | `BootstrapFormWrapper` | `wrapper/BootstrapFormWrapper.php` | 17 | 305 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
 | F3 | `BootstrapNotebookWrapper` | `wrapper/BootstrapNotebookWrapper.php` | 6 | 149 | Python (nucleo.wrapper) + React (ui/wrapper) | a fazer |
 | F4 | `AdiantiAutocompleteService` | `service/AdiantiAutocompleteService.php` | 1 | 112 | Python (nucleo.service) | a fazer |
@@ -256,6 +256,23 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 | `TRequiredValidator` | `validate` -> `validate` |
 | `TStrippedTextMaxLengthValidator` | `validate` -> `validate` |
 | `TStrippedTextMinLengthValidator` | `validate` -> `validate` |
+| `AdiantiFileSaveTrait` | `saveFile` -> `save_file`, `saveFiles` -> `save_files`, `saveFilesByComma` -> `save_files_by_comma`, `saveBinaryFile` -> `save_binary_file`, `saveBinaryFiles` -> `save_binary_files`, `loadBinaryFile` -> `load_binary_file`, `loadBinaryFiles` -> `load_binary_files` |
+| `AdiantiMasterDetailTrait` | `storeItems` -> `store_items`, `loadItems` -> `load_items` |
+| `AdiantiStandardCollectionTrait` | `onSearch` -> `on_search`, `onReload` -> `on_reload`, `show` -> `show` |
+| `AdiantiStandardControlTrait` | só o construtor |
+| `AdiantiStandardFormListTrait` | `setAfterSaveAction` -> `set_after_save_action`, `setUseMessages` -> `set_use_messages`, `setLimit` -> `set_limit`, `setDefaultOrder` -> `set_default_order`, `setCriteria` -> `set_criteria`, `setTransformer` -> `set_transformer`, `onReload` -> `on_reload`, `onSave` -> `on_save`, `onDelete` -> `on_delete`, `Delete` -> `delete`, `onClear` -> `on_clear`, `onEdit` -> `on_edit`, `show` -> `show` |
+| `AdiantiStandardFormTrait` | `setAfterSaveAction` -> `set_after_save_action`, `setAfterSaveCallback` -> `set_after_save_callback`, `setUseMessages` -> `set_use_messages`, `setUseToast` -> `set_use_toast`, `onSave` -> `on_save`, `onClear` -> `on_clear`, `onEdit` -> `on_edit` |
+| `AdiantiStandardListExportTrait` | `onExportCSV` -> `on_export_csv`, `onExportXLS` -> `on_export_xls`, `onExportXML` -> `on_export_xml`, `onExportPDF` -> `on_export_pdf` |
+| `AdiantiStandardListTrait` | `enableTotalRow` -> `enable_total_row`, `onInlineEdit` -> `on_inline_edit`, `onDelete` -> `on_delete`, `Delete` -> `delete`, `onDeleteCollection` -> `on_delete_collection`, `deleteCollection` -> `delete_collection` |
+| `TStandardForm` | só o construtor |
+| `TStandardFormList` | só o construtor |
+| `TStandardList` | só o construtor |
+| `TStandardSeek` | `render` -> `render`, `fill` -> `fill`, `onSearch` -> `on_search`, `onReload` -> `on_reload`, `onSetup` -> `on_setup`, `onSelect` -> `on_select`, `show` -> `show` |
+| `AdiantiController` | interface, sem métodos |
+| `AdiantiPageControlTrait` | `run` -> `run`, `setPageName` -> `set_page_name`, `setPageType` -> `set_page_type`, `getClassName` -> `get_class_name`, `setIsWrapped` -> `set_is_wrapped`, `callIfExists` -> `call_if_exists` |
+| `TAction` | `disableState` -> `disable_state`, `cloneWithParameters` -> `clone_with_parameters`, `getFieldParameters` -> `get_field_parameters`, `toString` -> `to_string`, `setParameter` -> `set_parameter`, `setParameters` -> `set_parameters`, `getParameter` -> `get_parameter`, `getParameters` -> `get_parameters`, `getAction` -> `get_action`, `setProperty` -> `set_property`, `getProperty` -> `get_property`, `prepare` -> `prepare`, `preserveRequestParameters` -> `preserve_request_parameters`, `serialize` -> `serialize`, `validate` -> `validate`, `isStatic` -> `is_static`, `usePopover` -> `use_popover`, `isPopover` -> `is_popover` |
+| `TPage` | `create` -> `create`, `setPageTitle` -> `set_page_title`, `setTargetContainer` -> `set_target_container`, `getTargetContainer` -> `get_target_container`, `include_js` -> não portado: o React carrega os próprios arquivos, `include_css` -> não portado: o React carrega os próprios arquivos, `register_css` -> não portado: o React carrega os próprios arquivos, `openFile` -> `open_file`, `openPage` -> `open_page`, `getLoadedCSS` -> não portado: o React carrega os próprios arquivos, `getLoadedJS` -> não portado: o React carrega os próprios arquivos, `isMobile` -> `is_mobile`, `setCurtainWidth` -> `set_curtain_width`, `show` -> `show` |
+| `TWindow` | `setTargetContainer` -> `set_target_container`, `enableMobileFullScreen` -> `enable_mobile_full_screen`, `getId` -> `get_id`, `create` -> `create`, `removePadding` -> `remove_padding`, `removeTitleBar` -> `remove_title_bar`, `setDialogClass` -> `set_dialog_class`, `setStackOrder` -> `set_stack_order`, `setTitle` -> `set_title`, `setModal` -> `set_modal`, `disableEscape` -> `disable_escape`, `disableScrolling` -> `disable_scrolling`, `enableScrolling` -> `enable_scrolling`, `setSize` -> `set_size`, `setWidth` -> `set_width`, `setHeight` -> `set_height`, `setMinWidth` -> `set_min_width`, `setMaxWidth` -> `set_max_width`, `setMaxHeight` -> `set_max_height`, `setPosition` -> `set_position`, `setProperty` -> `set_property`, `add` -> `add`, `setCloseAction` -> `set_close_action`, `blockUI` -> `block_ui`, `unBlockUI` -> `un_block_ui`, `closeWindow` -> `close_window`, `closeAll` -> `close_all`, `closeWindowByName` -> `close_window_by_name`, `show` -> `show` |
 
 ### Diferenças de comportamento na F1
 
@@ -286,3 +303,33 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 **Não portado**
 - Bancos MySQL, SQL Server, Oracle e Interbase.
+
+### Diferenças de comportamento na F2
+
+**Permissão (padrão: negar)**
+- Classe só roda se for pública (`permission.public_classes`), se estiver em `programs` na sessão de quem entrou, ou pela regra de `set_action_verification`. A conferência vem antes de procurar a classe: a resposta não revela o que existe.
+- `methods[classe][metodo] = False` na sessão tira um método. Sem isso, método público escrito na aplicação fica liberado para quem tem a classe, como na origem.
+- Método herdado do framework só é chamado pela rede se tiver a marca `@metodo_web`. `set_criteria` e `export_to_csv`, por exemplo, não são. Quem sobrescreve um método marcado não precisa marcar de novo.
+- `delete` exige a permissão de `on_delete`, e `delete_collection` a de `on_delete_collection`.
+- Pedido que nasce de um endereço (`from_url` ou GET) só roda método de leitura. Para liberar outro: `@abre_por_link`.
+- Botão sem permissão sai como `{"disabled": true}`.
+
+**Páginas**
+- `TAction` recusa na montagem um método que não pode ser chamado. Dado do registro nunca é lido como modelo `{campo}`.
+- Página dentro de outra não executa o método da requisição. Na origem, ele rodava duas vezes.
+- `TWindow.create(...).show()` vira o comando `open_window`.
+
+**Páginas prontas**
+- A busca fica na sessão pela classe da página. Na origem é pelo modelo, e duas listas do mesmo modelo trocavam filtros. `dados_da_busca()` preenche o formulário.
+- O texto digitado na busca é sempre dado, nunca SQL. `on_inline_edit` só aceita coluna editável e exige `key`.
+- Gravar com aviso rápido e ação seguinte não redesenha o formulário: responde só com os comandos, para o "voltar" do navegador reabrir o registro.
+- `on_export_xls` gera `.xlsx`. No CSV, texto que o Excel leria como fórmula ganha apóstrofo.
+- `TStandardSeek` recebe banco, modelo e critério em um parâmetro assinado (`assinar_busca`). A origem aceita do navegador, o que deixa ler qualquer tabela.
+- `store_items` só trata a chave da sessão como id se o item já for daquele mestre.
+- `AdiantiFileSaveTrait` usa `{file_id, file_name, upload_id}` no lugar de caminhos. O caminho antigo vem do banco, e só se apaga dentro da pasta do registro. O disco não faz parte da transação: arquivo apagado não volta se ela for desfeita depois.
+
+**Engine**
+- `POST /engine` exige o cabeçalho `X-Requested-With: nucleo`. Um pedido por vez em cada sessão, dentro do mesmo processo.
+- Envio vale uma hora, uma vez, para a mesma sessão, página e campo. Download só com endereço assinado.
+- `TAPCache.set_backend(...)` troca a memória por Redis: a classe precisa de `get`, `set`, `delete` e `clear`.
+- Fora do modo debug, `general.seed` precisa ter 32 caracteres ou mais.
