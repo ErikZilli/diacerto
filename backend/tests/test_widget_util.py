@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import sys
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
@@ -159,20 +157,18 @@ def test_bread_crumb() -> None:
     }
 
 
-def test_xml_bread_crumb(monkeypatch: pytest.MonkeyPatch) -> None:
-    class TMenuParser:
-        def __init__(self, xml: str) -> None: ...
-
-        def get_path(self, classe: str) -> list[str] | None:
-            return ["Cadastros", "", "Clientes"] if classe == "ClienteList" else None
-
-    menu = ModuleType("nucleo.widget.menu")
-    menu.TMenuParser = TMenuParser  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "nucleo.widget.menu", menu)
-    caminho = TXMLBreadCrumb("menu.xml", "ClienteList")
+def test_xml_bread_crumb(tmp_path: Path) -> None:
+    menu = tmp_path / "menu.xml"
+    menu.write_text(
+        '<menu><menuitem label="Cadastros"><menu><menuitem label="Clientes">'
+        '<action>ClienteList#method=on_reload</action>'
+        "</menuitem></menu></menuitem></menu>",
+        "utf-8",
+    )
+    caminho = TXMLBreadCrumb(str(menu), "ClienteList")
     assert props(caminho) == {"items": [{"label": "Cadastros"}, {"label": "Clientes"}]}
     with pytest.raises(NucleoError):
-        TXMLBreadCrumb("menu.xml", "Outra")
+        TXMLBreadCrumb(str(menu), "Outra")
 
 
 def test_page_step_e_pill_bar() -> None:

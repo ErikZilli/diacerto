@@ -18,7 +18,7 @@ from nucleo.widget.util.tbread_crumb import TBreadCrumb
 class TXMLBreadCrumb(TBreadCrumb):
     def __init__(self, xml_file: str | Path, controller: str) -> None:
         super().__init__()
-        from nucleo.widget.menu import TMenuParser  # type: ignore[import-not-found,unused-ignore]
+        from nucleo.widget.menu import TMenuParser
 
         self._parser: Any = TMenuParser(xml_file)
         caminho = [parte for parte in self.get_path(controller) or () if parte]
