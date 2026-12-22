@@ -159,12 +159,12 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
         case 'insert_content': formularios.current.get(c.form)?.inserir(c.field, c.content); break;
         // O resto espera a janela ser desenhada: pode ser para um formulário dela.
         case 'open_window': abrirJanela(c.page, null, comandos.slice(i + 1)); return;
-        case 'close_window': fecharJanela(c.class); break;
+        case 'close_window': if (c.all) trocarJanelas([]); else fecharJanela(c.class); break;
         case 'script': chamarFuncao(c.function, c.args); break;
         default: console.warn('Comando desconhecido do servidor:', c);
       }
     }
-  }, [abrirDialogo, executar, pedir, abrirJanela, fecharJanela]);
+  }, [abrirDialogo, executar, pedir, abrirJanela, fecharJanela, trocarJanelas]);
 
   const carregarCasca = useCallback(async () => {
     try {

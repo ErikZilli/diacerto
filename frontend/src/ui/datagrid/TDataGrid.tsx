@@ -4,6 +4,7 @@ import type { Acao, Filho, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { textoDe } from '../../util/texto.ts';
 import { Flutuante } from '../base/Flutuante.tsx';
+import { useBalao, type Popover } from '../base/balao.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 import { useForm } from '../form/EstadoDoForm.tsx';
@@ -16,7 +17,6 @@ interface Coluna {
 interface AcaoSimples { kind?: undefined; label: string; icon?: string; class?: string; use_button?: boolean }
 interface ItemDoGrupo { label?: string; icon?: string; header?: string; separator?: boolean }
 interface GrupoDeAcoes { kind: 'group'; label: string; icon?: string; class?: string; items: ItemDoGrupo[] }
-interface Popover { title?: string; content?: Filho[]; side?: 'top' | 'bottom' | 'left' | 'right' }
 interface Registro {
   kind?: undefined; id?: string | number; class?: string; cells: Record<string, Filho>; actions?: (Acao | null | (Acao | null)[])[];
   edits?: Record<string, { value: string; action: Acao }>; popover?: Popover | null; search_text?: string;
@@ -54,7 +54,7 @@ export function TDataGrid({ no }: { no: No }) {
   const largura = useSyncExternalStore(ouvirJanela, () => window.innerWidth);
   const [buscas, setBuscas] = useState<Record<string, string>>({});
   const [editando, setEditando] = useState<string | null>(null);
-  const [dica, setDica] = useState<{ popover: Popover; x: number; y: number; acima: boolean } | null>(null);
+  const { prender, esconder, balao } = useBalao();
   const buscaRapida = useBuscaRapida(p.search_input);
 
   const colunas = (p.columns ?? []).filter((c) => c.visible !== false && !(c.auto_hide && largura <= c.auto_hide));
@@ -69,14 +69,6 @@ export function TDataGrid({ no }: { no: No }) {
   const comAcoes = (celulas: ReactNode, doLado: ReactNode) => <>{!aDireita && doLado}{celulas}{aDireita && doLado}</>;
   const vaziaDasAcoes = acoes.length > 0 && <td />;
   const celulas = (cells: Record<string, Filho>) => colunas.map((c) => <td key={c.name} className={`al-${c.align ?? 'left'}`}><Filhos nos={[cells[c.name] ?? null]} /></td>);
-
-  const mostrarDica = (el: HTMLElement, popover: Popover | null | undefined, x?: number) => {
-    if (!popover) return;
-    const r = el.getBoundingClientRect();
-    const meio = popover.side === 'left' ? r.left : popover.side === 'right' ? r.right : x ?? r.left + r.width / 2;
-    const acima = popover.side !== 'bottom' && r.top > 160;
-    setDica({ popover, x: Math.max(150, Math.min(meio, window.innerWidth - 150)), y: acima ? r.top - 6 : r.bottom + 6, acima });
-  };
 
   const botoes = (l: Registro) => acoes.map((a, j) => {
     const acao = l.actions?.[j];
@@ -109,10 +101,7 @@ export function TDataGrid({ no }: { no: No }) {
     if (l.kind === 'subtotal') return <tr key={`s${i}`} className="subtotal">{comAcoes(celulas(l.cells), vaziaDasAcoes)}</tr>;
     const chave = String(l.id ?? i);
     return (
-      <tr key={chave} className={l.class} {...(l.popover && {
-        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => mostrarDica(e.currentTarget, l.popover, e.clientX), onMouseLeave: () => setDica(null),
-        onFocus: (e: React.FocusEvent<HTMLElement>) => mostrarDica(e.currentTarget, l.popover), onBlur: () => setDica(null),
-      })}>
+      <tr key={chave} className={l.class} {...prender(l.popover)}>
         {comAcoes(colunas.map((c) => {
           const edicao = l.edits?.[c.name];
           const conteudo = <Filhos nos={[l.cells[c.name] ?? null]} />;
@@ -133,7 +122,7 @@ export function TDataGrid({ no }: { no: No }) {
   };
 
   return (
-    <div className="grade-rolagem" id={no.id} onScroll={() => setDica(null)}>
+    <div className="grade-rolagem" id={no.id} onScroll={esconder}>
       <table className="tabela">
         <thead>
           <tr>
@@ -161,12 +150,7 @@ export function TDataGrid({ no }: { no: No }) {
         </tbody>
         {p.footer && linhas.length > 0 && <tfoot><tr>{comAcoes(celulas(p.footer), vaziaDasAcoes)}</tr></tfoot>}
       </table>
-      {dica && (
-        <div role="tooltip" className={`balao ${dica.acima ? 'acima' : ''}`} style={{ left: dica.x, top: dica.y }}>
-          {dica.popover.title && <strong>{dica.popover.title}</strong>}
-          <div><Filhos nos={dica.popover.content} /></div>
-        </div>
-      )}
+      {balao}
     </div>
   );
 }

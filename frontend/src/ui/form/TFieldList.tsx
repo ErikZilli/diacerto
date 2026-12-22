@@ -2,6 +2,7 @@
 // Lista de campos (mestre e detalhe). Cada linha registra os seus campos no formulário como "lista.<linha>.campo", e o envio monta uma lista de objetos.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';
+import { chamarFuncao } from '../../engine/funcoes.ts';
 import { lerNumero, numeroDaMascara, type MascaraNumerica } from '../../util/mascara.ts';
 import { moverPara, pegar, receber } from '../base/arrastar.ts';
 import { TIcon } from '../base/TIcon.tsx';
@@ -12,7 +13,7 @@ type Dados = Record<string, unknown>;
 interface CampoDaLista { label?: string; width?: string | number; sum?: boolean; uniqid?: boolean; field: No }
 interface Props {
   fields?: CampoDaLista[]; rows?: Dados[]; sortable?: boolean; removable?: boolean; clonable?: boolean; header?: boolean; height?: string | number | null;
-  row_actions?: { title: string; icon?: string; action: Acao }[]; remove_action?: Acao | null; sort_action?: Acao | null; clone_action?: Acao | null; total_update_action?: Acao | null;
+  row_actions?: { title: string; icon?: string; action?: Acao; function?: string }[]; remove_action?: Acao | null; sort_action?: Acao | null; clone_action?: Acao | null; total_update_action?: Acao | null;
 }
 interface Linha { id: string; dados: Dados }
 
@@ -131,7 +132,10 @@ export function TFieldList({ no }: { no: No }) {
                         <button type="button" className="botao-icone" aria-label="Descer linha" title="Descer linha" disabled={i === linhas.length - 1} onClick={() => ordenar(i, i + 1)}><TIcon icone="fas:chevron-down" /></button>
                       </>
                     )}
-                    {p.row_actions?.map((a) => <button key={a.title} type="button" className="botao-icone" aria-label={a.title} title={a.title} onClick={() => c.acionar(a.action, paramsDe(l.id))}><TIcon icone={a.icon} /></button>)}
+                    {p.row_actions?.map((a) => <button key={a.title} type="button" className="botao-icone" aria-label={a.title} title={a.title} onClick={() => {
+                      if (a.function) chamarFuncao(a.function, [{ _field_name: c.nome, ...paramsDe(l.id) }]);
+                      c.acionar(a.action, paramsDe(l.id));
+                    }}><TIcon icone={a.icon} /></button>)}
                     {p.clonable && <button type="button" className="botao-icone" aria-label="Copiar linha" title="Copiar linha" onClick={() => clonar(i)}><TIcon icone="far:copy" /></button>}
                     {p.removable !== false && <button type="button" className="botao-icone" aria-label="Tirar linha" title="Tirar linha" onClick={() => tirar(l.id)}><TIcon icone="fas:xmark red" /></button>}
                   </td>

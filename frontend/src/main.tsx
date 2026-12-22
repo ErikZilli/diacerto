@@ -3,6 +3,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 import './estilos/base.css';
 import './estilos/casca.css';
 import './estilos/componentes.css';
+import './estilos/pecas.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 

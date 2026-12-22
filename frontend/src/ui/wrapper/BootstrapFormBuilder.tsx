@@ -71,7 +71,7 @@ function Corpo({ p }: { p: Props }) {
 }
 
 const RECIPIENTES = new Set(['TElement', 'TPanelGroup', 'TNotebook', 'TVBox', 'THBox', 'TForm', 'BootstrapFormBuilder', 'TDataGrid', 'BootstrapDatagridWrapper', 'TButton', 'TLabel', 'THidden',
-  'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator']);
+  'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator', 'TModalForm']);
 const ehNo = (f: Filho | undefined): f is No => typeof f === 'object' && f !== null;
 const ehCampo = (f: Filho | undefined): f is No => ehNo(f) && !!f.props?.name && !RECIPIENTES.has(f.type);
 /** col-sm-4 vira 4 das 12 colunas. */

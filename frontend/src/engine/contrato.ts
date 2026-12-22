@@ -13,6 +13,9 @@ export interface Acao {
   disabled?: boolean;
 }
 
+/** Arrastar, mover e esticar gravam no servidor sem trocar a tela. */
+export const GRAVA = { post: true, static: true } as const;
+
 export interface No {
   type: string;
   id?: string;
@@ -53,7 +56,7 @@ export type Comando =
   | { command: 'field_state'; form: string; field: string; state: EstadoDeCampo }
   | { command: 'insert_content'; form: string; field: string; content: string }
   | { command: 'open_window'; page: Pagina }
-  | { command: 'close_window'; class?: string }
+  | { command: 'close_window'; class?: string; all?: boolean }
   | { command: 'script'; function: string; args?: unknown[] }
   | { command: 'dump'; title?: string; text: string; time: string };
 

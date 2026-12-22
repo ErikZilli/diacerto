@@ -3,7 +3,7 @@
 import { createElement, type MouseEvent } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
-import { urlSegura } from '../../util/url.ts';
+import { urlDeImagem, urlSegura } from '../../util/url.ts';
 import { Filhos } from '../Desenho.tsx';
 
 const TAGS = new Set(('a abbr b blockquote br caption code dd div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li mark ol p pre s '
@@ -19,7 +19,7 @@ function limpar(atributos: Record<string, unknown>): Record<string, unknown> {
     const n = nome.toLowerCase();
     if (valor === null || valor === undefined || typeof valor === 'object') continue;
     if (n === 'href' || n === 'src') {
-      const url = urlSegura(String(valor));
+      const url = (n === 'src' ? urlDeImagem : urlSegura)(String(valor));
       if (url) saida[n] = url;
     } else if (ATRIBUTOS[n]) saida[ATRIBUTOS[n]] = valor;
     else if (/^(aria|data)-[\w-]+$/.test(n)) saida[n] = valor;

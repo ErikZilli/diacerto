@@ -11,3 +11,7 @@ export function urlSegura(url: string | null | undefined): string | undefined {
   const protocolo = /^([a-z][a-z\d+.-]*):/i.exec(limpa)?.[1]?.toLowerCase();
   return !protocolo || ['http', 'https', 'mailto', 'tel'].includes(protocolo) ? url : undefined;
 }
+
+/** Endereço de imagem: o mesmo de cima e mais imagem embutida. SVG embutido fica de fora porque aceita script. */
+export const urlDeImagem = (url: string | null | undefined): string | undefined =>
+  (/^data:image\/(png|jpeg|gif|webp);base64,[\w+/=]+$/i.test(url ?? '') ? url! : urlSegura(url));

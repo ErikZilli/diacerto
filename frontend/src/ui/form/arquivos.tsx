@@ -4,11 +4,12 @@ import { useState } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { urlDoSistema } from '../../util/url.ts';
+import { useBalao, type Popover } from '../base/balao.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, medida, useCampo } from './TField.tsx';
 
 interface Arquivo { file_name: string; file_id?: string; upload_id?: string; url?: string; previa?: string }
-interface Props { service?: Acao; extensions?: string[]; limit_size?: number; gallery?: { width?: number | string; height?: number | string } | null; complete_action?: Acao; error_action?: Acao }
+interface Props { popover?: Popover | null; service?: Acao; extensions?: string[]; limit_size?: number; gallery?: { width?: number | string; height?: number | string } | null; complete_action?: Acao; error_action?: Acao }
 
 const ehArquivo = (v: unknown): v is Arquivo => typeof v === 'object' && v !== null && 'file_name' in v;
 const lerVarios = (v: unknown) => (Array.isArray(v) ? v.filter(ehArquivo) : []);
@@ -21,6 +22,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
   const p = (no.props ?? {}) as Props;
   const [subindo, setSubindo] = useState<string[]>([]);
   const [recusa, setRecusa] = useState('');
+  const { prender, esconder, balao } = useBalao();
   const atual = (): unknown => (c.form ? c.form.campos.get(c.nome)?.valor : c.bruto);
   const obter = () => (varios ? lerVarios(atual()).map(paraEnviar) : atual() ? paraEnviar(atual() as Arquivo) : null);
   const c = useCampo(no, { ler: varios ? lerVarios : lerUm, extras: { obter } });
@@ -43,7 +45,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
       c.acionar(p.error_action);
       return;
     }
-    const novo: Arquivo = { file_name: r.file_name, upload_id: r.upload_id, ...(p.gallery && ehImagem(f.name) && { previa: URL.createObjectURL(f) }) };
+    const novo: Arquivo = { file_name: r.file_name, upload_id: r.upload_id, ...((p.gallery || p.popover) && ehImagem(f.name) && { previa: URL.createObjectURL(f) }) };
     c.mudar(varios ? [...lerVarios(atual()), novo] : novo);
     c.acionar(p.complete_action);
   };
@@ -52,7 +54,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
     setRecusa(recusados.join(' '));
     for (const f of lista) if (!motivo(f)) void subir(f);
   };
-  const tirar = (a: Arquivo) => { if (a.previa) URL.revokeObjectURL(a.previa); c.mudar(varios ? lerVarios(atual()).filter((x) => x !== a) : null); };
+  const tirar = (a: Arquivo) => { if (a.previa) URL.revokeObjectURL(a.previa); esconder(); c.mudar(varios ? lerVarios(atual()).filter((x) => x !== a) : null); };
 
   return (
     <CaixaDoCampo {...c}>
@@ -67,9 +69,10 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
         <ul className={p.gallery ? 'arquivos galeria' : 'arquivos'}>
           {arquivos.map((a, i) => {
             const url = urlDoSistema(a.url);
-            const imagem = p.gallery && ehImagem(a.file_name) ? a.previa ?? url : undefined;
+            const foto = ehImagem(a.file_name) ? a.previa ?? url : undefined;
+            const imagem = p.gallery && foto;
             return (
-              <li key={a.upload_id ?? a.file_id ?? i}>
+              <li key={a.upload_id ?? a.file_id ?? i} {...prender(foto && p.popover, <img src={foto} alt={a.file_name} />)}>
                 {imagem ? <img src={imagem} alt="" style={{ width: medida(p.gallery!.width) ?? '120px', height: medida(p.gallery!.height) ?? '90px' }} /> : <TIcon icone="far:file-lines" />}
                 {url ? <a href={url} target="_blank" rel="noopener noreferrer">{a.file_name}</a> : <span>{a.file_name}</span>}
                 {!c.travado && <button type="button" aria-label={`Tirar ${a.file_name}`} title="Tirar" onClick={() => tirar(a)}><TIcon icone="fas:xmark" /></button>}
@@ -79,6 +82,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
           {subindo.map((n, i) => <li key={`${n}${i}`} role="status"><TIcon icone="fas:spinner fa-spin" /><span>Enviando {n}</span></li>)}
         </ul>
       )}
+      {balao}
       {recusa && <p className="campo-erro" role="alert">{recusa}</p>}
     </CaixaDoCampo>
   );

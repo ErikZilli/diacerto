@@ -21,7 +21,26 @@ import { THidden } from './form/THidden.tsx';
 import { THtmlEditor } from './form/THtmlEditor.tsx';
 import { TLabel } from './form/TLabel.tsx';
 import { TPassword } from './form/TPassword.tsx';
+import { TBarChart } from './chart/TBarChart.tsx';
+import { TLineChart } from './chart/TLineChart.tsx';
+import { TNumericIndicator } from './chart/TNumericIndicator.tsx';
+import { TPieChart } from './chart/TPieChart.tsx';
+import { THtmlRenderer } from './template/THtmlRenderer.tsx';
+import { TLikertScale } from './form/TLikertScale.tsx';
+import { TModalForm } from './form/TModalForm.tsx';
 import { TMenu, TMenuBar, TMenuItem } from './menu/menus.tsx';
+import { TBarcodeDisplay, TQRCodeDisplay } from './util/codigos.tsx';
+import { TTimeline, TTreeView } from './util/historicos.tsx';
+import { TBreadCrumb, TPageStep, TPillBar } from './util/passos.tsx';
+import { TCalendar } from './util/TCalendar.tsx';
+import { TCardView } from './util/TCardView.tsx';
+import { TDropDown } from './util/TDropDown.tsx';
+import { TActionLink, TExceptionView, THyperLink, TImage, TMiniLoader, TProgressBar, TTextDisplay } from './util/textos.tsx';
+import { TFullCalendar } from './util/TFullCalendar.tsx';
+import { TGantt } from './util/TGantt.tsx';
+import { TKanban } from './util/TKanban.tsx';
+import { TIconView } from './util/TIconView.tsx';
+import { TSourceCode } from './util/TSourceCode.tsx';
 import { BootstrapDatagridWrapper } from './wrapper/BootstrapDatagridWrapper.tsx';
 import { BootstrapFormBuilder } from './wrapper/BootstrapFormBuilder.tsx';
 
@@ -32,4 +51,8 @@ registrarComponentes({
   TCheckButton, TCheckGroup, TRadioGroup, TSelect, TMultiCombo, TMultiEntry, TMultiSearch, TUniqueSearch, TSeekButton, TNumeric, TSpinner, TSlider,
   TText, THtmlEditor, TTime, TDateTime, TColor, TIcon: CampoDeIcone, TFile, TMultiFile, TFieldList, TFormSeparator, TArrowStep, TSortList, TCheckList,
   TDataGrid, BootstrapDatagridWrapper, TPageNavigation,
+  TLikertScale, TModalForm, THtmlRenderer,
+  TTextDisplay, TActionLink, THyperLink, TImage, TMiniLoader, TProgressBar, TExceptionView, TSourceCode, TBreadCrumb, TXMLBreadCrumb: TBreadCrumb, TPageStep, TPillBar,
+  TDropDown, TCalendar, TTimeline, TTreeView, TCardView, TIconView, TKanban, TFullCalendar, TGantt, TQRCodeDisplay, TBarcodeDisplay,
+  TBarChart, TLineChart, TPieChart, TNumericIndicator,
 });
