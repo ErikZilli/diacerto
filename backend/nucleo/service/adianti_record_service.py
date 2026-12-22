@@ -1,0 +1,185 @@
+"""Registro por REST: ler, gravar, listar, contar e apagar um modelo.
+
+Filtro, ordem e gravação só aceitam as colunas que o serviço mostra. Na origem dá para filtrar por
+qualquer texto, o que deixa adivinhar coluna escondida e injetar SQL.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from typing import Any, ClassVar
+
+from nucleo.core.adianti_core_application import AdiantiCoreApplication
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.core.contexto import requisicao_atual
+from nucleo.core.excecoes import NucleoError
+from nucleo.core.permissao import metodo_web
+from nucleo.database import TCriteria, TFilter, TRepository, TTransaction
+from nucleo.database.trecord import TRecord, resolver_classe
+from nucleo.service.adianti_rest_service import AdiantiRestService
+from nucleo.util.std_class import is_scalar
+
+_t = AdiantiCoreTranslator.translate
+_COMUNS = frozenset(("=", "!=", "<>", "<", ">", "<=", ">=", "like", "not like", "ilike", "not ilike"))
+_DE_LISTA = frozenset(("in", "not in"))
+_NULOS = frozenset(("is", "is not"))
+Param = Mapping[str, Any]
+
+
+class AdiantiRecordService(AdiantiRestService):
+    DATABASE: ClassVar[str]
+    ACTIVE_RECORD: ClassVar[type[TRecord] | str]
+    # Colunas que o serviço mostra e aceita. Sem isto, valem as que o modelo declara
+    ATTRIBUTES: ClassVar[Sequence[str] | None] = None
+
+    @metodo_web
+    def load(self, param: Param) -> dict[str, Any]:
+        with TTransaction.open(self.DATABASE):
+            return self._mostrar(self._modelo()(_id(param), False))
+
+    @metodo_web
+    def delete(self, param: Param) -> None:
+        with TTransaction.open(self.DATABASE):
+            self._modelo()(_id(param)).delete()
+
+    @metodo_web
+    def store(self, param: Param) -> dict[str, Any]:
+        """Grava `data`. Com `id` altera, sem `id` cria."""
+        dados = dict(param.get("data") or {})
+        with TTransaction.open(self.DATABASE):
+            objeto = self._modelo()()
+            chave = objeto.get_primary_key()
+            aceitas = self._colunas(objeto)
+            campos = {k: v for k, v in dados.items() if k != chave and (aceitas is None or k in aceitas)}
+            if dados.get("id") not in (None, ""):
+                campos[chave] = dados["id"]
+            objeto.from_array(campos)
+            objeto.store()
+            return self._mostrar(objeto)
+
+    @metodo_web
+    def load_all(self, param: Param) -> list[dict[str, Any]]:
+        """`offset`, `limit`, `order`, `direction` e `filters` (`[[coluna, operador, valor]]`)."""
+        with TTransaction.open(self.DATABASE):
+            objetos = TRepository(self._modelo()).load(self._criterio(param, True), False)
+            return [self._mostrar(objeto) for objeto in objetos]
+
+    @metodo_web
+    def delete_all(self, param: Param) -> int:
+        """Apaga o que passar nos filtros. Sem filtro é erro: na origem apagaria a tabela inteira."""
+        with TTransaction.open(self.DATABASE):
+            criterio = self._criterio(param, False)
+            if criterio.is_empty():
+                raise NucleoError(_t("Invalid parameter (^1) in ^2", "filters", "delete_all()"))
+            return TRepository(self._modelo()).delete(criterio)
+
+    @metodo_web
+    def count_all(self, param: Param) -> int:
+        with TTransaction.open(self.DATABASE):
+            return TRepository(self._modelo()).count(self._criterio(param, False))
+
+    @metodo_web
+    def handle(self, param: Param) -> Any:
+        """Escolhe pelo método HTTP, e exige a permissão do método escolhido."""
+        dados = {k: v for k, v in param.items() if k not in ("class", "method")}
+        com_id = dados.get("id") not in (None, "")
+        verbo = str(getattr(requisicao_atual(), "http_method", "") or "").upper()
+        if verbo == "PUT":
+            _id(dados)
+        metodo = {
+            "GET": "load" if com_id else "load_all",
+            "POST": "store",
+            "PUT": "store",
+            "DELETE": "delete" if com_id else "delete_all",
+        }.get(verbo)
+        if metodo is None:
+            raise NucleoError(_t("Method ^1 not found", verbo))
+        AdiantiCoreApplication.exigir_permissao(type(self).__name__, metodo)
+        return getattr(self, metodo)({**dados, "data": dados})
+
+    # --- interno ---
+
+    def _modelo(self) -> type[TRecord]:
+        return resolver_classe(self.ACTIVE_RECORD)
+
+    def _colunas(self, objeto: TRecord) -> set[str] | None:
+        """Colunas que o serviço mostra. None se nem ele nem o modelo dizem quais são."""
+        nomes = self.ATTRIBUTES or objeto.get_attributes()
+        return {*nomes, objeto.get_primary_key()} if nomes else None
+
+    def _mostrar(self, objeto: TRecord) -> dict[str, Any]:
+        return objeto.to_array(self.ATTRIBUTES)
+
+    def _criterio(self, param: Param, com_pagina: bool) -> TCriteria:
+        colunas = self._colunas(self._modelo()())
+
+        def coluna(nome: Any) -> str:
+            if not isinstance(nome, str) or not (nome in colunas if colunas is not None else _simples(nome)):
+                raise _invalido(nome, "filters")
+            return nome
+
+        criterio = TCriteria()
+        for filtro in _filtros(param.get("filters")):
+            criterio.add(_filtro(coluna(filtro[0]), filtro[1], filtro[2]))
+        if com_pagina:
+            if param.get("order"):
+                criterio.set_property("order", coluna(param["order"]))
+                criterio.set_property("direction", str(param.get("direction") or "asc").lower())
+            for nome in ("limit", "offset"):
+                if param.get(nome) not in (None, ""):
+                    texto = str(param[nome])
+                    if not (texto.isascii() and texto.isdigit()):
+                        raise _invalido(texto, nome)
+                    criterio.set_property(nome, int(texto))
+        return criterio
+
+
+def _invalido(valor: Any, onde: str) -> NucleoError:
+    return NucleoError(_t("Invalid parameter (^1) in ^2", str(valor), onde))
+
+
+def _simples(nome: str) -> bool:
+    return nome.isascii() and nome.isidentifier()
+
+
+def _id(param: Param) -> Any:
+    id = param.get("id")
+    if id in (None, "") or not is_scalar(id):
+        raise _invalido(id, "id")
+    return id
+
+
+def _filtros(valor: Any) -> list[Any]:
+    """Lista de `[coluna, operador, valor]`, pronta ou em JSON no endereço."""
+    if isinstance(valor, str) and valor:
+        try:
+            valor = json.loads(valor)
+        except ValueError:
+            raise _invalido(valor, "filters") from None
+    if not valor:
+        return []
+    if not isinstance(valor, list) or any(not isinstance(f, list | tuple) or len(f) != 3 for f in valor):
+        raise _invalido(valor, "filters")
+    return valor
+
+
+def _filtro(coluna: str, operador: Any, valor: Any) -> TFilter:
+    """O valor é sempre dado: `NOESC:` e `(SELECT` vindos de fora não viram SQL."""
+    operador = " ".join(str(operador).lower().split())
+    eh_lista = isinstance(valor, list | tuple) and all(is_scalar(item) for item in valor)
+    if operador in _NULOS and valor in (None, ""):
+        return TFilter(coluna, operador, None, literal=True)
+    if operador == "between" and eh_lista and len(valor) == 2:
+        return TFilter(coluna, operador, valor[0], valor[1], literal=True)
+    if operador in _DE_LISTA and eh_lista:
+        return TFilter(coluna, operador, valor, literal=True)
+    if operador in _COMUNS and is_scalar(valor):
+        if "ilike" in operador and TTransaction.get_database_info().get("type") != "pgsql":
+            operador = operador.replace("ilike", "like")
+        return TFilter(coluna, operador, valor, literal=True)
+    raise _invalido(operador, "filters")
