@@ -63,6 +63,8 @@ class BootstrapFormBuilder(TForm):
         self._expandable: dict[str, Any] | None = None
         self._column_classes: dict[int, list[str]] = {}
         self._csrf = False
+        self._fora: BootstrapFormBuilder | None = None  # o formulário em que este está dentro
+        self._dentro: list[BootstrapFormBuilder] = []
 
     def set_form_title(self, title: str) -> None:
         self._title = title
@@ -117,6 +119,8 @@ class BootstrapFormBuilder(TForm):
         self._pages[-1][1].append(linha)
         for componente in (c for slot in linha.slots for c in slot):
             if isinstance(componente, BootstrapFormBuilder):  # os campos são do formulário de fora
+                componente._fora = self
+                self._dentro.append(componente)
                 for campo in componente.get_fields().values():
                     self.add_field(campo)
         return linha
@@ -178,10 +182,26 @@ class BootstrapFormBuilder(TForm):
     # --- CSRF ----------------------------------------------------------------------------------------
 
     def enable_csrf_protection(self) -> None:
-        """Só aceita o envio de quem abriu este formulário. O engine já recusa pedido vindo de outro site."""
+        """Só aceita o envio de quem abriu este formulário. O engine já recusa pedido vindo de outro site.
+
+        Quem confere é o `validate`: método que só lê o `get_data` chama `validate_csrf_token`. Em um
+        formulário dentro de outro, vale para o de fora, que é o enviado.
+        """
         self._csrf = True
-        if not TSession.get_value(self._chave_csrf(self._name)):
-            TSession.set_value(self._chave_csrf(self._name), secrets.token_hex(32))
+        self._criar_token(self._name)
+
+    @staticmethod
+    def _criar_token(name: str) -> None:
+        chave = BootstrapFormBuilder._chave_csrf(name)
+        if not TSession.get_value(chave):
+            TSession.set_value(chave, secrets.token_hex(32))
+
+    def _enviado(self) -> BootstrapFormBuilder:
+        """O formulário que vai no envio: o mais de fora."""
+        return self._fora._enviado() if self._fora else self
+
+    def _pede_csrf(self) -> bool:
+        return self._csrf or any(formulario._pede_csrf() for formulario in self._dentro)
 
     @staticmethod
     def _chave_csrf(name: str) -> str:
@@ -195,11 +215,12 @@ class BootstrapFormBuilder(TForm):
             raise NucleoError(AdiantiCoreTranslator.translate("CSRF Error"))
 
     def validate(self) -> None:
-        if self._csrf:
-            self.validate_csrf_token(self._name)
+        if self._pede_csrf():
+            self.validate_csrf_token(self._enviado().get_name())
         super().validate()
 
     def _linha_csrf(self) -> dict[str, Any]:
+        self._criar_token(self._name)
         escondido = THidden("csrf_token")
         escondido.set_value(TSession.get_value(self._chave_csrf(self._name)))
         return LinhaDoFormulario("fields", [[escondido]]).show({})
@@ -209,7 +230,7 @@ class BootstrapFormBuilder(TForm):
             {"title": titulo, "rows": [linha.show(self._column_classes) for linha in linhas]}
             for titulo, linhas in self._pages
         ]
-        if self._csrf:
+        if self._fora is None and self._pede_csrf():
             paginas = paginas or [{"title": None, "rows": []}]
             paginas[0]["rows"] = [self._linha_csrf(), *(paginas[0]["rows"] or [])]
         return {

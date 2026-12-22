@@ -191,3 +191,21 @@ def test_6_mascara_com_metodo_vale_no_campo_preenchido() -> None:
     assert (campo.show() or {})["props"]["items"] == [["2", "Ficha 2 (2)"]]
 
 
+# --- 8 -----------------------------------------------------------------------------------------------
+
+
+def test_8_csrf_do_formulario_de_dentro_vale_para_o_de_fora() -> None:
+    fora, meio, dentro = (BootstrapFormBuilder(nome) for nome in ("fora", "meio", "dentro"))
+    meio.add_content([dentro])
+    fora.add_content([meio])
+    fora.validate()
+    dentro.enable_csrf_protection()  # depois de montado também vale
+    for formulario in (fora, dentro):
+        with pytest.raises(NucleoError):
+            formulario.validate()
+    desenho = str(fora.show())
+    codigo = TSession.get_value("csrf_token_fora")
+    assert codigo and desenho.count("'csrf_token'") == 1 and codigo in desenho
+    requisicao_atual().params["csrf_token"] = codigo
+    fora.validate()
+    dentro.validate()
