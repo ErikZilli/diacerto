@@ -48,6 +48,10 @@ public_classes = [
 ]
 # ids criados por app/database/dados_iniciais.py
 admin_groups = ["1"]
+# O que o gestor de unidade pode dar a alguém, por id. Vazio: nada. Grupo ou papel que abre tela de administração
+# é ignorado mesmo na lista. Exemplo: allowed_unit_groups = ["2"]
+allowed_unit_groups = []
+allowed_unit_roles = []
 default_groups = "2"
 default_screen = "30" # WelcomeView
 default_units = "1"

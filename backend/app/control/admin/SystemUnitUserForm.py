@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.control.admin.cadastro import marcados
-from app.control.admin.usuarios import CadastroDeUsuario, grupos_de_administrador
+from app.control.admin.usuarios import CadastroDeUsuario
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemRole import SystemRole
@@ -18,9 +18,8 @@ from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserGroup import SystemUserGroup
 from app.model.admin.SystemUserRole import SystemUserRole
-from app.model.apoio import onde
+from app.model.apoio import eh_o_usuario_da_sessao, onde
 from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
-from nucleo.core import AdiantiApplicationConfig
 from nucleo.database import TCriteria, TFilter
 from nucleo.widget.wrapper import TDBCheckList
 
@@ -30,13 +29,8 @@ class SystemUnitUserForm(CadastroDeUsuario):
         super().__init__(param)
         self._unidade = SystemUnitManagerService.get_unit()
         self._preparar_usuario("SystemUnitUsersList")
-        criterio = TCriteria()
-        if administradores := grupos_de_administrador():
-            criterio.add(TFilter("id", "NOT IN", administradores))
-        if permitidos := AdiantiApplicationConfig.get().get("permission", {}).get("allowed_unit_groups"):
-            criterio.add(TFilter("id", "IN", [str(id) for id in permitidos]))
-        self._grupos = TDBCheckList("group_list", "permission", "SystemGroup", "id", "name", "id", criterio)
-        self._papeis = TDBCheckList("role_list", "permission", "SystemRole", "id", "name")
+        self._grupos = _lista("group_list", "SystemGroup", SystemUnitManagerService.get_grantable_group_ids())
+        self._papeis = _lista("role_list", "SystemRole", SystemUnitManagerService.get_grantable_role_ids())
         for titulo, lista in ((_t("Groups"), self._grupos), (_t("Roles"), self._papeis)):
             lista.set_height(260)
             self.form.append_page(titulo)
@@ -52,16 +46,26 @@ class SystemUnitUserForm(CadastroDeUsuario):
 
     def _ligar(self, usuario: SystemUser, dados: Any) -> None:
         """Só mexe no que a tela mostra. A origem apaga também as unidades, os programas e outros grupos."""
-        mostrados = [linha.id for linha in self._grupos.get_items()]
-        onde(SystemUserGroup, system_user_id=usuario.id, system_group_id=mostrados).delete()
-        onde(SystemUserRole, system_user_id=usuario.id).delete()
+        if not dados.id:
+            usuario.add_system_user_unit(SystemUnit(self._unidade))
+        if eh_o_usuario_da_sessao(usuario.id):  # ninguém aumenta o próprio acesso
+            return
+        grupos = [linha.id for linha in self._grupos.get_items()]
+        papeis = [linha.id for linha in self._papeis.get_items()]
+        onde(SystemUserGroup, system_user_id=usuario.id, system_group_id=grupos).delete()
+        onde(SystemUserRole, system_user_id=usuario.id, system_role_id=papeis).delete()
         for id in marcados(self._grupos):
             usuario.add_system_user_group(SystemGroup(id))
         for id in marcados(self._papeis):
             usuario.add_system_user_role(SystemRole(id))
-        if not dados.id:
-            usuario.add_system_user_unit(SystemUnit(self._unidade))
 
     def _mostrar_ligacoes(self, usuario: SystemUser) -> None:
         self._grupos.set_value(usuario.get_system_user_group_ids())
         self._papeis.set_value(usuario.get_system_user_role_ids())
+
+
+def _lista(nome: str, modelo: str, ids: set[int]) -> TDBCheckList:
+    """Só o que o gestor pode dar. O que vier a mais do navegador é ignorado."""
+    criterio = TCriteria()
+    criterio.add(TFilter("id", "IN", sorted(ids)))
+    return TDBCheckList(nome, "permission", modelo, "id", "name", "id", criterio)

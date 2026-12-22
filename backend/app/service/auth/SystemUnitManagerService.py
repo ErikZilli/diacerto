@@ -61,6 +61,17 @@ class SystemUnitManagerService:
             principais = _coluna(SystemUser, "id", system_unit_id=unidade, id=membros)
             return sorted(principais - _quem_administra())
 
+    @staticmethod
+    def get_grantable_group_ids() -> set[int]:
+        """Grupos de `allowed_unit_groups`. Um que administre não entra, nem se estiver na lista."""
+        with transacao("permission"):
+            return _config("allowed_unit_groups") - _grupos_que_administram(_programas_de_administracao())
+
+    @staticmethod
+    def get_grantable_role_ids() -> set[int]:
+        with transacao("permission"):
+            return _config("allowed_unit_roles") - _papeis_que_administram(_programas_de_administracao())
+
     @classmethod
     def check(cls, user: SystemUser) -> None:
         if user.id not in cls.get_reachable_user_ids():

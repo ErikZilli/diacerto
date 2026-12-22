@@ -99,6 +99,53 @@ def test_1_gestor_nao_alcanca_quem_administra(gestora: Navegador, caminho: str) 
     exigir_fora_do_alcance(gestora, diretor, "diretor")
 
 
+# --- 2. o que o gestor concede ----------------------------------------------------------------------------
+
+
+def test_2_sem_lista_no_toml_o_gestor_nao_concede_nada(gestora: Navegador) -> None:
+    colega = criar("colega", (2,))
+    gestora(
+        "SystemUnitUserForm",
+        "on_save",
+        id=colega,
+        name="C",
+        login="colega",
+        group_list=["3"],
+        role_list=["1"],
+    )
+    with TTransaction.open("permission"):
+        salvo = SystemUser(colega)
+        assert salvo.get_system_user_group_ids() == [2] and salvo.get_system_user_role_ids() == []
+
+
+def test_2_so_concede_o_que_esta_na_lista(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
+    with TTransaction.open("permission"):
+        suporte = SystemGroup.create({"name": "Suporte"})
+        suporte.add_system_program(programa("SystemUserForm"))
+        programa("SystemUserForm").add_system_method_role("on_save", SystemRole(2))
+    # o 1 e o Suporte administram: nem na lista valem. O papel 2 abre método de administração
+    config_do_app["permission"].update(allowed_unit_groups=[1, 3, suporte.id], allowed_unit_roles=["1", "2"])
+    colega = criar("colega", (2,))
+    dados = {"id": colega, "name": "C", "login": "colega", "role_list": ["1", "2"]}
+    grupos = ["1", "2", "3", str(suporte.id)]
+    assert not erros(gestora("SystemUnitUserForm", "on_save", **dados, group_list=grupos))
+    with TTransaction.open("permission"):
+        salvo = SystemUser(colega)
+        assert salvo.get_system_user_group_ids() == [2, 3] and salvo.get_system_user_role_ids() == [1]
+
+
+def test_2_gestor_nao_muda_os_proprios_grupos(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
+    config_do_app["permission"].update(allowed_unit_groups=["3"], allowed_unit_roles=["1"])
+    with TTransaction.open("permission"):
+        eu = SystemUser.new_from_login("gestora")
+        assert eu is not None
+    dados = {"id": eu.id, "name": "G", "login": "gestora", "email": eu.email}
+    gestora("SystemUnitUserForm", "on_save", **dados, group_list=["3"], role_list=["1"])
+    with TTransaction.open("permission"):
+        assert SystemUser(eu.id).get_system_user_group_ids() == [2]
+        assert SystemUser(eu.id).get_system_user_role_ids() == []
+
+
 # --- 4. gestor de uma unidade, e não da outra -------------------------------------------------------------
 
 

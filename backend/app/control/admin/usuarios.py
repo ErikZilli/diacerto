@@ -256,10 +256,3 @@ class CadastroDeUsuario(CadastroDoTemplate):
 
     def _mostrar_ligacoes(self, usuario: SystemUser) -> None:
         """Marca os grupos, papéis e o que mais a tela tiver."""
-
-
-# --- gestor da unidade -----------------------------------------------------------------------------------
-
-
-def grupos_de_administrador() -> list[str]:
-    return [str(id) for id in AdiantiApplicationConfig.get().get("permission", {}).get("admin_groups") or ()]
