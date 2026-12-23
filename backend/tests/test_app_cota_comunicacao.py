@@ -109,15 +109,17 @@ def test_descricao_conta(um_mega: Navegador) -> None:
 
 def test_anexo_conta_uma_vez_para_quem_mandou(um_mega: Navegador) -> None:
     assert not erros(mandar(um_mega, ["1", "3"], b"x" * 600_000))
-    assert 600_000 <= usado() < 601_000 and usado(3) == usado(1) == 0
+    assert usado() == 600_000 and usado(3) == usado(1) == 0
     antes = quantos(SystemMessage)
     assert erros(mandar(um_mega, ["3"], b"x" * 300_000, b"x" * 300_000))
     assert quantos(SystemMessage) == antes and len(no_disco()) == 1
 
 
-def test_o_texto_da_mensagem_conta_para_cada_copia(um_mega: Navegador) -> None:
-    assert erros(mandar(um_mega, ["1", "3"], texto="x" * 600_000)) and quantos(SystemMessage) == 0
-    assert not erros(mandar(um_mega, ["3"], texto="x" * 600_000))
+def test_o_texto_da_mensagem_nao_conta(um_mega: Navegador) -> None:
+    enviar(um_mega, "a.bin", b"x" * (MB - 10))
+    assert not erros(mandar(um_mega, ["1", "3"], texto="x" * 600_000))  # espaço cheio não cala ninguém
+    assert usado() == MB - 10
+    assert erros(mandar(um_mega, ["3"], b"x" * 11)) and quantos(SystemMessage) == 2
 
 
 def test_cota_zero_nao_limita(um_mega: Navegador, config_do_app: dict[str, Any]) -> None:

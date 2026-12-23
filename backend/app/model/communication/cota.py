@@ -40,23 +40,18 @@ def dos_envios(campo: Any) -> int:
 
 
 def espaco_usado(pessoa: Any) -> int:
-    """Em bytes: documentos, também os da lixeira, e mensagens enviadas. Usa a transação atual.
+    """Em bytes: documentos, também os da lixeira, e anexos das mensagens enviadas. Usa a transação atual.
 
-    O anexo mandado a várias pessoas é um arquivo só e conta uma vez.
+    O texto da mensagem não conta. O anexo mandado a várias pessoas é um arquivo só e conta uma vez.
     """
     conn = TTransaction.get()
     assert conn is not None
     # no SQLite LENGTH de um texto conta letras; de um BLOB, bytes, como o OCTET_LENGTH do PostgreSQL
     bytes_de = "OCTET_LENGTH({})" if conn.driver == "pgsql" else "LENGTH(CAST({} AS BLOB))"
-    total = 0
-    for tabela, colunas in (
-        ("system_document", ("content", "description")),
-        ("system_message", ("message",)),
-    ):
-        soma = " + ".join(f"COALESCE({bytes_de.format(coluna)}, 0)" for coluna in colunas)
-        sql = f"SELECT COALESCE(SUM({soma}), 0) AS total FROM {tabela} WHERE system_user_id = ?"
-        [linha] = conn.prepare(sql).execute([pessoa])
-        total += int(linha["total"])
+    soma = " + ".join(f"COALESCE({bytes_de.format(coluna)}, 0)" for coluna in ("content", "description"))
+    sql = f"SELECT COALESCE(SUM({soma}), 0) AS total FROM system_document WHERE system_user_id = ?"
+    [linha] = conn.prepare(sql).execute([pessoa])
+    total = int(linha["total"])
     for documento in onde(SystemDocument, system_user_id=pessoa).load():
         arquivo = documento.get_file()
         total += arquivo.stat().st_size if arquivo is not None else 0
@@ -84,4 +79,4 @@ def conferir_cota(a_mais: int) -> None:
     if limite <= 0 or a_mais <= 0:
         return
     if espaco_usado(usuario_da_sessao()) + a_mais > limite * _MB:
-        raise NucleoError(_t("There is no room: each person has ^1 MB for documents and messages", limite))
+        raise NucleoError(_t("There is no room: each person has ^1 MB for documents and attachments", limite))

@@ -66,7 +66,7 @@ login_lock_minutes = 15
 user_deletion = "1"
 
 [communication]
-user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e mensagens que mandou. 0: sem limite
+user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e anexos que mandou. 0: sem limite
 max_recipients = 50 # pessoas por mensagem. 0: sem limite
 
 [hooks] # "Classe.metodo", de uma classe em app/
