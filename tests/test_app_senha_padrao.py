@@ -22,7 +22,7 @@ from nucleo.database import TTransaction
 from nucleo.engine import criar_app
 from nucleo.registry import MemorySessionHandler
 from tests.apoio_app import APP, bancos, bancos_vazios
-from tests.apoio_telas import Navegador, config_do_app, destino, erros, janelas
+from tests.apoio_telas import Navegador, comandos, config_do_app, destino, erros
 
 RAIZ = APP.parent
 NOVA = {"password1": "Outra#2233", "password2": "Outra#2233"}
@@ -38,7 +38,7 @@ def tela(config_do_app: dict[str, Any]) -> Iterator[Navegador]:
 
 
 def digitar(tela: Navegador, login: str, senha: str) -> dict[str, Any]:
-    return tela("LoginForm", "on_login", login=login, password=senha, static="1")
+    return tela("LoginForm", "on_login", login=login, password=senha, unit_id=1, static="1")
 
 
 @pytest.mark.parametrize("login", ["admin", "user"])
@@ -47,19 +47,20 @@ def test_em_producao_so_entra_depois_de_trocar_uma_vez(tela: Navegador, login: s
     pagina = json.dumps(tela("SystemPasswordRenewalForm")["page"], ensure_ascii=False)
     assert "Você está usando a senha padrão" in pagina
     assert "user" not in tela.casca()  # ainda do lado de fora
-    # ninguém pula a troca escolhendo a unidade
-    assert erros(tela("LoginForm", "on_choose_unit", unit_id=1, static="1")) or tela.status == 401
+    # ver as unidades não abre a sessão nem pula a troca
+    assert comandos(
+        tela("LoginForm", "on_exit_password", login=login, password=login, static="1"), "reload_combo"
+    )
     assert "user" not in tela.casca()
 
     digitar(tela, login, login)
     passo = tela("SystemPasswordRenewalForm", "on_renewal", static="1", **NOVA)
-    assert janelas(passo)  # agora sim, a unidade
-    tela("LoginForm", "on_choose_unit", unit_id=1, static="1")
+    assert destino(passo)["class"] == "WelcomeView"  # a unidade já veio do formulário
     dentro = tela.casca()
     assert dentro["user"]["role"] == login and "notice" not in dentro
 
     tela("LoginForm", "on_logout", static="1")
-    assert janelas(digitar(tela, login, "Outra#2233"))  # quem já trocou não vê a troca de novo
+    assert destino(digitar(tela, login, "Outra#2233"))["class"] == "WelcomeView"  # não troca de novo
     assert erros(digitar(tela, login, login))  # e a padrão deixou de valer
 
 

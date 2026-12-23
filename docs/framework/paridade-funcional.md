@@ -83,7 +83,7 @@ Limites desta auditoria:
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
 | LoginForm | Login, senha, idioma, termos, 2FA e renovação da senha | app/control/admin/LoginForm.php | Igual |  |
-| LoginForm | Escolha da unidade | app/control/admin/LoginForm.php | Diferente de propósito | Vem depois da senha, para não contar as unidades a quem não entrou |
+| LoginForm | Escolha da unidade | app/control/admin/LoginForm.php | Igual | Campo no formulário, com a primeira já marcada. A lista chega ao sair da senha, e só se ela conferir (na origem, ao sair do login, sem senha). Conta nas tentativas da entrada |
 | LoginForm | Logo na entrada | `login.logo` | Igual | `login.logo`: arquivo da pasta pública do cliente |
 | LoginForm | Imagem de fundo na entrada | `login.background` | Igual | `login.background` |
 | LoginForm | Entrada clara ou escura | app/templates/adminbs5/login.html, `theme.login_mode` | Igual | `login_mode` vale para quem ainda não entrou |

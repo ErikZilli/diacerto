@@ -31,7 +31,7 @@ from app.service.auth.SystemTwoFactorService import contexto
 from app.service.system.SystemPermissionService import SystemPermissionService
 from nucleo.core import AdiantiApplicationConfig, NucleoError
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
-from nucleo.core.excecoes import NaoAutenticadoError, PermissaoNegadaError, ValidacaoError
+from nucleo.core.excecoes import NaoAutenticadoError, ValidacaoError
 from nucleo.core.relogio import definir_relogio
 from nucleo.database import TTransaction
 from nucleo.registry import TSession
@@ -220,7 +220,7 @@ def test_segundo_fator_na_entrada(relogio: Any) -> None:
     ligar_2fa()
     assert Entrada.login("ana", SENHA) is LoginStep.TWO_FACTOR
     assert TSession.get_value("logged") is None and acessos() == []
-    for pular in (Entrada.accept_terms, Entrada.get_unit_options, lambda: Entrada.choose_unit(1)):
+    for pular in (Entrada.accept_terms, Entrada.get_unit_options):
         with pytest.raises(NaoAutenticadoError):
             pular()
         Entrada.login("ana", SENHA)
@@ -337,7 +337,12 @@ def test_etapas_na_ordem() -> None:
             unidade = SystemUnit.create({"name": nome, "custom_code": nome[0]})
             if nome != "Alheia":
                 usuario.add_system_user_unit(unidade)
-    assert Entrada.login("ana", SENHA, lang_id="en") is LoginStep.TERMS
+    assert Entrada.login("ana", SENHA, lang_id="en") is LoginStep.UNIT
+    assert Entrada.get_unit_options() == {1: "Matriz", 2: "Filial"}
+    with pytest.raises(NaoAutenticadoError):  # e ninguém segue sem ela
+        Entrada.accept_terms()
+    assert Entrada.login("ana", SENHA, unit_id=3) is LoginStep.UNIT  # a de outra pessoa não vale
+    assert Entrada.login("ana", SENHA, unit_id="2", lang_id="en") is LoginStep.TERMS
     assert Entrada.get_terms() == "Leia"
     assert Entrada.accept_terms() is LoginStep.RENEW_PASSWORD
     assert ana().accepted_term_policy_data == "ip=10.0.0.1 user_agent="
@@ -345,14 +350,10 @@ def test_etapas_na_ordem() -> None:
         Entrada.renew_password("NovaForte#12", "NovaForte#13")
     with pytest.raises(NucleoError, match="já usou"):
         Entrada.renew_password(SENHA, SENHA)
-    assert Entrada.renew_password("NovaForte#12", "NovaForte#12") is LoginStep.UNIT
-    assert Entrada.get_unit_options() == {1: "Matriz", 2: "Filial"}
-    with pytest.raises(PermissaoNegadaError):
-        Entrada.choose_unit(3)
     assert TSession.get_value("logged") is None
-    assert Entrada.login("ana", "NovaForte#12") is LoginStep.UNIT
-    assert Entrada.choose_unit("2") is LoginStep.DONE
+    assert Entrada.renew_password("NovaForte#12", "NovaForte#12") is LoginStep.DONE
     assert (TSession.get_value("userunitid"), TSession.get_value("userunitname")) == (2, "Filial")
+    assert Entrada.login("ana", "NovaForte#12", unit_id=1) is LoginStep.DONE
     assert TSession.get_value("user_language") is None  # a segunda entrada não pediu idioma
     assert Entrada.login("ana", "NovaForte#12", unit_id=1, lang_id="en") is LoginStep.DONE
     assert (TSession.get_value("userunitcustomcode"), TSession.get_value("user_language")) == ("M", "en")

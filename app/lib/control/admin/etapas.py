@@ -1,4 +1,4 @@
-"""O caminho entre a senha certa e a primeira página: 2FA, termos, senha vencida e unidade.
+"""O caminho entre a senha certa e a primeira página: 2FA, termos e senha vencida.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -20,9 +20,8 @@ from nucleo.core import AdiantiCoreLoader
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.permissao import classe_de_login, pode_abrir_por_link
 from nucleo.registry import TSession
-from nucleo.validator import TRequiredValidator
 from nucleo.widget.dialog import TInputDialog
-from nucleo.widget.form import TCombo, TEntry, THtmlEditor, TLabel
+from nucleo.widget.form import TEntry, THtmlEditor, TLabel
 from nucleo.wrapper import BootstrapFormBuilder
 
 VAZIA = "EmptyPage"
@@ -39,7 +38,8 @@ def seguir(passo: LoginStep, param: Mapping[str, Any]) -> None:
     elif passo is LoginStep.RENEW_PASSWORD:
         AdiantiCoreApplication.goto_page("SystemPasswordRenewalForm")
     elif passo is LoginStep.UNIT:
-        _pedir_unidade(origem)
+        # o LoginForm pede no próprio formulário; aqui só chega quem ganhou uma unidade no meio da entrada
+        AdiantiCoreApplication.goto_page(classe_de_login())
     else:
         _abrir_a_primeira(origem)
 
@@ -106,13 +106,3 @@ def _pedir_aceite(origem: Mapping[str, Any]) -> None:
     _perguntar(
         _t("Terms of use and privacy policy"), form, _t("I have read and agree"), "on_accept_terms", origem
     )
-
-
-def _pedir_unidade(origem: Mapping[str, Any]) -> None:
-    unidade = TCombo("unit_id")
-    unidade.add_items(ApplicationAuthenticationService.get_unit_options())
-    unidade.set_size("100%")
-    unidade.add_validation(_t("Unit"), TRequiredValidator())
-    form = BootstrapFormBuilder("unit_form")
-    form.add_fields([TLabel(_t("Unit"))], [unidade])
-    _perguntar(_t("Choose the unit"), form, _t("Log in"), "on_choose_unit", origem)

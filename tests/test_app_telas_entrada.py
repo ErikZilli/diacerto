@@ -13,6 +13,8 @@ from app.lib.util import cifra, totp
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
+from app.model.admin.SystemUserUnit import SystemUserUnit
+from app.model.apoio import onde
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.auth.SystemTwoFactorService import contexto
 from nucleo.core._mensagens import MENSAGENS
@@ -47,21 +49,98 @@ def test_sem_entrar_a_casca_leva_ao_login(navegador: Navegador) -> None:
     pagina = navegador("LoginForm", from_url=True)["page"]
     assert pagina["layout"] == "blank"
     campos = [linha["field"]["props"]["name"] for linha in nos(pagina, "TModalForm")[0]["props"]["rows"]]
-    assert campos == ["login", "password", "lang_id"]  # a unidade só depois da senha
+    assert campos == ["login", "password", "unit_id", "lang_id"]
+    assert not nos(pagina, "TCombo")[0]["props"].get("items")  # as unidades só depois da senha
+    [saida] = [no["props"]["exit_action"] for no in nos(pagina, "TPassword")]
+    assert (saida["method"], saida["static"], saida["post"]) == ("on_exit_password", True, True)
 
 
-def test_entra_escolhe_a_unidade_e_ve_o_menu(navegador: Navegador) -> None:
-    passo = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
-    [janela] = janelas(passo)
-    assert nos(janela, "TCombo")[0]["props"]["items"]
-    assert "user" not in navegador.casca()  # a senha sozinha não basta
-    assert erros(navegador("LoginForm", "on_choose_unit", static="1")) or navegador.status == 200
-    certo = navegador("LoginForm", "on_choose_unit", unit_id="2", static="1")
-    assert destino(certo)["class"] == "WelcomeView" and comandos(certo, "close_window")
+def test_sem_multiunit_o_formulario_nao_tem_a_unidade(
+    navegador: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    config_do_app["general"]["multiunit"] = "0"
+    pagina = navegador("LoginForm", from_url=True)["page"]
+    assert [no["props"]["name"] for no in nos(pagina, "TCombo")] == ["lang_id"]
+    assert not nos(pagina, "TPassword")[0]["props"].get("exit_action")
+    assert ver_unidades(navegador)["commands"] == []
+    entrada = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
+    assert destino(entrada)["class"] == "WelcomeView"
+
+
+def ver_unidades(tela: Navegador, login: str = "admin", senha: str = "") -> dict[str, Any]:
+    """O que acontece quando a pessoa sai do campo da senha."""
+    return tela("LoginForm", "on_exit_password", login=login, password=senha or tela.senha, static="1")
+
+
+def combo(envelope: dict[str, Any]) -> list[list[str]]:
+    [comando] = comandos(envelope, "reload_combo")
+    assert (comando["form"], comando["field"]) == ("form_login", "unit_id")
+    assert comando["default_option"] is False  # sem opção vazia, a primeira já vem marcada
+    itens: list[list[str]] = comando["items"]
+    return itens
+
+
+def test_a_senha_certa_preenche_as_unidades_e_mais_nada(
+    navegador: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    config_do_app["general"]["request_log"] = "1"
+    certa = ver_unidades(navegador)
+    assert combo(certa) == [["1", "Unit A"], ["2", "Unit B"]] and len(certa["commands"]) == 1
+    assert "user" not in navegador.casca()  # ver as unidades não é entrar
+    with TTransaction.open("log") as conn:
+        registros = json.dumps(conn.query("SELECT * FROM system_request_log").fetch_all(), default=str)
+    assert "on_exit_password" in registros and navegador.senha not in registros
+
+
+def test_senha_errada_nas_unidades_nao_diz_nada(navegador: Navegador) -> None:
+    errada, ninguem = ver_unidades(navegador, senha="x"), ver_unidades(navegador, "ninguem", "x")
+    mudar_admin(active="N")
+    desativada = ver_unidades(navegador)
+    for resposta in (errada, ninguem, desativada):
+        assert combo(resposta) == [] and len(resposta["commands"]) == 1 and not erros(resposta)
+    assert navegador.status == 200
+
+
+def test_ver_as_unidades_conta_nas_tentativas_da_entrada(
+    navegador: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    for vazio in ({"login": "admin", "password": ""}, {"login": "", "password": "x"}, {}):
+        for _ in range(6):  # nada digitado não é tentativa
+            assert combo(navegador("LoginForm", "on_exit_password", static="1", **vazio)) == []
+    limite = int(config_do_app["permission"].get("login_max_attempts") or 5)
+    for _ in range(limite):
+        ver_unidades(navegador, senha="x")
+    assert combo(ver_unidades(navegador)) == []  # bloqueado: nem a certa responde, e sem avisar
+    entrada = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
+    assert "Muitas tentativas" in textos(entrada)
+
+
+def test_entra_na_unidade_do_formulario_e_ve_o_menu(navegador: Navegador) -> None:
+    certo = navegador.entrar(unidade=2)
+    assert destino(certo)["class"] == "WelcomeView" and not janelas(certo)
     casca = navegador.casca()
     assert casca["company"]["name"] == "Unit B" and casca["user"]["name"] == "Administrador"
     assert casca["home"] == {"class": "WelcomeView"}
     assert navegador("WelcomeView")["page"]["title"] == "Boas-vindas"
+
+
+@pytest.mark.parametrize("unidade", ["", "99", "x"])
+def test_sem_a_unidade_o_formulario_pede_ali_mesmo(navegador: Navegador, unidade: str) -> None:
+    """Enter na senha não sai do campo: a lista ainda está vazia. E ninguém entra na unidade dos outros."""
+    passo = navegador.entrar(unidade=unidade)
+    assert combo(passo) == [["1", "Unit A"], ["2", "Unit B"]] and not janelas(passo)
+    assert passo["errors"] == {"form": "form_login", "fields": {"unit_id": ["Escolha a unidade"]}}
+    assert "user" not in navegador.casca()
+
+
+def test_quem_tem_uma_unidade_so_nao_escolhe(navegador: Navegador) -> None:
+    with TTransaction.open("permission"):
+        admin = SystemUser.new_from_login("admin")
+        assert admin is not None
+        onde(SystemUserUnit, system_user_id=admin.id, system_unit_id=1).delete()
+    assert combo(ver_unidades(navegador)) == [["2", "Unit B"]]
+    assert destino(navegador.entrar(unidade=""))["class"] == "WelcomeView"
+    assert navegador.casca()["company"]["name"] == "Unit B"
 
 
 def test_senha_errada_nao_conta_o_que_errou(navegador: Navegador) -> None:
@@ -81,8 +160,8 @@ def test_volta_para_a_pagina_que_pediu(navegador: Navegador) -> None:
     escondidos = {no["props"]["name"]: no["props"]["value"] for no in nos(pagina, "THidden")}
     assert escondidos["previous_class"] == "CommonPage"
     assert json.loads(escondidos["previous_parameters"]) == {"offset": "10"}
-    navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1", **escondidos)
-    volta = destino(navegador("LoginForm", "on_choose_unit", unit_id="1", static="1", **escondidos))
+    dados = {"login": "admin", "password": navegador.senha, "unit_id": "1", **escondidos}
+    volta = destino(navegador("LoginForm", "on_login", static="1", **dados))
     assert (volta["class"], volta["method"], volta["params"]["offset"]) == ("CommonPage", "on_reload", "10")
 
 
@@ -91,8 +170,8 @@ def test_volta_para_a_pagina_que_pediu(navegador: Navegador) -> None:
 )
 def test_endereco_montado_nao_leva_a_acao_que_grava(navegador: Navegador, classe: str, metodo: str) -> None:
     pedida = {"previous_class": classe, "previous_method": metodo, "previous_parameters": "{"}
-    navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
-    fim = navegador("LoginForm", "on_choose_unit", unit_id="1", static="1", **pedida)
+    dados = {"login": "admin", "password": navegador.senha, "unit_id": "1", **pedida}
+    fim = navegador("LoginForm", "on_login", static="1", **dados)
     assert destino(fim)["class"] == "WelcomeView"
 
 
@@ -103,18 +182,19 @@ def test_segundo_fator_e_termos(navegador: Navegador, config_do_app: dict[str, A
     mudar_admin(otp_secret=cifra.cifrar(segredo, contexto(id)))
     with TTransaction.open("permission"):
         SystemPreference.set_preference("term_policy", "<p>Regras da casa</p>")
-    passo = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
+    passo = navegador.entrar()
     assert nos(janelas(passo), "TEntry")[0]["props"]["name"] == "two_factor"
     errado = navegador("LoginForm", "on_confirm_code", two_factor="000000", static="1")
     assert erros(errado) and not comandos(errado, "close_window")
     # ninguém pula o código
     assert not janelas(navegador("LoginForm", "on_accept_terms", static="1"))
-    navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
+    navegador.entrar(unidade=2)
     codigo = totp.codigo(segredo, int(agora().timestamp()) // 30)
     termos = navegador("LoginForm", "on_confirm_code", two_factor=codigo, static="1")
     assert "Regras da casa" in json.dumps(janelas(termos), ensure_ascii=False)
-    unidade = navegador("LoginForm", "on_accept_terms", static="1")
-    assert nos(janelas(unidade), "TCombo")[0]["props"]["name"] == "unit_id"
+    fim = navegador("LoginForm", "on_accept_terms", static="1")
+    assert destino(fim)["class"] == "WelcomeView" and comandos(fim, "close_window")
+    assert navegador.casca()["company"]["name"] == "Unit B"  # a do formulário, sem perguntar de novo
 
 
 def test_senha_vencida(navegador: Navegador, config_do_app: dict[str, Any], relogio: Any) -> None:
@@ -124,12 +204,12 @@ def test_senha_vencida(navegador: Navegador, config_do_app: dict[str, Any], relo
         definir_relogio(relogio)  # vale só fora das requisições: elas usam a hora de verdade
         relogio.momento -= timedelta(days=40)
         SystemUserOldPassword.register(id, navegador.senha)
-    passo = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
+    passo = navegador.entrar()
     assert destino(passo)["class"] == "SystemPasswordRenewalForm"
     assert "30 dias" in json.dumps(navegador("SystemPasswordRenewalForm")["page"], ensure_ascii=False)
     nova = {"password1": "Outra#2233", "password2": "Outra#2233"}
     seguinte = navegador("SystemPasswordRenewalForm", "on_renewal", static="1", **nova)
-    assert nos(janelas(seguinte), "TCombo")
+    assert destino(seguinte)["class"] == "WelcomeView"
 
 
 def test_troca_de_senha_vencida_pede_a_senha_antes(navegador: Navegador) -> None:
@@ -149,9 +229,8 @@ def test_sair(navegador: Navegador) -> None:
 
 
 def test_idioma_escolhido_vale_para_as_paginas_e_o_menu(navegador: Navegador) -> None:
-    dados = {"login": "admin", "password": navegador.senha, "lang_id": "es", "static": "1"}
+    dados = {"login": "admin", "password": navegador.senha, "unit_id": "1", "lang_id": "es", "static": "1"}
     navegador("LoginForm", "on_login", **dados)
-    navegador("LoginForm", "on_choose_unit", unit_id="1", static="1")
     assert navegador.casca()["user"]["menu"][-1]["label"] == "Salir"
     assert navegador.casca()["language"] == "es"
     assert navegador("WelcomeView")["page"]["title"] == "Bienvenida"

@@ -21,11 +21,10 @@ const entrar = async (page: Page) => {
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Login' }).fill('admin');
   await page.locator('input[type=password]').fill(senha);
+  await page.locator('input[type=password]').blur(); // a lista chega ao sair da senha
+  await page.getByRole('combobox', { name: 'Unidade' }).selectOption({ label: 'Unit A' });
   await page.getByRole('button', { name: 'Entrar' }).click();
-  const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
-  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
-  await unidade.getByRole('button', { name: 'Entrar' }).click();
-  await expect(unidade).toHaveCount(0);
+  await expect(page.locator('input[type=password]')).toHaveCount(0);
 };
 const TELAS = [
   ['01-avisos', 'SystemNotificationList&method=on_reload'], ['02-aviso', 'SystemNotificationFormView&method=on_view&id=1'],

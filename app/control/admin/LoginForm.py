@@ -18,16 +18,18 @@ from app.service.system.SystemPermissionService import SystemPermissionService
 from nucleo.control import TAction, TPage
 from nucleo.core import AdiantiApplicationConfig, AdiantiCoreTranslator
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
-from nucleo.core.excecoes import NaoAutenticadoError
+from nucleo.core.excecoes import NaoAutenticadoError, ValidacaoError
 from nucleo.core.permissao import abre_por_link
 from nucleo.registry import TSession
 from nucleo.validator import TRequiredValidator
 from nucleo.widget.base import TScript
 from nucleo.widget.form import TCombo, TEntry, THidden, TModalForm, TPassword
 
+FORM = "form_login"
+
 
 class LoginForm(TPage):
-    """A unidade é escolhida depois da senha: a origem mostra as unidades de qualquer login digitado."""
+    """As unidades aparecem ao sair da senha, se ela conferir. A origem mostra as de qualquer login."""
 
     LAYOUT = "blank"
 
@@ -46,12 +48,17 @@ class LoginForm(TPage):
         senha.add_validation(_t("Password"), TRequiredValidator())
         senha.disable_toggle_visibility()
 
-        self.form = TModalForm("form_login")
+        self.form = TModalForm(FORM)
         titulo = str(geral.get("title") or _t("Log in"))
         self.form.set_form_title(titulo)
         por_logo(self.form, titulo)
         self.form.add_row_field(_t("Login name"), login, True)
         self.form.add_row_field(_t("Password"), senha, True)
+        if str(geral.get("multiunit")) == "1":
+            unidade = TCombo("unit_id")
+            unidade.set_size("100%")
+            senha.set_exit_action(TAction([self, "on_exit_password"], {"static": "1"}))
+            self.form.add_row_field(_t("Unit"), unidade, True)
         if str(geral.get("multi_lang")) == "1" and geral.get("lang_options"):
             idioma = TCombo("lang_id")
             idioma.add_items(geral["lang_options"])
@@ -84,10 +91,23 @@ class LoginForm(TPage):
         self.form.validate()
         dados = self.form.get_data()
         # um passo pendente de outra tentativa não pode valer para esta
-        seguir(
-            ApplicationAuthenticationService.login(dados.login, dados.password, None, param.get("lang_id")),
-            param,
+        passo = ApplicationAuthenticationService.login(
+            dados.login, dados.password, param.get("unit_id"), param.get("lang_id")
         )
+        if passo is LoginStep.UNIT:
+            # Enter na senha não sai do campo: a lista chega agora e a pessoa confirma
+            _mostrar_unidades(ApplicationAuthenticationService.get_unit_options())
+            falta = _t("Choose the unit")
+            AdiantiCoreApplication.mostrar_erro(ValidacaoError(falta, FORM, {"unit_id": [falta]}))
+            return
+        seguir(passo, param)
+
+    @staticmethod
+    def on_exit_password(param: Any = None) -> None:
+        """Preenche as unidades. Senha errada não diz nada: quem responde é o botão de entrar."""
+        param = param or {}
+        login, senha = str(param.get("login") or ""), str(param.get("password") or "")
+        _mostrar_unidades(ApplicationAuthenticationService.get_units(login, senha))
 
     @classmethod
     def on_confirm_code(cls, param: Any) -> None:
@@ -96,11 +116,6 @@ class LoginForm(TPage):
     @classmethod
     def on_accept_terms(cls, param: Any) -> None:
         cls._etapa(ApplicationAuthenticationService.accept_terms(), param)
-
-    @classmethod
-    def on_choose_unit(cls, param: Any) -> None:
-        TRequiredValidator().validate(_t("Unit"), param.get("unit_id"))
-        cls._etapa(ApplicationAuthenticationService.choose_unit(param["unit_id"]), param)
 
     @staticmethod
     def _etapa(passo: LoginStep, param: Any) -> None:
@@ -127,6 +142,11 @@ class LoginForm(TPage):
         AdiantiCoreApplication.goto_page("LoginForm")
 
 
+def _mostrar_unidades(unidades: dict[int, str]) -> None:
+    if str(AdiantiApplicationConfig.get().get("general", {}).get("multiunit")) == "1":
+        TCombo.reload(FORM, "unit_id", unidades)  # a primeira já vem marcada
+
+
 def _pagina_pedida(param: dict[str, Any]) -> dict[str, str]:
     """De onde a pessoa veio, para voltar depois de entrar. O engine manda quando a sessão acabou."""
     if not param.get("previous_class") or param["previous_class"] == "LoginForm":
@@ -134,7 +154,7 @@ def _pagina_pedida(param: dict[str, Any]) -> dict[str, str]:
     if param.get("previous_parameters"):
         outros = str(param["previous_parameters"])
     else:
-        fora = ("class", "method", "static", "login", "password", "lang_id", *ANTERIOR)
+        fora = ("class", "method", "static", "login", "password", "unit_id", "lang_id", *ANTERIOR)
         outros = json.dumps({k: v for k, v in param.items() if k not in fora})
     return {
         "previous_class": str(param["previous_class"]),

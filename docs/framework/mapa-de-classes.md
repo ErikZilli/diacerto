@@ -366,7 +366,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 ### Diferenças de comportamento na F1
 
-- A entrada tem etapas (código, termos, senha vencida, unidade), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem depois da senha certa.
+- A entrada tem etapas (unidade, código, termos, senha vencida), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem com a senha certa (`get_units`), que conta nas mesmas tentativas.
 - Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha.
 - Recuperação de senha: código aleatório, de uso único, com prazo (`password_reset_minutes`). No banco fica só o hash. A resposta é a mesma, exista ou não o login.
 - Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica cifrada no banco (AES-256-GCM, com chave derivada do `PYLAR_SEED`) e presa ao usuário. `python -m app.database` cifra as que estavam em texto. Trocar o seed obriga todos a ligar o segundo fator de novo (`sem-2fa`).
@@ -654,7 +654,7 @@ O que muda em relação à origem:
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 
 **Telas (`control/admin` e `control/log`)**
-- A unidade é escolhida depois da senha, em uma janela. Não há recaptcha nem unidade no cadastro público.
+- A unidade é escolhida no formulário de entrada, como na origem. A lista chega ao sair da senha (`on_exit_password`), e não do login; senha errada deixa a lista vazia, sem dizer por quê. Com Enter na senha, o formulário recebe a lista e pede a confirmação. Não há recaptcha nem unidade no cadastro público.
 - A gestão é por unidade (`system_user_unit.manager`, marcada no cadastro do usuário) e vale para a unidade em que a pessoa entrou. O gestor só alcança quem está nela, tem todas as unidades geridas por ele, não administra nada, por grupo, programa direto ou papel, e tem todos os grupos e papéis dentro de `allowed_unit_groups` e `allowed_unit_roles`. Fora disso a pessoa nem aparece na lista dele. Tela que dá acesso conta como administração mesmo fora de `admin_groups` (`SystemUnitManagerService`).
 - O gestor só dá os grupos e papéis de `permission.allowed_unit_groups` e `allowed_unit_roles`, e nunca muda os próprios. De fábrica o grupo é só o 2 ("Usuários", o Standard da origem), e papel nenhum. O que a tela não mostra fica como está. A cópia que ele faz leva só a unidade atual e o que ele pode dar.
 - A unidade principal precisa ser uma das unidades da pessoa. Tirar a unidade tira o acesso na hora.

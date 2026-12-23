@@ -52,12 +52,12 @@ _conferida = estado_requisicao("app_sessao_conferida")
 
 
 class LoginStep(StrEnum):
-    """O que falta para entrar."""
+    """O que falta para entrar, na ordem."""
 
+    UNIT = "unit"  # get_unit_options(), e login() de novo com a unidade
     TWO_FACTOR = "two_factor"  # confirm_code(codigo)
     TERMS = "terms"  # get_terms() e accept_terms()
     RENEW_PASSWORD = "renew_password"  # renew_password(senha, repetida)
-    UNIT = "unit"  # get_unit_options() e choose_unit(id)
     DONE = "done"
 
 
@@ -71,6 +71,8 @@ class ApplicationAuthenticationService:
         usuario = cls.authenticate(login, password, False)
         # já aqui, e não só no fim: quem plantou um código de sessão não acompanha as etapas seguintes
         TSession.regenerate()
+        if _geral("multiunit") == "1" and str(unit_id) not in map(str, cls._unidades(usuario)):
+            unit_id = None  # vazia ou de outra pessoa: pede de novo, com a lista dela
         pendente = {
             "userid": usuario.id,
             "marca": marca_da_senha(usuario),
@@ -126,15 +128,30 @@ class ApplicationAuthenticationService:
 
     @classmethod
     def get_unit_options(cls) -> dict[int, str]:
-        """Unidades para escolher. Só depois da senha: a origem mostra as de qualquer login digitado."""
+        """Unidades de quem acertou a senha e não disse a unidade."""
         _, usuario = cls._pendente(LoginStep.UNIT)
-        with transacao("permission"):
-            return {unidade.id: unidade.name for unidade in usuario.get_system_user_units()}
+        return cls._unidades(usuario)
 
     @classmethod
-    def choose_unit(cls, unit_id: Any) -> LoginStep:
-        pendente, _ = cls._pendente(LoginStep.UNIT)
-        return cls._avancar({**pendente, "unit_id": unit_id})
+    def get_units(cls, login: str, password: str) -> dict[int, str]:
+        """Unidades para o formulário de entrada, antes de entrar. A origem mostra as de qualquer login.
+
+        Conta nas tentativas da entrada, não abre a sessão e não explica a recusa: login que não existe, senha
+        errada, conta desativada e bloqueio devolvem a mesma lista vazia.
+        """
+        if _geral("multiunit") != "1" or not login or not password:
+            return {}
+        try:
+            return cls._unidades(cls.authenticate(login, password, False))
+        except BancoError:
+            raise
+        except NucleoError:
+            return {}
+
+    @staticmethod
+    def _unidades(usuario: SystemUser) -> dict[int, str]:
+        with transacao("permission"):
+            return {unidade.id: unidade.name for unidade in usuario.get_system_user_units()}
 
     @classmethod
     def logout(cls) -> None:
@@ -163,6 +180,10 @@ class ApplicationAuthenticationService:
 
     @classmethod
     def _falta(cls, usuario: SystemUser, pendente: dict[str, Any]) -> LoginStep:
+        # primeiro, porque é do formulário de entrada: as outras etapas têm tela própria
+        if _geral("multiunit") == "1" and not pendente["unit_id"]:
+            if len(usuario.get_system_user_unit_ids()) > 1:
+                return LoginStep.UNIT
         if usuario.otp_secret and not pendente["codigo"]:
             return LoginStep.TWO_FACTOR
         exige_termos = _geral("require_terms") == "1" and SystemPreference.get_preference("term_policy")
@@ -171,9 +192,6 @@ class ApplicationAuthenticationService:
         trocar_padrao = pendente.get("padrao") and not SystemPasswordService.default_allowed()
         if trocar_padrao or SystemUserOldPassword.need_renewal(usuario.id):
             return LoginStep.RENEW_PASSWORD
-        if _geral("multiunit") == "1" and not pendente["unit_id"]:
-            if len(usuario.get_system_user_unit_ids()) > 1:
-                return LoginStep.UNIT
         return LoginStep.DONE
 
     @classmethod

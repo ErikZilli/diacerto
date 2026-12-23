@@ -45,11 +45,9 @@ class Navegador:
         self.csrf = dados.get("csrf_token", self.csrf)
         return dados
 
-    def entrar(self, login: str = "admin", senha: str = "", unidade: int = 1) -> dict[str, Any]:
-        envelope = self("LoginForm", "on_login", login=login, password=senha or self.senha, static="1")
-        if janelas(envelope):
-            envelope = self("LoginForm", "on_choose_unit", unit_id=unidade, static="1")
-        return envelope
+    def entrar(self, login: str = "admin", senha: str = "", unidade: Any = 1) -> dict[str, Any]:
+        dados = {"login": login, "password": senha or self.senha, "unit_id": unidade}
+        return self("LoginForm", "on_login", static="1", **dados)
 
 
 @pytest.fixture

@@ -28,11 +28,10 @@ const entrar = async (page: Page, print = '') => {
   if (print) await foto(page, print);
   await page.getByRole('textbox', { name: 'Login' }).fill('admin');
   await page.locator('input[type=password]').fill(senha);
+  await page.locator('input[type=password]').blur(); // a lista chega ao sair da senha
+  await page.getByRole('combobox', { name: 'Unidade' }).selectOption({ label: 'Unit A' });
+  if (print) await foto(page, `${print.replace('01', '01b')}-unidade`);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
-  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
-  if (print) await page.screenshot({ path: fileURLToPath(new URL(`${print.replace('01', '01b')}-unidade.png`, pasta)), animations: 'disabled' });
-  await unidade.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('button', { name: 'Administração' }).or(page.getByRole('button', { name: 'Abrir ou fechar o menu' })).first()).toBeVisible();
 };
 const TELAS = [
@@ -412,15 +411,59 @@ test('com a senha padrão, em produção, só entra depois de trocar', async ({ 
   await page.goto('/');
   await page.getByRole('textbox', { name: 'Login' }).fill('user');
   await page.locator('input[type=password]').fill('user');
+  await page.locator('input[type=password]').blur();
+  await expect(page.getByRole('combobox', { name: 'Unidade' }).locator('option').first()).not.toHaveText('');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('Você está usando a senha padrão. Crie a sua para continuar')).toBeVisible();
   await foto(page, '01d-senha-padrao');
   for (const campo of await page.locator('input[type=password]').all()) await campo.fill('Outra#2233');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
-  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
-  await unidade.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('button', { name: 'Usuário Usuário' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Aviso' })).toHaveCount(0);
+  expect(falhas).toEqual([]);
+});
+
+test('a unidade fica no formulário de entrada e chega ao sair da senha', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const campo = page.locator('input[type=password]');
+  const unidade = page.getByRole('combobox', { name: 'Unidade' });
+  const textos = () => unidade.locator('option').evaluateAll((os) => os.map((o) => o.textContent).filter(Boolean));
+  const sair = async () => {
+    await campo.focus();
+    const [resposta] = await Promise.all([page.waitForResponse((r) => r.url().includes('on_exit_password')), campo.blur()]);
+    return resposta;
+  };
+  const caixas = await Promise.all([campo, unidade, page.getByRole('combobox', { name: 'Idioma' })].map((c) => c.boundingBox()));
+  expect(caixas.map((c) => c!.y)).toEqual(caixas.map((c) => c!.y).sort((a, b) => a - b)); // senha, unidade, idioma
+
+  await page.getByRole('textbox', { name: 'Login' }).fill('admin');
+  await campo.fill('errada');
+  await sair();
+  expect(await textos()).toEqual([]);
+  await expect(page.locator('dialog[open]')).toHaveCount(0); // senha errada não diz nada aqui
+
+  await campo.fill(senha);
+  const resposta = await sair();
+  expect(resposta.url()).not.toContain(senha);
+  await expect.poll(textos).toEqual(['Unit A', 'Unit B']);
+  await expect(unidade.locator('option:checked')).toHaveText('Unit A'); // a primeira já marcada
+  await unidade.selectOption({ label: 'Unit B' });
+  await sair();
+  await expect(unidade.locator('option:checked')).toHaveText('Unit B'); // passar de novo pela senha não troca
+
+  // Enter na senha não sai do campo: o formulário recebe a lista e pede a confirmação
+  await page.reload();
+  await page.getByRole('textbox', { name: 'Login' }).fill('admin');
+  await campo.fill(senha);
+  await campo.press('Enter');
+  await expect(page.getByText('Escolha a unidade')).toBeVisible();
+  await expect(unidade).toBeFocused();
+  await expect(unidade.locator('option:checked')).toHaveText('Unit A');
+  await foto(page, '01e-unidade-pelo-enter');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('button', { name: 'Administração' }).first()).toBeVisible();
+  await expect(page.getByText('Unit A').first()).toBeVisible();
   expect(falhas).toEqual([]);
 });
