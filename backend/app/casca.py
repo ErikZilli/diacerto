@@ -17,12 +17,13 @@ from app.control.communication.SystemNotificationDropdown import SystemNotificat
 from app.control.SearchBox import SearchBox
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.util.ApplicationTranslator import _t
+from app.model.admin.SystemPermission import SystemPermission
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.log.acesso import quem_personifica
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
-from nucleo.widget.util import TActionLink, TDropDown
+from nucleo.widget.util import TActionLink
 
 _MENUS = Path(__file__).resolve().parent / "config"
 
@@ -31,20 +32,27 @@ _DESLIGAVEIS = {
     "SystemRegistrationForm": "user_register",
     "SystemRequestPasswordResetForm": "reset_password",
 }
+_ATALHOS = (
+    ("has_docs", "Documents", "far:folder", "SystemDriveList"),
+    ("has_contacts", "Contacts", "far:address-card", "SystemContactsList"),
+    ("has_news", "News", "fas:rss", "SystemPostFeedView"),
+    ("has_wiki", "Manuals", "fas:book", "SystemWikiSearchList"),
+)
 
 
 def casca() -> dict[str, Any]:
     geral = AdiantiApplicationConfig.get().get("general", {})
     nome = str(geral.get("title") or "")
-    partes: dict[str, Any] = {"app": {"name": nome}, "company": {"name": nome}, "footer": {"left": nome}}
+    partes: dict[str, Any] = {"app": {"name": nome}, "company": {"name": nome}}
     if not ApplicationAuthenticationService.check_session():
         if str(geral.get("public_view")) != "1":
-            return {**partes, "menu": [], "home": {"class": classe_de_login()}}
+            return {**partes, "footer": {"left": nome}, "menu": [], "home": {"class": classe_de_login()}}
         return {
             **partes,
             "public": ["toolbar"],
             "menu": _menu("menu-public.xml"),
-            "toolbar": _atalhos("menu-top-public.xml"),
+            "toolbar": _barra("menu-top-public.xml"),
+            "footer": _rodape(nome, "menu-bottom-public.xml"),
             "home": {"class": geral.get("public_entry") or classe_de_login()},
         }
     unidade = TSession.get_value("userunitname")
@@ -69,7 +77,8 @@ def casca() -> dict[str, Any]:
         **{icone: dados for icone, dados in avisos.items() if dados is not None},  # sem programa, sem ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
-        "toolbar": [*busca, *_atalhos("menu-top.xml")],
+        "toolbar": [*busca, *_barra("menu-top.xml")],
+        "footer": _rodape(nome, "menu-bottom.xml"),
         "home": {"class": TSession.get_value("frontpage") or VAZIA},
         "user": {
             "name": nome_da_pessoa,
@@ -99,8 +108,7 @@ def _item(rotulo: str, icone: str, classe: str, metodo: str, grava: bool = False
 def _menu(arquivo: str) -> list[dict[str, Any]]:
     """O cadastro que a lista abre mantém aceso o item da lista."""
     grupos = AdiantiMenuBuilder.parse(_MENUS / arquivo)
-    permissao = AdiantiApplicationConfig.get().get("permission", {})
-    desligadas = {c for c, opcao in _DESLIGAVEIS.items() if str(permissao.get(opcao)) != "1"}
+    desligadas = _desligadas()
     for grupo in grupos:
         if "items" in grupo:
             grupo["items"] = [
@@ -113,15 +121,25 @@ def _menu(arquivo: str) -> list[dict[str, Any]]:
     return grupos
 
 
-def _atalhos(arquivo: str) -> list[Any]:
-    nos = []
-    for item in AdiantiMenuBuilder.parse_nav_bar(_MENUS / arquivo):
-        if item.get("items"):
-            lista = TDropDown(item["label"], item.get("icon"))
-            for dentro in item["items"]:
-                lista.add_item({"kind": "action", **dentro})
-            nos.append(lista.show())
-        elif item.get("action"):
-            atalho = TActionLink(item["label"], icon=item.get("icon")).show() or {}
-            nos.append({**atalho, "props": {**atalho["props"], "action": item["action"]}})
-    return nos
+def _barra(arquivo: str) -> list[Any]:
+    return AdiantiMenuBuilder.parse_nav_bar(_MENUS / arquivo, _desligadas())
+
+
+def _rodape(nome: str, arquivo: str) -> dict[str, Any]:
+    """O menu do rodapé e os atalhos que o tema da origem põe na casca, conforme `template.navbar`."""
+    links = []
+    for opcao, texto, icone, classe in _ATALHOS:
+        if _na_barra(opcao) and TSession.get_value("logged") and SystemPermission.check_permission(classe):
+            links.append(_link(texto, icone, classe))
+    itens = [*_barra(arquivo), *links]
+    return {"left": nome, **({"items": itens} if itens else {})}
+
+
+def _link(texto: str, icone: str, classe: str) -> dict[str, Any]:
+    no = TActionLink(_t(texto), icon=icone).show() or {}
+    return {**no, "props": {**no["props"], "action": {"class": classe}}}
+
+
+def _desligadas() -> set[str]:
+    permissao = AdiantiApplicationConfig.get().get("permission", {})
+    return {classe for classe, opcao in _DESLIGAVEIS.items() if str(permissao.get(opcao)) != "1"}

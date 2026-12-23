@@ -158,7 +158,7 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
           </section>
         )}
         {children}
-        {footer && <footer className="rodape"><b>{footer.left}</b><span>{footer.right}</span></footer>}
+        {footer && <footer className="rodape"><b>{footer.left}</b>{!!footer.items?.length && <nav aria-label="Atalhos"><Filhos nos={footer.items} /></nav>}{footer.right && <span>{footer.right}</span>}</footer>}
       </div>
     </div>
   );

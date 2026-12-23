@@ -236,7 +236,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 
 Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications`, `messages` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
 
-A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`.
+A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`. `footer.items` é uma lista de nós, no meio do rodapé. Item de `TDropDown` com `url` abre outro site em aba nova.
 
 ## 7. Fora por enquanto
 Leitor de código de barras e QR, captura, recorte de imagem, assinatura e voz. `TAction` com popover (a página aberta dentro do balão) também não tem React ainda. Também ficaram de fora, por enquanto: botões e autocompletar próprios do `THtmlEditor`, tema e opções do `TColor`, modo booleano do `TRadioGroup` (o servidor converte `1` e `0`), `setOption` do `TFullCalendar` (opções da biblioteca de origem) e ícones `mi:` do `TImage`. Entram como novos tipos ou novas props, sem mudar `version`. Mudança que quebra o cliente sobe `version`.

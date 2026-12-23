@@ -69,6 +69,14 @@ describe('recipientes', () => {
     expect(screen.getByText('texto dois')).toBeVisible();
     expect(screen.getByText(/TInventado/)).toBeVisible();
   });
+  it('rodapé com atalhos, e lista com link de fora', async () => {
+    const t = abrir(pagina([no('TDropDown', { label: 'Ajuda', items: [{ kind: 'action', label: 'Site', url: 'https://exemplo.com.br' }, { kind: 'action', label: 'Ruim', url: 'javascript:alert(1)' }] })]));
+    await t.usuario.click(await screen.findByRole('button', { name: 'Ajuda' }));
+    expect(screen.getByRole('link', { name: 'Site' })).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('link', { name: 'Ruim' })).toBeNull();
+    await t.usuario.click(screen.getByRole('link', { name: 'Manuais' }));
+    expect(t.pedidos.at(-1)!.class).toBe('WikiList');
+  });
   it('TElement descarta marcação perigosa', async () => {
     const { container } = abrir(pagina([
       no('TElement', { tag: 'a', attributes: { href: 'javascript:alert(1)', onclick: 'x()', title: 'ok', style: 'x' } }, ['link']),

@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
+from app.lib.menu.AdiantiNavBarParser import AdiantiNavBarParser
 from app.lib.util.ApplicationTranslator import ApplicationTranslator
 from app.lib.util.MailService import MailService
 from app.lib.util.TMail import TMail
@@ -21,6 +22,7 @@ from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, Nucl
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.database import TConnection, TTransaction
 from nucleo.registry import TSession
+from nucleo.widget.menu.arquivo_xml import rotulo
 from tests.apoio_app import APP, bancos, bancos_vazios
 
 CONFIG = APP / "config"
@@ -81,19 +83,60 @@ def test_todo_menu_aponta_para_programa_que_existe_e_tem_traducao(aplicacao: Any
 def test_barra_do_topo(aplicacao: Any) -> None:
     assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "nao-existe.xml") == []
     assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top.xml") == []
-    assert AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top-public.xml") == [
-        {
-            "label": "Entrar",
-            "icon": "fas:sign-in-alt",
-            "action": {"class": "LoginForm"},
-            "title": "Entrar",
-            "mobile": True,
-        }
-    ]
+    [entrada] = AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top-public.xml")
+    assert entrada["type"] == "TActionLink"
+    assert entrada["props"] == {
+        "value": "Entrar",
+        "icon": "fas:sign-in-alt",
+        "action": {"class": "LoginForm"},
+    }
     entrar("SystemAdministrationDashboard")
     [atalhos] = AdiantiMenuBuilder.parse_nav_bar(CONFIG / "menu-top.xml")
-    assert (atalhos["label"], atalhos["mobile"]) == ("Atalhos", False)
-    assert atalhos["items"][0]["title"] == "Painel" and not atalhos["items"][0]["mobile"]
+    assert atalhos["props"]["attributes"] == {"class": "hide-mobile"}
+    [lista] = atalhos["children"]
+    assert (lista["type"], lista["props"]["label"]) == ("TDropDown", "Atalhos")
+    assert lista["props"]["items"][0]["title"] == "Painel"
+
+
+def test_barra_com_submenu_link_de_fora_e_item_escondido(aplicacao: Any, tmp_path: Path) -> None:
+    arquivo = tmp_path / "menu.xml"
+    arquivo.write_text(
+        """<menu>
+        <menuitem label="Ajuda"><icon>fas:book fa-fw</icon><menu>
+          <menuitem label="Manual"><action>https://exemplo.com.br/manual</action></menuitem>
+          <menuitem label="Mais"><menu>
+            <menuitem label="Tela"><action>TelaLivre#method=on_ver</action></menuitem>
+            <menuitem label="Fechada"><action>TelaFechada</action></menuitem>
+          </menu></menuitem>
+          <menuitem label="Vazio"><menu>
+            <menuitem label="X"><action>TelaFechada</action></menuitem></menu></menuitem>
+        </menu></menuitem>
+        <menuitem label="Site"><action>https://exemplo.com.br</action><title>Abre o site</title></menuitem>
+        <menuitem label="Conta"><action>TelaLivre</action></menuitem>
+        <menuitem label="Só vazio"><menu>
+            <menuitem label="X"><action>TelaFechada</action></menuitem></menu></menuitem>
+        </menu>""",
+        "utf-8",
+    )
+    entrar("TelaLivre")
+    ajuda, site, conta = AdiantiNavBarParser.parse(arquivo)
+    itens = [(i["kind"], i.get("label"), i.get("url")) for i in ajuda["props"]["items"]]
+    assert itens == [
+        ("action", "Manual", "https://exemplo.com.br/manual"),
+        ("header", "Mais", None),
+        ("action", "Tela", None),
+    ]
+    assert ajuda["props"]["items"][2]["action"] == {"class": "TelaLivre", "method": "on_ver"}
+    assert site["props"]["attributes"] == {"title": "Abre o site"}
+    assert site["children"][0]["props"]["href"] == "https://exemplo.com.br"
+    assert conta["props"]["value"] == "Conta"
+    assert len(AdiantiNavBarParser.parse(arquivo, hidden=["TelaLivre"])) == 2
+
+
+def test_rotulo_escrito_no_idioma_da_aplicacao(aplicacao: Any) -> None:
+    assert rotulo("_tf{Usuários}") == "Usuários"
+    ApplicationTranslator.set_language("en")
+    assert rotulo("_tf{Usuários}") == "Users"
 
 
 def test_arquivo_de_menu_que_nao_existe(aplicacao: Any, tmp_path: Path) -> None:

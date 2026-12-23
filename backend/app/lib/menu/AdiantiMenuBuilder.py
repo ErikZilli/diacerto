@@ -7,14 +7,14 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
-from collections.abc import Iterable
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
+from app.lib.menu.AdiantiNavBarParser import AdiantiNavBarParser
 from app.model.admin.SystemPermission import SystemPermission
 from nucleo.widget.menu import TMenu, TMenuItem
-from nucleo.widget.menu.arquivo_xml import filho, ler_menu, rotulo, submenu
+from nucleo.widget.menu.arquivo_xml import ler_menu
 
 
 class AdiantiMenuBuilder:
@@ -25,27 +25,10 @@ class AdiantiMenuBuilder:
         """Menu lateral, no formato de `menu` da casca (contrato, seção 6): `{label, icon, action, items}`."""
         return _itens(TMenu(ler_menu(file).findall("menuitem"), cls.CHECK_PERMISSION))
 
-    @classmethod
-    def parse_nav_bar(cls, file: str | Path) -> list[dict[str, Any]]:
-        """Barra do topo ou do rodapé: igual ao menu, mais `title` e `mobile`. Sem o arquivo, lista vazia."""
-        return cls._barra(ler_menu(file).findall("menuitem")) if Path(file).is_file() else []
-
-    @classmethod
-    def _barra(cls, elementos: Iterable[ET.Element]) -> list[dict[str, Any]]:
-        itens = []
-        for elemento in elementos:
-            # o TMenu decide se o item aparece; daqui saem só os dados que ele não lê
-            aceitos = _itens(TMenu([elemento], cls.CHECK_PERMISSION))
-            if not aceitos:
-                continue
-            item = aceitos[0]
-            item["label"] = item["label"] or rotulo(filho(elemento, "label"))
-            item["title"] = rotulo(filho(elemento, "title")) or None
-            item["mobile"] = filho(elemento, "mobile") != "N"
-            if item.get("items"):
-                item["items"] = cls._barra(submenu(elemento))
-            itens.append({chave: valor for chave, valor in item.items() if valor is not None})
-        return itens
+    @staticmethod
+    def parse_nav_bar(file: str | Path, hidden: Collection[str] = ()) -> list[dict[str, Any]]:
+        """Barra do topo ou do rodapé, em nós prontos. Sem o arquivo, lista vazia."""
+        return AdiantiNavBarParser.parse(file, hidden)
 
 
 def _itens(menu: TMenu) -> list[dict[str, Any]]:

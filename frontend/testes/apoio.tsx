@@ -22,7 +22,7 @@ export const casca: Casca = {
     ] },
   ],
   user: { name: 'Renata Sales', email: 'renata@exemplo.com.br' },
-  footer: { left: 'Estúdio Fôlego', right: 'Demonstração' },
+  footer: { left: 'Estúdio Fôlego', right: 'Demonstração', items: [no('TActionLink', { value: 'Manuais', action: { class: 'WikiList' } })] },
 };
 
 export interface Pedido { class: string | null; method: string | null; static: string | null; corpo: { params: Record<string, unknown>; form: null | { name: string; data: Record<string, unknown> }; from_url?: boolean } }

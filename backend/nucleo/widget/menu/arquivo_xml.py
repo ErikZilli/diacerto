@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.core.adianti_core_loader import AdiantiCoreLoader
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.excecoes import NucleoError
@@ -39,10 +40,12 @@ def submenu(item: ET.Element) -> list[ET.Element]:
 
 
 def rotulo(texto: str) -> str:
-    """`_t{Users}` e `_tf{Usuários}` são traduzidos pelo ApplicationTranslator da aplicação, se houver."""
-    for inicio in ("_t{", "_tf{"):
+    """`_t{Users}` parte do inglês e `_tf{Usuários}` do idioma da aplicação (`general.source_language`)."""
+    geral = AdiantiApplicationConfig.get().get("general", {})
+    da_aplicacao = str(geral.get("source_language") or geral.get("language") or "pt")
+    for inicio, origem in (("_t{", {}), ("_tf{", {"source_language": da_aplicacao})):
         if texto.startswith(inicio) and texto.endswith("}"):
             palavra = texto[len(inicio) : -1]
             tradutor: Any = AdiantiCoreLoader.autoload("ApplicationTranslator")
-            return str(tradutor.translate(palavra)) if tradutor is not None else palavra
+            return str(tradutor.translate(palavra, **origem)) if tradutor is not None else palavra
     return texto

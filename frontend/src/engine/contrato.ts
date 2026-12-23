@@ -101,6 +101,6 @@ export interface Casca {
   notifications?: Avisador;
   messages?: Avisador;
   user?: { name: string; email?: string; role?: string; menu?: { label: string; icon?: string; action: Acao }[] };
-  footer?: { left?: string; right?: string };
+  footer?: { left?: string; right?: string; items?: No[] };
   csrf_token?: string;
 }

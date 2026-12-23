@@ -48,6 +48,7 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
 .trilha a:hover { text-decoration: underline; }
 .rodape { background: #fff; border-top: 1px solid var(--linha); padding: 11px 22px; display: flex; justify-content: space-between; gap: 2px 16px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-2); }
 .rodape b { color: var(--tinta); font-weight: 600; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 2px 18px; }
 .carregando { position: fixed; inset: 0 0 auto; height: 3px; z-index: 30; background: linear-gradient(90deg, transparent, var(--sol), transparent) 0 0 / 40% 100% no-repeat; animation: correr 1s linear infinite; }
 @keyframes correr { from { background-position: -60% 0; } to { background-position: 160% 0; } }
 
@@ -59,6 +60,7 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
   .empresa { font-size: 16px; margin-left: 2px; }
   .empresa small, .usuario, .so-grande { display: none; }
   .ferramentas { margin: 0; font-size: 14px; }
+  .hide-mobile { display: none; }
   .ferramentas .botao { padding: 0 9px; }
   .ferramentas form { display: none; } /* no celular, a busca é a do menu */
   .suspenso > div, .suspenso > div.estreito { position: fixed; inset: 58px 8px auto; width: auto; }
