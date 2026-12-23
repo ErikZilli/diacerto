@@ -117,3 +117,39 @@ def test_1_quem_nao_administra_exclui_e_os_documentos_vao_para_o_administrador(d
     finally:
         TSession.set_value("userid", None)
     assert ler(SystemDocument, id).system_user_id == 1
+
+
+# --- 5: envios ao mesmo tempo ----------------------------------------------------------------------------
+
+
+def _outra_sessao(tela: Navegador) -> tuple[Navegador, Any]:
+    """Outro navegador da Ana, com um arquivo de 700 KB enviado e ainda não gravado."""
+    nova = Navegador(TestClient(tela.cliente.app, base_url="https://testserver"), "")
+    nova.entrar("ana", SENHA)
+    nova.casca()
+    [campo] = nos(nova("SystemDriveDocumentUploadForm", "on_new")["page"], "TFile")
+    servico = campo["props"]["service"]
+    resposta = nova.cliente.post(
+        f"/engine/upload?class={servico['class']}",
+        files={"file": ("a.zip", b"x" * 700_000)},
+        data={"name": "filename", "params": json.dumps(servico["params"])},
+        headers={"X-Requested-With": "nucleo", "X-CSRF-Token": nova.csrf},
+    )
+    return nova, resposta.json()["data"]
+
+
+def test_5_envios_juntos_nao_passam_da_cota(ana: Navegador, config_do_app: dict[str, Any]) -> None:
+    config_do_app["communication"]["user_quota_mb"] = 1
+    sessoes = [_outra_sessao(ana) for _ in range(6)]
+    todos = Barrier(len(sessoes))
+
+    def gravar(sessao: tuple[Navegador, Any]) -> bool:
+        tela, envio = sessao
+        todos.wait()
+        return not erros(tela("SystemDriveDocumentUploadForm", "on_save", static="1", filename=envio))
+
+    with ThreadPoolExecutor(len(sessoes)) as juntos:
+        gravados = list(juntos.map(gravar, sessoes))
+    assert gravados.count(True) == 1 == quantos(SystemDocument)
+    with TTransaction.open("communication"):
+        assert espaco_usado(2) == 700_000
