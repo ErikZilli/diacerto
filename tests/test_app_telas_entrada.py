@@ -59,7 +59,7 @@ def test_entra_escolhe_a_unidade_e_ve_o_menu(navegador: Navegador) -> None:
     certo = navegador("LoginForm", "on_choose_unit", unit_id="2", static="1")
     assert destino(certo)["class"] == "WelcomeView" and comandos(certo, "close_window")
     casca = navegador.casca()
-    assert casca["company"]["name"] == "Unidade B" and casca["user"]["name"] == "Administrador"
+    assert casca["company"]["name"] == "Unit B" and casca["user"]["name"] == "Administrador"
     assert casca["home"] == {"class": "WelcomeView"}
     assert navegador("WelcomeView")["page"]["title"] == "Boas-vindas"
 

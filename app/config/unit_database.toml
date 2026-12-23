@@ -3,5 +3,6 @@
 # Modificado em 2026: refeito para o Pylar por Erik Zilli.
 # O banco da unidade em que a pessoa entrou, com general.multi_database ligado.
 # O nome vem do campo "Banco de dados" da unidade: uma conexão desta pasta, sem o .toml.
+# As unidades de fábrica apontam para unit_a e unit_b, como na origem: crie os dois arquivos antes de ligar.
 # Na classe, use DATABASE = "unit_database".
 session = "unit_database"

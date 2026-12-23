@@ -307,7 +307,7 @@ def test_7_registra_quem_deu_acesso_a_quem(admin: Navegador) -> None:
 def test_7_grupos_programas_e_exclusao(admin: Navegador) -> None:
     bia = criar("bia")
     antes = len(mudancas())
-    dados = {"id": "3", "name": "Aplicação", "program_list": ["7"], "user_list": [str(bia)]}
+    dados = {"id": "3", "name": "Application - Programs", "program_list": ["7"], "user_list": [str(bia)]}
     assert not erros(admin("SystemGroupForm", "on_save", **dados))
     novas = {m[1:4] for m in mudancas()[antes:]}
     assert ("system_group_program", "system_program_id", "created") in novas

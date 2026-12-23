@@ -64,7 +64,7 @@ _ENVIOS = (
         "ana",
         (ADMIN,),
         "Contrato do aluguel",
-        "<p>O contrato novo já está em <b>Contratos</b>. Falta a sua assinatura.</p>",
+        "<p>O contrato novo já está em <b>Contratos</b>. Você confere as datas?</p>",
         12,
         novas=(ADMIN,),
         marcador="contratos",
@@ -132,9 +132,9 @@ _ENVIOS = (
 _AVISOS = (
     (
         ADMIN,
-        "Contrato para assinar",
-        "Ana Prado pediu a sua assinatura.",
-        "fas:file-signature",
+        "Mensagem nova",
+        "Ana Prado mandou o contrato do aluguel.",
+        "fas:envelope",
         10,
         False,
         "class=SystemMessageList&method=filter_inbox",

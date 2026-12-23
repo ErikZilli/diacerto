@@ -23,7 +23,7 @@ const entrar = async (page: Page) => {
   await page.locator('input[type=password]').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
   const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
-  await unidade.getByRole('combobox').selectOption({ label: 'Unidade A' });
+  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
   await unidade.getByRole('button', { name: 'Entrar' }).click();
   await expect(unidade).toHaveCount(0);
 };
