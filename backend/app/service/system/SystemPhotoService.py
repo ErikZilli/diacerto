@@ -10,6 +10,7 @@ Escrito por Erik Zilli em 2026.
 from __future__ import annotations
 
 import secrets
+import threading
 import warnings
 from pathlib import Path
 from typing import Any
@@ -28,8 +29,9 @@ EXTENSOES = ("jpg", "jpeg", "png")
 MAXIMO_MB = 5
 _LADO = 256
 _MENOR_LADO = 48
-_MAIOR_LADO = 8000
-_MAIS_PONTOS = 40_000_000  # aberta, a imagem ocupa 3 bytes por ponto na memória
+_MAIOR_LADO = 4000
+_MAIS_PONTOS = 20_000_000  # aberta, a imagem ocupa até 4 bytes por ponto na memória
+_uma_por_vez = threading.Lock()  # várias pessoas juntas não somam a memória de cada foto
 
 
 class SystemPhotoService:
@@ -96,12 +98,22 @@ def _abrir(caminho: Path) -> Image.Image:
                 if max(largura, altura) > _MAIOR_LADO or largura * altura > _MAIS_PONTOS:
                     aviso = "The photo is too large: at most ^1 pixels on each side"
                     raise NucleoError(_t(aviso, _MAIOR_LADO))
-                original.draft("RGB", (_LADO * 2, _LADO * 2))  # JPEG grande abre já reduzido
-                em_pe = ImageOps.exif_transpose(original).convert("RGBA")
+                with _uma_por_vez:
+                    return _reduzir(original)
     except NucleoError:
         raise
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise NucleoError(_t("The file is not a valid JPG or PNG image")) from None
+
+
+def _reduzir(original: Image.Image) -> Image.Image:
+    """Diminui antes de girar e converter: cada um desses passos faz outra cópia da imagem."""
+    original.draft("RGB", (_LADO * 4, _LADO * 4))  # JPEG grande abre já reduzido
+    escala = min(original.size) / (_LADO * 4)
+    # NEAREST é o único que não copia a imagem inteira quando há transparência. O corte final suaviza
+    lados = [max(round(lado / escala), 1) for lado in original.size] if escala > 1 else original.size
+    menor = original.resize((lados[0], lados[1]), Image.Resampling.NEAREST)
+    em_pe = ImageOps.exif_transpose(menor).convert("RGBA")
     quadrada = ImageOps.fit(em_pe, (_LADO, _LADO), Image.Resampling.LANCZOS)
     fundo = Image.new("RGB", quadrada.size, "white")
     fundo.paste(quadrada, mask=quadrada.getchannel("A"))

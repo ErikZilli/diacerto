@@ -88,6 +88,10 @@ class SystemProfileForm(TPage):
             # é pelo e-mail que se recupera a senha: quem achou a tela aberta não pode trocar nenhum dos dois
             ApplicationAuthenticationService.confirm_password(dados.current_password)
         with TTransaction.open("permission"):
+            # recusado aqui, o arquivo enviado ainda serve para a próxima tentativa
+            SystemEmailService.check(SystemUser(usuario_da_sessao()), email)
+        foto = _foto_enviada(dados.photo)  # recusada, nada é gravado. Fora da transação: reduzir demora
+        with TTransaction.open("permission"):
             usuario = SystemUser(usuario_da_sessao())
             SystemEmailService.check(usuario, email)
             antigo = usuario.email
@@ -97,7 +101,6 @@ class SystemProfileForm(TPage):
             usuario.store()
             if muda_email:
                 SystemEmailService.register_change(usuario, antigo)
-            foto = _foto_enviada(dados.photo)  # recusada, nada do resto é gravado
         if foto is not None:
             SystemPhotoService.store(usuario.id, foto)
         if dados.password1:

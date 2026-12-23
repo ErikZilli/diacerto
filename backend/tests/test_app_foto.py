@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
+import sys
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.model.admin.SystemUser import SystemUser
@@ -24,6 +28,8 @@ from tests.apoio_telas import (  # noqa: F401
     nos,
     textos,
 )
+from tests.test_app_revisao_telas import entrar
+from tests.test_app_telas_admin import criar
 
 
 def imagem(formato: str = "JPEG", tamanho: tuple[int, int] = (600, 400), cor: Any = "red", **k: Any) -> bytes:
@@ -122,10 +128,11 @@ def test_nao_guarda_o_que_veio_no_arquivo(pasta: Path, tmp_path: Path) -> None:
         (imagem("GIF"), "JPG ou PNG"),
         (imagem()[:300], "JPG ou PNG"),
         (imagem(tamanho=(20, 400)), "pequena"),
-        (imagem("PNG", (8001, 60)), "grande"),
+        (imagem("PNG", (4001, 60)), "grande"),
+        (imagem("PNG", (8000, 5000)), "grande"),
         (imagem("PNG", (7000, 7000), 0, modo="1"), "grande"),
     ],
-    ids=["svg", "gif", "cortada", "pequena", "comprida", "bomba"],
+    ids=["svg", "gif", "cortada", "pequena", "comprida", "pontos", "bomba"],
 )
 def test_recusa_o_que_nao_serve(dentro: Navegador, pasta: Path, conteudo: bytes, aviso: str) -> None:
     """Com nome de JPG: quem decide é o conteúdo. Os outros dados também não são gravados."""
@@ -175,3 +182,119 @@ def test_troca_de_foto_substitui(pasta: Path, tmp_path: Path) -> None:
         SystemPhotoService.store("../../x", arquivo)
     with pytest.raises(NucleoError):
         SystemPhotoService.store(5, tmp_path / "nao-existe")
+
+
+_MEDIR = """
+import sys, threading, psutil
+from pathlib import Path
+from app.service.system.SystemPhotoService import SystemPhotoService
+from nucleo.core.excecoes import NucleoError
+
+def pico():
+    m = psutil.Process().memory_info()
+    if hasattr(m, "peak_wset"):
+        return m.peak_wset
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+
+def abrir(resultados):
+    try:
+        resultados.append(SystemPhotoService.open(Path(sys.argv[1])).size)
+    except NucleoError:
+        resultados.append("recusada")
+
+SystemPhotoService.open(Path(sys.argv[2]))  # o que carrega uma vez só não conta
+antes, resultados = pico(), []
+linhas = [threading.Thread(target=abrir, args=(resultados,)) for _ in range(4)]
+for linha in linhas: linha.start()
+for linha in linhas: linha.join()
+print((pico() - antes) // 2**20, resultados)
+"""
+
+
+@pytest.mark.parametrize(
+    ("tamanho", "resultado"),
+    [((8000, 5000), "recusada"), ((4000, 4000), (256, 256))],
+    ids=["bomba", "limite"],
+)
+def test_png_de_poucos_bytes_nao_enche_a_memoria(tmp_path: Path, tamanho: Any, resultado: Any) -> None:
+    """Quatro pessoas juntas, em um processo à parte para medir só isto. Antes: 462 MB por pessoa."""
+    grande, pequena = tmp_path / "grande", tmp_path / "pequena"
+    grande.write_bytes(imagem("PNG", tamanho, (255, 0, 0, 128), modo="RGBA"))
+    pequena.write_bytes(imagem("PNG", (100, 100)))
+    comando = [sys.executable, "-c", _MEDIR, str(grande), str(pequena)]
+    saida = subprocess.run(comando, capture_output=True, text=True, check=True, timeout=60).stdout
+    megas, _, resultados = saida.strip().partition(" ")
+    assert resultados == str([resultado] * 4)
+    assert int(megas) < 100
+
+
+@pytest.mark.parametrize("formato", ["JPEG", "PNG"])
+def test_foto_deitada_do_celular_fica_em_pe(tmp_path: Path, formato: str) -> None:
+    """O giro vem escrito no arquivo e precisa valer depois de reduzir."""
+    deitada = Image.new("RGB", (3000, 2400), "red")
+    deitada.paste((0, 0, 255), (0, 0, 1500, 2400))  # azul à esquerda: em pé, fica em cima
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    arquivo = tmp_path / "x"
+    deitada.save(arquivo, formato, exif=exif)
+    foto = SystemPhotoService.open(arquivo)
+    cima: Any = foto.getpixel((128, 20))
+    baixo: Any = foto.getpixel((128, 235))
+    assert cima[2] > 200 > baixo[2] and baixo[0] > 200 > cima[0]
+
+
+def test_reduz_fora_da_transacao(dentro: Navegador, monkeypatch: pytest.MonkeyPatch) -> None:
+    manter_email(dentro)
+    abertas: list[Any] = []
+    original = SystemPhotoService.open
+
+    def espiar(caminho: Path) -> Image.Image:
+        abertas.append(TTransaction.get())
+        return original(caminho)
+
+    monkeypatch.setattr(SystemPhotoService, "open", espiar)
+    assert not erros(gravar(dentro, imagem()))
+    assert abertas == [None]
+
+
+def test_quatro_pessoas_salvam_o_perfil_juntas(navegador: Navegador, pasta: Path) -> None:
+    """No SQLite, 12 de 16 davam erro: a pessoa lia, outra gravava no meio e a gravação era recusada."""
+    logins = [f"pessoa{i}" for i in range(4)]
+    codigos = [criar(login) for login in logins]
+    with TTransaction.open("permission"):
+        for codigo, login in zip(codigos, logins, strict=True):
+            pessoa = SystemUser(codigo)
+            pessoa.email = f"{login}@a.com.br"
+            pessoa.store()
+    telas = []
+    for login in logins:
+        cliente = TestClient(navegador.cliente.app, base_url="https://testserver")
+        telas.append(Navegador(cliente, navegador.senha))
+        entrar(telas[-1], login)
+        telas[-1].casca()
+    largada = threading.Barrier(4, timeout=60)
+    falhas: list[Any] = []
+    situacoes: list[int] = []
+
+    def salvar(tela: Navegador, login: str) -> None:
+        try:
+            for vez in range(4):
+                foto = enviar(tela, imagem()).json()["data"]
+                largada.wait()
+                dados = {"name": f"{login} {vez}", "login": login, "email": f"{login}@a.com.br"}
+                falhas.extend(erros(tela("SystemProfileForm", "on_save", photo=foto, **dados)))
+                situacoes.append(tela.status)
+        except Exception as erro:
+            largada.abort()
+            falhas.append(erro)
+
+    linhas = [threading.Thread(target=salvar, args=par) for par in zip(telas, logins, strict=True)]
+    for linha in linhas:
+        linha.start()
+    for linha in linhas:
+        linha.join()
+    assert falhas == [] and situacoes == [200] * 16
+    with TTransaction.open("permission"):
+        assert [SystemUser(codigo).name for codigo in codigos] == [f"{login} 3" for login in logins]
+    assert all(SystemPhotoService.exists(codigo) for codigo in codigos)
