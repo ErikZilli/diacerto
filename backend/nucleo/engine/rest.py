@@ -1,6 +1,6 @@
 """Ponto REST, para outros sistemas. Faz o papel do rest.php da origem (o modelo `rest-secure.php.dist`).
 
-    GET|POST|PUT|DELETE /rest?class=Servico&method=metodo
+    GET|POST|PUT|PATCH|DELETE /rest?class=Servico&method=metodo
     Authorization: Bearer <código>
 
 Responde `{"status": "success"|"error", "data": ...}`, como na origem, com o código HTTP certo. Não usa cookie
@@ -87,7 +87,7 @@ def registrar(
     NaoAutenticadoError. `ler_objeto` lê o corpo em JSON."""
     limite = LimiteDePedidos()
 
-    @app.api_route(ROTA, methods=["GET", "POST", "PUT", "DELETE"])
+    @app.api_route(ROTA, methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
     async def rest(request: Request) -> Response:
         if str(_opcoes().get("enabled", "1")) != "1":
             return resposta_de_erro(404, _t("Invalid request"))

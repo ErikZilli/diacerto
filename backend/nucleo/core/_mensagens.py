@@ -438,6 +438,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Parâmetro (^1) inválido em ^2",
         "Parámetro (^1) inválido en ^2",
     ),
+    "The filter reaches more than ^1 records. Narrow it": (
+        "O filtro alcança mais de ^1 registros. Restrinja mais",
+        "El filtro alcanza más de ^1 registros. Restrínjalo más",
+    ),
     "Warning": (
         "Atenção",
         "Atención",

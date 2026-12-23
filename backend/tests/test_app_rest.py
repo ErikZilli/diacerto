@@ -23,6 +23,7 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
 from app.model.log.SystemAuthLog import SystemAuthLog
+from app.model.log.SystemChangeLog import SystemChangeLog
 from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.SystemRestTokenService import SystemRestTokenService
@@ -295,16 +296,60 @@ def test_a_entrada_do_rest_nao_abre_no_navegador(rest: Sistema, navegador: Naveg
     assert rest.cliente.post("/engine").status_code == 403  # as outras rotas seguem iguais
 
 
-def test_metodo_restrito_por_papel(rest: Sistema) -> None:
-    rest.entrar()
+def restringir(metodo: str) -> None:
+    """Só quem tem o papel Chefe, que ninguém tem."""
     with TTransaction.open("permission"):
         papel = SystemRole.create({"name": "Chefe"})
         [programa] = onde(SystemProgram, controller=UNIDADES).load()
         SystemProgramMethodRole.create(
-            {"system_program_id": programa.id, "system_role_id": papel.id, "method_name": "delete"}
+            {"system_program_id": programa.id, "system_role_id": papel.id, "method_name": metodo}
         )
-    assert rest("DELETE", UNIDADES, id=1)[0] == rest("POST", UNIDADES, "delete", {"id": 1})[0] == 403
-    assert rest("GET", UNIDADES, id=1)[0] == 200
+
+
+def test_apagar_restrito_por_papel_vale_por_codigo_e_por_filtro(rest: Sistema) -> None:
+    rest.entrar()
+    nova = rest("POST", UNIDADES, corpo={"name": "Praia"})[1]["id"]
+    restringir("delete")
+    filtro = {"filters": [["id", "=", nova]]}
+    assert rest("DELETE", UNIDADES, id=nova)[0] == rest("POST", UNIDADES, "delete", {"id": nova})[0] == 403
+    assert rest("DELETE", UNIDADES, filters=json.dumps(filtro["filters"]))[0] == 403
+    assert rest("DELETE", UNIDADES, corpo=filtro)[0] == rest("POST", UNIDADES, "delete_all", filtro)[0] == 403
+    assert rest("GET", UNIDADES, id=nova)[0] == 200
+
+
+def test_ler_restrito_por_papel_vale_para_listar_contar_e_gravar(rest: Sistema) -> None:
+    rest.entrar()
+    nova = rest("POST", UNIDADES, corpo={"name": "Praia"})[1]["id"]
+    restringir("load")
+    assert rest("GET", UNIDADES, id=nova)[0] == rest("GET", UNIDADES)[0] == 403
+    for metodo in ("load", "load_all", "count_all"):
+        assert rest("GET", UNIDADES, metodo, id=nova)[0] == 403
+    # gravar continua podendo, mas a resposta não mostra o que a pessoa não pode ler
+    assert rest("PUT", UNIDADES, corpo={"custom_code": "P"}, id=nova) == (200, {"id": nova})
+
+
+def test_quem_nao_pode_gravar_nao_descobre_o_que_existe(rest: Sistema) -> None:
+    rest.entrar()
+    restringir("store")
+    assert rest("PUT", UNIDADES, id=1)[0] == rest("PUT", UNIDADES, id=999)[0] == 403
+
+
+def test_apagar_por_filtro_passa_pelo_modelo_e_deixa_registro(
+    rest: Sistema, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rest.entrar()
+    novas = [rest("POST", UNIDADES, corpo={"name": nome})[1]["id"] for nome in ("Praia", "Serra")]
+    assert rest("DELETE", UNIDADES, filters=json.dumps([["id", "in", [*novas, 1]]]))[0] == 409
+    assert rest("GET", UNIDADES, id=novas[0])[0] == 200  # uma não pôde sair: nenhuma saiu
+    filtro = json.dumps([["id", "in", novas]])
+    monkeypatch.setattr(RecordServiceExample, "MAX_LIMIT", 1)
+    assert rest("DELETE", UNIDADES, filters=filtro)[0] == 400
+    monkeypatch.setattr(RecordServiceExample, "MAX_LIMIT", 1000)
+    assert rest("DELETE", UNIDADES, filters=filtro) == (200, 2)
+    with TTransaction.open("log"):
+        apagadas = onde(SystemChangeLog, tablename="system_unit", operation="deleted").load()
+    assert {str(linha.primarykey) + linha.pkvalue for linha in apagadas} >= {f"id{id}" for id in novas}
+    assert {linha.login for linha in apagadas} == {"ana"}
 
 
 def test_servico_entra_no_cadastro_de_programas(rest: Sistema) -> None:
@@ -335,6 +380,40 @@ def test_le_cria_altera_e_apaga_pelo_metodo_http(rest: Sistema) -> None:
         assert rest(verbo, UNIDADES, corpo=None if verbo == "GET" else {"name": "x"}, id=nova["id"])[0] == 404
 
 
+@pytest.mark.parametrize("escolhido", [1, 500, 9223372036854775807])
+def test_criar_ignora_o_codigo_recebido(rest: Sistema, escolhido: int) -> None:
+    rest.entrar()
+    dados = {"id": escolhido, "name": "Trocada"}
+    codigos_novos = [
+        rest("POST", UNIDADES, corpo=dados)[1]["id"],
+        rest("POST", UNIDADES, corpo={"name": "Trocada"}, id=escolhido)[1]["id"],
+        rest("POST", UNIDADES, "store", {"data": dados})[1]["id"],
+        rest("DELETE", UNIDADES, "store", {"data": dados})[1]["id"],
+        rest("POST", UNIDADES, corpo={"name": "Seguinte"})[1]["id"],  # a numeração não parou
+    ]
+    assert escolhido not in codigos_novos and len(set(codigos_novos)) == 5
+    with TTransaction.open("permission"):
+        assert SystemUnit(1).name != "Trocada" and max(codigos_novos) < 100
+
+
+def test_so_put_e_patch_alteram_e_so_o_que_existe(rest: Sistema) -> None:
+    rest.entrar()
+    for verbo in ("PUT", "PATCH"):
+        nova = rest("POST", UNIDADES, corpo={"name": "Praia"})[1]["id"]
+        assert rest(verbo, UNIDADES, corpo={"id": nova, "name": verbo}) == (
+            200,
+            {"id": nova, "name": verbo},
+        )
+        # o código do endereço vale mais que o do corpo
+        assert rest(verbo, UNIDADES, "store", {"data": {"id": 1, "name": "x"}}, id=nova)[1]["id"] == nova
+        assert rest(verbo, UNIDADES, corpo={"name": "x"})[0] == 400
+        for metodo in ("", "store"):
+            corpo = {"id": 500, "data": {"id": 500, "name": "x"}}
+            assert rest(verbo, UNIDADES, metodo, corpo)[0] == 404
+    with TTransaction.open("permission"):
+        assert SystemUnit(1).name != "x" and SystemUnit.find(500) is None
+
+
 def test_pedido_errado_nao_vira_erro_500(rest: Sistema) -> None:
     rest.entrar()
     assert rest("DELETE", UNIDADES)[0] == 400  # sem filtro apagaria tudo
@@ -350,7 +429,7 @@ def test_pedido_errado_nao_vira_erro_500(rest: Sistema) -> None:
         assert resposta.status_code == 400 and resposta.json()["status"] == "error"
     grande = rest.cliente.post(f"/rest?class={UNIDADES}", content=b"x" * (2 * 1024 * 1024 + 1))
     assert grande.status_code == 413 and grande.json()["status"] == "error"
-    assert rest.cliente.patch("/rest").json()["status"] == "error"
+    assert rest.cliente.options("/rest").json()["status"] == "error"
 
 
 def test_lista_sem_limite_para_no_maximo(rest: Sistema, monkeypatch: pytest.MonkeyPatch) -> None:

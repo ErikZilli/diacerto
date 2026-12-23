@@ -18,7 +18,7 @@ from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.excecoes import NaoEncontradoError, NucleoError
-from nucleo.core.permissao import abre_por_link, metodo_web
+from nucleo.core.permissao import abre_por_link, exige_permissao_de, metodo_web
 from nucleo.database import TCriteria, TFilter, TRepository, TTransaction
 from nucleo.database.trecord import TRecord, resolver_classe
 from nucleo.service.adianti_rest_service import AdiantiRestService
@@ -28,6 +28,7 @@ _t = AdiantiCoreTranslator.translate
 _COMUNS = frozenset(("=", "!=", "<>", "<", ">", "<=", ">=", "like", "not like", "ilike", "not ilike"))
 _DE_LISTA = frozenset(("in", "not in"))
 _NULOS = frozenset(("is", "is not"))
+_QUE_ALTERAM = frozenset(("PUT", "PATCH"))
 Param = Mapping[str, Any]
 
 
@@ -51,38 +52,59 @@ class AdiantiRecordService(AdiantiRestService):
 
     @metodo_web
     def store(self, param: Param) -> dict[str, Any]:
-        """Grava `data`. Com `id` altera, sem `id` cria."""
+        """Grava `data`. PUT e PATCH alteram o registro do `id`, que precisa existir.
+
+        Nos outros métodos HTTP sempre cria, e o `id` recebido é ignorado: quem escolhe é o banco. Se quem
+        pede escolhesse, daria para refazer o código de algo excluído e parar a numeração. Chamado pelo
+        Python, sem pedido da rede, altera se houver `id`.
+        """
         dados = param.get("data") or {}
         if not isinstance(dados, Mapping):
             raise _invalido(dados, "data")
+        verbo = _verbo()
+        id = param.get("id") or dados.get("id")
+        altera = verbo in _QUE_ALTERAM or (not verbo and id not in (None, ""))
         with TTransaction.open(self.DATABASE):
             objeto = self._modelo()()
             chave = objeto.get_primary_key()
             aceitas = self._colunas(objeto)
-            campos = {k: v for k, v in dados.items() if k != chave and (aceitas is None or k in aceitas)}
-            if dados.get("id") not in (None, ""):
-                campos[chave] = dados["id"]
+            campos = {
+                k: v for k, v in dados.items() if k not in (chave, "id") and (aceitas is None or k in aceitas)
+            }
+            if altera:
+                campos[chave] = self._achar({"id": id}, False)[chave]
             objeto.from_array(campos)
             objeto.store()
+            if verbo and not AdiantiCoreApplication.pode_executar(type(self).__name__, "load"):
+                return {"id": objeto[chave]}
             return self._mostrar(objeto)
 
     @abre_por_link
+    @exige_permissao_de("load")
     def load_all(self, param: Param) -> list[dict[str, Any]]:
         """`offset`, `limit`, `order`, `direction` e `filters` (`[[coluna, operador, valor]]`)."""
         with TTransaction.open(self.DATABASE):
             objetos = TRepository(self._modelo()).load(self._criterio(param, True), False)
             return [self._mostrar(objeto) for objeto in objetos]
 
-    @metodo_web
+    @exige_permissao_de("delete")
     def delete_all(self, param: Param) -> int:
-        """Apaga o que passar nos filtros. Sem filtro é erro: na origem apagaria a tabela inteira."""
+        """Apaga o que passar nos filtros, até MAX_LIMIT, e devolve quantos foram.
+
+        Um por um, pelo `delete` do modelo: as regras dele valem e o log de alterações diz o que havia. Sem
+        filtro é erro: na origem apagaria a tabela inteira.
+        """
         with TTransaction.open(self.DATABASE):
             criterio = self._criterio(param, False)
             if criterio.is_empty():
                 raise NucleoError(_t("Invalid parameter (^1) in ^2", "filters", "delete_all()"))
-            return TRepository(self._modelo()).delete(criterio)
+            repositorio = TRepository(self._modelo())
+            if repositorio.count(criterio) > self.MAX_LIMIT:
+                raise NucleoError(_t("The filter reaches more than ^1 records. Narrow it", self.MAX_LIMIT))
+            return sum(objeto.delete() for objeto in repositorio.load(criterio))
 
     @abre_por_link
+    @exige_permissao_de("load")
     def count_all(self, param: Param) -> int:
         with TTransaction.open(self.DATABASE):
             return TRepository(self._modelo()).count(self._criterio(param, False))
@@ -92,19 +114,18 @@ class AdiantiRecordService(AdiantiRestService):
         """Escolhe pelo método HTTP, e exige a permissão do método escolhido."""
         dados = {k: v for k, v in param.items() if k not in ("class", "method")}
         com_id = dados.get("id") not in (None, "")
-        verbo = str(getattr(requisicao_atual(), "http_method", "") or "").upper()
-        if verbo == "PUT":
-            with TTransaction.open(self.DATABASE):  # altera o que existe. Quem cria é o POST
-                self._achar(dados)
+        verbo = _verbo()
         metodo = {
             "GET": "load" if com_id else "load_all",
             "POST": "store",
             "PUT": "store",
+            "PATCH": "store",
             "DELETE": "delete" if com_id else "delete_all",
         }.get(verbo)
         if metodo is None:
             raise NucleoError(_t("Method ^1 not found", verbo))
         AdiantiCoreApplication.exigir_permissao(type(self).__name__, metodo)
+        AdiantiCoreApplication._exigir_metodo(type(self), metodo)  # e as que ele exige: delete_all, delete
         return getattr(self, metodo)({**dados, "data": dados})
 
     # --- interno ---
@@ -153,6 +174,10 @@ class AdiantiRecordService(AdiantiRestService):
             elif int(limite) > self.MAX_LIMIT:
                 raise _invalido(limite, "limit")
         return criterio
+
+
+def _verbo() -> str:
+    return str(requisicao_atual().http_method or "").upper()
 
 
 def _invalido(valor: Any, onde: str) -> NucleoError:
