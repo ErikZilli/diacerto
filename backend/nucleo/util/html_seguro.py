@@ -25,6 +25,11 @@ ECOMERCIAL = 100_000
 TAMANHO = 1_000_000  # caracteres que entram. O editor recusa antes, com aviso
 SAIDA = 2_000_000
 REPETIDO = 5_000_000  # quanto a formatação aberta pode ser repetida, nas contas de `_repetido`
+ATRIBUTOS_POR_MARCA = 100  # o leitor compara cada atributo com os outros da marca: o tempo é o quadrado
+ATRIBUTOS = 20_000
+_LEITURA = (
+    20_000_000  # caracteres lidos ao contar atributos. Só passa quem monta marcas umas dentro das outras
+)
 _POR_MARCA = 100  # cada marca repetida ocupa memória, por menor que seja o texto dela
 # As que o leitor de HTML abre de novo em cada bloco, mesmo as que a limpeza tira depois
 _FORMATACAO = frozenset("a b big code em font i nobr s small strike strong tt u".split())
@@ -45,6 +50,12 @@ _EXATA = re.compile(
     re.ASCII,
 )
 _COMENTARIO = re.compile(r"<!--(?!-?>).*?--!?>|<(?:!(?!--)|\?)[^>]*>", re.DOTALL)
+_INICIO = re.compile(r"</?[a-zA-Z][^ \t\n\r\f/>]*+")
+# Como o leitor de HTML separa: o nome pode ter quase tudo, e aspas sem fim levam o resto do texto
+_UM_ATRIBUTO = re.compile(
+    r"""[ \t\n\r\f/]*+[^ \t\n\r\f/>][^ \t\n\r\f/>=]*+"""
+    r"""(?:[ \t\n\r\f]*+=[ \t\n\r\f]*+(?:"[^"]*+"?|'[^']*+'?|[^ \t\n\r\f>]*+))?+"""
+)
 _VAZIAS = frozenset(("br", "hr", "img"))
 # o texto e os atributos saem da limpeza com `<` escapado, mas o atributo pode ter `>`
 _MARCA = re.compile(r'<(/?)([a-z][a-z\d]*)((?:\s+[\w-]+="[^"]*")*)\s*>')
@@ -89,8 +100,31 @@ def _pesado(html: str) -> bool:
         or html.count("&") > ECOMERCIAL
         or len(re.findall("<[a-zA-Z]", html)) > MARCAS
         or len(re.findall("</[a-zA-Z]", html)) > MARCAS
+        or _atributos_demais(html)
         or _repetido(html) > REPETIDO
     )
+
+
+def _atributos_demais(html: str) -> bool:
+    """Conta em todo lugar onde uma marca pode começar, mesmo dentro de comentário ou de aspas.
+
+    Dali em diante só há um jeito de ler, então a conta nunca fica abaixo da que o leitor vai achar.
+    """
+    total = lidos = 0
+    for inicio in _INICIO.finditer(html):
+        onde = inicio.end()
+        for quantos in range(ATRIBUTOS_POR_MARCA + 1):
+            atributo = _UM_ATRIBUTO.match(html, onde)
+            if atributo is None:
+                break
+            onde = atributo.end()
+            total += 1
+            if quantos == ATRIBUTOS_POR_MARCA:
+                return True
+        lidos += onde - inicio.start()
+        if total > ATRIBUTOS or lidos > _LEITURA:
+            return True
+    return False
 
 
 def _repetido(html: str) -> int:

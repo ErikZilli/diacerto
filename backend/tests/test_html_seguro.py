@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from itertools import islice, product
+from time import perf_counter
 
 import pytest
 
@@ -124,3 +126,43 @@ def test_1_o_editor_recusa_em_vez_de_cortar_calado(monkeypatch: pytest.MonkeyPat
         campo.get_post_data()
     campo.sobra = 0
     assert len(campo.get_post_data()) == TAMANHO
+
+
+@pytest.mark.parametrize(
+    "marca",
+    [
+        "<p {}>oi</p>",
+        "<p {}",  # sem fechar
+        "</p {}>oi",
+        "<p x='>' {}>oi</p>",
+        '<title><p a="</title><p {}>oi</p>',  # as aspas de dentro do título não valem
+        "<!-- ' --><p {}>oi</p>",
+        "<p/{}>oi</p>",
+    ],
+)
+def test_2_marca_com_muitos_atributos_nao_prende_o_processador(marca: str) -> None:
+    nomes = ("".join(letras) for letras in product("abcdefghijklmnopqrstuvwxyz", repeat=4))
+    muitos = " ".join(islice(nomes, 197_000))
+    inicio = perf_counter()
+    limpo = limpar_html(marca.format(muitos))
+    assert perf_counter() - inicio < 1 and "aaab=" not in limpo and "<" not in limpo
+
+
+def test_2_atributos_em_muitas_marcas_e_marcas_dentro_de_aspas() -> None:
+    casos = (
+        "<p " + "a b c d e f g h i j " * 9 + ">",
+        "<p a=\"<p b='",
+        "<p/a=",
+        "<p a=",
+        '<p"',
+    )
+    for caso in casos:
+        inicio = perf_counter()
+        limpar_html((caso * 9_990)[:400_000] + "x" * 500_000)
+        assert perf_counter() - inicio < 3, caso
+
+
+def test_2_uso_comum_nao_perde_a_formatacao() -> None:
+    word = "<p class=MsoNormal align=center style='margin:0;color:red' lang=PT-BR data-a=1><b>oi</b></p>"
+    assert limpar_html(word * 1500) == '<p align="center"><b>oi</b></p>' * 1500
+    assert limpar_html('<p title="' + "a b " * 5000 + '">oi</p>').startswith("<p title=")
