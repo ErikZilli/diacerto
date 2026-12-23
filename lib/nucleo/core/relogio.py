@@ -1,4 +1,4 @@
-"""Relógio injetado (ADR 0003): nenhum código do Núcleo lê a hora do sistema direto."""
+"""Relógio injetado: nenhum código do Núcleo lê a hora do sistema direto."""
 
 from __future__ import annotations
 

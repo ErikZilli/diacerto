@@ -95,10 +95,8 @@ As pastas são as do Adianti:
 
 As revisões de `docs/revisao/` são de antes desta arrumação e citam `backend/` e `frontend/`: o de-para está em [`docs/framework/plano-reorganizacao.md`](docs/framework/plano-reorganizacao.md).
 
-## Documentação do produto
-- [Visão](docs/01-visao.md) · [Requisitos e regras](docs/02-requisitos.md) · [Modelo de dados](docs/03-modelo-de-dados.md) · [Fluxos](docs/04-fluxos.md) · [Arquitetura](docs/05-arquitetura.md)
-- Decisões técnicas em [`docs/adr/`](docs/adr/) · Pesquisa de originalidade e regras do Pix Automático em [`docs/pesquisa.md`](docs/pesquisa.md)
-- Desenho das telas em [`design/`](design/)
+## Decisões técnicas
+Em [`docs/adr/`](docs/adr/). Prints das telas em [`design/`](design/).
 
 ## Rodar
 ```sh

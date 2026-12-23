@@ -183,7 +183,7 @@ test: { include: ['tests/nucleo-react/**/*.test.{ts,tsx}'], setupFiles: ['tests/
 
 ### Documentos
 - `README.md`: comandos (`cd backend` e `cd frontend` somem), caminhos e a seção do React.
-- `inventario-template.md`: a coluna "Aqui" inteira. `mapa-de-classes.md`, `contrato-json.md`, `framework/README.md` e `05-arquitetura.md`: caminhos citados.
+- `inventario-template.md`: a coluna "Aqui" inteira. `mapa-de-classes.md`, `contrato-json.md`, `framework/README.md` e `05-arquitetura.md` (hoje no repositório do Diacerto): caminhos citados.
 - `docs/revisao/`: **não muda.** São registros datados. O README ganha uma linha avisando que os caminhos antigos estão no de-para deste plano.
 
 ## Ordem, em um commit só
@@ -229,7 +229,7 @@ test: { include: ['tests/nucleo-react/**/*.test.{ts,tsx}'], setupFiles: ['tests/
 - Os módulos do Diacerto: nascem depois, já em `app/control`, `app/model` e `app/service`.
 
 ## O que saiu diferente
-- **Vite:** `exemplos/servidor-falso` não entrou em `server.fs.allow`: o navegador nunca lê essa pasta, só o próprio Vite. Entrou `optimizeDeps.entries = ['index.html']`, para ele não procurar dependências nos mockups de `design/` nem nas demonstrações.
+- **Vite:** `exemplos/servidor-falso` não entrou em `server.fs.allow`: o navegador nunca lê essa pasta, só o próprio Vite. Entrou `optimizeDeps.entries = ['index.html']`, para ele não procurar dependências nos `.html` das demonstrações.
 - **`test_sigilo.py`** grava em dois lugares, `lib/nucleo-react/util` e `tests/nucleo-react`, a partir da raiz.
 - **`mypy`** também confere `servidor`, `partida`, `comando` e `arquivos`, que saíram do pacote `app`.
 - **Arquivos alterados** acompanha `app/`, `lib/`, os `.py` e os menus da raiz, menos o `egg-info` que o `pip` gera em `lib/`.

@@ -9,7 +9,7 @@ export default defineConfig({
   // cada roteiro do navegador usa a sua: dois servidores do Vite não podem dividir a pasta de cache
   cacheDir: process.env.NUCLEO_CACHE_DO_VITE || undefined,
   plugins: [react(), ...(backend ? [] : [engineFalso()])],
-  // a raiz tem mockups e demonstrações com .html próprio: sem isto o Vite procuraria dependências neles
+  // a raiz tem demonstrações com .html próprio: sem isto o Vite procuraria dependências neles
   optimizeDeps: { entries: ['index.html'] },
   server: {
     host: '127.0.0.1', port: 5180, strictPort: true, proxy: backend ? { '/engine': backend } : undefined,

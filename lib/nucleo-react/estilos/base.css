@@ -1,4 +1,4 @@
-/* CSS próprio, a partir de design/mockup-adianti.html. Cor, fonte e raio só pelos tokens. */
+/* CSS próprio. Cor, fonte e raio só pelos tokens. */
 /* Claro e escuro saem do mesmo lugar: light-dark() olha o color-scheme de onde a cor é usada. Por isso o menu,
    que tem modo próprio, só troca o color-scheme dele. As cores "-cheio" ficam atrás de texto branco. */
 :root {

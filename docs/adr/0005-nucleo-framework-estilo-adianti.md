@@ -14,4 +14,4 @@
 ## Consequências
 - Escopo bem maior: 195 classes e ~80 telas do template antes do Diacerto.
 - Ganho de portfólio: mostra domínio do framework de origem e de duas pilhas.
-- O ADR 0003 (relógio injetado) continua valendo dentro do Núcleo.
+- Nenhum código do Núcleo lê a hora do sistema direto: ela vem de `nucleo.core.relogio`, para o teste e a simulação poderem mudá-la.
