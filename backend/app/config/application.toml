@@ -68,6 +68,7 @@ user_deletion = "1"
 [communication]
 user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e anexos que mandou. 0: sem limite
 max_recipients = 50 # pessoas por mensagem. 0: sem limite
+max_messages_per_hour = 30 # de cada pessoa. Quem administra não tem limite. 0: sem limite para ninguém
 
 [hooks] # "Classe.metodo", de uma classe em app/
 after_user_creation = []

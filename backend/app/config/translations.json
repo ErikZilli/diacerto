@@ -402,5 +402,6 @@
   { "en": "Type your own password to change the password or the e-mail of this person", "pt": "Digite a sua própria senha para trocar a senha ou o e-mail desta pessoa", "es": "Escriba su propia contraseña para cambiar la contraseña o el correo de esta persona" },
   { "en": "You can only write to active people who share a unit with you", "pt": "Você só pode escrever para pessoas ativas que dividem uma unidade com você", "es": "Solo puede escribir a personas activas que comparten una unidad con usted" },
   { "en": "There is no room: each person has ^1 MB for documents and attachments", "pt": "Não há espaço: cada pessoa tem ^1 MB para documentos e anexos", "es": "No hay espacio: cada persona tiene ^1 MB para documentos y adjuntos" },
+  { "en": "You can send ^1 messages per hour. Wait a little and try again", "pt": "Você pode mandar ^1 mensagens por hora. Espere um pouco e tente de novo", "es": "Puede enviar ^1 mensajes por hora. Espere un poco e intente de nuevo" },
   { "en": "A message goes to at most ^1 people", "pt": "Uma mensagem vai para no máximo ^1 pessoas", "es": "Un mensaje va a un máximo de ^1 personas" }
 ]

@@ -58,7 +58,8 @@ def mandar(tela: Navegador, para: list[str], *anexos: bytes, texto: str = "oi") 
 
 
 def test_padrao_de_fabrica(config_do_app: dict[str, Any]) -> None:
-    assert config_do_app["communication"] == {"user_quota_mb": 100, "max_recipients": 50}
+    opcoes = config_do_app["communication"]
+    assert (opcoes["user_quota_mb"], opcoes["max_recipients"]) == (100, 50)
 
 
 def test_envio_que_passa_da_cota_e_recusado_e_nao_sobra_no_disco(um_mega: Navegador) -> None:

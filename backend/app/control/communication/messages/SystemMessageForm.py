@@ -15,7 +15,7 @@ from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, onde, usuario_da_sessao
 from app.model.communication.alcance import conferir_alcance, quem_alcanco, quem_recebe
-from app.model.communication.cota import conferir_cota, dos_envios, maximo_de_destinatarios
+from app.model.communication.cota import conferir_cota, conferir_ritmo, dos_envios, maximo_de_destinatarios
 from app.model.communication.messages.SystemMessage import SystemMessage
 from nucleo.base import AdiantiFileSaveTrait
 from nucleo.control import TAction, TPage, TWindow
@@ -121,6 +121,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         dados = self.form.get_data()
         destinos = self._destinos(dados.system_user_to_id)
         with TTransaction.open("communication"):
+            conferir_ritmo()
             conferir_cota(dos_envios(dados.attachments))
             anexos = envio = None
             for posicao, destino in enumerate(destinos):

@@ -1,4 +1,4 @@
-"""Quanto cada pessoa ocupa na Comunicação, e o limite de `[communication]` em `application.toml`.
+"""Quanto cada pessoa ocupa e manda na Comunicação, e os limites de `[communication]` em `application.toml`.
 
 Escrito por Erik Zilli em 2026: não existe na origem.
 """
@@ -6,15 +6,18 @@ Escrito por Erik Zilli em 2026: não existe na origem.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import onde, usuario_da_sessao
+from app.model.communication.alcance import administra
 from app.model.communication.documents.SystemDocument import SystemDocument
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.arquivos import nome_do_anexo, tamanho_do_envio
 from nucleo.core.excecoes import NucleoError
+from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
 
 _MB = 1024 * 1024
@@ -80,3 +83,19 @@ def conferir_cota(a_mais: int) -> None:
         return
     if espaco_usado(usuario_da_sessao()) + a_mais > limite * _MB:
         raise NucleoError(_t("There is no room: each person has ^1 MB for documents and attachments", limite))
+
+
+def conferir_ritmo() -> None:
+    """Quantas mensagens a pessoa da sessão mandou na última hora. Para várias pessoas, conta uma vez."""
+    maximo, eu = _opcao("max_messages_per_hour"), usuario_da_sessao()
+    if maximo <= 0 or administra(eu):
+        return
+    conn = TTransaction.get()
+    assert conn is not None
+    desde = (agora() - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+    [linha] = conn.prepare(
+        "SELECT COUNT(DISTINCT COALESCE(sending_id, id)) AS total FROM system_message "
+        "WHERE system_user_id = ? AND dt_message > ?"
+    ).execute([eu, desde])
+    if int(linha["total"]) >= maximo:
+        raise NucleoError(_t("You can send ^1 messages per hour. Wait a little and try again", maximo))

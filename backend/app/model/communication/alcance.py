@@ -22,10 +22,17 @@ _DA_MESMA_UNIDADE = (
 )
 
 
+def administra(id: Any) -> bool:
+    """É de um grupo de `admin_groups`?"""
+    with transacao("permission"):
+        dele = onde("SystemUserGroup", system_user_id=id, system_group_id=ids_de("admin_groups"))
+        return dele.count() > 0
+
+
 def _alcanca_todos(id: int) -> bool:
     if AdiantiApplicationConfig.get().get("general", {}).get("multiunit") != "1":
         return True
-    return onde("SystemUserGroup", system_user_id=id, system_group_id=ids_de("admin_groups")).count() > 0
+    return administra(id)
 
 
 def quem_alcanco(tambem: Iterable[int] = ()) -> TCriteria:
