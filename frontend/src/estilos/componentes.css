@@ -145,6 +145,14 @@ td.al-right { white-space: nowrap; }
 /* Peças que abrem por cima */
 .flutuante { position: fixed; z-index: 15; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: var(--sombra-alta); max-width: calc(100vw - 16px); max-height: 60vh; overflow: auto; text-align: left; white-space: normal; }
 .seta { font-size: 11px; }
+.sanfona section + section { border-top: 1px solid var(--linha); }
+.sanfona h2 { font: inherit; }
+.sanfona h2 button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 18px; text-align: left; font-weight: 600; border-radius: var(--raio); }
+.sanfona h2 button:hover { background: #f3f5f8; }
+.sanfona h2 button:focus-visible { outline-offset: -3px; }
+.sanfona h2 .seta { margin-left: auto; transition: transform .2s; }
+.sanfona [aria-expanded="true"] .seta { transform: rotate(180deg); }
+.sanfona .cartao-corpo { padding-top: 4px; }
 .expansor { padding: 14px; min-width: 220px; display: grid; gap: 10px; }
 .balao { position: fixed; z-index: 16; transform: translateX(-50%); width: max-content; max-width: 290px; background: #25292e; color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 14px; box-shadow: var(--sombra-alta); pointer-events: none; }
 .balao.acima { transform: translate(-50%, -100%); }

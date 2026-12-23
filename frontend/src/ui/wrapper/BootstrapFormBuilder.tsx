@@ -87,7 +87,7 @@ function Corpo({ p, aberto, abrir }: { p: Props; aberto: boolean; abrir: () => v
 }
 
 const RECIPIENTES = new Set(['TElement', 'TPanelGroup', 'TNotebook', 'TVBox', 'THBox', 'TForm', 'BootstrapFormBuilder', 'TDataGrid', 'BootstrapDatagridWrapper', 'TButton', 'TLabel', 'THidden',
-  'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator', 'TModalForm']);
+  'TAccordion', 'TExpander', 'TFrame', 'TPanel', 'TScroll', 'TTable', 'TTableRow', 'TTableCell', 'TPageFrame', 'TMenu', 'TMenuBar', 'TMenuItem', 'TFormSeparator', 'TModalForm']);
 const ehNo = (f: Filho | undefined): f is No => typeof f === 'object' && f !== null;
 const ehCampo = (f: Filho | undefined): f is No => ehNo(f) && !!f.props?.name && !RECIPIENTES.has(f.type);
 const nomesDe = (nos: Filho[]): string[] => nos.flatMap((f) => (ehNo(f) ? [...(ehCampo(f) ? [texto(f.props?.name)] : []), ...nomesDe(f.children ?? [])] : []));

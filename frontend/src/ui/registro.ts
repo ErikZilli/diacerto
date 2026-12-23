@@ -3,6 +3,7 @@
 import { TElement } from './base/TElement.tsx';
 import { THBox, TPage, TVBox } from './container/caixas.tsx';
 import { TExpander, TFrame, TPageFrame, TPanel, TScroll, TTable, TTableCell, TTableRow } from './container/recipientes.tsx';
+import { TAccordion } from './container/TAccordion.tsx';
 import { TNotebook } from './container/TNotebook.tsx';
 import { TPanelGroup } from './container/TPanelGroup.tsx';
 import { TAlert } from './dialog/TAlert.tsx';
@@ -47,7 +48,7 @@ import { BootstrapFormBuilder } from './wrapper/BootstrapFormBuilder.tsx';
 
 registrarComponentes({
   TPage, TVBox, THBox, TElement, TPanelGroup, TNotebook,
-  TExpander, TFrame, TPanel, TScroll, TTable, TTableRow, TTableCell, TPageFrame, TMenu, TMenuBar, TMenuItem,
+  TAccordion, TExpander, TFrame, TPanel, TScroll, TTable, TTableRow, TTableCell, TPageFrame, TMenu, TMenuBar, TMenuItem,
   TForm, BootstrapFormBuilder, TEntry, TPassword, TCombo, TDate, THidden, TButton, TLabel,
   TCheckButton, TCheckGroup, TRadioGroup, TSelect, TMultiCombo, TMultiEntry, TMultiSearch, TUniqueSearch, TSeekButton, TNumeric, TSpinner, TSlider,
   TText, THtmlEditor, TTime, TDateTime, TColor, TIcon: CampoDeIcone, TFile, TMultiFile, TFieldList, TFormSeparator, TArrowStep, TSortList, TCheckList,

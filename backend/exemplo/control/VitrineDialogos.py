@@ -2,7 +2,7 @@ from typing import Any
 
 from nucleo.control import TAction, TPage
 from nucleo.validator import TRequiredValidator
-from nucleo.widget.container import TExpander, TFrame, THBox, TNotebook, TPanelGroup, TVBox
+from nucleo.widget.container import TAccordion, TExpander, TFrame, THBox, TNotebook, TPanelGroup, TVBox
 from nucleo.widget.dialog import TAlert, TInputDialog, TMessage, TQuestion, TToast
 from nucleo.widget.form import TEntry, TLabel
 from nucleo.widget.util import TActionLink
@@ -36,6 +36,9 @@ class VitrineDialogos(TPage):
         moldura.add(TLabel("Conteúdo da moldura"))
         expansor = TExpander("Mais opções")
         expansor.add(TLabel("Só aparece quando a pessoa abre"))
+        sanfona = TAccordion()
+        sanfona.append_page("Quando a cobrança sai?", TLabel("No dia do vencimento, às 8 horas."))
+        sanfona.append_page("Posso trocar de plano?", TLabel("Pode, a qualquer momento."))
         self.add(
             TPanelGroup.pack("Diálogos", THBox.pack(*links)),
             TPanelGroup.pack(
@@ -45,6 +48,7 @@ class VitrineDialogos(TPage):
                     TAlert("warning", "A fatura vence amanhã."),
                     abas,
                     moldura,
+                    sanfona,
                     expansor,
                 ),
             ),

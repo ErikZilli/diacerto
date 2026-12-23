@@ -361,6 +361,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 ## 13. Recipientes da F3
 | Tipo | `props` |
 |---|---|
+| `TAccordion` | `pages: [{title, children}]`. Todos começam fechados e abrir um não fecha os outros |
 | `TExpander` | `label`, `icon`, `class`, `caret_side` (`left` ou `right`), `pull_side`; conteúdo em `children` |
 | `TFrame` | `legend`, `width`, `height`; `children` |
 | `TPanel` | `width`, `height`, `items: [{col, row, children}]` (posição em px) |

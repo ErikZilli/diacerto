@@ -13,6 +13,7 @@ from nucleo.core.contexto import escopo_requisicao
 from nucleo.core.excecoes import NucleoError
 from nucleo.widget.base import TElement, TScript, TStyle
 from nucleo.widget.container import (
+    TAccordion,
     TExpander,
     TFrame,
     THBox,
@@ -106,6 +107,20 @@ def test_expander() -> None:
         "props": {"label": "Filtros", "class": "btn-primary", "caret_side": "right", "pull_side": "left"},
         "children": ["dentro"],
     }
+
+
+def test_sanfona_guarda_os_paineis_na_ordem_e_aceita_titulo_repetido() -> None:
+    assert TAccordion().show() == {"type": "TAccordion", "props": {"pages": []}}
+    sanfona = TAccordion()
+    sanfona.set_property("id", "duvidas")
+    sanfona.append_page("Prazo", "Três dias")
+    sanfona.append_page("Prazo", TLabel("<b>Depende</b>"))
+    no = sanfona.show()
+    assert no is not None and (no["type"], no["id"]) == ("TAccordion", "duvidas")
+    primeira, segunda = no["props"]["pages"]
+    assert primeira == {"title": "Prazo", "children": ["Três dias"]}
+    assert segunda["title"] == "Prazo"
+    assert segunda["children"][0]["props"]["value"] == "<b>Depende</b>"
 
 
 def test_frame_scroll_e_painel_fixo() -> None:

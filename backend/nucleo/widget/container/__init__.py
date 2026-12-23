@@ -1,5 +1,6 @@
 """Recipientes."""
 
+from nucleo.widget.container.taccordion import TAccordion
 from nucleo.widget.container.texpander import TExpander
 from nucleo.widget.container.tframe import TFrame
 from nucleo.widget.container.thbox import THBox
@@ -16,6 +17,7 @@ from nucleo.widget.container.ttable_row import TTableRow
 from nucleo.widget.container.tvbox import TVBox
 
 __all__ = [
+    "TAccordion",
     "TExpander",
     "TFrame",
     "THBox",

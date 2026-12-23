@@ -212,4 +212,18 @@ describe('peças da página', () => {
     expect(screen.getByRole('tab', { name: 'Plano' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('dois')).toBeVisible();
   });
+
+  it('TAccordion começa fechado, e cada painel abre sem fechar os outros', async () => {
+    const t = await mostrar([no('TAccordion', { pages: [{ title: 'Prazo', children: ['três dias'] }, { title: 'Troca', children: ['um mês'] }] })]);
+    const [prazo, troca] = [screen.getByRole('button', { name: 'Prazo' }), screen.getByRole('button', { name: 'Troca' })];
+    expect(prazo).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('três dias')).not.toBeVisible();
+    await t.usuario.click(prazo);
+    await t.usuario.click(troca);
+    expect(screen.getByRole('region', { name: 'Prazo' })).toBeVisible();
+    expect(screen.getByText('um mês')).toBeVisible();
+    await t.usuario.click(prazo);
+    expect(screen.getByText('três dias')).not.toBeVisible();
+    expect(screen.getByText('um mês')).toBeVisible();
+  });
 });

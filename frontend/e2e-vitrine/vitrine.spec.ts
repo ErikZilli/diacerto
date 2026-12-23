@@ -99,6 +99,9 @@ test('formulário, banco, datagrid, diálogos e kanban de ponta a ponta', async 
   await expect(page.getByText('Elisa Ramos Lima')).toBeVisible();
 
   await page.goto('/?class=VitrineDialogos');
+  await page.getByRole('button', { name: 'Quando a cobrança sai?' }).click();
+  await expect(page.getByText('No dia do vencimento')).toBeVisible();
+  await foto(page, '04d-sanfona');
   await page.getByRole('link', { name: 'Pergunta' }).click();
   await foto(page, '04b-pergunta', false);
   await dialogo.getByRole('button', { name: 'Sim' }).click();

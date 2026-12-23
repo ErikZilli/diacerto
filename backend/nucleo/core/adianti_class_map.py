@@ -84,6 +84,7 @@ _PACOTES: dict[str, dict[str, str]] = {
     },
     "widget.base": {"TElement": "telement", "TScript": "tscript", "TStyle": "tstyle"},
     "widget.container": {
+        "TAccordion": "taccordion",
         "TExpander": "texpander",
         "TFrame": "tframe",
         "THBox": "thbox",
