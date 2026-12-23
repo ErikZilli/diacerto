@@ -586,6 +586,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - `SystemFolder.get_folders(userid, grupos)` filtra em todos os níveis. A origem mostrava as subpastas de todos, e tudo a quem não tem grupo.
 - `has_permission` de pasta e de documento funciona na raiz e olha os grupos em todos os níveis.
 - Apagar notícia, página e mensagem apaga junto curtidas, comentários e marcadores.
+- A Comunicação separa as unidades (`app/model/communication/alcance.py`): a pessoa só vê nos Contatos, manda mensagem e compartilha com quem divide uma unidade com ela. Quem é de `admin_groups` alcança todos, e o que compartilha chega a todos. Vale na leitura: compartilhar com um grupo só atinge quem o dono alcança, e sair da unidade corta o que já estava compartilhado. A mensagem recebida continua na caixa, mas não se responde a quem é de fora. Com `multiunit` desligado, todos se alcançam. Os Contatos não mostram o endereço. Wiki e notícias seguem por grupo. Na origem todos veem todos.
 - `SystemPostComment.get_html_content` ainda não mostra a foto: ela entra com a tela de perfil.
 
 **Log**

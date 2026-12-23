@@ -13,6 +13,7 @@ from typing import Any
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import eh_o_usuario_da_sessao, onde
+from app.model.communication.alcance import se_alcancam
 from app.model.communication.documents.SystemDocumentBookmark import SystemDocumentBookmark
 from app.model.communication.documents.SystemDocumentGroup import SystemDocumentGroup
 from app.model.communication.documents.SystemDocumentUser import SystemDocumentUser
@@ -108,10 +109,10 @@ class SystemDocument(TRecord):
 
     def has_permission(self, userid: Any, usergroupids: list[Any]) -> bool:
         """Dono, compartilhado com a pessoa ou com um grupo dela, ou dentro de uma pasta que ela pode ver."""
-        if self.system_user_id == userid or self.has_user_access(userid):
+        if self.system_user_id == userid:
             return True
-        if self.has_group_access(usergroupids):
-            return True
+        if self.has_user_access(userid) or self.has_group_access(usergroupids):
+            return se_alcancam(self.system_user_id, userid)
         pasta = self.get_system_folder()
         return pasta is not None and pasta.has_permission(userid, usergroupids)
 

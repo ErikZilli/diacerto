@@ -13,12 +13,13 @@ from typing import Any
 from app.control.communication.messages.pastas import minha_mensagem
 from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
+from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
+from app.model.communication.alcance import conferir_alcance, quem_alcanco
 from app.model.communication.messages.SystemMessage import SystemMessage
 from nucleo.base import AdiantiFileSaveTrait
 from nucleo.control import TAction, TPage, TWindow
 from nucleo.core.relogio import agora_texto
-from nucleo.database import TCriteria, TFilter, TTransaction
+from nucleo.database import TTransaction
 from nucleo.util.std_class import StdClass
 from nucleo.validator import TMaxLengthValidator, TRequiredValidator
 from nucleo.widget.base import TScript
@@ -35,9 +36,9 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         super().__init__(param)
         self.set_page_title(_t("Send message"))
         self.set_target_container("adianti_right_panel")
-        ativos = TCriteria()
-        ativos.add(TFilter("active", "=", "Y"))
-        para = TDBMultiSearch("system_user_to_id", "permission", "SystemUser", "id", "name", "name", ativos)
+        para = TDBMultiSearch(
+            "system_user_to_id", "permission", "SystemUser", "id", "name", "name", quem_alcanco()
+        )
         para.set_min_length(0)
         para.set_size("100%")
         para.add_validation(_t("To"), TRequiredValidator())
@@ -78,6 +79,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
             mensagem = minha_mensagem(param)
             minha = eh_o_usuario_da_sessao(mensagem.system_user_id)
             para = mensagem.system_user_to_id if minha else mensagem.system_user_id
+            conferir_alcance({para})
             self.form.set_data(
                 StdClass(
                     system_user_to_id=[para],
@@ -99,9 +101,10 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
     def on_send(self, param: Any = None) -> None:
         self.form.validate()
         dados = self.form.get_data()
+        destinos = _destinos(dados.system_user_to_id)
         with TTransaction.open("communication"):
             anexos = None
-            for posicao, destino in enumerate(dados.system_user_to_id):
+            for posicao, destino in enumerate(destinos):
                 mensagem = SystemMessage.create(
                     {
                         "system_user_id": usuario_da_sessao(),
@@ -121,6 +124,13 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         TToast.show("success", _t("Message sent successfully"))
         TScript.create("reload_shell")
         TWindow.close_window()
+
+
+def _destinos(escolhidos: Any) -> list[int]:
+    """Cada pessoa uma vez, e só quem se pode alcançar."""
+    ids = {codigo_do_pedido({"id": id}) for id in escolhidos or ()}
+    conferir_alcance(ids)
+    return sorted(ids)
 
 
 def _com_prefixo(prefixo: str, assunto: Any) -> str:

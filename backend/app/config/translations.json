@@ -398,5 +398,6 @@
   { "en": "Files of ^1", "pt": "Arquivos de ^1", "es": "Archivos de ^1" },
   { "en": "Your own password", "pt": "Sua própria senha", "es": "Su propia contraseña" },
   { "en": "Only to change password or e-mail", "pt": "Só para trocar senha ou e-mail", "es": "Solo para cambiar contraseña o correo" },
-  { "en": "Type your own password to change the password or the e-mail of this person", "pt": "Digite a sua própria senha para trocar a senha ou o e-mail desta pessoa", "es": "Escriba su propia contraseña para cambiar la contraseña o el correo de esta persona" }
+  { "en": "Type your own password to change the password or the e-mail of this person", "pt": "Digite a sua própria senha para trocar a senha ou o e-mail desta pessoa", "es": "Escriba su propia contraseña para cambiar la contraseña o el correo de esta persona" },
+  { "en": "You can only write to active people who share a unit with you", "pt": "Você só pode escrever para pessoas ativas que dividem uma unidade com você", "es": "Solo puede escribir a personas activas que comparten una unidad con usted" }
 ]

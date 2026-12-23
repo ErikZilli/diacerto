@@ -1,4 +1,4 @@
-"""Contatos: quem usa o sistema, com e-mail, telefone e o atalho para mandar mensagem.
+"""Contatos: quem divide uma unidade com a pessoa, com e-mail, telefone e o atalho para mandar mensagem.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -11,9 +11,10 @@ from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
+from app.model.communication.alcance import quem_alcanco
 from nucleo.base import AdiantiStandardCollectionTrait
 from nucleo.control import TAction, TPage
-from nucleo.database import TConnection, TCriteria, TFilter
+from nucleo.database import TConnection
 from nucleo.widget.base import TElement
 from nucleo.widget.datagrid import TPageNavigation
 from nucleo.widget.form import TEntry
@@ -29,9 +30,7 @@ class SystemContactsList(AdiantiStandardCollectionTrait, TPage):
         self.set_database("permission")
         self.set_active_record("SystemUser")
         self.set_default_order("name")
-        ativos = TCriteria()
-        ativos.add(TFilter("active", "=", "Y"))
-        self.set_criteria(ativos)
+        self.set_criteria(quem_alcanco())
 
         self.form = BootstrapFormBuilder("form_search_SystemContactsList")
         postgres = (TConnection.get_database_info("permission") or {}).get("type") == "pgsql"
@@ -76,6 +75,4 @@ class SystemContactsList(AdiantiStandardCollectionTrait, TPage):
         if numero:
             caixa.add(THyperLink(pessoa.phone, f"tel:{numero}", icon="fas:phone"))
             caixa.add(THyperLink("WhatsApp", f"https://wa.me/{numero}", icon="fab:whatsapp"))
-        if pessoa.address:
-            caixa.add(TElement.tag("small", pessoa.address))
         return caixa

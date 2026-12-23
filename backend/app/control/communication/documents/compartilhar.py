@@ -16,6 +16,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import codigo_do_pedido, eh_o_usuario_da_sessao, onde
+from app.model.communication.alcance import quem_alcanco
 from nucleo.database import TTransaction
 from nucleo.util.std_class import StdClass
 from nucleo.widget.form import THidden
@@ -32,8 +33,9 @@ class Compartilhar(JanelaDeDocumentos):
         self._preparar(_t("Share"), 640)
         with TTransaction.open("permission"):
             grupos = SystemGroup.order_by("name").load()
-            todos = SystemUser.order_by("name").load()
-            pessoas = [p for p in todos if p.active == "Y" and not eh_o_usuario_da_sessao(p.id)]
+            alcanco = quem_alcanco()
+            alcanco.set_property("order", "name")
+            pessoas = [p for p in SystemUser.get_objects(alcanco) if not eh_o_usuario_da_sessao(p.id)]
         colunas = (("id", "Id", "center", "14%"), ("name", _t("Name"), "left", "86%"))
         self._grupos = lista_de_marcar("group_list", colunas, grupos)
         self._pessoas = lista_de_marcar("user_list", colunas, pessoas)

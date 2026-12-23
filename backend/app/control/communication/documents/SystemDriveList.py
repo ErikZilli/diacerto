@@ -159,7 +159,8 @@ class SystemDriveList(TPage):
             itens = onde(modelo, id=list(ids)).load()
             if nome:  # procurando, vale também o que está dentro das pastas
                 itens += onde(modelo, **{mae: list(visiveis)}).load()
-            itens = [i for i in {i.id: i for i in itens}.values() if i.system_user_id != eu]
+            unicos = {i.id: i for i in itens if i.system_user_id != eu}.values()
+            itens = [i for i in unicos if i.has_permission(eu, grupos)]  # ainda dividem uma unidade?
         else:
             itens = onde(modelo, system_user_id=eu).load()
             if visao == "my" and not nome:
