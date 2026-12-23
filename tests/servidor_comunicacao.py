@@ -30,11 +30,11 @@ def _ha(minutos: int) -> str:
 
 
 _MENSAGENS = (
-    (6, "Troca de turno", "<p>Posso trocar o sábado com o Bruno?</p>", 4500),
-    (4, "Planilha de dezembro", "<p>Segue a planilha conferida.</p>", 1500),
-    (3, "Reunião de quinta", "<p>Confirma às 14h?</p><ul><li>Metas</li><li>Agenda de janeiro</li></ul>", 95),
+    (7, "Troca de turno", "<p>Posso trocar o sábado com o Bruno?</p>", 4500),
+    (5, "Planilha de dezembro", "<p>Segue a planilha conferida.</p>", 1500),
+    (4, "Reunião de quinta", "<p>Confirma às 14h?</p><ul><li>Metas</li><li>Agenda de janeiro</li></ul>", 95),
     (
-        2,
+        3,
         "Contrato da Unidade B",
         "<p>O contrato novo já está na pasta. <b>Falta a sua assinatura.</b></p>",
         12,
@@ -94,9 +94,9 @@ with TTransaction.open("communication"):
         ("Manual de atendimento", "<p>Responda em até <b>um dia útil</b>.</p>", "atendimento"),
     ):
         _pagina = SystemWikiPage.create(
-            {"title": _titulo, "content": _html, "active": "Y", "searchable": "Y", "system_user_id": 2}
+            {"title": _titulo, "content": _html, "active": "Y", "searchable": "Y", "system_user_id": 3}
         )
-        _pagina.system_user_id = 2  # o create usa quem está na sessão, e aqui não há ninguém
+        _pagina.system_user_id = 3  # o create usa quem está na sessão, e aqui não há ninguém
         _pagina.store()
         SystemWikiTag.create({"system_wiki_page_id": _pagina.id, "tag": _tag})
         SystemWikiShareGroup.create({"system_wiki_page_id": _pagina.id, "system_group_id": 1})
@@ -113,13 +113,13 @@ with TTransaction.open("communication"):
             "novidades",
         ),
     ):
-        _post = SystemPost.create({"title": _titulo, "content": _html, "active": "Y", "system_user_id": 3})
-        _post.system_user_id = 3
+        _post = SystemPost.create({"title": _titulo, "content": _html, "active": "Y", "system_user_id": 4})
+        _post.system_user_id = 4
         _post.store()
         SystemPostTag.create({"system_post_id": _post.id, "tag": _tag})
         SystemPostShareGroup.create({"system_post_id": _post.id, "system_group_id": 1})
-        SystemPostLike.create({"system_post_id": _post.id, "system_user_id": 4})
-        SystemPostComment.create({"system_post_id": _post.id, "system_user_id": 4, "comment": "Boa notícia!"})
+        SystemPostLike.create({"system_post_id": _post.id, "system_user_id": 5})
+        SystemPostComment.create({"system_post_id": _post.id, "system_user_id": 5, "comment": "Boa notícia!"})
     for _titulo, _tarefa, _tipo, _dia in (
         ("Avisar acessos", "SystemAccessNotificationJob", "D", None),
         ("Contar usuários", "MyExampleJob", "W", "2"),
@@ -141,7 +141,7 @@ with TTransaction.open("communication"):
         (1, "Contratos", None),
         (1, "Modelos", None),
         (1, "2026", "Contratos"),
-        (2, "Escalas", None),
+        (3, "Escalas", None),
     ):
         _pasta = {"system_user_id": _dono, "name": _nome, "in_trash": "N"}
         _pastas[_nome] = SystemFolder.create({**_pasta, "system_folder_parent_id": _pastas.get(_mae)}).id
@@ -159,7 +159,7 @@ with TTransaction.open("communication"):
         (1, "Lista de compras", "text", "Papel\nCaneta\nFita", None, "N"),
         (1, "Cláusulas padrão", "text", "Prazo de 30 dias.", "Contratos", "N"),
         (1, "Rascunho antigo", "text", "Nada.", None, "Y"),
-        (2, "Escala de janeiro", "text", "Ana: manhã\nBruno: tarde", "Escalas", "N"),
+        (3, "Escala de janeiro", "text", "Ana: manhã\nBruno: tarde", "Escalas", "N"),
     ):
         SystemDocument.create(
             {

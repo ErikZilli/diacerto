@@ -122,7 +122,7 @@ export interface Casca {
   menu_note?: string;
   toolbar?: No[];
   /** Faixa embaixo da barra. No computador ela não aparece: o nome no topo já avisa. */
-  notice?: { text: string; icon?: string; action?: { label: string; icon?: string; action: Acao } };
+  notice?: { text: string; icon?: string; always?: boolean; action?: { label: string; icon?: string; action: Acao } };
   notifications?: Avisador;
   messages?: Avisador;
   user?: { name: string; email?: string; role?: string; photo?: string; menu?: { label: string; icon?: string; action: Acao }[] };

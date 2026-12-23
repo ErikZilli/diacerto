@@ -10,8 +10,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.database.dados_iniciais import semear
+from app.database import dados_iniciais
 from app.lib.casca import casca
+from app.lib.util.senha import gerar_hash
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from nucleo.core import AdiantiApplicationConfig, AdiantiCoreApplication
 from nucleo.database import TTransaction
@@ -62,10 +63,14 @@ def config_do_app(bancos: dict[str, Any], tmp_path: Path) -> dict[str, Any]:
 
 
 @pytest.fixture
-def navegador(config_do_app: dict[str, Any]) -> Iterator[Navegador]:
-    with TTransaction.open("permission"):
-        senha = semear()
-    assert senha
+def navegador(config_do_app: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> Iterator[Navegador]:
+    """Só o admin, com senha forte: quem o teste criar é a pessoa 2. As contas como nascem estão em
+    test_app_senha_padrao."""
+    senha = "Certa#12345"
+    monkeypatch.setattr(dados_iniciais, "CONTAS", dados_iniciais.CONTAS[:1])
+    with TTransaction.open("permission") as conn:
+        assert dados_iniciais.semear()
+        conn.prepare("UPDATE system_users SET password = ?").execute([gerar_hash(senha)])
     AdiantiCoreApplication.set_action_verification(ApplicationAuthenticationService.check_action)
     app = criar_app(casca, MemorySessionHandler())
     yield Navegador(TestClient(app, base_url="https://testserver"), senha)

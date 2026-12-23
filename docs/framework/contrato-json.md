@@ -230,7 +230,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "footer": { "left": "Empresa Exemplo", "right": "Pylar, demonstração." }
 }
 ```
-`notice`, opcional, é `{text, icon, action: {label, icon, action}}`: a faixa embaixo da barra, só no celular, onde o nome no topo não aparece. O template usa para quem está na conta de outra pessoa.
+`notice`, opcional, é `{text, icon, always, action: {label, icon, action}}`: a faixa embaixo da barra. Com `always` aparece em qualquer tela (o template usa para lembrar da senha padrão); sem ele, só no celular, onde o nome no topo não aparece. O template usa para quem está na conta de outra pessoa.
 
 `notifications` (sino) e `messages` (envelope) têm o mesmo formato. `icon` no item e `actions`, os botões do fim da lista, são opcionais.
 

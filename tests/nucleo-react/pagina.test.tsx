@@ -282,8 +282,16 @@ describe('casca', () => {
       const { pedidos, usuario } = abrir(pagina(['a']));
       const aviso = await screen.findByRole('region', { name: 'Aviso' });
       expect(aviso).toHaveTextContent('Você está na conta de Ana');
+      expect(aviso).not.toHaveClass('sempre');
       await usuario.click(within(aviso).getByRole('button', { name: 'Voltar' }));
       await waitFor(() => expect(pedidos.at(-1)).toMatchObject({ class: 'LoginForm', method: 'on_end_impersonation' }));
+    } finally { delete casca.notice; }
+  });
+  it('aviso com always aparece também no computador', async () => {
+    casca.notice = { text: 'Esta conta está com a senha padrão', always: true };
+    try {
+      abrir(pagina(['a']));
+      expect(await screen.findByRole('region', { name: 'Aviso' })).toHaveClass('sempre');
     } finally { delete casca.notice; }
   });
   it('layout blank não mostra o menu', async () => {

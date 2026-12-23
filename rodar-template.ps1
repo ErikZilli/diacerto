@@ -4,7 +4,7 @@
 .DESCRIPTION
   Na primeira vez instala o que faltar, cria os bancos e os dados de exemplo.
   Os bancos são SQLite, na pasta .demo-template. Com -Postgres, PostgreSQL, na .demo-template-postgres.
-  Nas outras, abre com o que já estava lá. A senha do admin é nova a cada vez e aparece aqui.
+  Nas outras, abre com o que já estava lá. Entra com admin / admin.
   Ctrl+C encerra tudo. Nada sai para a internet: os e-mails são simulados.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File rodar-template.ps1
@@ -125,7 +125,7 @@ try {
 
   Write-Host ''
   Write-Host "  Aberto em $url" -ForegroundColor Green
-  Write-Host '  Entre com a senha acima. Ctrl+C encerra.'
+  Write-Host '  Entre com uma das contas acima. Ctrl+C encerra.'
   if (-not $SemNavegador) { Start-Process $url }
   while (-not ($api.HasExited -or $web.HasExited)) { Start-Sleep -Milliseconds 500 }
   throw "O servidor parou. Veja os registros em $pasta"

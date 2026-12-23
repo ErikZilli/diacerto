@@ -13,12 +13,12 @@ import pytest
 from app.database import __main__ as comando
 from app.database.dados_iniciais import DESATIVADOS, PROGRAMAS
 from app.database.migracoes import BANCOS, PASTA, migrar
-from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemRole import SystemRole
 from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
+from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.core import AdiantiApplicationLoader, BancoError, NucleoError
 from nucleo.database import TConnection, TRecord, TTransaction
 from tests.apoio_app import APP, bancos, bancos_vazios
@@ -124,26 +124,24 @@ def test_os_tres_bancos_podem_ser_um_so(bancos_vazios: Any) -> None:
 # --- dados iniciais ------------------------------------------------------------------------------------
 
 
-def test_primeira_execucao_cria_o_admin_com_senha_unica(
-    bancos_vazios: Any,
-    capsys: pytest.CaptureFixture[str],
+def test_primeira_execucao_cria_admin_e_user_como_na_origem(
+    bancos_vazios: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert comando.main([]) == 0
-    saida = capsys.readouterr().out
-    senha = re.search(r"Senha: (\S+)", saida)
-    assert senha is not None and saida.count(senha[1]) == 1
-    TStrongPasswordValidator().validate("Senha", senha[1])
+    assert "Entre com admin / admin ou user / user." in capsys.readouterr().out
     with TTransaction.open("permission") as conn:
-        admin = SystemUser.authenticate("admin", senha[1])
-        assert senha[1] not in str(conn.query("SELECT * FROM system_users").fetch_all())
-        assert admin.get_system_user_group_ids() == [1, 2, 3]
-        assert admin.frontpage.controller == "WelcomeView"
-        assert SystemUser.count() == 1
+        admin, user = (SystemUser.authenticate(login, login) for login in ("admin", "user"))
+        guardadas = [c["password"] for c in conn.query("SELECT password FROM system_users").fetch_all()]
+        assert len(guardadas) == 2 and all(g.startswith("$scrypt$") for g in guardadas)
+        assert admin.get_system_user_group_ids() == [1, 2, 3] and user.get_system_user_group_ids() == [2]
+        assert admin.get_system_user_unit_ids() == user.get_system_user_unit_ids() == [1, 2]
+        assert admin.frontpage.controller == user.frontpage.controller == "WelcomeView"
+        SystemPasswordService.set_password(admin, "Outra#2233")
 
-    assert comando.main([]) == 0  # a segunda vez não mostra nem troca a senha
-    assert "Senha" not in capsys.readouterr().out
+    assert comando.main([]) == 0  # a segunda vez não mostra nem volta a senha
+    assert "admin" not in capsys.readouterr().out
     with TTransaction.open("permission"):
-        SystemUser.authenticate("admin", senha[1])
+        SystemUser.authenticate("admin", "Outra#2233")
 
 
 def test_senha_muda_de_uma_instalacao_para_outra(bancos: Any) -> None:
@@ -165,12 +163,11 @@ def test_programas_dos_dados_iniciais(bancos: Any) -> None:
 def test_preparo_com_o_log_de_sql_ja_ligado(bancos_vazios: Any) -> None:
     info = TConnection.get_database_info("permission") or {}
     TConnection.set_database_info("permission", {**info, "slog": "SystemSqlLogService"})
-    assert comando.preparar() is not None
+    assert comando.preparar()
 
 
 def test_trocar_a_senha_pelo_comando(bancos: Any, capsys: pytest.CaptureFixture[str]) -> None:
-    antiga = comando.preparar()
-    assert antiga is not None
+    assert comando.preparar()
     capsys.readouterr()
     assert comando.main(["nova-senha", "admin"]) == 0
     achada = re.search(r"Senha: (\S+)", capsys.readouterr().out)
@@ -178,7 +175,7 @@ def test_trocar_a_senha_pelo_comando(bancos: Any, capsys: pytest.CaptureFixture[
     with TTransaction.open("permission"):
         SystemUser.authenticate("admin", achada[1])
         with pytest.raises(NucleoError):
-            SystemUser.authenticate("admin", antiga)
+            SystemUser.authenticate("admin", "admin")
     with pytest.raises(NucleoError, match="Usuário não encontrado"):
         comando.main(["nova-senha", "ninguem"])
     assert comando.main(["outra"]) == 2
@@ -202,7 +199,7 @@ def test_comando_de_verdade_em_outro_processo(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert feito.returncode == 0, feito.stderr
-    assert "Senha: " in feito.stdout
+    assert "admin / admin" in feito.stdout
     assert sorted(a.name for a in (tmp_path / "app/database").iterdir()) == [
         "communication.db",
         "log.db",

@@ -21,6 +21,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemPermission import SystemPermission
 from app.model.communication.alcance import administra
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from app.service.auth.SystemPasswordService import SENHA_PADRAO
 from app.service.log.acesso import quem_personifica
 from app.service.system.SystemPhotoService import SystemPhotoService
 from app.service.system.SystemThemeService import SystemThemeService
@@ -92,6 +93,10 @@ def _casca() -> dict[str, Any]:
         nome_da_pessoa = _t("^1 (opened by ^2)", nome_da_pessoa, abriu)
         voltar = [_item("Back to my account", "fas:user-check", "LoginForm", "on_end_impersonation", True)]
         faixa = {"notice": {"text": texto, "icon": "fas:user-secret", "action": voltar[0]}}
+    elif TSession.get_value(SENHA_PADRAO):  # só em desenvolvimento e na demonstração
+        trocar = _item("Change password", "fas:key", "SystemProfileForm", "on_edit")
+        texto = _t("This account uses the default password")
+        faixa = {"notice": {"text": texto, "icon": "fas:key", "always": True, "action": trocar}}
     avisos = {
         "notifications": SystemNotificationDropdown.get_data() if _na_barra("has_notifications") else None,
         "messages": SystemMessageDropdown.get_data() if _na_barra("has_messages") else None,

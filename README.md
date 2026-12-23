@@ -162,7 +162,7 @@ Em [`docs/adr/`](docs/adr/). Prints das telas em [`design/`](design/).
 py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 sh testar.sh                         # testes em SQLite e PostgreSQL embutido
 .venv/Scripts/python exemplos/base/demo_f1.py # gera exemplos/base/demo_f1.html
-.venv/Scripts/python -m app.database # cria os bancos do template e mostra a senha do admin, uma vez
+.venv/Scripts/python -m app.database # cria os bancos do template, com as contas admin e user
 
 # React
 npm install && npm run dev   # http://127.0.0.1:5180, com o servidor falso
@@ -186,11 +186,14 @@ Precisa de Python 3.12 e Node.js. Na raiz do projeto, no PowerShell:
 powershell -ExecutionPolicy Bypass -File rodar-template.ps1            # SQLite
 powershell -ExecutionPolicy Bypass -File rodar-template.ps1 -Postgres  # PostgreSQL embutido: várias pessoas gravando juntas
 ```
-Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a senha no terminal e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
+Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra as contas no terminal e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
+
+Entre com **admin / admin**. Em todas as contas a senha é igual ao login.
 
 | Conta | Quem é | Loja |
 |---|---|---|
 | `admin` | administra tudo | as duas |
+| `user` | conta comum, como na origem | as duas |
 | `ana` | gestora | Papelaria Centro |
 | `bruno` | vendedor | Papelaria Centro |
 | `carla` | compras | as duas |
@@ -198,7 +201,7 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 | `elisa` | caixa | Papelaria Praia |
 | `fabio` | estoque, conta desativada: não entra | Papelaria Centro |
 
-- A senha é a mesma para todas as contas, nova a cada partida, e só aparece no terminal.
+- A demonstração não obriga a trocar a senha: uma faixa no alto lembra que ela é a padrão. Quem trocar fica com a sua nas próximas vezes. Esqueceu? Use `-Novo`.
 - `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga aquela demonstração e começa outra.
 - Cada banco tem a sua pasta, fora do git: `.demo-template` e `.demo-template-postgres`. As duas podem ficar abertas juntas.
 - No SQLite só uma gravação acontece por vez: a outra espera até 5 segundos, e só depois disso dá erro. Para muita gente gravando junta, use `-Postgres`.
@@ -206,12 +209,32 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 - A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
 - Nenhum e-mail sai para a internet: eles ficam por uma hora na pasta `emails` da demonstração.
 
+### Primeiro acesso: admin / admin
+Como no Adianti, o sistema nasce com duas contas:
+
+| Login | Senha | Quem é |
+|---|---|---|
+| `admin` | `admin` | administra tudo |
+| `user` | `user` | conta comum |
+
+| Onde | O que acontece ao entrar com a senha padrão |
+|---|---|
+| Produção (`debug = "0"`, que é como vem) | A tela pede uma senha nova, uma vez, e só depois deixa seguir. Pelo REST é recusada. |
+| Desenvolvimento (`debug = "1"` em `app/config/application.toml`) e `rodar-template.ps1` | Entra direto. Uma faixa no alto lembra que a senha é a padrão, com o botão para trocar. |
+
+- **Antes de publicar, entre com as duas contas e troque as senhas**, ou desative a `user`. Até lá, quem chegar primeiro ao endereço troca no seu lugar e fica com a conta.
+- Ao ligar, o servidor avisa no log (`tmp/erros.log`, ou a tela **Log de erros**) enquanto uma dessas contas tiver a senha padrão.
+- O servidor só ouve este computador (`127.0.0.1`). Para a internet, ponha um proxy na frente.
+- Nunca publique com `debug = "1"`: além de aceitar a senha padrão, ele mostra detalhes dos erros.
+- Esqueceu a senha? `python -m app.database nova-senha LOGIN` cria outra e mostra.
+- Banco que já existia não muda: a conta `user` só nasce em instalação nova.
+
 ### Template: login, Administração e Logs
 ```powershell
 # em dois terminais, na raiz do projeto
 # 1. servidor Python (guarde o seed: as chaves do 2FA e a senha do SMTP são cifradas com ele)
 $env:PYLAR_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
-.venv\Scripts\python -m app.database              # só na primeira vez: mostra a senha do admin
+.venv\Scripts\python -m app.database              # só na primeira vez: cria os bancos e as contas
 .venv\Scripts\python -m uvicorn servidor:app --port 8019 --no-proxy-headers
 
 # 2. tela

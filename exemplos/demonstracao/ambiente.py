@@ -34,6 +34,7 @@ def ligar(pasta: Path) -> None:
     iniciar()
     config = AdiantiApplicationConfig.get()
     config["general"].update(
+        demo="1",  # entra direto com a senha padrão
         url=os.environ.get("PYLAR_DEMO_URL", ""),  # sem ele não sai link de recuperação de senha
         error_log=str(pasta / "erros.log"),
         mail_dir=str(pasta / "emails"),

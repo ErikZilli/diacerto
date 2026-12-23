@@ -1,4 +1,4 @@
-"""Dados com que o sistema nasce: grupos, programas, papéis, unidades e o administrador.
+"""Dados com que o sistema nasce: grupos, programas, papéis, unidades e as contas admin e user.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -7,7 +7,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from app.lib.util.senha import gerar_hash, senha_aleatoria
+from app.lib.util.senha import gerar_hash
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemRole import SystemRole
@@ -15,7 +15,8 @@ from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from nucleo.database import TTransaction
 
-ADMIN = "admin"
+ADMIN, USUARIO = "admin", "user"  # a senha inicial de cada um é o próprio login, como na origem
+CONTAS = ((ADMIN, "Administrador", (1, 2, 3)), (USUARIO, "Usuário", (2,)))  # login, nome e grupos
 # Nomes, ordem e vínculos do permission.sql da origem. Só o System Auth Log, do fim da lista, é daqui.
 GRUPOS = ("Template - Admin", "Template - Users", "Application - Programs")
 # (nome, conexão). A conexão só vale com general.multi_database ligado
@@ -104,17 +105,15 @@ DESATIVADOS = {
 }
 
 
-def semear() -> str | None:
-    """Grava os dados iniciais, se ainda não houver nenhum, e devolve a senha criada para o administrador.
-
-    A senha não fica em lugar nenhum além do hash: quem chama mostra uma vez.
-    """
+def semear() -> bool:
+    """Grava os dados iniciais, se ainda não houver nenhum. Devolve se gravou."""
     if SystemUser.count() or SystemProgram.count():
-        return None
+        return False
     conn = TTransaction.get()
     assert conn is not None
     grupos = [SystemGroup.create({"name": nome}) for nome in GRUPOS]
-    unidades = [SystemUnit.create({"name": nome, "connection_name": banco}) for nome, banco in UNIDADES]
+    for nome, banco in UNIDADES:
+        SystemUnit.create({"name": nome, "connection_name": banco})
     for nome in PAPEIS:
         SystemRole.create({"name": nome})
     programa = conn.prepare("INSERT INTO system_program (id, name, controller) VALUES (?, ?, ?)")
@@ -130,21 +129,26 @@ def semear() -> str | None:
             acessos += 1
             acesso.execute([acessos, grupos[grupo - 1].id, id])
 
-    senha = senha_aleatoria()
+    for conta in CONTAS:
+        criar_conta(*conta)
+    return True
+
+
+def criar_conta(login: str, nome: str, grupos: tuple[int, ...]) -> None:
+    """Nas duas unidades iniciais e com a senha igual ao login. Em produção a primeira entrada pede outra."""
     inicial = SystemProgram.find_by_controller("WelcomeView")
     assert inicial is not None
-    admin = SystemUser.create(
+    usuario = SystemUser.create(
         {
-            "name": "Administrador",
-            "login": ADMIN,
-            "password": gerar_hash(senha),
-            "email": "admin@exemplo.com.br",
+            "name": nome,
+            "login": login,
+            "password": gerar_hash(login),
+            "email": f"{login}@exemplo.com.br",
             "frontpage_id": inicial.id,
             "active": "Y",
         }
     )
-    for item in grupos:
-        admin.add_system_user_group(item)
-    for unidade in unidades:
-        admin.add_system_user_unit(unidade)
-    return senha
+    for grupo in grupos:
+        usuario.add_system_user_group(SystemGroup(grupo))
+    for unidade in range(1, len(UNIDADES) + 1):
+        usuario.add_system_user_unit(SystemUnit(unidade))

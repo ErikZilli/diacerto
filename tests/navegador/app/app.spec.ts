@@ -405,3 +405,22 @@ test('na grade, blocos de alturas diferentes começam na mesma linha', async ({ 
     expect(medidas, classe).toEqual(medidas.map(() => 0));
   }
 });
+
+test('com a senha padrão, em produção, só entra depois de trocar', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('textbox', { name: 'Login' }).fill('user');
+  await page.locator('input[type=password]').fill('user');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByText('Você está usando a senha padrão. Crie a sua para continuar')).toBeVisible();
+  await foto(page, '01d-senha-padrao');
+  for (const campo of await page.locator('input[type=password]').all()) await campo.fill('Outra#2233');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
+  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
+  await unidade.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('button', { name: 'Usuário Usuário' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Aviso' })).toHaveCount(0);
+  expect(falhas).toEqual([]);
+});

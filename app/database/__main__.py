@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import sys
 
-from app.database.dados_iniciais import ADMIN, semear
+from app.database.dados_iniciais import ADMIN, USUARIO, semear
 from app.database.migracoes import BANCOS, migrar
 from app.database.numeracao import continuar_numeracao
 from app.lib.util.senha import senha_aleatoria
@@ -41,8 +41,8 @@ def _avisar_sem_email(antes: dict[int, tuple[str, str]]) -> None:
             print(f"permission: {login} ficou sem e-mail, porque {email} já é de {donos[email.upper()]}")
 
 
-def preparar() -> str | None:
-    """Migra os três bancos e semeia o de permissão. Devolve a senha do administrador só na primeira vez."""
+def preparar() -> bool:
+    """Migra os três bancos e semeia o de permissão. Devolve se foi a primeira vez."""
     emails = _emails()
     for banco in BANCOS:
         with TTransaction.open(banco):
@@ -56,8 +56,7 @@ def preparar() -> str | None:
         TTransaction.set_logger(None)
         if cifrados := SystemTwoFactorService.encrypt_stored():
             print(f"permission: {cifrados} chave(s) do segundo fator cifrada(s)")
-        senha = semear()
-    return senha
+        return semear()
 
 
 def nova_senha(login: str) -> str:
@@ -87,9 +86,9 @@ def _mostrar(login: str, senha: str) -> None:
 def main(argumentos: list[str]) -> int:
     match argumentos:
         case []:
-            senha = preparar()
-            if senha:
-                _mostrar(ADMIN, senha)
+            if preparar():
+                print(f"\nEntre com {ADMIN} / {ADMIN} ou {USUARIO} / {USUARIO}.")
+                print("Em produção, a primeira entrada pede uma senha nova.")
             else:
                 print("Bancos em dia.")
         case ["nova-senha", login]:

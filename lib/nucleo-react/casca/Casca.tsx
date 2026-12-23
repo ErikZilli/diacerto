@@ -111,7 +111,7 @@ export function Casca({ casca, tema, abrirTrace, children }: { casca: DadosDaCas
           {!naFaixa && acoes}
         </header>
         {notice && (
-          <section className="aviso-da-casca" aria-label={_t('Aviso')}>
+          <section className={`aviso-da-casca ${notice.always ? 'sempre' : ''}`} aria-label={_t('Aviso')}>
             <TIcon icone={notice.icon} /><span>{notice.text}</span>
             {notice.action && <button type="button" onClick={() => void executar(notice.action!.action)}>{notice.action.label}</button>}
           </section>

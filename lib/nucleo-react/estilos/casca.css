@@ -61,7 +61,9 @@
 .suspenso > div > p, .suspenso small { color: var(--tinta-2); font-size: 15px; }
 .suspenso > div > button:hover { background: light-dark(#f2f5fa, #2a3037); }
 .suspenso hr { border: 0; border-top: 1px solid var(--linha); margin: 6px 0; }
-.aviso-da-casca { display: none; }
+.aviso-da-casca { display: none; align-items: center; gap: 8px; min-height: 34px; padding: 2px 22px; background: light-dark(#fff1cc, #3a2f15); border-bottom: 1px solid light-dark(#e8c766, #6b5726); color: light-dark(#4a3600, #f2dca0); font-size: 14px; line-height: 1.25; }
+.aviso-da-casca.sempre { display: flex; }
+.aviso-da-casca button { padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .tela { flex: 1; display: flex; flex-direction: column; }
 .paginas-em-abas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding: 6px 18px 0; background: var(--cartao); border-bottom: 1px solid var(--linha); position: sticky; top: 60px; z-index: 3; }
@@ -101,9 +103,9 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
   .ferramentas form { display: none; } /* no celular, a busca é a do menu */
   .suspenso > div, .suspenso > div.estreito { position: fixed; inset: 58px 8px auto; width: auto; }
   main { padding: 12px 12px 24px; }
-  .aviso-da-casca { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 12px; background: light-dark(#fff1cc, #3a2f15); border-bottom: 1px solid light-dark(#e8c766, #6b5726); color: light-dark(#4a3600, #f2dca0); font-size: 15px; line-height: 1.25; position: sticky; top: 60px; z-index: 3; }
+  .aviso-da-casca { display: flex; min-height: 48px; padding: 2px 12px; font-size: 15px; position: sticky; top: 60px; z-index: 3; }
   .aviso-da-casca span { flex: 1; overflow-wrap: anywhere; }
-  .aviso-da-casca button { min-height: 44px; padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .aviso-da-casca button { min-height: 44px; }
 }
 .bloqueio { position: fixed; inset: 0; z-index: 28; background: #0006; display: grid; place-items: center; }
 .bloqueio p { background: var(--cartao); padding: 16px 24px; border-radius: 8px; box-shadow: var(--sombra-alta); font-weight: 600; }

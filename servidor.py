@@ -17,4 +17,5 @@ from partida import iniciar
 iniciar()
 ligar()
 SystemPasswordService.void_links_if_disabled()
+SystemPasswordService.warn_default_accounts()
 app = criar_app(casca, autenticar_rest=ApplicationAuthenticationService.from_token)

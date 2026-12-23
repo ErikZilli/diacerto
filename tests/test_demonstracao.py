@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import os
-import re
 import subprocess
 import sys
 import time
@@ -19,12 +18,14 @@ import sys
 from fastapi.testclient import TestClient
 from exemplos.demonstracao.servidor import app
 from tests.apoio_telas import Navegador, erros
-tela = Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1])
+tela = Navegador(TestClient(app, base_url="https://localhost"), "")
 def entrar(login):
     tela("LoginForm", "on_logout", static="1")
-    assert not erros(tela.entrar(login)), login
+    assert not erros(tela.entrar(login, login)), login
     return tela.casca()
+entrar("user")
 casca = entrar("admin")
+assert "senha padrão" in casca["notice"]["text"] and casca["notice"]["always"]
 assert casca["company"]["name"] == "Papelaria Centro" and casca["messages"]["count"] == 2, casca["messages"]
 # depois de todos entrarem juntos, as 10 entradas mais novas podem não ter a carla
 tela("SystemAccessLogList", "on_change_limit", static="1", limit="100")
@@ -46,6 +47,7 @@ for classe, metodo, esperado in (
 entrar("ana")
 lista = str(tela("SystemUnitUsersList"))
 assert "Bruno Reis" in lista and "Davi Lopes" not in lista
+assert "notice" not in tela.casca()
 """
 
 # abre mensagens, e por isso roda uma vez só, no fim: as não lidas mudam
@@ -55,8 +57,8 @@ import sys
 from fastapi.testclient import TestClient
 from exemplos.demonstracao.servidor import app
 from tests.apoio_telas import Navegador, erros
-tela = Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1])
-assert not erros(tela.entrar("admin"))
+tela = Navegador(TestClient(app, base_url="https://localhost"), "")
+assert not erros(tela.entrar("admin", "admin"))
 casca = tela.casca()
 assert "aluguel-loja-centro" not in str(tela("SystemDriveList"))  # está dentro de Contratos
 mensagem = casca["messages"]["items"][1]["action"]["params"]["id"]
@@ -67,7 +69,7 @@ assert baixado.status_code == 200 and "Fornecedor B" in baixado.text, baixado.st
 for pasta, esperado in (("archived", "Entrega de novembro"), ("trash", "Teste"), ("sent", "Inventário")):
     assert esperado in str(tela("SystemMessageList", f"filter_{pasta}")), pasta
 tela("LoginForm", "on_logout", static="1")
-assert not erros(tela.entrar("ana"))
+assert not erros(tela.entrar("ana", "ana"))
 [aviso] = [m for m in tela.casca()["messages"]["items"] if "Davi" in m["label"]]
 todos = tela("SystemMessageForm", "on_reply_all", id=aviso["action"]["params"]["id"])
 assert not erros(todos) and "Davi Lopes" in str(todos)  # é da outra loja: só por estar na conversa
@@ -81,9 +83,9 @@ from fastapi.testclient import TestClient
 from exemplos.demonstracao.servidor import app
 from tests.apoio_telas import Navegador
 def entrar(login):
-    tela = Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1])
+    tela = Navegador(TestClient(app, base_url="https://localhost"), "")
     for _ in range(4):
-        tela.entrar(login)
+        tela.entrar(login, login)
         assert tela.status == 200, (login, tela.status)
         tela("SystemMessageList", "filter_inbox")
         assert tela.status == 200, (login, tela.status)
@@ -98,9 +100,9 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient
 from exemplos.demonstracao.servidor import app
 from tests.apoio_telas import Navegador, erros
-telas = [Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1]) for _ in range(6)]
+telas = [Navegador(TestClient(app, base_url="https://localhost"), "") for _ in range(6)]
 for tela in telas:  # uma por vez: seis entradas juntas no mesmo login são barradas
-    assert not erros(tela.entrar("admin"))
+    assert not erros(tela.entrar("admin", "admin"))
 def gravar(quem):
     tela = telas[quem]
     for vez in range(4):
@@ -150,14 +152,8 @@ def _rodar(*argumentos: str, pasta: Path, banco: str) -> str:
     return feito.stdout
 
 
-def _senha(saida: str) -> str:
-    achada = re.search(r"Senha: (\S+)", saida)
-    assert achada is not None, saida
-    return achada[1]
-
-
 @pytest.mark.parametrize("banco", ["sqlite", "postgres"], ids=["sqlite", "pgsql"])
-def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: Path, banco: str) -> None:
+def test_demonstracao_abre_com_dados_e_a_segunda_vez_mantem_tudo(tmp_path: Path, banco: str) -> None:
     if banco == "postgres":
         pytest.importorskip("pgserver")
     pasta = tmp_path / "demo"
@@ -168,27 +164,25 @@ def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: 
     try:
         primeira = rodar("-m", "exemplos.demonstracao", str(pasta))
         assert "Dados fictícios criados" in primeira
-        rodar("-c", _NAVEGAR, _senha(primeira))
-        rodar("-c", _ENTRAR_JUNTOS, _senha(primeira))
+        assert "  admin / admin\n  user / user\n  ana / ana (gestora da unidade)\n" in primeira
+        rodar("-c", _NAVEGAR)
+        rodar("-c", _ENTRAR_JUNTOS)
         rodar("-m", "exemplos.demonstracao", "--parar", str(pasta))  # como o Ctrl+C: os dados continuam lá
         segunda = rodar("-m", "exemplos.demonstracao", str(pasta))
-        assert "Dados fictícios criados" not in segunda and _senha(segunda) != _senha(primeira)
-        rodar("-c", _NAVEGAR, _senha(segunda))
-        rodar("-c", _CONVERSAR, _senha(segunda))
+        assert "Dados fictícios criados" not in segunda and "  admin / admin\n" in segunda
+        rodar("-c", _NAVEGAR)
+        rodar("-c", _CONVERSAR)
         # as notícias e os comentários não saem todos do mesmo dia
-        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]
+        assert rodar("-c", _CONTAR).split() == ["8", "3", "3"]
         if banco == "postgres":
-            rodar("-c", _GRAVAR_JUNTOS, _senha(segunda))
-            assert rodar("-c", _CONTAR).split()[0] == "31"
+            rodar("-c", _GRAVAR_JUNTOS)
+            assert rodar("-c", _CONTAR).split()[0] == "32"
     finally:
         rodar("-m", "exemplos.demonstracao", "--parar", str(pasta))
     assert (pasta / "permission.db").exists() == (banco == "sqlite")
     assert not (pasta / "postgres" / "postmaster.pid").exists()
     # os anexos ficam na pasta da demonstração, e não na do projeto
     assert len(list((pasta / "files" / "system").rglob("*.*"))) == 4
-    # a senha não fica em nenhum arquivo da pasta
-    for arquivo in pasta.rglob("*"):
-        assert not arquivo.is_file() or _senha(segunda).encode() not in arquivo.read_bytes(), arquivo.name
 
 
 def _derrubar(pasta: Path) -> None:
@@ -215,7 +209,7 @@ def test_banco_cortado_no_meio_reabre_de_primeira_com_os_dados(tmp_path: Path) -
         # o rodar-template.ps1 começa desligando o que tiver sobrado
         rodar("-m", "exemplos.demonstracao", "--parar", str(pasta))
         assert "Dados fictícios criados" not in rodar("-m", "exemplos.demonstracao", str(pasta))
-        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]
+        assert rodar("-c", _CONTAR).split() == ["8", "3", "3"]
         _derrubar(pasta)
         rodar("-m", "exemplos.demonstracao", str(pasta))  # e também sem desligar antes
         # preso ao desligar: `parar` corta só o banco desta pasta
@@ -265,10 +259,48 @@ def test_janela_fechada_no_x_nao_derruba_o_banco_e_a_proxima_abre(tmp_path: Path
             startupinfo=escondida,
         )
         assert fechada.returncode != 0 and time.monotonic() - inicio < 60  # foi o X, e não o fim do sleep
-        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]  # com o banco que continuou ligado
+        assert rodar("-c", _CONTAR).split() == ["8", "3", "3"]  # com o banco que continuou ligado
         rodar("-m", "exemplos.demonstracao", "--parar", str(pasta))
         assert "Dados fictícios criados" not in rodar("-m", "exemplos.demonstracao", str(pasta))
         registro = (pasta / "postgres.log").read_text("utf-8", errors="replace")
         assert "interrupted" not in registro and "not properly shut down" not in registro
     finally:
         rodar("-m", "exemplos.demonstracao", "--parar", str(pasta))
+
+
+_LIGAR = """
+import os
+from pathlib import Path
+from app.lib.util.senha import gerar_hash
+from app.model.admin.SystemUser import SystemUser
+from app.service.auth.SystemPasswordService import SystemPasswordService
+from exemplos.demonstracao.ambiente import ligar
+from nucleo.database import TTransaction
+ligar(Path(os.environ["PYLAR_DEMO_PASTA"]))
+"""
+# demonstração de antes da conta `user`, com senha sorteada
+_ENVELHECER = """
+with TTransaction.open("permission") as conn:
+    for tabela in ("system_user_group", "system_user_unit"):
+        conn.query(f"DELETE FROM {tabela} WHERE system_user_id = 2")
+    conn.query("DELETE FROM system_users WHERE id = 2")
+    conn.prepare("UPDATE system_users SET password = ?").execute([gerar_hash("Sorteada#99")])
+"""
+_TROCAR = """
+with TTransaction.open("permission"):
+    SystemPasswordService.set_password(SystemUser.new_from_login("admin"), "Outra#2233")
+"""
+
+
+def test_demonstracao_antiga_ganha_as_contas_e_a_senha_trocada_fica(tmp_path: Path) -> None:
+    pasta = tmp_path / "demo"
+
+    def rodar(*argumentos: str) -> str:
+        return _rodar(*argumentos, pasta=pasta, banco="sqlite")
+
+    rodar("-m", "exemplos.demonstracao", str(pasta))
+    rodar("-c", _LIGAR + _ENVELHECER)
+    assert "  admin / admin\n  user / user\n  ana / ana" in rodar("-m", "exemplos.demonstracao", str(pasta))
+    rodar("-c", _LIGAR + _TROCAR)
+    saida = rodar("-m", "exemplos.demonstracao", str(pasta))
+    assert "  admin / a que você escolheu\n  user / user\n" in saida and "Outra#2233" not in saida

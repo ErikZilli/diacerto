@@ -17,6 +17,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.lib.util.EmailTemplate import EmailTemplate
 from app.lib.util.MailService import MailService
 from app.lib.util.segundo_plano import depois
+from app.lib.util.senha import SENHAS_PADRAO, conferir
 from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemUser import SystemUser
@@ -32,6 +33,7 @@ from nucleo.registry import TSession
 from nucleo.validator import TEmailValidator
 
 _log = logging.getLogger("app.auth")
+SENHA_PADRAO = "senha_padrao"  # na sessão: entrou com ela, e a casca lembra de trocar
 _FORMATO = "%Y-%m-%d %H:%M:%S"
 
 
@@ -43,6 +45,8 @@ class SystemPasswordService:
             raise NucleoError(_t("The field ^1 is required", _t("Password")))
         if password1 != password2:
             raise NucleoError(_t("The passwords do not match"))
+        if password1 in SENHAS_PADRAO:
+            raise NucleoError(_t("This is a default password. Choose another one"))
         geral = AdiantiApplicationConfig.get().get("general", {})
         if str(geral.get("validate_strong_pass", "1")) == "1":
             TStrongPasswordValidator().validate(_t("Password"), password1)
@@ -72,7 +76,47 @@ class SystemPasswordService:
             usuario = SystemUser.authenticate(login, current)
             cls.set_password(usuario, password1)
         TSession.set_value("password_mark", marca_da_senha(usuario))
+        TSession.del_value(SENHA_PADRAO)
         SystemLoginAttemptService.clear("troca", login)
+
+    # --- senha padrão --------------------------------------------------------------------------------
+
+    @staticmethod
+    def is_default(password: str) -> bool:
+        """É a senha com que o sistema nasce? Com `permission.auth_service` a senha não é daqui."""
+        externo = AdiantiApplicationConfig.get().get("permission", {}).get("auth_service")
+        return password in SENHAS_PADRAO and not externo
+
+    @staticmethod
+    def default_allowed() -> bool:
+        """Em desenvolvimento (`general.debug`) e na demonstração entra-se com a senha padrão, e a tela só
+        lembra. Em produção a primeira entrada manda trocar."""
+        geral = AdiantiApplicationConfig.get().get("general", {})
+        return AdiantiApplicationConfig.is_debug() or str(geral.get("demo")) == "1"
+
+    @staticmethod
+    def default_accounts() -> list[str]:
+        """Logins ativos ainda com a senha padrão. Só olha as contas iniciais, mesmo que renomeadas, e quem
+        tem o login delas: conferir todas demoraria na partida. Na entrada, `is_default` vale para todos."""
+        with TTransaction.open("permission") as conn:
+            TTransaction.set_logger(None)
+            contas = conn.query(
+                "SELECT login, password FROM system_users "
+                "WHERE active = 'Y' AND (id <= 2 OR login IN ('admin', 'user')) ORDER BY id"
+            ).fetch_all()
+        return [c["login"] for c in contas if any(conferir(senha, c["password"]) for senha in SENHAS_PADRAO)]
+
+    @classmethod
+    def warn_default_accounts(cls) -> None:
+        """Na partida do servidor."""
+        try:
+            contas = cls.default_accounts()
+        except BancoError:  # os bancos ainda não foram criados, ou estão fora do ar
+            return
+        if contas:
+            _log.warning(
+                "Ainda com a senha padrão: %s. Entre e troque antes de publicar o sistema", ", ".join(contas)
+            )
 
     # --- recuperação ---------------------------------------------------------------------------------
 

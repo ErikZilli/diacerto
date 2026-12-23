@@ -23,7 +23,7 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.apoio import transacao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
-from app.service.auth.SystemPasswordService import SystemPasswordService
+from app.service.auth.SystemPasswordService import SENHA_PADRAO, SystemPasswordService
 from app.service.auth.SystemRestTokenService import SystemRestTokenService
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
 from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
@@ -78,6 +78,7 @@ class ApplicationAuthenticationService:
             "unit_id": unit_id or None,
             "lang_id": lang_id,
             "codigo": False,
+            "padrao": SystemPasswordService.is_default(password),
         }
         return cls._avancar(pendente)
 
@@ -110,13 +111,18 @@ class ApplicationAuthenticationService:
 
     @classmethod
     def renew_password(cls, password1: str, password2: str) -> LoginStep:
-        """Senha vencida. Trocou, segue para a próxima etapa."""
+        """Senha vencida ou padrão. Trocou, segue para a próxima etapa."""
         pendente, _ = cls._pendente(LoginStep.RENEW_PASSWORD)
         SystemPasswordService.check_new(password1, password2)
         with TTransaction.open("permission"):
             usuario = SystemUser(pendente["userid"])
             SystemPasswordService.set_password(usuario, password1)
-        return cls._avancar({**pendente, "marca": marca_da_senha(usuario)})
+        return cls._avancar({**pendente, "marca": marca_da_senha(usuario), "padrao": False})
+
+    @staticmethod
+    def pending_default_password() -> bool:
+        """A troca pedida agora é por causa da senha padrão, e não por ela ter vencido?"""
+        return bool((TSession.get_value(_PENDENTE) or {}).get("padrao"))
 
     @classmethod
     def get_unit_options(cls) -> dict[int, str]:
@@ -162,7 +168,8 @@ class ApplicationAuthenticationService:
         exige_termos = _geral("require_terms") == "1" and SystemPreference.get_preference("term_policy")
         if exige_termos and usuario.accepted_term_policy != "Y":
             return LoginStep.TERMS
-        if SystemUserOldPassword.need_renewal(usuario.id):
+        trocar_padrao = pendente.get("padrao") and not SystemPasswordService.default_allowed()
+        if trocar_padrao or SystemUserOldPassword.need_renewal(usuario.id):
             return LoginStep.RENEW_PASSWORD
         if _geral("multiunit") == "1" and not pendente["unit_id"]:
             if len(usuario.get_system_user_unit_ids()) > 1:
@@ -188,6 +195,8 @@ class ApplicationAuthenticationService:
                 cls.load_session_vars(usuario)
                 cls.set_unit(pendente["unit_id"])
                 cls.set_lang(pendente["lang_id"])
+                if pendente.get("padrao"):
+                    TSession.set_value(SENHA_PADRAO, True)
             except Exception:
                 TSession.free_session()
                 raise
@@ -321,18 +330,20 @@ class ApplicationAuthenticationService:
     ) -> tuple[str, datetime]:
         """Confere tudo o que a tela confere e devolve um código de acesso e o prazo dele.
 
-        O que só se resolve na tela (aceitar os termos, trocar a senha vencida) é recusado com a explicação.
+        O que só se resolve na tela (aceitar os termos, trocar a senha vencida ou padrão) é recusado com a
+        explicação.
         """
         try:
             usuario = cls.authenticate(login, password, False)
+            feito = {"unit_id": unit_id, "padrao": SystemPasswordService.is_default(password)}
             with transacao("permission"):
-                falta = cls._falta(usuario, {"codigo": False, "unit_id": unit_id})
+                falta = cls._falta(usuario, {**feito, "codigo": False})
             if falta is LoginStep.TWO_FACTOR:
                 if not code:
                     raise NucleoError(_t("Send the authentication code of the second factor in code"))
                 SystemTwoFactorService.verify(usuario, code)
                 with transacao("permission"):
-                    falta = cls._falta(usuario, {"codigo": True, "unit_id": unit_id})
+                    falta = cls._falta(usuario, {**feito, "codigo": True})
         except (BancoError, MuitosPedidosError):
             raise
         except NucleoError as erro:

@@ -12,6 +12,8 @@ import string
 _N, _R, _P = 2**14, 8, 5
 _PREFIXO = f"$scrypt${_N}${_R}${_P}$"
 _SIMBOLOS = "!@#$%*-+?"
+# as contas admin / admin e user / user, com que o sistema nasce, como na origem
+SENHAS_PADRAO = ("admin", "user")
 _LETRAS = "".join(c for c in string.ascii_letters + string.digits if c not in "0O1lI")
 
 
