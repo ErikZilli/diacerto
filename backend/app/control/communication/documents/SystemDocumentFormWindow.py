@@ -15,6 +15,7 @@ from app.control.communication.documents.janela import JanelaDeDocumentos
 from app.control.communication.pecas import empilhar, ficha
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao
+from app.model.communication.cota import conferir_cota, tamanho
 from nucleo.database import TTransaction
 from nucleo.widget.form import THidden, TText
 
@@ -54,6 +55,7 @@ class SystemDocumentFormWindow(JanelaDeDocumentos):
         dados = self.form.get_data()
         with TTransaction.open("communication"):
             documento = meu("file", codigo_do_pedido(param))
+            conferir_cota(tamanho(dados.description) - tamanho(documento.description))
             documento.title, documento.description = dados.title, dados.description
             documento.store()
         voltar_para_a_lista()

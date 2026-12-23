@@ -15,6 +15,7 @@ from app.control.communication.documents.janela import JanelaDeDocumentos
 from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import usuario_da_sessao
+from app.model.communication.cota import conferir_cota, dos_envios, tamanho
 from app.model.communication.documents.SystemDocument import PASTA, SystemDocument
 from nucleo.base import AdiantiFileSaveTrait
 from nucleo.core.permissao import abre_por_link
@@ -51,6 +52,7 @@ class SystemDriveDocumentUploadForm(AdiantiFileSaveTrait, JanelaDeDocumentos):
         dados = self.form.get_data()
         with TTransaction.open("communication"):
             pasta = minha_pasta(dados.system_folder_id)
+            conferir_cota(dos_envios(dados.filename) + tamanho(dados.description))
             documento = SystemDocument.create(
                 {
                     "title": dados.title or "-",

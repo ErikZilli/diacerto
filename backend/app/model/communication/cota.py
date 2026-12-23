@@ -1,0 +1,87 @@
+"""Quanto cada pessoa ocupa na Comunicação, e o limite de `[communication]` em `application.toml`.
+
+Escrito por Erik Zilli em 2026: não existe na origem.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from app.lib.util.ApplicationTranslator import _t
+from app.model.apoio import onde, usuario_da_sessao
+from app.model.communication.documents.SystemDocument import SystemDocument
+from nucleo.core import AdiantiApplicationConfig
+from nucleo.core.arquivos import nome_do_anexo, tamanho_do_envio
+from nucleo.core.excecoes import NucleoError
+from nucleo.database import TTransaction
+
+_MB = 1024 * 1024
+
+
+def _opcao(nome: str) -> int:
+    return int(AdiantiApplicationConfig.get().get("communication", {}).get(nome) or 0)
+
+
+def maximo_de_destinatarios() -> int:
+    """Zero: sem limite."""
+    return _opcao("max_recipients")
+
+
+def tamanho(texto: Any) -> int:
+    return len(str(texto or "").encode())
+
+
+def dos_envios(campo: Any) -> int:
+    """O tamanho do que um `TFile` ou `TMultiFile` mandou e ainda não foi gravado."""
+    valores = campo if isinstance(campo, list) else [campo]
+    return sum(tamanho_do_envio(valor.get("upload_id")) for valor in valores if isinstance(valor, dict))
+
+
+def espaco_usado(pessoa: Any) -> int:
+    """Em bytes: documentos, também os da lixeira, e mensagens enviadas. Usa a transação atual.
+
+    O anexo mandado a várias pessoas é um arquivo só e conta uma vez.
+    """
+    conn = TTransaction.get()
+    assert conn is not None
+    # no SQLite LENGTH de um texto conta letras; de um BLOB, bytes, como o OCTET_LENGTH do PostgreSQL
+    bytes_de = "OCTET_LENGTH({})" if conn.driver == "pgsql" else "LENGTH(CAST({} AS BLOB))"
+    total = 0
+    for tabela, colunas in (
+        ("system_document", ("content", "description")),
+        ("system_message", ("message",)),
+    ):
+        soma = " + ".join(f"COALESCE({bytes_de.format(coluna)}, 0)" for coluna in colunas)
+        sql = f"SELECT COALESCE(SUM({soma}), 0) AS total FROM {tabela} WHERE system_user_id = ?"
+        [linha] = conn.prepare(sql).execute([pessoa])
+        total += int(linha["total"])
+    for documento in onde(SystemDocument, system_user_id=pessoa).load():
+        arquivo = documento.get_file()
+        total += arquivo.stat().st_size if arquivo is not None else 0
+    return total + _dos_anexos(
+        linha["attachments"]
+        for linha in conn.prepare(
+            "SELECT DISTINCT attachments FROM system_message "
+            "WHERE system_user_id = ? AND attachments IS NOT NULL"
+        ).execute([pessoa])
+    )
+
+
+def _dos_anexos(listas: Iterable[str]) -> int:
+    caminhos = {caminho for lista in listas for caminho in lista.split(",") if caminho}
+    total = 0
+    for caminho in caminhos:
+        if nome_do_anexo(caminho) is not None and Path(caminho).is_file():
+            total += Path(caminho).stat().st_size
+    return total
+
+
+def conferir_cota(a_mais: int) -> None:
+    """Antes de gravar: o arquivo já movido não volta com a transação. O que diminui sempre passa."""
+    limite = _opcao("user_quota_mb")
+    if limite <= 0 or a_mais <= 0:
+        return
+    if espaco_usado(usuario_da_sessao()) + a_mais > limite * _MB:
+        raise NucleoError(_t("There is no room: each person has ^1 MB for documents and messages", limite))

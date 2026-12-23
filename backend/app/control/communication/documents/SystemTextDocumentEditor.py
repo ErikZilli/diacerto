@@ -13,6 +13,7 @@ from app.control.communication.documents.acesso import eh_html, eh_texto, ler_te
 from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import codigo_do_pedido
+from app.model.communication.cota import conferir_cota, tamanho
 from app.model.communication.documents.SystemDocument import SystemDocument
 from nucleo.control import TAction, TPage, TWindow
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
@@ -54,6 +55,8 @@ class SystemTextDocumentEditor(TPage):
             documento = self._abrir(param)
             novo = str(self.form.get_data().text or "")
             arquivo = documento.get_file()
+            antes = arquivo.stat().st_size if arquivo is not None else tamanho(documento.content)
+            conferir_cota(tamanho(novo) - antes)
             if arquivo is not None:
                 arquivo.write_bytes(novo.encode("utf-8"))
             else:

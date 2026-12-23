@@ -48,10 +48,11 @@ public_classes = [
 ]
 # ids criados por app/database/dados_iniciais.py
 admin_groups = ["1"]
-# O que o gestor de unidade pode dar a alguém, por id. Vazio: nada. Grupo ou papel que abre tela de administração
-# é ignorado mesmo na lista. O gestor só alcança quem tem todos os grupos e papéis nestas listas: vazias, ele só
-# cuida de quem não tem nenhum. Para cuidar de quem tem o grupo "Usuários": allowed_unit_groups = ["2"]
-allowed_unit_groups = []
+# O que o gestor de unidade pode dar a alguém, por id. Ele só alcança (edita, troca a senha, entra como a pessoa)
+# quem tem todos os grupos e papéis nestas listas. De fábrica, o 2: "Usuários", o grupo comum, sem administração.
+# Quem ganhar outro grupo sai do alcance dele até o grupo entrar aqui. Papéis: nenhum, então quem tem um papel
+# também fica fora. Grupo ou papel que abre tela de administração é ignorado mesmo na lista.
+allowed_unit_groups = ["2"]
 allowed_unit_roles = []
 default_groups = "2"
 default_screen = "30" # WelcomeView
@@ -63,6 +64,10 @@ session_max_hours = 12 # depois disso entra de novo, mesmo sem ter parado de usa
 login_max_attempts = 5
 login_lock_minutes = 15
 user_deletion = "1"
+
+[communication]
+user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e mensagens que mandou. 0: sem limite
+max_recipients = 50 # pessoas por mensagem. 0: sem limite
 
 [hooks] # "Classe.metodo", de uma classe em app/
 after_user_creation = []

@@ -15,9 +15,11 @@ from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
 from app.model.communication.alcance import conferir_alcance, quem_alcanco
+from app.model.communication.cota import conferir_cota, dos_envios, maximo_de_destinatarios, tamanho
 from app.model.communication.messages.SystemMessage import SystemMessage
 from nucleo.base import AdiantiFileSaveTrait
 from nucleo.control import TAction, TPage, TWindow
+from nucleo.core.excecoes import NucleoError
 from nucleo.core.relogio import agora_texto
 from nucleo.database import TTransaction
 from nucleo.util.std_class import StdClass
@@ -40,6 +42,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
             "system_user_to_id", "permission", "SystemUser", "id", "name", "name", quem_alcanco()
         )
         para.set_min_length(0)
+        para.set_max_size(maximo_de_destinatarios())
         para.set_size("100%")
         para.add_validation(_t("To"), TRequiredValidator())
         assunto = TEntry("subject")
@@ -103,6 +106,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         dados = self.form.get_data()
         destinos = _destinos(dados.system_user_to_id)
         with TTransaction.open("communication"):
+            conferir_cota(dos_envios(dados.attachments) + tamanho(dados.message) * len(destinos))
             anexos = None
             for posicao, destino in enumerate(destinos):
                 mensagem = SystemMessage.create(
@@ -129,6 +133,9 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
 def _destinos(escolhidos: Any) -> list[int]:
     """Cada pessoa uma vez, e só quem se pode alcançar."""
     ids = {codigo_do_pedido({"id": id}) for id in escolhidos or ()}
+    maximo = maximo_de_destinatarios()
+    if maximo and len(ids) > maximo:
+        raise NucleoError(_t("A message goes to at most ^1 people", maximo))
     conferir_alcance(ids)
     return sorted(ids)
 

@@ -156,6 +156,16 @@ def consumir_envio(codigo: Any, campo: str) -> tuple[Path, str]:
     return pasta / f"{codigo}.dados", ficha["nome"]
 
 
+def tamanho_do_envio(codigo: Any) -> int:
+    """Em bytes, do que espera ser gravado. Código que não existe dá zero: `consumir_envio` é que recusa."""
+    if not isinstance(codigo, str) or not _CODIGO.fullmatch(codigo):
+        return 0
+    try:
+        return (_pasta_de_envios() / f"{codigo}.dados").stat().st_size
+    except FileNotFoundError:
+        return 0
+
+
 def _limpar(pasta: Path, idade: int) -> None:
     limite = time.time() - idade
     for arquivo in pasta.iterdir():
