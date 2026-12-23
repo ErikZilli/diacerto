@@ -1,6 +1,8 @@
-# Diacerto
+# Pylar
 
-Plataforma brasileira de assinaturas recorrentes, ou seja, cobrança mensal de planos e não assinatura de documentos (multiempresa, Pix Automático simulado, régua de cobrança, painel de MRR) construída sobre o **Núcleo**, um framework em **Python + React** que traz as classes e o jeito de programar do Adianti Framework 8.7 (PHP).
+Molde (framework + template administrativo) em **Python + React**, derivado do Adianti Framework 8.7 (PHP): as mesmas classes e o mesmo jeito de programar, com login, 2FA, administração, logs e comunicação prontos. Sistemas novos nascem a partir dele; o primeiro é o **Diacerto**, plataforma de assinaturas recorrentes, que vai morar em repositório próprio.
+
+> Este README ainda está sendo reescrito para o Pylar.
 
 > **Em construção.** O Núcleo e o template administrativo estão prontos; o Diacerto é a próxima etapa. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
 
