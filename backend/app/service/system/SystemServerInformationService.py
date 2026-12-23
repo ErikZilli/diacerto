@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import sys
 from datetime import timedelta
 from importlib import metadata
@@ -20,6 +21,9 @@ import psutil
 
 _MEDINDO = 0.2  # segundos: o uso do processador é a diferença entre dois momentos
 _LIGADA, _DESLIGADA = "up", "down"
+
+# No Linux a placa USB se chama `enx` e o endereço físico dela
+_MAC = re.compile(r"[0-9a-f](?:[:_-]?[0-9a-f]){11,}", re.IGNORECASE)
 
 
 class SystemServerInformationService:
@@ -78,7 +82,7 @@ class SystemServerInformationService:
         estados, trafego = psutil.net_if_stats(), psutil.net_io_counters(pernic=True)
         return [
             {
-                "name": nome,
+                "name": _MAC.sub("...", nome),
                 "type": "Loopback" if _local(nome) else _tipo_da_placa(nome),
                 "speed": estado.speed or None,
                 "sent": trafego[nome].bytes_sent if nome in trafego else None,

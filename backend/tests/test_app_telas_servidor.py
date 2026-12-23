@@ -321,3 +321,13 @@ def test_cadastro_e_recuperacao_desligados_somem_e_avisam(
     do_email = navegador("SystemPasswordResetForm", "on_load", from_url=True, token="x")
     assert not nos(do_email["page"], "TPassword") and "desligada" in texto(do_email["page"])
     assert "desligada" in texto(navegador("SystemPasswordResetForm", "on_reset", token="x", static="1"))
+
+
+@pytest.mark.parametrize("nome", ["enx001122334455", "wlx00:11:22:33:44:55", "eth-00-11-22-33-44-55"])
+def test_nome_da_placa_nao_traz_o_endereco_fisico(monkeypatch: pytest.MonkeyPatch, nome: str) -> None:
+    estado = next(iter(psutil.net_if_stats().values()))
+    monkeypatch.setattr(psutil, "net_if_stats", lambda: {nome: estado, "enp0s31f6": estado})
+    monkeypatch.setattr(psutil, "net_io_counters", lambda pernic: {})
+    nomes = [placa["name"] for placa in SystemServerInformationService.get_network()]
+    assert nomes[0].endswith("...") and "11" not in nomes[0]
+    assert nomes[1] == "enp0s31f6"
