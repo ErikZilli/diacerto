@@ -42,6 +42,7 @@ class TMail:
         self._tipo = "text"
         self._anexos: list[dict[str, Any]] = []
         self._segredos: list[str] = []
+        self._quem_abriu: Any = None
 
     def set_from(self, from_: str, name: str | None = None) -> None:
         self._de = self._endereco(from_, name or "")
@@ -78,6 +79,10 @@ class TMail:
     def add_secret(self, secret: str) -> None:
         """Trecho do corpo que só o destinatário pode ler: não vai para o banco nem para log nenhum."""
         self._segredos.append(secret)
+
+    def set_ticket_owner(self, user_id: Any) -> None:
+        """Quem abriu o chamado. Conta no limite por hora."""
+        self._quem_abriu = user_id
 
     @staticmethod
     def parse_mail(fullmail: str) -> tuple[str, str]:
@@ -117,6 +122,7 @@ class TMail:
                     "subject": self._assunto,
                     "body": corpo,
                     "body_type": self._tipo,
+                    "system_user_id": self._quem_abriu,
                     **{coluna: json.dumps(lista, ensure_ascii=False) for coluna, lista in listas.items()},
                 }
             )

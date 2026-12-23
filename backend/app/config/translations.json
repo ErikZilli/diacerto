@@ -266,6 +266,8 @@
   { "en": "Mail from", "pt": "E-mail de origem", "es": "E-mail de origen" },
   { "en": "Search program", "pt": "Buscar programa", "es": "Buscar programa" },
   { "en": "Open ticket", "pt": "Abrir chamado", "es": "Abrir solicitud" },
+  { "en": "You can open ^1 tickets per hour. Wait a little and try again", "pt": "Você pode abrir ^1 chamados por hora. Espere um pouco e tente de novo", "es": "Puede abrir ^1 solicitudes por hora. Espere un poco e intente de nuevo" },
+  { "en": "The message is too long: at most ^1 KB", "pt": "A mensagem é longa demais: no máximo ^1 KB", "es": "El mensaje es demasiado largo: máximo ^1 KB" },
   { "en": "No support e-mail configured", "pt": "Nenhum e-mail de suporte configurado", "es": "Ningún e-mail de soporte configurado" },
   { "en": "Support mail", "pt": "E-mail de suporte", "es": "E-mail de soporte" },
   { "en": "SMTP Auth", "pt": "Autentica no SMTP", "es": "Autentica en SMTP" },

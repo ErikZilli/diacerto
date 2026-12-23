@@ -90,12 +90,32 @@ def conferir_ritmo() -> None:
     maximo, eu = _opcao("max_messages_per_hour"), usuario_da_sessao()
     if maximo <= 0 or administra(eu):
         return
-    conn = TTransaction.get()
-    assert conn is not None
-    desde = (agora() - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
-    [linha] = conn.prepare(
+    sql = (
         "SELECT COUNT(DISTINCT COALESCE(sending_id, id)) AS total FROM system_message "
         "WHERE system_user_id = ? AND dt_message > ?"
-    ).execute([eu, desde])
-    if int(linha["total"]) >= maximo:
+    )
+    if _na_ultima_hora("system_message", sql, eu) >= maximo:
         raise NucleoError(_t("You can send ^1 messages per hour. Wait a little and try again", maximo))
+
+
+def conferir_ritmo_dos_chamados() -> None:
+    """Quantos chamados de suporte a pessoa da sessão abriu na última hora. Vale para todos."""
+    maximo = _opcao("max_tickets_per_hour")
+    if maximo <= 0:
+        return
+    sql = "SELECT COUNT(*) AS total FROM system_mail_outbox WHERE system_user_id = ? AND created_at > ?"
+    if _na_ultima_hora("system_mail_outbox", sql, usuario_da_sessao()) >= maximo:
+        raise NucleoError(_t("You can open ^1 tickets per hour. Wait a little and try again", maximo))
+
+
+def _na_ultima_hora(tabela: str, sql: str, pessoa: Any) -> int:
+    """Conta com a vez garantida até o fim da transação: pedidos juntos leriam todos o mesmo total."""
+    conn = TTransaction.get()
+    assert conn is not None
+    if conn.driver == "pgsql":
+        conn.prepare("SELECT pg_advisory_xact_lock(hashtext(?))").execute([f"ritmo:{tabela}:{pessoa}"])
+    else:
+        conn.exec(f"DELETE FROM {tabela} WHERE 1 = 0")  # não apaga nada: no SQLite, gravar é o que toma a vez
+    desde = (agora() - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
+    [linha] = conn.prepare(sql).execute([pessoa, desde])
+    return int(linha["total"])

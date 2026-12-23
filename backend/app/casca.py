@@ -61,7 +61,7 @@ def casca() -> dict[str, Any]:
     }
     busca = [SearchBox().form.show()] if _na_barra("has_program_search") else []
     suporte = []
-    if _na_barra("has_support_form") and SystemSupportForm.get_support_mail():
+    if SystemSupportForm.is_available():
         suporte = [_item("Open ticket", "far:life-ring", "SystemSupportForm", "")]
     return {
         **partes,

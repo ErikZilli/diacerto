@@ -558,7 +558,7 @@ As oito telas que faltavam, e o que foi decidido em cada uma:
 | Tela da origem | Aqui | Por quê |
 |---|---|---|
 | `SearchBox` | portada | Busca na barra do topo, ligada por `template.navbar.has_program_search`. Só mostra o que está no menu e a pessoa pode abrir, conferido de novo ao escolher. No celular some: o menu já tem a dele |
-| `SystemSupportForm` | portada, com e-mail simulado | "Abrir chamado", no menu da pessoa, com `template.navbar.has_support_form` e o e-mail de suporte nas Preferências. O e-mail diz quem pediu (na origem não diz) e o texto não vai para os logs. O anexo sai do servidor depois do envio: a caixa de saída guarda só nome e tamanho |
+| `SystemSupportForm` | portada, com e-mail simulado | "Abrir chamado", no menu da pessoa, com `template.navbar.has_support_form` e o e-mail de suporte nas Preferências. O e-mail diz quem pediu (na origem não diz) e o texto não vai para os logs. O anexo sai do servidor depois do envio: a caixa de saída guarda só nome e tamanho. Cada pessoa, também quem administra, abre até 5 por hora (`communication.max_tickets_per_hour`), com texto de até 50 KB e anexos que caibam no espaço livre dela. Com `has_support_form = "0"` a tela e o envio respondem 403 |
 | `SystemPermissionController` | portada | `reload_permissions` recarrega o que a pessoa da sessão pode fazer, para quem chama por ação própria. O menu da pessoa usa o do `LoginForm`, como na origem |
 | `SystemSQLPanel` | não | Segurança: rodaria qualquer comando no banco, por cima das permissões e dos logs |
 | `SystemDatabaseExplorer` | não | Segurança: abriria toda tabela, com hash de senha e texto particular. O `SystemDataBrowser` só lê e esconde essas partes |

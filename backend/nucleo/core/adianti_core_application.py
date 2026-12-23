@@ -47,6 +47,19 @@ _INTERFACES = {"web": "AdiantiController", "rest": "AdiantiRestService", "cli": 
 Parametros = Mapping[str, Any] | None
 
 
+def _recebe_o_pedido(classe: type[Any], metodo: str) -> bool:
+    """Todo método da tela aceita ser chamado só com os parâmetros do pedido."""
+    funcao = getattr(classe, metodo)
+    antes = () if inspect.ismethod(funcao) else (None,)  # o self de um método comum
+    if isinstance(inspect.getattr_static(classe, metodo), staticmethod):
+        antes = ()
+    try:
+        inspect.signature(funcao).bind(*antes, {})
+    except TypeError:
+        return False
+    return True
+
+
 class AdiantiCoreApplication:
     _router: Callable[[str, bool], str] | None = None
     _action_verification: Callable[..., bool] | None = None
@@ -160,6 +173,8 @@ class AdiantiCoreApplication:
     def _exigir_metodo(cls, classe: type[Any], metodo: str) -> None:
         if not metodo_publico(classe, metodo):
             raise NaoEncontradoError(_t("Method ^1 not found", f"{classe.__name__}.{metodo}"))
+        if not _recebe_o_pedido(classe, metodo):  # função de apoio, para o Python e não para a tela
+            raise PermissaoNegadaError(_t("Permission denied"))
         for exigida in permissoes_exigidas(classe, metodo):  # delete pede a permissão de on_delete
             cls.exigir_permissao(classe.__name__, exigida)
 

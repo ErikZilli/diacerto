@@ -8,7 +8,10 @@ from nucleo.database import TRecord
 
 
 class SystemMailOutbox(TRecord):
-    """`recipients`, `cc`, `bcc`, `reply_to` e `attachments` são listas em JSON. Gravado pelo TMail."""
+    """`recipients`, `cc`, `bcc`, `reply_to` e `attachments` são listas em JSON. Gravado pelo TMail.
+
+    `system_user_id` só vem no chamado de suporte: é quem abriu.
+    """
 
     TABLENAME = "system_mail_outbox"
     PRIMARYKEY = "id"
@@ -28,5 +31,6 @@ class SystemMailOutbox(TRecord):
             "body",
             "body_type",
             "attachments",
+            "system_user_id",
         ):
             self.add_attribute(coluna)

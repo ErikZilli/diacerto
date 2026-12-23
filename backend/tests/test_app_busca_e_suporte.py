@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import json
+import re
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from app.lib.util.MailService import MailService
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUser import SystemUser
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
 from app.model.log.SystemRequestLog import SystemRequestLog
+from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
 from tests.apoio_app import bancos, bancos_vazios
 from tests.apoio_telas import Navegador, comandos, config_do_app, destino, erros, navegador, nos, textos
@@ -185,12 +190,12 @@ def test_anexo_do_chamado_vai_e_nao_sobra_no_servidor(pessoa: Navegador, config_
     assert len(caixa_de_saida()) == 1
 
 
-def _enviar(nav: Navegador) -> dict[str, str]:
+def _enviar(nav: Navegador, conteudo: bytes = b"impress") -> dict[str, str]:
     [campo] = nos(nav("SystemSupportForm")["page"], "TMultiFile")
     resposta = nav.cliente.post(
         f"/engine/upload?class={campo['props']['service']['class']}",
         data={"name": "attachments", "params": json.dumps(campo["props"]["service"]["params"])},
-        files={"file": ("foto.txt", b"impress")},
+        files={"file": ("foto.txt", conteudo)},
         headers={"X-Requested-With": "nucleo", "X-CSRF-Token": nav.csrf},
     )
     envio: dict[str, str] = resposta.json()["data"]
@@ -205,3 +210,105 @@ def test_texto_do_chamado_nao_vai_para_o_log(pessoa: Navegador, config_do_app: d
         [linha] = [r for r in SystemRequestLog.get() if r.class_name == "SystemSupportForm"]
     assert "subject" in linha.request_body
     assert "impressora" not in linha.request_body and "imprime" not in linha.request_body
+
+
+# --- revisão de 2026-12-23, telas finais -------------------------------------------------------------------
+
+
+@pytest.fixture
+def com_suporte(pessoa: Navegador) -> Navegador:
+    preferir(mail_support="suporte@exemplo.com.br", mail_from="sistema@exemplo.com.br")
+    return pessoa
+
+
+def pedir(nav: Navegador, **dados: Any) -> dict[str, Any]:
+    return nav("SystemSupportForm", "on_send", **{**CHAMADO, **dados}, static="1")
+
+
+def test_1_sexto_chamado_da_hora_e_recusado_e_nao_grava(com_suporte: Navegador) -> None:
+    for _ in range(5):
+        assert not erros(pedir(com_suporte))
+    envio = _enviar(com_suporte)
+    recusa = pedir(com_suporte, attachments=[envio])
+    assert erros(recusa) and "5 chamados por hora" in textos(recusa) and len(caixa_de_saida()) == 5
+    criar("caio")
+    com_suporte("LoginForm", "on_logout", static="1")
+    com_suporte.entrar("caio", SENHA)
+    com_suporte.casca()
+    assert not erros(pedir(com_suporte))  # cada pessoa tem o seu limite
+    with TTransaction.open("communication") as conn:  # uma hora depois
+        antes = (agora() - timedelta(minutes=61)).strftime("%Y-%m-%d %H:%M:%S")
+        conn.prepare("UPDATE system_mail_outbox SET created_at = ?").execute([antes])
+    com_suporte("LoginForm", "on_logout", static="1")
+    com_suporte.entrar("bia", SENHA)
+    com_suporte.casca()
+    assert not erros(pedir(com_suporte))
+
+
+def test_1_o_limite_vale_para_quem_administra_e_zero_desliga(
+    admin: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    preferir(mail_support="suporte@exemplo.com.br", mail_from="sistema@exemplo.com.br")
+    config_do_app["communication"]["max_tickets_per_hour"] = 1
+    assert not erros(pedir(admin)) and erros(pedir(admin))
+    config_do_app["communication"]["max_tickets_per_hour"] = 0
+    assert not erros(pedir(admin))
+
+
+def test_1_chamados_no_mesmo_instante_tambem_param_no_limite(com_suporte: Navegador) -> None:
+    with ThreadPoolExecutor(8) as juntos:
+        list(juntos.map(lambda _: pedir(com_suporte), range(16)))
+    assert len(caixa_de_saida()) == 5
+
+
+def test_1_outro_email_do_sistema_nao_conta(com_suporte: Navegador) -> None:
+    for _ in range(6):
+        MailService.send("bia@exemplo.com.br", "Aviso", "Oi")
+    assert not erros(pedir(com_suporte))
+
+
+def test_1_anexo_que_nao_cabe_na_cota_e_recusado(
+    com_suporte: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    config_do_app["communication"]["user_quota_mb"] = 1
+    grande = [_enviar(com_suporte, b"x" * 600_000) for _ in range(2)]
+    recusa = pedir(com_suporte, attachments=grande)
+    assert erros(recusa) and "1 MB" in textos(recusa) and not caixa_de_saida()
+    assert not erros(pedir(com_suporte, attachments=grande[:1]))  # o envio recusado continua valendo
+
+
+def test_1_texto_longo_demais_e_recusado(com_suporte: Navegador) -> None:
+    recusa = pedir(com_suporte, message=f"<p>{'á' * 26_000}</p>")  # em bytes
+    assert erros(recusa) and "50 KB" in textos(recusa) and not caixa_de_saida()
+
+
+def test_2_opcao_desligada_fecha_a_tela_e_o_envio(
+    com_suporte: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    assert not erros(com_suporte("SystemSupportForm")) and com_suporte.status == 200
+    config_do_app["template"]["navbar"]["has_support_form"] = "0"
+    com_suporte("SystemSupportForm")
+    assert com_suporte.status == 403
+    pedir(com_suporte)
+    assert com_suporte.status == 403 and not caixa_de_saida()
+
+
+def test_3_uvicorn_nao_acredita_no_endereco_que_o_pedido_diz() -> None:
+    raiz = Path(__file__).resolve().parents[2]
+    for arquivo in ("rodar-template.ps1", "README.md"):
+        texto = (raiz / arquivo).read_text("utf-8-sig")
+        comandos_ = re.findall(r"-m uvicorn .*", texto)
+        assert comandos_ and all("--no-proxy-headers" in comando for comando in comandos_), arquivo
+
+
+@pytest.mark.parametrize(
+    ("classe", "metodo"),
+    [
+        ("SearchBox", "get_programs"),
+        ("SystemSupportForm", "get_support_mail"),
+        ("SystemSupportForm", "is_available"),
+    ],
+)
+def test_obs_funcao_de_apoio_chamada_direto_da_403(com_suporte: Navegador, classe: str, metodo: str) -> None:
+    envelope = com_suporte(classe, metodo)
+    assert com_suporte.status == 403 and "suporte@" not in json.dumps(envelope)

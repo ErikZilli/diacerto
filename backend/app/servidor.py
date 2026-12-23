@@ -1,4 +1,4 @@
-"""Servidor do template. Rodar: python -m uvicorn app.servidor:app --port 8019
+"""Servidor do template. Rodar: python -m uvicorn app.servidor:app --port 8019 --no-proxy-headers
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)

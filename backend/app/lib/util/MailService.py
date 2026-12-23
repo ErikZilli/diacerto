@@ -8,6 +8,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
 from app.lib.util.TMail import TMail
@@ -35,9 +36,11 @@ class MailService:
         bodytype: str = "text",
         attachs: Iterable[Sequence[str]] = (),
         secret: str = "",
+        ticket_owner: Any = None,
     ) -> None:
         """`tos` é lista ou texto separado por vírgula ou ponto e vírgula. `attachs`: `[(caminho, nome)]`.
-        `secret`: trecho do corpo que não pode ficar no banco nem em log, como o código do link de senha."""
+        `secret`: trecho do corpo que não pode ficar no banco nem em log, como o código do link de senha.
+        `ticket_owner`: quem abriu, quando o e-mail é um chamado de suporte."""
         remetente = MailService.get_sender()
         geral = AdiantiApplicationConfig.get().get("general", {})
         mail = TMail()
@@ -55,4 +58,5 @@ class MailService:
             mail.set_html_body(body)
         if secret:
             mail.add_secret(secret)
+        mail.set_ticket_owner(ticket_owner)
         mail.send()

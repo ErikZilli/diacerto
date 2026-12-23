@@ -1,4 +1,4 @@
-"""Servidor do exemplo. Rodar: python -m uvicorn exemplo.servidor:app --port 8017"""
+"""Servidor do exemplo. Rodar: python -m uvicorn exemplo.servidor:app --port 8017 --no-proxy-headers"""
 
 from __future__ import annotations
 

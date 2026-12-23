@@ -69,6 +69,7 @@ user_deletion = "1"
 user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e anexos que mandou. 0: sem limite
 max_recipients = 50 # pessoas por mensagem. 0: sem limite
 max_messages_per_hour = 30 # de cada pessoa. Quem administra não tem limite. 0: sem limite para ninguém
+max_tickets_per_hour = 5 # chamados de suporte de cada pessoa, também de quem administra. 0: sem limite
 
 [hooks] # "Classe.metodo", de uma classe em app/
 after_user_creation = []
@@ -86,7 +87,7 @@ has_notifications = "1"
 has_messages = "1"
 has_docs = "1"
 has_contacts = "1"
-has_support_form = "1" # "Abrir chamado", no menu da pessoa. Só aparece com o e-mail de suporte nas Preferências
+has_support_form = "1" # "Abrir chamado", no menu da pessoa. "0" fecha também a tela. Só aparece com o e-mail de suporte nas Preferências
 has_wiki = "1"
 has_news = "1"
 has_menu_mode_switch = "1"
