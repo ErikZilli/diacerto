@@ -14,6 +14,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from app.model.apoio import transacao
 from app.model.log.SystemRequestLog import SystemRequestLog
 from app.service.log.acesso import quando, quem
+from nucleo.core.adianti_application_loader import AdiantiApplicationLoader
 from nucleo.core.contexto import requisicao_atual
 from nucleo.core.json_contrato import para_json
 from nucleo.core.permissao import classe_publica
@@ -41,7 +42,9 @@ class SystemRequestLogService:
         endereco = urlsplit(requisicao.url)
         web = bool(requisicao.http_method)
         # antes de entrar, a pessoa erra de campo e digita a senha no login: ficam só os nomes
-        so_nomes = classe_publica(str(requisicao.params.get("class") or ""))
+        # nas telas de Comunicação, o que se escreve é de quem recebe
+        classe = str(requisicao.params.get("class") or "")
+        so_nomes = classe_publica(classe) or _de_comunicacao(classe)
         consulta = _limpar_consulta(requisicao.query_string, so_nomes)
         parametros = para_json(requisicao.params)
         corpo = json.dumps(_so_nomes(parametros) if so_nomes else _limpar(parametros), ensure_ascii=False)
@@ -92,12 +95,22 @@ def _limpar(valor: Any, nome: str = "") -> Any:
     return valor
 
 
+def _de_comunicacao(classe: str) -> bool:
+    tela = AdiantiApplicationLoader.autoload(classe)
+    return tela is not None and ".control.communication." in f".{tela.__module__}."
+
+
+def _fica(nome: str, valor: Any) -> bool:
+    """A rota e o código do registro que a tela abriu."""
+    return nome in _ROTA or (nome in ("id", "key") and str(valor).isdecimal())
+
+
 def _so_nomes(valores: dict[str, Any]) -> dict[str, Any]:
-    return {nome: valor if nome in _ROTA else _OCULTO for nome, valor in valores.items()}
+    return {nome: valor if _fica(nome, valor) else _OCULTO for nome, valor in valores.items()}
 
 
 def _limpar_consulta(consulta: str, so_nomes: bool) -> str:
     pares = parse_qsl(consulta, keep_blank_values=True)
     if so_nomes:
-        pares = [(nome, valor if nome in _ROTA else _OCULTO) for nome, valor in pares]
+        pares = [(nome, valor if _fica(nome, valor) else _OCULTO) for nome, valor in pares]
     return urlencode([(nome, _limpar(valor, nome)) for nome, valor in pares], safe="*")

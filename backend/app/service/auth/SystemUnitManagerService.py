@@ -1,7 +1,8 @@
 """O que o gestor de unidade pode fazer, e com quem. Uma regra só, lida do banco a cada pedido.
 
 O gestor alcança quem está na unidade em que ele entrou, desde que ele também seja gestor de todas as outras
-unidades da pessoa e que ela não administre nada. Trocar a senha de alguém, ou entrar como a pessoa, dá tudo o
+unidades da pessoa, que ela não administre nada e que todos os grupos e papéis dela estejam em
+`allowed_unit_groups` e `allowed_unit_roles`. Trocar a senha de alguém, ou entrar como a pessoa, dá tudo o
 que ela pode: por isso conta cada acesso dela, venha de onde vier.
 """
 
@@ -57,8 +58,16 @@ class SystemUnitManagerService:
     def get_reachable_user_ids(cls) -> list[int]:
         unidade = cls.get_unit()
         with transacao("permission"):
+            return cls.get_reachable_by(SystemUser(usuario_da_sessao()), unidade)
+
+    @classmethod
+    def get_reachable_by(cls, gestor: SystemUser, unidade: int) -> list[int]:
+        """Quem esta pessoa alcança nesta unidade. Vazio se ela não for gestora dela."""
+        with transacao("permission"):
+            geridas = set(gestor.get_managed_unit_ids())
+            if unidade not in geridas:
+                return []
             membros = _coluna(SystemUserUnit, "system_user_id", system_unit_id=unidade)
-            geridas = set(cls.get_managed_unit_ids())
             de_fora = {
                 ligacao.system_user_id
                 for ligacao in onde(SystemUserUnit, system_user_id=membros).load()
@@ -67,7 +76,23 @@ class SystemUnitManagerService:
             for pessoa in onde(SystemUser, id=membros).load():
                 if pessoa.system_unit_id and pessoa.system_unit_id not in geridas:
                     de_fora.add(pessoa.id)
+            # a própria pessoa não ganha nada ao se ver, e o que ela pode mudar em si está nas telas
+            de_fora |= cls._com_mais_do_que_o_gestor_da(membros) - {gestor.id}
             return sorted(membros - de_fora - _quem_administra())
+
+    @classmethod
+    def _com_mais_do_que_o_gestor_da(cls, membros: set[int]) -> set[int]:
+        """Com grupo ou papel fora das listas: entrar na conta usaria um acesso que o gestor não pode dar."""
+        grupos, papeis = cls.get_grantable_group_ids(), cls.get_grantable_role_ids()
+        return {
+            ligacao.system_user_id
+            for ligacao in onde(SystemUserGroup, system_user_id=membros).load()
+            if ligacao.system_group_id not in grupos
+        } | {
+            ligacao.system_user_id
+            for ligacao in onde(SystemUserRole, system_user_id=membros).load()
+            if ligacao.system_role_id not in papeis
+        }
 
     @staticmethod
     def get_grantable_group_ids() -> set[int]:

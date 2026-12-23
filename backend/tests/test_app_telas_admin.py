@@ -296,8 +296,9 @@ def test_exclusao_de_usuario_desligada(admin: Navegador, config_do_app: dict[str
 
 
 @pytest.fixture
-def gestora(navegador: Navegador) -> Navegador:
-    """Gestora da unidade 1, sem ser administradora."""
+def gestora(navegador: Navegador, config_do_app: dict[str, Any]) -> Navegador:
+    """Gestora da unidade 1, sem ser administradora. Alcança quem só tem o grupo que todos recebem."""
+    config_do_app["permission"]["allowed_unit_groups"] = [2]
     gerir(criar("gestora"), 1)
     navegador.entrar("gestora", SENHA)
     navegador.casca()
@@ -323,7 +324,8 @@ def test_gestor_so_ve_a_unidade_dele(gestora: Navegador) -> None:
     assert usuario(de_fora)["name"] == "Fora"
 
 
-def test_gestor_nao_vira_administrador(gestora: Navegador) -> None:
+def test_gestor_nao_vira_administrador(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
+    config_do_app["permission"]["allowed_unit_groups"] = [1, 2, 3]
     chefe, colega = criar("chefe", (1, 2)), criar("colega", (2, 3))
     dados = {"id": chefe, "name": "Chefe", "login": "chefe", **SENHAS}
     assert "negada" in textos(gestora("SystemUnitUserForm", "on_save", **dados))
@@ -335,12 +337,12 @@ def test_gestor_nao_vira_administrador(gestora: Navegador) -> None:
 
 
 def test_gestor_nao_apaga_o_que_a_tela_nao_mostra(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
-    config_do_app["permission"]["allowed_unit_groups"] = ["3"]
+    config_do_app["permission"]["allowed_unit_groups"] = ["2", "3"]
     colega = criar("colega")
     with TTransaction.open("permission"):
         SystemUser(colega).add_system_user_program(SystemProgram(30))
     dados = {"id": colega, "name": "C", "login": "colega", "email": "colega@exemplo.com.br"}
-    feito = gestora("SystemUnitUserForm", "on_save", **dados, group_list=["3"])
+    feito = gestora("SystemUnitUserForm", "on_save", **dados, group_list=["2", "3"])
     assert not erros(feito)
     with TTransaction.open("permission"):
         salvo = SystemUser(colega)

@@ -24,6 +24,7 @@ from app.model.apoio import transacao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
+from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from app.service.log.acesso import PERSONIFICACAO
 from app.service.log.SystemAccessLogService import SystemAccessLogService
 from app.service.log.SystemAccessNotificationLogService import SystemAccessNotificationLogService
@@ -313,6 +314,7 @@ class ApplicationAuthenticationService:
             "login": TSession.get_value("login"),
             "marca": TSession.get_value("password_mark"),
             "logged_at": TSession.get_value("logged_at"),
+            "unidade": TSession.get_value("userunitid"),
         }
         cls._trocar_de_conta(user, abriu["logged_at"])
         TSession.set_value(PERSONIFICACAO, abriu)
@@ -341,12 +343,25 @@ class ApplicationAuthenticationService:
             cls.set_unit(None)
 
     @staticmethod
-    def _quem_abriu_ainda_pode() -> bool:
+    def _quem_abriu_ainda_pode(usuario: SystemUser) -> bool:
+        """Confere de novo quem abriu a conta, e se ainda poderia abrir. Sem isto, o gestor ganharia o que a
+        pessoa ganhasse depois, até a administração, e continuaria nela depois de perder a gestão."""
         abriu = TSession.get_value(PERSONIFICACAO)
         if not abriu:
             return True
         pessoa = SystemUser.find(abriu["id"])
-        return pessoa is not None and pessoa.active == "Y" and marca_da_senha(pessoa) == abriu["marca"]
+        if pessoa is None or pessoa.active != "Y" or marca_da_senha(pessoa) != abriu["marca"]:
+            return False
+        metodos = pessoa.get_methods()
+
+        def pode(tela: str) -> bool:
+            return tela in metodos and metodos[tela].get("on_impersonation", True)
+
+        if pode("SystemUserList"):  # administra: entra na conta de qualquer um
+            return True
+        if abriu.get("unidade") is None or not pode("SystemUnitUsersList"):
+            return False
+        return usuario.id in SystemUnitManagerService.get_reachable_by(pessoa, int(abriu["unidade"]))
 
     # --- a cada requisição ---------------------------------------------------------------------------
 
@@ -362,7 +377,7 @@ class ApplicationAuthenticationService:
         """Derruba a sessão de quem foi desativado, trocou a senha ou o segundo fator em outro lugar ou, com
         `concurrent_sessions = "0"`, entrou de novo em outro aparelho. Também cai quem perdeu a unidade em
         que está ou passou de `permission.session_max_hours`, e a conta aberta por alguém que foi
-        desativado ou trocou a senha. Outra mudança de grupo, programa, papel ou
+        desativado, trocou a senha ou não poderia mais abri-la. Outra mudança de grupo, programa, papel ou
         unidade só recarrega as permissões. Consulta o banco uma vez por requisição."""
         if not TSession.get_value("logged"):
             return False
@@ -376,7 +391,7 @@ class ApplicationAuthenticationService:
                 and marca_da_senha(usuario) == TSession.get_value("password_mark")
                 and (_geral("concurrent_sessions", "1") == "1" or usuario.session_hash == _sessao())
                 and agora().timestamp() < (TSession.get_value("logged_at") or 0) + _duracao_maxima()
-                and cls._quem_abriu_ainda_pode()
+                and cls._quem_abriu_ainda_pode(usuario)
                 and cls._refresh_permissions(usuario)
             )
         if valida:

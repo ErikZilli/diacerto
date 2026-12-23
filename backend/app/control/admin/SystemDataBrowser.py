@@ -1,7 +1,7 @@
 """Dados do banco: vê, busca e ordena as linhas de uma tabela. Só leitura, e só para administrador.
 
-Toda abertura fica no log de segurança. Das tabelas de Comunicação saem só a contagem e as colunas: mensagem,
-documento e página são de quem escreveu e de quem recebeu acesso.
+Toda abertura fica no log de segurança. Das tabelas de Comunicação, em qualquer banco, saem só a contagem e
+as colunas: mensagem, documento e página são de quem escreveu e de quem recebeu acesso.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -16,6 +16,7 @@ from typing import Any
 from app.control.admin.so_administrador import TelaDeAdministrador
 from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import usuario_da_sessao
+from app.model.communication.particular import tabelas_particulares
 from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from app.service.system.SystemDatabaseInformationService import SystemDatabaseInformationService
 from nucleo.control import TAction
@@ -37,7 +38,6 @@ _MAIOR_PAGINA = 1_000_000
 _MAIOR_TEXTO = 200
 # segredo que o nome da coluna não conta: a senha do SMTP fica em `value`
 _SECRETAS = {("system_preference", "value")}
-_SEM_CONTEUDO = {"communication"}
 
 
 class SystemDataBrowser(TelaDeAdministrador):
@@ -85,7 +85,7 @@ class SystemDataBrowser(TelaDeAdministrador):
         SystemAuthLogService.register(AuthEvent.TABLE_OPENED, usuario_da_sessao(), nome)
         self._form.set_data(StdClass(table=nome, search=busca))
         try:
-            if banco in _SEM_CONTEUDO:
+            if tabela.lower() in tabelas_particulares():
                 self.add(_resumo(nome, banco, tabela))
             else:
                 self.add(self._linhas(nome, banco, tabela, busca, pedido))

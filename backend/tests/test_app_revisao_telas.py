@@ -49,7 +49,8 @@ def usuario_por_login(login: str) -> SystemUser:
 
 
 @pytest.fixture
-def gestora(navegador: Navegador) -> Navegador:
+def gestora(navegador: Navegador, config_do_app: dict[str, Any]) -> Navegador:
+    config_do_app["permission"]["allowed_unit_groups"] = [2]  # o grupo que todos recebem
     gerir(criar("gestora"), 1)
     entrar(navegador, "gestora")
     return navegador
@@ -102,7 +103,10 @@ def test_1_gestor_nao_alcanca_quem_administra(gestora: Navegador, caminho: str) 
 # --- 2. o que o gestor concede ----------------------------------------------------------------------------
 
 
-def test_2_sem_lista_no_toml_o_gestor_nao_concede_nada(gestora: Navegador) -> None:
+def test_2_sem_lista_no_toml_o_gestor_nao_concede_nada(
+    gestora: Navegador, config_do_app: dict[str, Any]
+) -> None:
+    config_do_app["permission"]["allowed_unit_groups"] = []
     colega = criar("colega", (2,))
     dados = {"id": colega, "name": "C", "login": "colega"}
     gestora("SystemUnitUserForm", "on_save", **dados, group_list=["3"], role_list=["1"])
@@ -117,7 +121,9 @@ def test_2_so_concede_o_que_esta_na_lista(gestora: Navegador, config_do_app: dic
         suporte.add_system_program(programa("SystemUserForm"))
         programa("SystemUserForm").add_system_method_role("on_save", SystemRole(2))
     # o 1 e o Suporte administram: nem na lista valem. O papel 2 abre método de administração
-    config_do_app["permission"].update(allowed_unit_groups=[1, 3, suporte.id], allowed_unit_roles=["1", "2"])
+    config_do_app["permission"].update(
+        allowed_unit_groups=[1, 2, 3, suporte.id], allowed_unit_roles=["1", "2"]
+    )
     colega = criar("colega", (2,))
     dados = {"id": colega, "name": "C", "login": "colega", "role_list": ["1", "2"]}
     dados["email"] = "colega@exemplo.com.br"
@@ -163,10 +169,10 @@ def test_3_unidade_principal_fora_da_lista_tambem_conta(gestora: Navegador) -> N
     exigir_fora_do_alcance(gestora, colega, "colega")
 
 
-def test_3_copia_do_gestor_so_leva_o_que_ele_pode_dar(
+def test_3_copia_do_gestor_nao_leva_programa_direto(
     gestora: Navegador, config_do_app: dict[str, Any]
 ) -> None:
-    config_do_app["permission"].update(allowed_unit_groups=["3"])
+    config_do_app["permission"].update(allowed_unit_groups=["2", "3"], allowed_unit_roles=["1"])
     colega = criar("colega", (2, 3))
     with TTransaction.open("permission"):
         SystemUser(colega).add_system_user_program(SystemProgram(30))
@@ -175,8 +181,8 @@ def test_3_copia_do_gestor_so_leva_o_que_ele_pode_dar(
     with TTransaction.open("permission"):
         copia = SystemUser.new_from_login("colega-clone")
         assert copia is not None
-        assert copia.get_system_user_unit_ids() == [1] and copia.get_system_user_group_ids() == [3]
-        assert not copia.get_system_user_programs() and not copia.get_system_user_role_ids()
+        assert copia.get_system_user_unit_ids() == [1] and copia.get_system_user_group_ids() == [2, 3]
+        assert not copia.get_system_user_programs() and copia.get_system_user_role_ids() == [1]
 
 
 # --- 4. gestor de uma unidade, e não da outra -------------------------------------------------------------

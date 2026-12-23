@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from app.model.apoio import transacao
+from app.model.communication.particular import tabelas_particulares
 from app.model.log.rastro import rastro_atual
 from app.model.log.SystemSqlLog import SystemSqlLog
 from app.service.log.acesso import origem, quando, quem
@@ -17,8 +18,18 @@ from nucleo.core.contexto import requisicao_atual
 from nucleo.database import TTransaction
 from nucleo.log import AdiantiLoggerInterface
 
-# o que se escreve em um e-mail é de quem recebe
-_EMAIL = re.compile(r"\s*(?:INSERT\s+INTO|UPDATE)\s+\W?system_mail_outbox\b", re.IGNORECASE)
+_ALVO = re.compile(r"\s*(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+\W?(\w+)", re.IGNORECASE)
+
+
+def _sem_conteudo(comando: str) -> str:
+    """O que se escreve em mensagem, documento, aviso ou e-mail é de quem recebe: ficam o tipo e a tabela.
+
+    Procura o nome da tabela no comando inteiro, para valer também em subconsulta e com o esquema na frente.
+    """
+    if not tabelas_particulares().intersection(re.findall(r"\w+", comando.lower())):
+        return comando
+    alvo = _ALVO.match(comando)
+    return f"{' '.join(alvo.groups()) if alvo else comando.split()[0]} [REDACTED]"
 
 
 class SystemSqlLogService(AdiantiLoggerInterface):
@@ -28,14 +39,12 @@ class SystemSqlLogService(AdiantiLoggerInterface):
         tipo = message.lstrip()[:6].upper()
         if banco == "log" or tipo not in ("INSERT", "UPDATE", "DELETE"):
             return
-        if email := _EMAIL.match(message):
-            message = f"{email[0].strip()} [REDACTED]"
         requisicao = requisicao_atual()
         dados = {
             **quem(),
             **quando(),
             "database_name": banco,
-            "sql_command": message,
+            "sql_command": _sem_conteudo(message),
             "statement_type": tipo,
             "transaction_id": transacao_atual,
             "log_trace": rastro_atual(),
