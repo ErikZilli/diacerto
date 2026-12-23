@@ -75,6 +75,7 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
 .trilha li + li::before { content: "/"; margin-right: 9px; color: light-dark(#9aa1aa, #79828d); }
 .trilha a { color: var(--azul); text-decoration: none; }
 .trilha a:hover { text-decoration: underline; }
+.trace-abrir { margin-left: auto; color: var(--azul); } .trace-abrir + nav { margin-left: 0; } .trace-abrir:hover { text-decoration: underline; }
 .rodape { background: var(--cartao); border-top: 1px solid var(--linha); padding: 11px 22px; display: flex; justify-content: space-between; gap: 2px 16px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-2); }
 .rodape b { color: var(--tinta); font-weight: 600; }
 .rodape nav { display: flex; flex-wrap: wrap; gap: 2px 18px; }

@@ -96,6 +96,8 @@ export interface Tema {
   main_mode: 'light' | 'dark'; menu_mode: 'light' | 'dark'; main_mode_switch?: boolean; menu_mode_switch?: boolean;
   menu_dark_color?: string; menu_light_color?: string;
   /** Páginas com largura máxima, no meio da tela. */
+  /** Diálogos com o ícone grande no meio (`dialogs.use_swal`). */
+  centered_dialogs?: boolean;
   box_layout?: boolean;
   /** CSS próprio da instalação, carregado por último. */
   stylesheet?: string;
@@ -110,7 +112,7 @@ export interface Casca {
   language?: string;
   menu: ItemDeMenu[];
   /** Como a casca se arruma (`template.navbar`). Só vem o que sai do comum. */
-  layout?: { master_menu?: boolean; always_collapse?: boolean; only_top_menu?: boolean; page_tabs?: boolean; header?: 'hidden'; footer?: 'hidden' };
+  layout?: { master_menu?: boolean; always_collapse?: boolean; only_top_menu?: boolean; page_tabs?: boolean; trace?: boolean; header?: 'hidden'; footer?: 'hidden' };
   /** Botões do topo, antes do nome da pessoa. */
   shortcuts?: { label: string; icon?: string; action: Acao }[];
   menu_note?: string;

@@ -44,3 +44,34 @@ it('reload_shell busca a casca de novo, com as mensagens', async () => {
     expect(t.pedidos.at(-1)!.class).toBe('SystemMessageList');
   } finally { delete casca.messages; }
 });
+
+it('cortina sobre cortina: a de trás aparece 20px por nível', async () => {
+  const cortina = (classe: string) => pagina([no('TButton', { label: `Abrir de ${classe}`, action: { class: 'Outra' } })], { class: classe, title: classe, container: 'adianti_right_panel' });
+  const t = abrir(pagina([no('TButton', { label: 'Abrir', action: { class: 'Um' } })]), cortina('Um'), cortina('Dois'));
+  await t.usuario.click(await screen.findByRole('button', { name: 'Abrir' }));
+  await t.usuario.click(await screen.findByRole('button', { name: 'Abrir de Um' }));
+  const frente = await screen.findByRole('dialog', { name: 'Dois' });
+  const atras = document.querySelector<HTMLElement>('.cortina[aria-label="Um"]')!;
+  expect([atras.style.getPropertyValue('--desvio'), frente.style.getPropertyValue('--desvio')]).toEqual(['20px', '']);
+  expect(frente).toHaveClass('sobre-cortina');
+});
+
+it('Trace: mostra o último pedido e os dados, sem a senha', async () => {
+  casca.layout = { trace: true };
+  casca.footer = { left: 'Matriz' };
+  try {
+    const t = abrir(pagina([no('TButton', { label: 'Ir', action: { class: 'X', method: 'on_ir', static: true, params: { id: 7, password: 'abc' } } })]), soComandos());
+    await t.usuario.click(await screen.findByRole('button', { name: 'Ir' }));
+    await t.usuario.click(screen.getByRole('button', { name: 'Trace' }));
+    const painel = screen.getByRole('region', { name: 'Depuração' });
+    expect(painel).toHaveTextContent('"method": "on_ir"');
+    await t.usuario.click(screen.getByRole('button', { name: 'Dados' }));
+    expect(painel).toHaveTextContent('"id": 7');
+    expect(painel).toHaveTextContent('•••');
+    expect(painel).not.toHaveTextContent('abc');
+    await t.usuario.click(screen.getByRole('button', { name: 'Girar o painel' }));
+    expect(painel).toHaveClass('de-lado');
+    await t.usuario.click(screen.getByRole('button', { name: 'Fechar' }));
+    expect(screen.queryByRole('region', { name: 'Depuração' })).toBeNull();
+  } finally { delete casca.layout; delete casca.footer; }
+});

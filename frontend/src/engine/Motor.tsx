@@ -49,6 +49,8 @@ interface Motor {
   dialogo: Dialogo | null;
   avisos: Aviso[];
   despejos: Despejo[];
+  /** Último pedido feito ao servidor, para o painel Trace. */
+  rastro: { acao: Acao; form: DadosDoForm | null } | null;
 }
 
 const Contexto = createContext<Motor | null>(null);
@@ -71,6 +73,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const [dialogos, setDialogos] = useState<Dialogo[]>([]);
   const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [despejos, setDespejos] = useState<Despejo[]>([]);
+  const [rastro, setRastro] = useState<Motor['rastro']>(null);
   const [pendentes, setPendentes] = useState(0);
 
   const formularios = useRef(new Map<string, ControleDoForm>());
@@ -130,6 +133,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
     }
     setPendentes((n) => n + 1);
     try {
+      setRastro({ acao, form });
       const resposta = await chamarEngine(acao, form, { buscar, sinal: controle.signal, doEndereco });
       if (!controle.signal.aborted) receberRef.current(resposta, pedido);
     } catch (e) {
@@ -277,8 +281,8 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
 
   const motor = useMemo<Motor>(() => ({
     executar, registrarForm, registrarGrade, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela,
-    ocupado: pendentes > 0, casca, pagina, janelas, dialogo: dialogos[0] ?? null, avisos, despejos,
-  }), [executar, registrarForm, registrarGrade, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela, pendentes, casca, pagina, janelas, dialogos, avisos, despejos]);
+    ocupado: pendentes > 0, casca, pagina, janelas, dialogo: dialogos[0] ?? null, avisos, despejos, rastro,
+  }), [executar, registrarForm, registrarGrade, obterForm, tirarAviso, tirarDespejos, consultar, enviar, fecharJanela, pendentes, casca, pagina, janelas, dialogos, avisos, despejos, rastro]);
 
   return <Contexto.Provider value={motor}>{children}</Contexto.Provider>;
 }

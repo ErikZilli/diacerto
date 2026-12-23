@@ -59,7 +59,6 @@
   "Próxima página": ["Next page", "Página siguiente", "Page suivante", "Nächste Seite", "Pagina successiva"],
   "Página ^1": ["Page ^1", "Página ^1", "Page ^1", "Seite ^1", "Pagina ^1"],
   "Depuração": ["Debug", "Depuración", "Débogage", "Debug", "Debug"],
-  "Limpar": ["Clear", "Limpiar", "Effacer", "Leeren", "Pulisci"],
   "Informação": ["Information", "Información", "Information", "Information", "Informazione"],
   "Erro": ["Error", "Error", "Erreur", "Fehler", "Errore"],
   "Pergunta": ["Question", "Pregunta", "Question", "Frage", "Domanda"],
@@ -160,5 +159,10 @@
   "Copiar": ["Copy", "Copiar", "Copier", "Kopieren", "Copia"],
   "Copiado": ["Copied", "Copiado", "Copié", "Kopiert", "Copiato"],
   "Digite pelo menos uma letra.": ["Type at least one letter.", "Escriba al menos una letra.", "Saisissez au moins une lettre.", "Geben Sie mindestens einen Buchstaben ein.", "Digita almeno una lettera."],
-  "Digite pelo menos ^1 letras.": ["Type at least ^1 letters.", "Escriba al menos ^1 letras.", "Saisissez au moins ^1 lettres.", "Geben Sie mindestens ^1 Buchstaben ein.", "Digita almeno ^1 lettere."]
+  "Digite pelo menos ^1 letras.": ["Type at least ^1 letters.", "Escriba al menos ^1 letras.", "Saisissez au moins ^1 lettres.", "Geben Sie mindestens ^1 Buchstaben ein.", "Digita almeno ^1 lettere."],
+  "Pedido": ["Request", "Solicitud", "Requête", "Anfrage", "Richiesta"],
+  "Dados": ["Data", "Datos", "Données", "Daten", "Dati"],
+  "Despejos": ["Dumps", "Volcados", "Dumps", "Dumps", "Dump"],
+  "Girar o painel": ["Rotate the panel", "Girar el panel", "Pivoter le panneau", "Panel drehen", "Ruota il pannello"],
+  "Fechar": ["Close", "Cerrar", "Fermer", "Schließen", "Chiudi"]
 }

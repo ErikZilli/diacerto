@@ -12,10 +12,11 @@ import { _t } from '../../util/idioma.ts';
 
 export function Janelas() {
   const { janelas } = useMotor();
-  return janelas.map((j, i) => <TWindow key={j.class} janela={j} deCima={i === janelas.length - 1} />);
+  return janelas.map((j, i) => <TWindow key={j.class} janela={j} deCima={i === janelas.length - 1}
+    emCima={janelas.slice(i + 1).filter((o) => o.container).length} sobre={janelas.slice(0, i).some((o) => o.container)} />);
 }
 
-function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
+function TWindow({ janela, deCima, emCima, sobre }: { janela: Janela; deCima: boolean; emCima: number; sobre: boolean }) {
   const { fecharJanela } = useMotor();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -32,7 +33,7 @@ function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
   }, [cortina]);
   const fechar = () => fecharJanela(janela.class);
   return (
-    <dialog ref={ref} className={`dialogo janela ${cortina ? 'cortina' : ''}`} aria-label={janela.title ?? janela.class} style={{ width: medida(cortina ? janela.container_width : janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
+    <dialog ref={ref} className={`dialogo janela ${cortina ? 'cortina' : ''} ${cortina && sobre ? 'sobre-cortina' : ''}`} aria-label={janela.title ?? janela.class} style={{ width: medida(cortina ? janela.container_width : janela.window?.width), ...(cortina && emCima && { '--desvio': `${emCima * 20}px` }) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
       <header className="cartao-topo">
         <h2>{janela.title}</h2>
         <button type="button" className="botao-icone" aria-label={_t('Fechar janela')} onClick={fechar}><TIcon icone="fas:xmark" /></button>

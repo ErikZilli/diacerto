@@ -54,7 +54,7 @@ export function Trilha({ casca }: { casca: DadosDaCasca }) {
   );
 }
 
-export function Casca({ casca, tema, children }: { casca: DadosDaCasca; tema: ModoDaTela; children: ReactNode }) {
+export function Casca({ casca, tema, abrirTrace, children }: { casca: DadosDaCasca; tema: ModoDaTela; abrirTrace: () => void; children: ReactNode }) {
   const { executar, pagina } = useMotor();
   const celular = useCelular();
   // No computador o menu começa aberto; no celular ele abre por cima da página.
@@ -116,7 +116,7 @@ export function Casca({ casca, tema, children }: { casca: DadosDaCasca; tema: Mo
         {paginas.ligadas && !!paginas.abas.length && <BarraDeAbas paginas={paginas} titulo={pagina?.title ?? _t('Início')} />}
         <div className="tela" hidden={paginas.ativa !== null}>{children}</div>
         {paginas.ligadas && <QuadrosDasAbas paginas={paginas} />}
-        {footer && layout?.footer !== 'hidden' && <footer className="rodape"><b>{footer.left}</b>{!!footer.items?.length && <nav aria-label={_t('Atalhos')}><Filhos nos={footer.items} /></nav>}{footer.right && <span>{footer.right}</span>}</footer>}
+        {footer && layout?.footer !== 'hidden' && <footer className="rodape"><b>{footer.left}</b>{layout?.trace && <button type="button" className="hide-mobile trace-abrir" onClick={abrirTrace}><TIcon icone="fas:magnifying-glass" /> Trace</button>}{!!footer.items?.length && <nav aria-label={_t('Atalhos')}><Filhos nos={footer.items} /></nav>}{footer.right && <span>{footer.right}</span>}</footer>}
       </div>
     </div>
   );

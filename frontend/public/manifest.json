@@ -1,0 +1,13 @@
+{
+  "name": "Diacerto",
+  "short_name": "Diacerto",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icone-180.png", "type": "image/png", "sizes": "180x180" },
+    { "src": "/icone-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

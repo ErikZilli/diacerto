@@ -8,6 +8,9 @@
 
 .dialogo:not(.janela)[open] { animation: descer .3s ease-out; }
 .dialogo:not(.janela, .de-saida)::backdrop, .cortina:not(.de-saida)::backdrop { animation: surgir .15s linear; }
+.cortina { transition: margin-right .32s cubic-bezier(.37, 0, .63, 1); }
+.trace { animation: de-baixo .3s ease-in-out; } .trace.de-lado { animation: none; }
+@keyframes de-baixo { from { transform: translateY(100%); } }
 .cortina[open] { animation: da-direita .32s cubic-bezier(.37, 0, .63, 1); }
 .aviso:not(.de-saida) { animation: subir .7s ease; }
 .balao:not(.de-saida) { animation: surgir .15s linear; }

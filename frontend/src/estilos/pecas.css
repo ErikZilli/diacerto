@@ -48,13 +48,13 @@
 .pilulas [aria-current] { background: var(--azul-cheio) !important; color: #fff; }
 
 /* Código */
-.codigo { position: relative; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--pe); }
+.codigo { position: relative; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--cod-background, var(--pe)); color: var(--cod-default, inherit); }
 .codigo > .botao { position: absolute; top: 8px; right: 8px; min-height: 32px; font-size: 14px; }
 .codigo pre { overflow-x: auto; padding: 12px 14px; font: 14px/1.6 Consolas, "Liberation Mono", monospace; }
 .codigo li { white-space: pre; }
 .codigo.numerado ol { counter-reset: linha; }
 .codigo.numerado li::before { counter-increment: linha; content: counter(linha); display: inline-block; width: 2.4em; margin-right: 1.2em; text-align: right; color: var(--tinta-3); user-select: none; }
-.cod-palavra { color: light-dark(#6938a8, #c3a3f0); font-weight: 600; } .cod-texto { color: light-dark(#1a6f45, #7fd0a5); } .cod-numero { color: light-dark(#a85500, #f0b26a); } .cod-nota { color: var(--tinta-3); font-style: italic; }
+.cod-palavra { color: var(--cod-keyword, light-dark(#6938a8, #c3a3f0)); font-weight: 600; } .cod-texto { color: var(--cod-string, light-dark(#1a6f45, #7fd0a5)); } .cod-numero { color: var(--cod-number, light-dark(#a85500, #f0b26a)); } .cod-nota { color: var(--cod-comment, var(--tinta-3)); font-style: italic; }
 .codigo-de-leitura { max-width: 100%; border: 1px solid var(--linha); border-radius: 5px; }
 
 /* Calendário simples */

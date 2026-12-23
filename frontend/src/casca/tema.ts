@@ -12,6 +12,8 @@ function pintar(tela: Modo, menu: Modo) {
   const raiz = document.documentElement;
   raiz.dataset.tema = tela;
   raiz.dataset.menu = menu;
+  // no celular, a barra do aparelho acompanha a cor do topo da tela
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tela === 'dark' ? '#1e2226' : '#ffffff');
 }
 
 function lembrado(): [Modo, Modo] | null {

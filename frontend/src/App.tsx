@@ -5,9 +5,9 @@ import { registrarFuncao } from './engine/funcoes.ts';
 import { ProvedorDoMotor, useMotor } from './engine/Motor.tsx';
 import { rolagemAoTopo } from './ui/base/movimento.ts';
 import { Desenho } from './ui/Desenho.tsx';
-import { Despejos } from './ui/dialog/Despejos.tsx';
 import { Dialogos } from './ui/dialog/Dialogos.tsx';
 import { Avisos } from './ui/dialog/TToast.tsx';
+import { Trace } from './ui/dialog/Trace.tsx';
 import { Janelas } from './ui/dialog/TWindow.tsx';
 import { Protecao } from './ui/Protecao.tsx';
 import './ui/registro.ts';
@@ -35,6 +35,7 @@ function Conteudo() {
   useEffect(() => { if (pagina) document.title = [pagina.title, casca?.app.name].filter(Boolean).join(' | '); }, [pagina, casca]);
 
   // Funções da origem que o servidor chama pelo comando script.
+  const [trace, setTrace] = useState(false);
   const [bloqueio, setBloqueio] = useState<string | null>(null);
   const nomeDoApp = casca?.app.name;
   useEffect(() => {
@@ -54,10 +55,10 @@ function Conteudo() {
   return (
     <>
       <div className="carregando" hidden={!ocupado} />
-      {comCasca ? <Casca casca={casca} tema={tema}>{conteudo}</Casca> : conteudo}
+      {comCasca ? <Casca casca={casca} tema={tema} abrirTrace={() => setTrace(!trace)}>{conteudo}</Casca> : conteudo}
       {bloqueio && <div className="bloqueio" role="status"><p>{bloqueio}</p></div>}
       <Janelas />
-      <Dialogos />{!janelas.length && <Avisos />}<Despejos />
+      <Dialogos centrados={!!casca?.theme?.centered_dialogs} />{!janelas.length && <Avisos />}<Trace aberto={trace} aoFechar={() => setTrace(false)} />
     </>
   );
 }

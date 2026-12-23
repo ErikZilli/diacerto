@@ -168,14 +168,14 @@ Limites desta auditoria:
 | Rodapé | Notícias, Manuais e Abrir chamado | app/templates/adminbs5/layout.html (`has_news`, `has_wiki`, `has_support_form`) | Igual | Notícias e Manuais no rodapé (em andamento). Abrir chamado no menu da pessoa |
 | Rodapé | Atalhos DB e PHP do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Diferente de propósito | As telas não foram portadas: dariam acesso direto ao banco, ou só existem em PHP |
 | Rodapé | Atalhos Framework e System do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Igual | Mais o de Banco de dados. Só para quem administra, e não no celular, como na origem |
-| Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | **FALTA** | Só a parte Dumps existe (`Despejos.tsx`) |
+| Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | Igual | `frontend/src/ui/dialog/Trace.tsx`. Só para quem administra, como na origem. Senha e código de acesso saem como •••, porque o painel vai parar em print |
 | Idioma | Francês, alemão e italiano | app/config/translations.json, `general.lang_options` | Igual | Os seis, no Núcleo, no template e nos textos fixos da tela. Trocar em `general.lang_options` |
 | Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | Igual | Também os dos componentes (`frontend/src/util/idioma.ts`), as datas e os números. O nome dos ícones no seletor continua em português |
 | Idioma | Escolha do idioma | app/control/admin/LoginForm.php | Igual | Só na entrada, nos dois. Não há seletor no cabeçalho da origem |
-| Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | **FALTA** | `frontend/public` só tem `marca.svg` |
+| Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | Igual | `frontend/public/manifest.json`, ícones de 180 e 512. A cor da barra acompanha o modo escuro |
 | Celular | Esconder peças no celular (`hide-mobile`) | app/templates/adminbs5/css/mobile.css | Igual | Em andamento |
-| Janelas | Cortina à direita e pilha de cortinas | app/templates/adminbs5/js/theme.js (`stackRightPanels`, `closeRightPanel`) | Diferente de propósito (motivo deduzido) | Empilham sem deslocar a de trás. Fecham por X e Esc |
-| Janelas | Diálogos SweetAlert ou Bootstrap | app/templates/adminbs5/js/theme.js (`setDialogOptions`), `dialogs.use_swal` | Diferente de propósito (motivo deduzido) | Um diálogo só, próprio e acessível |
+| Janelas | Cortina à direita e pilha de cortinas | app/templates/adminbs5/js/theme.js (`stackRightPanels`, `closeRightPanel`) | Igual | A de trás aparece 20px por nível. Fecham por X e Esc |
+| Janelas | Diálogos SweetAlert ou Bootstrap | app/templates/adminbs5/js/theme.js (`setDialogOptions`), `dialogs.use_swal` | Igual | `use_swal = "1"` põe o ícone grande no meio. De fábrica fica o diálogo do mockup aprovado |
 | Página | Trilha, barra de carregando e título da aba | app/templates/adminbs5/js/theme.js (`onAfterLoad`), app/lib/include/application.js | Igual |  |
 | Página | Página em quadro, sem a casca | app/templates/adminbs5/iframe.html | Igual |  |
 | Página | Página pública com menu, topo e rodapé próprios | app/templates/adminbs5/public.html, menu-public.xml | Igual | Sem os exemplos repetidos |
@@ -292,7 +292,7 @@ Limites desta auditoria:
 | template.navbar | `has_messages`: esconder o envelope | app/config/application.php | **FALTA** | No toml, sem uso. O envelope depende só da permissão |
 | template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Contado em Layout | No toml, sem uso |
 | template.theme | login_mode, menu_mode, main_mode, box_layout, menu_dark_color | app/config/application.php | Contado em Layout e Entrada | `menu_dark_color` nem existe no toml |
-| template.dialogs | `use_swal` | app/config/application.php | Diferente de propósito (motivo deduzido) | Um diálogo só |
+| template.dialogs | `use_swal` | app/config/application.php | Igual | Ver Janelas |
 | palettes.php | Quatro paletas prontas para os gráficos | app/config/palettes.php | **FALTA** | `set_palette` procura a seção `palettes`, que não existe no toml. As cores da `palette1` já são o padrão |
 | Bancos | permission, communication, log | app/config/*.php | Igual |  |
 | Bancos | Exemplos de um banco por unidade e de conexão | app/config/unit_a.php, unit_b.php, unit_database.php, sample.php | Diferente de propósito (motivo deduzido) | São exemplos. `multi_database` existe |

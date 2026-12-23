@@ -150,6 +150,8 @@ def _disposicao() -> dict[str, Any]:
         )
         if _na_barra(opcao)
     }
+    if TSession.get_value("logged") and administra(TSession.get_value("userid")):
+        ligadas["trace"] = True  # painel com o último pedido, para quem cuida do sistema
     escondidas = {
         nome: "hidden"
         for nome, opcao in (("header", "header_display"), ("footer", "footer_display"))

@@ -55,12 +55,14 @@ def test_quem_administra_tem_atalhos_no_rodape(navegador: Navegador) -> None:
 
 
 def test_disposicao_vem_da_configuracao(navegador: Navegador, config_do_app: dict[str, Any]) -> None:
-    assert navegador.casca()["layout"] == {}
+    assert "trace" not in navegador.casca()["layout"]
+    navegador.entrar()
+    assert navegador.casca()["layout"] == {"trace": True}
     config_do_app["template"]["navbar"].update(
         has_master_menu="1", always_collapse="1", allow_page_tabs="1", only_top_menu="1"
     )
     config_do_app["template"]["navbar"].update(header_display="hidden", footer_display="hidden")
-    ligadas = dict.fromkeys(("master_menu", "always_collapse", "only_top_menu", "page_tabs"), True)
+    ligadas = dict.fromkeys(("master_menu", "always_collapse", "only_top_menu", "page_tabs", "trace"), True)
     assert navegador.casca()["layout"] == {**ligadas, "header": "hidden", "footer": "hidden"}
 
 

@@ -1,6 +1,6 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Código com cores. O texto é cortado em pedaços e desenhado como texto, nunca como HTML.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { No } from '../../engine/contrato.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { _t } from '../../util/idioma.ts';
@@ -32,15 +32,16 @@ export function colorir(codigo: string): [string, string][][] {
 }
 
 export function TSourceCode({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { content?: string; row_numbers?: boolean };
+  const p = (no.props ?? {}) as { content?: string; row_numbers?: boolean; colors?: Record<string, string> };
   const codigo = (p.content ?? '').replaceAll('\r\n', '\n').replace(/\n+$/, '');
   const linhas = useMemo(() => colorir(codigo), [codigo]);
+  const cores = Object.fromEntries(Object.entries(p.colors ?? {}).map(([parte, cor]) => [`--cod-${parte}`, cor]));
   const [copiado, setCopiado] = useState(false);
   const copiar = async () => {
     try { await navigator.clipboard.writeText(codigo); setCopiado(true); setTimeout(() => setCopiado(false), 2000); } catch { /* sem permissão: a pessoa ainda pode selecionar o texto */ }
   };
   return (
-    <div id={no.id} className={`codigo ${p.row_numbers ? 'numerado' : ''}`}>
+    <div id={no.id} className={`codigo ${p.row_numbers ? 'numerado' : ''}`} style={cores as CSSProperties}>
       <button type="button" className="botao" onClick={() => void copiar()}><TIcon icone={copiado ? 'fas:check green' : 'far:copy'} />{copiado ? _t('Copiado') : _t('Copiar')}</button>
       <pre tabIndex={0}><ol>{linhas.map((l, i) => <li key={i}>{l.length ? l.map(([c, t], j) => (c ? <span key={j} className={`cod-${c}`}>{t}</span> : t)) : '\n'}</li>)}</ol></pre>
     </div>

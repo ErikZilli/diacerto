@@ -16,7 +16,7 @@ function arco(de: number, ate: number, furo: number): string {
 }
 
 export function TPieChart({ no }: { no: No }) {
-  const p = (no.props ?? {}) as PropsDoGrafico & { slices?: Fatia[]; donut?: boolean };
+  const p = (no.props ?? {}) as PropsDoGrafico & { slices?: Fatia[]; donut?: boolean; center?: { value: string; label?: string } };
   const [ativa, setAtiva] = useState<number | null>(null);
   const todas = p.slices ?? [];
   const fatias = reduzir(todas).map((f) => ({ ...f, n: Math.max(0, numero(f.value) ?? 0) }));
@@ -38,7 +38,7 @@ export function TPieChart({ no }: { no: No }) {
                 strokeWidth={x.n === total ? 0 : 2} onPointerEnter={() => setAtiva(i)} onPointerLeave={() => setAtiva(null)} />;
             })}
           </svg>
-          {p.donut && <p className="grafico-centro"><b>{formatar(f ? f.n : total, p)}</b><span>{f ? f.name : _t('Total')}</span></p>}
+          {p.donut && <p className="grafico-centro"><b>{!f && p.center ? p.center.value : formatar(f ? f.n : total, p)}</b><span>{f ? f.name : p.center ? p.center.label : _t('Total')}</span></p>}
         </div>
         <Legenda rotulo={_t('Fatias')} itens={fatias.map((x, i) => ({ nome: x.name, cor: corDaSerie(i, p.colors), valor: `${formatar(x.n, p)} · ${parte(x.n)}` }))} />
       </div>

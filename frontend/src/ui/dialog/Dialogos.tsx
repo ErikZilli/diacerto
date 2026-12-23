@@ -9,12 +9,12 @@ import { _t } from '../../util/idioma.ts';
 const TITULOS = { info: 'Informação', warning: 'Aviso', error: 'Erro', question: 'Pergunta' };
 const ICONES = { info: 'fas:circle-info blue', warning: 'fas:triangle-exclamation orange', error: 'fas:circle-xmark red', question: 'fas:circle-question blue' };
 
-export function Dialogos() {
+export function Dialogos({ centrados }: { centrados: boolean }) {
   const { dialogo } = useMotor();
-  return dialogo && <Caixa key={dialogo.chave} dialogo={dialogo} />;
+  return dialogo && <Caixa key={dialogo.chave} dialogo={dialogo} centrado={centrados} />;
 }
 
-function Caixa({ dialogo: { comando, fechar } }: { dialogo: Dialogo }) {
+function Caixa({ dialogo: { comando, fechar }, centrado }: { dialogo: Dialogo; centrado: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useLayoutEffect(() => {
@@ -29,7 +29,7 @@ function Caixa({ dialogo: { comando, fechar } }: { dialogo: Dialogo }) {
     return () => { el.close(); if (anterior?.isConnected) anterior.focus(); };
   }, []);
   return (
-    <dialog ref={ref} className="dialogo" aria-labelledby={`${id}t`} aria-describedby={`${id}m`}
+    <dialog ref={ref} className={`dialogo ${centrado ? 'centrado' : ''}`} aria-labelledby={`${id}t`} aria-describedby={`${id}m`}
       onCancel={(e) => { e.preventDefault(); fechar(comando.command === 'message' ? comando.action : null); }}>
       <header className="cartao-topo"><h2 id={`${id}t`}><TIcon icone={ICONES[tipo]} />{comando.title || _t(TITULOS[tipo])}</h2></header>
       <p className="cartao-corpo multilinha" id={`${id}m`}>{comando.text}</p>
