@@ -1,6 +1,7 @@
 """Texto com formatação.
 
-O HTML é limpo ao receber: script, evento e estilo não chegam ao banco. A origem só avisa o editor.
+O HTML é limpo ao receber: script, evento e estilo que não seja de texto não chegam ao banco.
+A origem só avisa o editor.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)

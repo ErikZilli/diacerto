@@ -38,6 +38,17 @@ describe('o que faltava da F3', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Texto grande demais: 3 KB. O limite é de 2 KB, contando as imagens.');
   });
 
+  it('THtmlEditor: o HTML digitado passa pela limpeza e vai no envio', async () => {
+    const t = abrir(pagina([no('TForm', { name: 'f' }, [no('THtmlEditor', { name: 'a', label: 'Texto', value: '<p>oi</p>' }), no('TButton', { label: 'Gravar', action: { class: 'X', method: 'on_x', post: true } })])]), comErros({ form: 'f', fields: {} }));
+    await t.usuario.click(await screen.findByRole('button', { name: 'Ver o HTML' }));
+    const fonte = screen.getByRole('textbox', { name: 'HTML' });
+    expect(fonte).toHaveValue('<p>oi</p>');
+    await t.usuario.clear(fonte);
+    await t.usuario.type(fonte, '<p style="color: red; position: fixed">novo</p><script>x</script>');
+    await t.usuario.click(screen.getByRole('button', { name: 'Gravar' }));
+    expect(ultimo(t).corpo.form).toEqual({ name: 'f', data: { a: '<p style="color: red">novo</p>' } });
+  });
+
   it('TModalForm liga rótulos, envia com Enter e mostra o erro no campo', async () => {
     const t = abrir(pagina([no('TModalForm', {
       name: 'entrar', title: 'Entrar',
@@ -119,11 +130,12 @@ describe('THtmlRenderer', () => {
 describe('peças simples', () => {
   it('imagem embutida só em formato sem script, e modelo sem tag ou atributo perigoso', async () => {
     const { container } = await mostrar(no('TImage', { src: 'data:image/png;base64,iVBO', alt: 'Ponto' }), no('TImage', { src: 'data:image/svg+xml;base64,PHN2', alt: 'Vetor' }),
-      no('THtmlRenderer', { data: { a: 'x' }, template: [el('script', ['alert(1)']), el('iframe', ['quadro'], { srcdoc: '{{a}}' }), el('p', ['limpo'], { onclick: '{{a}}', style: 'color:red', '{{a}}': '1' })] }));
+      no('THtmlRenderer', { data: { a: 'x' }, template: [el('script', ['alert(1)']), el('iframe', ['quadro'], { srcdoc: '{{a}}' }), el('p', ['limpo'], { onclick: '{{a}}', style: 'position:fixed;color:red', '{{a}}': '1' })] }));
     expect(screen.getByRole('img', { name: 'Ponto' })).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Vetor' })).toBeNull();
     expect(container.querySelector('script, iframe, [srcdoc], [onclick]')).toBeNull();
-    expect(screen.getByText('limpo').getAttributeNames()).toEqual([]);
+    expect(screen.getByText('limpo').getAttributeNames()).toEqual(['style']);
+    expect(screen.getByText('limpo')).toHaveAttribute('style', 'color: red;');
   });
 
   it('TTextDisplay esconde e mostra; THyperLink barra endereço perigoso', async () => {

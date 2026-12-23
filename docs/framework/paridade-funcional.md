@@ -256,17 +256,20 @@ Limites desta auditoria:
 | SystemDriveList | Ver PDF na tela | app/control/communication/documents/SystemDriveList.php (`showFile`) | Diferente de propósito | O PDF é baixado |
 | SystemDriveList | Ver imagem e texto na tela | app/control/communication/documents/SystemDriveList.php (`showFile`) | Igual | SVG é baixado, por segurança (deduzido) |
 | Documentos | Enviar arquivo, criar texto ou HTML, nova pasta e editar texto | app/control/communication/documents/SystemDriveDocument*.php, SystemFolderForm.php, SystemTextDocumentEditor.php | Igual |  |
-| Documentos | Data de envio e de criação nas propriedades | app/control/communication/documents/SystemDocumentFormWindow.php, SystemFolderFormView.php | Diferente de propósito (motivo deduzido) | Aparecem só para leitura, com o dono |
+| Documentos | Data de envio e de criação nas propriedades | app/control/communication/documents/SystemDocumentFormWindow.php, SystemFolderFormView.php | Igual | Só para leitura, como na origem (`setEditable(false)`) |
 | Documentos | Compartilhar com grupos e pessoas | app/control/communication/documents/SystemDocumentShareForm.php, SystemFolderShareForm.php | Igual | Só com quem a pessoa alcança, de propósito |
 | Mensagens | Pastas, marcadores, filtro, contatos e escrever | app/control/communication/messages/SystemMessageList.php | Igual |  |
 | Mensagens | Ler, responder, encaminhar, arquivar, excluir, restaurar, marcar e baixar anexo | app/control/communication/messages/SystemMessageFormView.php | Igual | Mais Responder a todos |
 | Mensagens | Enviar a várias pessoas, com anexos | app/control/communication/messages/SystemMessageForm.php | Igual | Limite de pessoas, de envios e de espaço, de propósito |
-| Editor de texto | Fonte e tamanho da letra | lib/adianti/include/components/thtmleditor/ (`fontname`, `fontsize`) | **FALTA** | Editor de mensagens, notícias, manuais e documentos |
-| Editor de texto | Cor do texto e do fundo | lib/adianti/include/components/thtmleditor/ (`color`) | **FALTA** |  |
-| Editor de texto | Tabela, linha horizontal e altura da linha | lib/adianti/include/components/thtmleditor/ (`table`, `hr`, `height`) | **FALTA** |  |
-| Editor de texto | Botão de inserir imagem | lib/adianti/include/components/thtmleditor/ (`picture`) | **FALTA** | Sem botão na barra |
+| Editor de texto | Fonte e tamanho da letra | lib/adianti/include/components/thtmleditor/ (`fontname`, `fontsize`) | Igual | As mesmas listas da origem |
+| Editor de texto | Cor do texto e do fundo | lib/adianti/include/components/thtmleditor/ (`color`) | Igual | Com cor livre e Sem cor |
+| Editor de texto | Tabela, linha horizontal e altura da linha | lib/adianti/include/components/thtmleditor/ (`table`, `hr`, `height`) | Igual | Quadro de até 10 por 10, com mouse ou setas |
+| Editor de texto | Botão de inserir imagem | lib/adianti/include/components/thtmleditor/ (`picture`) | Igual | Foto grande diminui antes de entrar, para caber no limite do texto |
+| Editor de texto | Tela cheia, ver o HTML e justificar | lib/adianti/include/components/thtmleditor/ (`fullscreen`, `codeview`) | Igual | Não estavam na primeira conferência. A janela de ajuda com os atalhos ficou de fora: os nomes estão nas dicas dos botões |
+| Editor de texto | Estilo livre no HTML | lib/adianti/include/components/thtmleditor/ | Diferente de propósito | Segurança: só letra, cor, altura da linha e alinhamento são gravados (`nucleo/util/estilo_seguro.py`). Posição e `url()` deixariam um texto cobrir a tela ou avisar outro site |
+| Grade | Clicar no grupo recolhe as linhas dele | lib/adianti/include/components/tdatagrid/tdatagrid.js (`tdatagrid_enable_groups`) | Igual | Não estava na primeira conferência. O subtotal do grupo continua à vista |
 | Avisos | Lista, abrir e executar a ação | app/control/communication/SystemNotificationList.php, SystemNotificationFormView.php | Igual |  |
-| Avisos | Nome e ícone próprios da ação, na lista | app/control/communication/SystemNotificationList.php (`action_label`, `icon_ok`) | **FALTA** | A lista mostra sempre Abrir ou Marcar como lido. Na janela o nome próprio aparece |
+| Avisos | Nome e ícone próprios da ação, na lista | app/control/communication/SystemNotificationList.php (`action_label`, `icon_ok`) | Igual | Sem nome próprio, fica Abrir ou Marcar como lido |
 | Notícias | Foto do autor | app/control/communication/posts/SystemPostFeedView.php (`getTitleTemplate`) | **FALTA** |  |
 | Notícias | Foto em cada comentário | app/model/communication/posts/SystemPostComment.php (`get_html_content`) | **FALTA** |  |
 | Notícias | Curtir, comentar, contagens, marcadores e páginas | app/control/communication/posts/SystemPostFeedView.php | Igual |  |

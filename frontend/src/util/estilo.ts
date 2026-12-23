@@ -26,3 +26,21 @@ export function estiloDoTexto(p: PropsDeTexto): CSSProperties {
     textAlign: p.align, ...(p.width && { display: 'inline-block', width: numero(p.width) ? `${p.width}px` : p.width }),
   };
 }
+
+const COR = /^(#[\da-f]{3,8}|[a-z]{3,20}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]{1,6}\s*)?\))$/i;
+const DO_TEXTO: Record<string, RegExp> = {
+  color: COR, 'background-color': COR, 'font-family': /^[a-z\d '-]{1,40}(,[a-z\d '-]{1,40}){0,5}$/i, 'font-size': /^\d{1,3}(\.\d{1,3})?(px|pt)$/i,
+  'line-height': /^[123](\.\d{1,2})?$/, 'text-align': /^(left|center|right|justify)$/i,
+};
+
+/** Estilo que uma pessoa pode pôr no texto dela: letra, cor e alinhamento. As mesmas regras do servidor (estilo_seguro.py). */
+export function estiloDoHtml(v: unknown): [nome: string, valor: string][] {
+  const texto = String(v ?? '');
+  if (texto.length > 500) return [];
+  return texto.split(';').flatMap((d) => {
+    const [nome, valor] = [d.slice(0, d.indexOf(':')).trim().toLowerCase(), d.slice(d.indexOf(':') + 1).trim().replaceAll('"', "'")];
+    if (!d.includes(':') || !DO_TEXTO[nome]?.test(valor)) return [];
+    const px = parseFloat(valor) * (/pt$/i.test(valor) ? 4 / 3 : 1);
+    return nome === 'font-size' && (px < 8 || px > 200) ? [] : [[nome, valor] as [string, string]];
+  });
+}

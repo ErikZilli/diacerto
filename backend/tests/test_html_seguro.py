@@ -13,6 +13,7 @@ from nucleo.core.excecoes import NucleoError
 from nucleo.util import html_seguro
 from nucleo.util.html_seguro import ECOMERCIAL, MARCAS, SAIDA, TAMANHO, limpar_html
 from nucleo.widget.form import TField, THtmlEditor
+from nucleo.widget.template.leitor import ler_html
 
 # --- 1: tempo e memória da limpeza ------------------------------------------------------------------------
 
@@ -164,5 +165,33 @@ def test_2_atributos_em_muitas_marcas_e_marcas_dentro_de_aspas() -> None:
 
 def test_2_uso_comum_nao_perde_a_formatacao() -> None:
     word = "<p class=MsoNormal align=center style='margin:0;color:red' lang=PT-BR data-a=1><b>oi</b></p>"
-    assert limpar_html(word * 1500) == '<p align="center"><b>oi</b></p>' * 1500
+    assert limpar_html(word * 1500) == '<p align="center" style="color: red"><b>oi</b></p>' * 1500
     assert limpar_html('<p title="' + "a b " * 5000 + '">oi</p>').startswith("<p title=")
+
+
+def test_estilo_do_texto_fica_e_o_resto_sai() -> None:
+    fica = (
+        "color: rgb(200, 0, 0); background-color: #ff0; font-family: 'Courier New', monospace; "
+        "font-size: 24px; line-height: 1.5; text-align: center"
+    )
+    assert limpar_html(f'<p style="{fica}">a</p>') == f'<p style="{fica}">a</p>'
+    for ruim in (
+        "position: fixed; inset: 0",
+        "background: url(https://x.com/a.png)",
+        "background-color: url(//x.com)",
+        "color: var(--a)",
+        "color: expression(alert(1))",
+        "font-size: 1px",
+        "font-size: 900px",
+        "line-height: 0",
+        "font-family: a) url(x",
+        "color: red" + " " * 600,
+        "color\\3a red",
+    ):
+        assert limpar_html(f'<p style="{ruim}">a</p>') == "<p>a</p>", ruim
+    assert limpar_html('<p style="position:fixed;COLOR:Red">a</p>') == '<p style="color: Red">a</p>'
+
+
+def test_estilo_do_texto_chega_a_quem_le() -> None:
+    [no] = ler_html(limpar_html('<p style="color: red; top: 0">a</p>'))
+    assert no["props"]["attributes"] == {"style": "color: red"}

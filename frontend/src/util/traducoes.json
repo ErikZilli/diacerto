@@ -164,5 +164,21 @@
   "Dados": ["Data", "Datos", "Données", "Daten", "Dati"],
   "Despejos": ["Dumps", "Volcados", "Dumps", "Dumps", "Dump"],
   "Girar o painel": ["Rotate the panel", "Girar el panel", "Pivoter le panneau", "Panel drehen", "Ruota il pannello"],
-  "Fechar": ["Close", "Cerrar", "Fermer", "Schließen", "Chiudi"]
+  "Fechar": ["Close", "Cerrar", "Fermer", "Schließen", "Chiudi"],
+  "Justificar": ["Justify", "Justificar", "Justifier", "Blocksatz", "Giustifica"],
+  "Fonte": ["Font", "Fuente", "Police", "Schriftart", "Carattere"],
+  "Tamanho": ["Size", "Tamaño", "Taille", "Größe", "Dimensione"],
+  "Cor": ["Color", "Color", "Couleur", "Farbe", "Colore"],
+  "Cor do texto": ["Text color", "Color del texto", "Couleur du texte", "Textfarbe", "Colore del testo"],
+  "Cor do fundo": ["Background color", "Color de fondo", "Couleur du fond", "Hintergrundfarbe", "Colore dello sfondo"],
+  "Sem cor": ["No color", "Sin color", "Sans couleur", "Keine Farbe", "Nessun colore"],
+  "outra": ["other", "otro", "autre", "andere", "altro"],
+  "Altura da linha": ["Line height", "Altura de la línea", "Hauteur de ligne", "Zeilenhöhe", "Altezza della riga"],
+  "Altura": ["Height", "Altura", "Hauteur", "Höhe", "Altezza"],
+  "Tabela": ["Table", "Tabla", "Tableau", "Tabelle", "Tabella"],
+  "Tabela de ^1 linhas e ^2 colunas": ["Table with ^1 rows and ^2 columns", "Tabla de ^1 filas y ^2 columnas", "Tableau de ^1 lignes et ^2 colonnes", "Tabelle mit ^1 Zeilen und ^2 Spalten", "Tabella di ^1 righe e ^2 colonne"],
+  "Imagem": ["Picture", "Imagen", "Image", "Bild", "Immagine"],
+  "Linha horizontal": ["Horizontal line", "Línea horizontal", "Ligne horizontale", "Horizontale Linie", "Linea orizzontale"],
+  "Tela cheia": ["Full screen", "Pantalla completa", "Plein écran", "Vollbild", "Schermo intero"],
+  "Ver o HTML": ["View the HTML", "Ver el HTML", "Voir le HTML", "HTML anzeigen", "Vedi l'HTML"]
 }

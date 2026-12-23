@@ -11,12 +11,13 @@ import nh3
 
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.util.endereco import endereco_seguro
+from nucleo.util.estilo_seguro import estilo_de_texto
 
 _TAGS = set(
     "a b blockquote br code div em h1 h2 h3 h4 hr i img li ol p pre s span strike strong sub sup table "
     "tbody td th thead tr u ul".split()
 )
-_ATRIBUTOS = {"*": {"title", "align", "colspan", "rowspan"}, "a": {"href"}, "img": {"src", "alt"}}
+_ATRIBUTOS = {"*": {"title", "align", "colspan", "rowspan", "style"}, "a": {"href"}, "img": {"src", "alt"}}
 
 FUNDO = 100  # marcas uma dentro da outra. Quem monta a página desce uma por uma, e muitas derrubam o pedido
 # Daqui para cima, só o texto. O tempo da limpeza cresce com o quadrado do fundo e da quantidade de `&`
@@ -66,11 +67,13 @@ _ATRIBUTO = re.compile(r'([\w-]+)="([^"]*)"')
 def _conferir(tag: str, atributo: str, valor: str) -> str | None:
     if atributo in ("href", "src"):
         return endereco_seguro(valor, imagem=tag == "img")
+    if atributo == "style":
+        return estilo_de_texto(valor)
     return valor
 
 
 def limpar_html(valor: Any) -> str:
-    """Tira script, evento, estilo e tudo o que não está na lista permitida.
+    """Tira script, evento e tudo o que não está na lista permitida. Do estilo, fica letra, cor e alinhamento.
 
     As marcas abaixo do limite de fundo também saem, e o texto delas fica.
     Imagem de outro site vira link: carregada sozinha, ela contaria a quem mandou que a pessoa leu, e de onde.

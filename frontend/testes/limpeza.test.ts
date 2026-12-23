@@ -8,4 +8,9 @@ describe('HTML do editor', () => {
     expect(ruim).not.toMatch(/onerror|script|style|onclick|iframe/i);
     expect(ruim).toContain('<p>a</p>');
   });
+
+  it('do estilo fica letra, cor e alinhamento', () => {
+    expect(limparHtml('<p style="position:fixed; COLOR: red; font-size: 24px; background-color: url(//x)">a</p>')).toBe('<p style="color: red; font-size: 24px">a</p>');
+    for (const ruim of ['font-size: 1px', 'color: var(--a)', 'background: url(//x)', 'line-height: 0', 'font-family: a) url(x']) expect(limparHtml(`<p style="${ruim}">a</p>`)).toBe('<p>a</p>');
+  });
 });

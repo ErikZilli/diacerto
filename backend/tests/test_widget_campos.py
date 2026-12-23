@@ -274,7 +274,7 @@ def test_texto_longo(requisicao: Any) -> None:
 
 
 SUJO = (
-    '<p onclick="x()" style="color:red">Oi <b>eu</b><script>alert(1)</script></p>'
+    '<p onclick="x()" style="color:red;position:fixed">Oi <b>eu</b><script>alert(1)</script></p>'
     '<a href="javascript:x()">a</a><a href="data:text/html,x">b</a><img src="data:image/png;base64,AA==">'
 )
 
@@ -286,8 +286,8 @@ def test_html_e_limpo_ao_mostrar_e_ao_receber(requisicao: Any) -> None:
     campo.set_max_length(500)
     campo.set_value(SUJO)
     limpo = recebe(campo, SUJO)
-    assert limpo.startswith("<p>Oi <b>eu</b></p>") and "data:image/png" in limpo
-    assert not any(ruim in limpo for ruim in ("script", "onclick", "style", "javascript", "text/html"))
+    assert limpo.startswith('<p style="color: red">Oi <b>eu</b></p>') and "data:image/png" in limpo
+    assert not any(ruim in limpo for ruim in ("script", "onclick", "position", "javascript", "text/html"))
     assert props(campo) == {
         "name": "h",
         "value": limpo,

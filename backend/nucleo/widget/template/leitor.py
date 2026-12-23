@@ -12,6 +12,7 @@ from typing import Any
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.excecoes import NucleoError
 from nucleo.util.endereco import endereco_seguro
+from nucleo.util.estilo_seguro import estilo_de_texto
 
 No = dict[str, Any]
 
@@ -134,6 +135,10 @@ def _aberta(secao: str) -> NucleoError:
 def atributos_permitidos(recebidos: dict[str, str]) -> dict[str, str]:
     aceitos = {}
     for nome, valor in recebidos.items():
+        if nome == "style":
+            if estilo := estilo_de_texto(valor):
+                aceitos[nome] = estilo
+            continue
         if not _ATRIBUTO.fullmatch(nome):
             continue
         # com variável, o endereço só é conhecido depois da troca: quem troca confere
