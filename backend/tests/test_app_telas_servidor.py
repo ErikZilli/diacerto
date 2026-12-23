@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+import psutil
 import pytest
 
 from app.arquivos import main as registrar_arquivos
@@ -14,6 +16,7 @@ from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemUser import SystemUser
 from app.service.system.AdiantiFileHashGeneratorService import AdiantiFileHashGeneratorService
+from app.service.system.SystemServerInformationService import SystemServerInformationService
 from nucleo.core import AdiantiApplicationLoader
 from nucleo.database import TTransaction
 from tests.apoio_app import APP, bancos, bancos_vazios
@@ -92,6 +95,84 @@ def test_informacoes_do_servidor_sem_segredo(admin: Navegador, config_do_app: di
         assert json.dumps(segredo)[1:-1] not in pagina
 
 
+def test_informacoes_medem_o_servidor(admin: Navegador, monkeypatch: pytest.MonkeyPatch) -> None:
+    giga = 1024**3
+    medidas: dict[str, Any] = {
+        "get_memory": [{"name": "RAM", "used": 3 * giga, "total": 4 * giga, "free": giga, "percent": 75.2}],
+        "get_processors": [
+            {"vendor": "V", "model": "M", "frequency": 2500, "percent": 90.0},
+            {"vendor": "V", "model": "M", "frequency": None, "percent": 10.0},
+        ],
+        "get_disks": [
+            {
+                "name": "/dev/sda1",
+                "mount": "/dados",
+                "filesystem": "ext4",
+                "used": 512,
+                "total": 2048 * giga,
+                "free": 2048 * giga,
+                "percent": 0,
+            }
+        ],
+        "get_network": [
+            {
+                "name": "eth0",
+                "type": "Ethernet",
+                "speed": 1000,
+                "sent": 1536,
+                "received": None,
+                "status": "up",
+            },
+            {"name": "wlan0", "type": "Wi-Fi", "speed": None, "sent": 0, "received": 0, "status": "down"},
+        ],
+        "get_temperatures": [{"name": "Núcleo 0", "value": 51.4}],
+        "get_uptime": timedelta(days=5, hours=2, minutes=35),
+        "get_process_count": 260,
+    }
+    for nome, valor in medidas.items():
+        monkeypatch.setattr(SystemServerInformationService, nome, lambda v=valor: v)
+    pagina = admin("SystemInformationView")["page"]
+    barras = [(b["props"]["value"], b["props"]["class"]) for b in nos(pagina, "TProgressBar")]
+    assert barras == [(75, "warning"), (90, "danger"), (10, "success"), (0, "success")]
+    [circulo] = nos(pagina, "TPieChart")
+    assert circulo["props"]["center"]["value"] == "50%"
+    tudo = texto(pagina)
+    for parte in (
+        "3,0 GB / 4,0 GB",
+        "2,50 GHz",
+        "512 B / 2,0 TB",
+        "/dados",
+        "ext4",
+        "1000 Mb/s",
+        "1,5 KB",
+        "Desconectada",
+        "51 °C",
+        "5 dia(s), 2 h 35 min",
+        "260",
+    ):
+        assert parte in tudo, parte
+    medidas["get_temperatures"].clear()  # o Windows não informa: o quadro some
+    assert "Temperaturas" not in texto(admin("SystemInformationView")["page"])
+
+
+def test_medidas_de_verdade_e_o_que_o_sistema_nao_informa(monkeypatch: pytest.MonkeyPatch) -> None:
+    servico = SystemServerInformationService
+    [ram, *_] = servico.get_memory()
+    assert 0 < ram["used"] < ram["total"] and 0 < ram["percent"] < 100
+    assert servico.get_disks() and servico.get_process_count() > 1 and servico.get_uptime() > timedelta()
+    enderecos = {e.address for placa in psutil.net_if_addrs().values() for e in placa if len(e.address) > 6}
+    assert not [e for e in enderecos if e in str(servico.get_network())]
+
+    def sem_suporte(*args: Any, **opcoes: Any) -> Any:
+        raise OSError
+
+    monkeypatch.setattr(psutil, "cpu_freq", sem_suporte)
+    monkeypatch.setattr(psutil, "disk_usage", sem_suporte)
+    monkeypatch.setattr(psutil, "sensors_temperatures", sem_suporte, raising=False)
+    assert servico.get_disks() == servico.get_temperatures() == []
+    assert servico.get_processors()[0]["frequency"] is None
+
+
 def test_arquivos_alterados(admin: Navegador, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(AdiantiFileHashGeneratorService, "RAIZ", tmp_path)
     (tmp_path / "app").mkdir()
@@ -112,6 +193,15 @@ def test_arquivos_alterados(admin: Navegador, tmp_path: Path, monkeypatch: pytes
     }
     pagina = texto(admin("SystemFilesDiff")["page"])
     assert "app/muda.py" in pagina and "nucleo/novo.py" in pagina and "igual.py" not in pagina
+    assert "Adianti 8.7" in pagina
+
+    def buscar(**filtros: str) -> str:
+        alvo = destino(admin("SystemFilesDiff", "on_search", static="1", **filtros))
+        return texto(admin(alvo["class"], alvo["method"], **alvo["params"])["page"])
+
+    assert "app/some.py" in (removidos := buscar(status="R")) and "app/muda.py" not in removidos
+    assert "nucleo/novo.py" in (novos := buscar(file="NOVO")) and "app/muda.py" not in novos
+    assert "Nenhum registro" in buscar(status="N", file="muda")
 
 
 # --- dados do banco --------------------------------------------------------------------------------------
@@ -137,6 +227,28 @@ def test_dados_do_banco_mostra_busca_ordena_e_pagina(admin: Navegador) -> None:
     nav = nos(segunda["page"], "TPageNavigation")[0]["props"]
     assert nav["page"] == 2 and nav["count"] == len(PROGRAMAS) - len(DESATIVADOS)
     assert nav["action"]["params"]["table"] == tabela
+
+
+def test_dados_do_banco_filtra_por_uma_coluna(admin: Navegador) -> None:
+    tabela = "permission.system_program"
+
+    def buscar(coluna: str, busca: str, tabela: str = tabela) -> tuple[int, dict[str, Any]]:
+        pedido = {"table": tabela, "search": busca, "column": coluna}
+        alvo = destino(admin("SystemDataBrowser", "on_search", static="1", **pedido))
+        pagina = admin(alvo["class"], alvo["method"], **alvo["params"])["page"]
+        navegacao = nos(pagina, "TPageNavigation")[0]["props"]
+        return navegacao["count"], navegacao["action"]["params"]
+
+    assert buscar("id", "1") == (1, {"table": tabela, "search": "1", "column": "id"})  # e não o 10 e o 11
+    assert buscar("name", "log de")[0] > 1
+    assert buscar("controller", "log de")[0] == 0
+    # trocou de tabela: a coluna que não existe nela sai do filtro
+    assert "column" not in buscar("controller", "admin", "permission.system_users")[1]
+    for coluna in ("password", "id; DROP TABLE system_users", "nao_existe"):
+        ruim = admin(
+            "SystemDataBrowser", "on_reload", table="permission.system_users", search="a", column=coluna
+        )
+        assert erros(ruim) and "admin@exemplo.com.br" not in texto(ruim)
 
 
 def test_dados_do_banco_nunca_mostra_nem_procura_segredo(admin: Navegador) -> None:

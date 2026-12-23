@@ -11,6 +11,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 import logging
+from decimal import Decimal
 from typing import Any
 
 from app.control.admin.so_administrador import TelaDeAdministrador
@@ -24,6 +25,7 @@ from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.excecoes import BancoError, NucleoError
 from nucleo.core.sigilo import nome_secreto
 from nucleo.database import TTransaction
+from nucleo.database.driver import Connection
 from nucleo.util.std_class import StdClass
 from nucleo.validator import TRequiredValidator
 from nucleo.widget.container import TPanelGroup
@@ -55,14 +57,15 @@ class SystemDataBrowser(TelaDeAdministrador):
                 continue
             self._tabelas.update({f"{banco}.{tabela}": (banco, tabela) for tabela in tabelas})
         self._form = BootstrapFormBuilder("form_data_browser")
-        tabela, busca = TCombo("table"), TEntry("search")
+        tabela, busca, self._coluna = TCombo("table"), TEntry("search"), TCombo("column")
         tabela.add_items({nome: nome for nome in self._tabelas})
         tabela.enable_search()
         tabela.add_validation(_t("Table"), TRequiredValidator())
-        for campo in (tabela, busca):
+        self._coluna.set_default_option(_t("All columns"))
+        for campo in (tabela, busca, self._coluna):
             campo.set_size("100%")
         self._form.add_fields([TLabel(_t("Table"))], [tabela])
-        self._form.add_fields([TLabel(_t("Search"))], [busca])
+        self._form.add_fields([TLabel(_t("Search"))], [busca], [TLabel(_t("In the column"))], [self._coluna])
         abrir = self._form.add_action(_t("Open"), TAction([self, "on_search"], {"static": "1"}), "fas:search")
         abrir.add_style_class("btn-primary")
         self.add(self._form)
@@ -71,6 +74,10 @@ class SystemDataBrowser(TelaDeAdministrador):
         self._form.validate()
         dados = self._form.get_data()
         pedido = {"table": dados.table, "search": dados.search or ""}
+        # a coluna escolhida era de outra tabela: a busca volta a valer para todas
+        if dados.column and dados.table in self._tabelas:
+            if dados.column in _visiveis(*self._tabelas[dados.table])[1]:
+                pedido["column"] = dados.column
         AdiantiCoreApplication.load_page("SystemDataBrowser", "on_reload", pedido)
 
     def on_reload(self, param: Any = None) -> None:
@@ -83,7 +90,7 @@ class SystemDataBrowser(TelaDeAdministrador):
         banco, tabela = self._tabelas[nome]
         # antes de ler: sem o registro ninguém vê os dados
         SystemAuthLogService.register(AuthEvent.TABLE_OPENED, usuario_da_sessao(), nome)
-        self._form.set_data(StdClass(table=nome, search=busca))
+        self._form.set_data(StdClass(table=nome, search=busca, column=pedido.get("column")))
         try:
             if tabela.lower() in tabelas_particulares():
                 self.add(_resumo(nome, banco, tabela))
@@ -93,16 +100,21 @@ class SystemDataBrowser(TelaDeAdministrador):
             self.add(_fora_do_ar(banco, erro))
 
     def _linhas(self, nome: str, banco: str, tabela: str, busca: str, pedido: dict[str, Any]) -> TPanelGroup:
-        colunas = SystemDatabaseInformationService.get_table_columns(banco, tabela)
-        visiveis = [c for c in colunas if not nome_secreto(c) and (tabela, c) not in _SECRETAS]
+        colunas, visiveis = _visiveis(banco, tabela)
+        self._coluna.add_items({c: c for c in visiveis})
         ordem = pedido.get("order") or next(iter(visiveis), None)
+        coluna_da_busca = pedido.get("column") or None
         # buscar ou ordenar por uma coluna secreta também contaria o que ela guarda
-        if ordem is not None and ordem not in visiveis:
-            raise NucleoError(_t("Invalid parameter (^1) in ^2", str(ordem), "order"))
+        for onde_veio, escolhida in (("order", ordem), ("column", coluna_da_busca)):
+            if escolhida is not None and escolhida not in visiveis:
+                raise NucleoError(_t("Invalid parameter (^1) in ^2", str(escolhida), onde_veio))
+        filtro = {"table": nome, "search": busca}
+        if coluna_da_busca:
+            filtro["column"] = coluna_da_busca
         direcao = "desc" if pedido.get("direction") == "desc" else "asc"
 
         navegacao = TPageNavigation()
-        navegacao.set_action(TAction([self, "on_reload"], {"table": nome, "search": busca}))
+        navegacao.set_action(TAction([self, "on_reload"], filtro))
         navegacao.set_limit(LIMITE)
         navegacao.set_page(pedido.get("page"))
         pagina = min(navegacao.get_page(), _MAIOR_PAGINA)
@@ -110,7 +122,10 @@ class SystemDataBrowser(TelaDeAdministrador):
         navegacao.set_order(ordem)
         navegacao.set_direction(direcao)
         with TTransaction.open(banco) as conn:
-            onde, valores = _onde(visiveis, busca)
+            if busca and coluna_da_busca and _eh_numero(conn, tabela, coluna_da_busca):
+                onde, valores = f" WHERE CAST({_citar(coluna_da_busca)} AS varchar) = ?", [busca]
+            else:
+                onde, valores = _onde([coluna_da_busca] if coluna_da_busca else visiveis, busca)
             origem = f"FROM {_citar(tabela)}{onde}"
             navegacao.set_count(conn.prepare(f"SELECT count(*) {origem}").execute(valores).fetch_column())
             em_ordem = f" ORDER BY {_citar(ordem)} {direcao}" if ordem else ""
@@ -121,8 +136,7 @@ class SystemDataBrowser(TelaDeAdministrador):
         for coluna in colunas:
             titulo = TDataGridColumn(coluna, coluna)
             if coluna in visiveis:
-                parametros = {"table": nome, "search": busca, "order": coluna}
-                titulo.set_action(TAction([self, "on_reload"], parametros))
+                titulo.set_action(TAction([self, "on_reload"], {**filtro, "order": coluna}))
             lista.add_column(titulo)
         for linha in linhas:
             lista.add_item(StdClass(**{c: _mostrar(linha[c], c in visiveis) for c in colunas}))
@@ -155,6 +169,19 @@ def _fora_do_ar(banco: str, erro: BancoError) -> TAlert:
 
 def _citar(nome: str) -> str:
     return '"' + nome.replace('"', '""') + '"'
+
+
+def _visiveis(banco: str, tabela: str) -> tuple[list[str], list[str]]:
+    """Todas as colunas, e as que não guardam segredo."""
+    colunas = SystemDatabaseInformationService.get_table_columns(banco, tabela)
+    return colunas, [c for c in colunas if not nome_secreto(c) and (tabela, c) not in _SECRETAS]
+
+
+def _eh_numero(conn: Connection, tabela: str, coluna: str) -> bool:
+    """Em coluna de número a busca é pelo valor exato, como na origem: 1 não traz 10, 11 e 21."""
+    citada = _citar(coluna)
+    sql = f"SELECT {citada} FROM {_citar(tabela)} WHERE {citada} IS NOT NULL LIMIT 1"
+    return isinstance(conn.query(sql).fetch_column(), int | float | Decimal)
 
 
 def _onde(colunas: list[str], busca: str) -> tuple[str, list[str]]:
