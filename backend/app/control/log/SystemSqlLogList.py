@@ -7,12 +7,22 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+import re
+from itertools import islice
 from typing import Any
 
 from app.control.log.lista_de_log import TIPOS, ListaDeLog, momento, quem_fez
 from app.lib.util.ApplicationTranslator import _t
 from nucleo.widget.base import TElement
 from nucleo.widget.form import TEntry
+
+_MAXIMO_DE_CORES = 200
+_PEDACOS = re.compile(
+    r"(?P<texto>'(?:[^']|'')*')|(?P<numero>\b\d+(?:\.\d+)?\b)|(?P<palavra>\b(?:SELECT|FROM|WHERE|INSERT|INTO|"
+    r"VALUES|UPDATE|SET|DELETE|AND|OR|NOT|NULL|IN|IS|LIKE|BETWEEN|JOIN|INNER|LEFT|ON|AS|ORDER|GROUP|BY|"
+    r"LIMIT|OFFSET|RETURNING|CREATE|ALTER|DROP|TABLE)\b)",
+    re.IGNORECASE,
+)
 
 
 class SystemSqlLogList(ListaDeLog):
@@ -47,5 +57,15 @@ def _comando(valor: Any) -> TElement:
     texto = TElement("span")
     if tipo in TIPOS:
         texto.add(TElement.tag("span", tipo, {"class": f"label label-{TIPOS[tipo]}"}), " ")
-    texto.add(str(valor or ""))
-    return texto
+    return _colorir(str(valor or ""), texto)
+
+
+def _colorir(comando: str, dentro: TElement) -> TElement:
+    """Palavras, textos e números com as cores do código fonte. Comando enorme fica colorido só no começo."""
+    fim = 0
+    for achado in islice(_PEDACOS.finditer(comando), _MAXIMO_DE_CORES):
+        dentro.add(comando[fim : achado.start()])
+        dentro.add(TElement.tag("span", achado[0], {"class": f"cod-{achado.lastgroup}"}))
+        fim = achado.end()
+    dentro.add(comando[fim:])
+    return dentro

@@ -420,7 +420,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 | `TDropDown` | `label`, `icon`, `caret`, `title`, `class`, `items` (itens de menu) | |
 | `TExceptionView` | `message`, `trace: [{file, line, call}]`. `trace` só em modo debug, sem valor de argumento | |
 | `TCalendar` | `year`, `month`, `selected_days: [1, 15]`, `highlight_weekend`, `width`, `height`, `action` | `year`, `month`, `day` |
-| `TSourceCode` | `content` (texto puro), `row_numbers`. O colorido é do cliente | |
+| `TSourceCode` | `content` (texto puro), `row_numbers`, `colors` (`comment`, `default`, `keyword`, `number`, `string`, `background`; só as trocadas na seção `highlight`). O colorido é do cliente | |
 | `TQRCodeDisplay` | `value`, `height` (px) | |
 | `TBarcodeDisplay` | `value`, `height`, `barcode_type` (`ean13`, `code128`, `code39`, `inter25`, `codabar`, `upca`, `pharma`) | |
 | `TTimeline` | `items: [{id, title, children, label, time, icon, align, actions: [{label, icon, class, action}]}]`, `both_sides`, `final_icon`. `label` é a data já formatada, e muda de grupo quando muda; `time` é a hora | |
@@ -460,7 +460,7 @@ Props comuns: `title`, `height` (px), `number_prefix`, `numeric_mask: {decimals,
 |---|---|
 | `TBarChart` | `x_labels: []`, `y_label`, `datasets: [{name, data: []}]`, `horizontal`, `stack` |
 | `TLineChart` | `x_labels: []`, `y_label`, `datasets: [{name, data: []}]` |
-| `TPieChart` | `slices: [{name, value}]`, `donut` |
+| `TPieChart` | `slices: [{name, value}]`, `donut`, `center: {value, label}` (no meio da rosca; sem ele, o total) |
 | `TNumericIndicator` | `value`, `icon`, `color`. O React formata com a máscara |
 
 - `datasets` e `slices` são listas para manter a ordem. Valor é número, texto decimal com ponto ou `null` (sem dado, que não é zero).

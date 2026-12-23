@@ -287,6 +287,17 @@ def test_source_code(tmp_path: Path) -> None:
     assert codigo.load_file(tmp_path / "nao.py") is False
 
 
+def test_source_code_com_as_cores_da_configuracao() -> None:
+    config = {
+        "general": {"debug": "1"},
+        "highlight": {"keyword": "#62d3ea", "string": "", "number": "url(x)"},
+    }
+    AdiantiApplicationConfig.load(config)
+    codigo = TSourceCode()
+    codigo.load_string("x")
+    assert props(codigo)["colors"] == {"keyword": "#62d3ea"}
+
+
 def test_qr_code_e_codigo_de_barras() -> None:
     qr = TQRCodeDisplay("https://exemplo.com.br")
     qr.set_height(170)

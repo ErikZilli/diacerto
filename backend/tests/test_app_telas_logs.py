@@ -13,6 +13,7 @@ from app.control.admin.SystemPreferenceForm import CONTEXTO_DA_SENHA
 from app.control.admin.usuarios import EXTRAS
 from app.control.log.SystemAuthLogList import EVENTOS
 from app.control.log.SystemSessionVarsView import VARIAVEIS
+from app.control.log.SystemSqlLogList import _comando
 from app.lib.util import registro_de_erros
 from app.lib.util.ApplicationTranslator import _t
 from app.lib.util.cifra import decifrar
@@ -27,6 +28,7 @@ from app.service.log.acesso import quando
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
+from nucleo.widget.chart import TPieChart
 from tests.apoio_app import bancos, bancos_vazios
 from tests.apoio_telas import (
     Navegador,
@@ -294,3 +296,30 @@ def test_textos_montados_em_tabela_tambem_tem_traducao(config_do_app: dict[str, 
     avulsos = [*VARIAVEIS.values(), *(rotulo for _, rotulo in EXTRAS), "created", "changed", "deleted"]
     avulsos += [texto for texto, _ in EVENTOS.values()]
     assert not [texto for texto in avulsos if _t(texto) == texto]
+
+
+def test_comando_colorido_nao_perde_nem_inventa_texto() -> None:
+    comando = "UPDATE produto SET nome = 'D''Ávila SELECT', preco = 10.5 WHERE id = 3"
+    no = _comando(comando).show()
+    assert no is not None
+    selo, _, *pedacos = no["children"]
+    assert selo["children"] == ["UPDATE"]
+    assert "".join(p if isinstance(p, str) else p["children"][0] for p in pedacos) == comando
+    cores = {p["children"][0]: p["props"]["attributes"]["class"] for p in pedacos if not isinstance(p, str)}
+    assert cores == {
+        "UPDATE": "cod-palavra",
+        "SET": "cod-palavra",
+        "'D''Ávila SELECT'": "cod-texto",
+        "10.5": "cod-numero",
+        "WHERE": "cod-palavra",
+        "3": "cod-numero",
+    }
+    enorme = _comando("SELECT 1 " * 50_000).show()
+    assert enorme is not None and len(enorme["children"]) < 500
+
+
+def test_paletas_da_origem_valem_nos_graficos(config_do_app: dict[str, Any]) -> None:
+    grafico = TPieChart()
+    for nome, primeira in (("palette1", "#91afec"), ("palette2", "#33c4b7"), ("palette4", "#7a9bbc")):
+        grafico.set_palette(nome)
+        assert grafico.get_colors()[0] == primeira and len(grafico.get_colors()) == 50

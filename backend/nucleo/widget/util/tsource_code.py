@@ -10,8 +10,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.util.adianti_string_conversion import AdiantiStringConversion
+from nucleo.util.endereco import cor_segura
 from nucleo.widget.base.telement import TElement
+
+_PARTES = ("comment", "default", "keyword", "number", "string", "background")
 
 
 class TSourceCode(TElement):
@@ -44,4 +48,15 @@ class TSourceCode(TElement):
         return conteudo.replace("<?php\n", "", 1) if self._strip_tags else conteudo
 
     def _props(self) -> dict[str, Any]:
-        return {"content": self.get_contents(), "row_numbers": self._row_numbers or None}
+        return {
+            "content": self.get_contents(),
+            "row_numbers": self._row_numbers or None,
+            "colors": _cores() or None,
+        }
+
+
+def _cores() -> dict[str, str]:
+    """As da seção `highlight` da configuração. Cor inválida ou vazia fica como a de fábrica."""
+    pedidas = AdiantiApplicationConfig.get().get("highlight") or {}
+    cores = {nome: cor_segura(pedidas.get(nome)) for nome in _PARTES}
+    return {nome: cor for nome, cor in cores.items() if cor}
