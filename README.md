@@ -1,6 +1,6 @@
 # Diacerto
 
-Plataforma de assinaturas brasileira (multiempresa, Pix Automático simulado, régua de cobrança, painel de MRR) construída sobre o **Núcleo**, um framework em **Python + React** que traz as classes e o jeito de programar do Adianti Framework 8.7 (PHP).
+Plataforma brasileira de assinaturas recorrentes, ou seja, cobrança mensal de planos e não assinatura de documentos (multiempresa, Pix Automático simulado, régua de cobrança, painel de MRR) construída sobre o **Núcleo**, um framework em **Python + React** que traz as classes e o jeito de programar do Adianti Framework 8.7 (PHP).
 
 > **Em construção.** O Núcleo e o template administrativo estão prontos; o Diacerto é a próxima etapa. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
 
