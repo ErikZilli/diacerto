@@ -18,6 +18,7 @@ from app.model.communication.messages.SystemMessage import SystemMessage
 from app.model.communication.particular import tabelas_particulares
 from app.model.log.SystemRequestLog import SystemRequestLog
 from app.model.log.SystemSqlLog import SystemSqlLog
+from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from app.service.log.SystemSqlLogService import SystemSqlLogService
 from nucleo.database import TConnection, TTransaction
 from tests.apoio_app import bancos, bancos_vazios
@@ -217,6 +218,16 @@ def test_4_sem_lista_so_alcanca_quem_nao_tem_grupo(gestora: Navegador, config_do
     # a própria pessoa continua se vendo, com os grupos que tiver
     vistos = {linha["cells"]["login"] for linha in linhas(gestora("SystemUnitUsersList"))}
     assert vistos == {"gestora", "livre"}
+
+
+def test_4_de_fabrica_o_gestor_cuida_do_usuario_comum(gestora: Navegador) -> None:
+    colega = criar("colega")
+    assert not erros(gestora("SystemUnitUserForm", "on_edit", key=colega))
+    dados = {"id": colega, "name": "Colega B", "login": "colega", "email": "colega@exemplo.com.br"}
+    assert not erros(gestora("SystemUnitUserForm", "on_save", **dados, group_list=["2"]))
+    with TTransaction.open("permission"):
+        assert SystemUnitManagerService.get_grantable_group_ids() == {2}
+        assert SystemUnitManagerService.get_grantable_role_ids() == set()
 
 
 def test_4_grupo_novo_derruba_quem_esta_na_conta(na_conta_da_bia: tuple[Navegador, int]) -> None:

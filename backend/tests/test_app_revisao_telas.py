@@ -49,8 +49,7 @@ def usuario_por_login(login: str) -> SystemUser:
 
 
 @pytest.fixture
-def gestora(navegador: Navegador, config_do_app: dict[str, Any]) -> Navegador:
-    config_do_app["permission"]["allowed_unit_groups"] = [2]  # o grupo que todos recebem
+def gestora(navegador: Navegador) -> Navegador:
     gerir(criar("gestora"), 1)
     entrar(navegador, "gestora")
     return navegador

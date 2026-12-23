@@ -296,9 +296,8 @@ def test_exclusao_de_usuario_desligada(admin: Navegador, config_do_app: dict[str
 
 
 @pytest.fixture
-def gestora(navegador: Navegador, config_do_app: dict[str, Any]) -> Navegador:
-    """Gestora da unidade 1, sem ser administradora. Alcança quem só tem o grupo que todos recebem."""
-    config_do_app["permission"]["allowed_unit_groups"] = [2]
+def gestora(navegador: Navegador) -> Navegador:
+    """Gestora da unidade 1, sem ser administradora. De fábrica, alcança quem só tem o grupo comum."""
     gerir(criar("gestora"), 1)
     navegador.entrar("gestora", SENHA)
     navegador.casca()
