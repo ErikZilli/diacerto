@@ -2,19 +2,45 @@
 
 Plataforma de assinaturas brasileira (multiempresa, Pix Automático simulado, régua de cobrança, painel de MRR) construída sobre o **Núcleo**, um framework em **Python + React** que traz as classes e o jeito de programar do Adianti Framework 8.7 (PHP).
 
-> **Em construção.** Ordem: (1) Núcleo, (2) template administrativo completo, (3) Diacerto. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
+> **Em construção.** O Núcleo e o template administrativo estão prontos; o Diacerto é a próxima etapa. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
 
 ## Andamento
 | Etapa | Situação |
 |---|---|
-| Núcleo F1: banco, sessão, log, validadores (48 classes) | pronta, 335 testes em SQLite e PostgreSQL 16 |
-| Núcleo F2: TPage, TAction, TStandardList/Form, engine, permissão | pronta, 503 testes no total |
-| Núcleo F3: componentes de tela (95 classes) | React pronto, Python em andamento |
-| Núcleo F4: calendário, kanban, gráficos, árvore | em andamento |
-| Template (administração, logs, comunicação) | dados prontos (41 modelos, migrações, menu, e-mail simulado); telas a fazer |
+| Núcleo: banco, sessão, log, validadores, páginas, permissão, engine | pronto |
+| Núcleo: componentes de tela, calendário, kanban, gráficos, árvore | pronto |
+| Template: entrada, administração, logs e comunicação | **completo**: das 78 telas de origem, 73 portadas |
 | Diacerto (planos, assinantes, faturas, Pix, régua, simulador) | documentado, a fazer |
 
+Tudo é testado em SQLite e em PostgreSQL 16, e as telas também no navegador.
+
 Classe por classe: [`docs/framework/mapa-de-classes.md`](docs/framework/mapa-de-classes.md).
+
+## As 78 telas do template
+| Parte | Origem | Portadas | Telas |
+|---|---|---|---|
+| Raiz | 3 | 3 | `CommonPage`, `SearchBox`, `WelcomeView` |
+| Públicas | 3 | 3 | `PublicView`, `SystemConcurrentAccessView`, `SystemInvalidAccessView` |
+| Administração | 35 | 30 | `EmptyPage`, `LoginForm`, `SystemAdministrationDashboard`, `SystemContactsList`, `SystemDataBrowser`, `SystemFilesDiff`, `SystemGroupForm`, `SystemGroupList`, `SystemInformationView`, `SystemPasswordRenewalForm`, `SystemPasswordResetForm`, `SystemPermissionController`, `SystemPHPErrorLogView`, `SystemPreferenceForm`, `SystemProfile2FAForm`, `SystemProfileForm`, `SystemProfileView`, `SystemProgramForm`, `SystemProgramList`, `SystemRegistrationForm`, `SystemRequestPasswordResetForm`, `SystemRoleForm`, `SystemRoleList`, `SystemSupportForm`, `SystemUnitForm`, `SystemUnitList`, `SystemUnitUserForm`, `SystemUnitUsersList`, `SystemUserForm`, `SystemUserList` |
+| Logs | 8 | 8 | `SystemAccessLogList`, `SystemChangeLogView`, `SystemLogDashboard`, `SystemRequestLogList`, `SystemRequestLogView`, `SystemScheduleLogList`, `SystemSessionVarsView`, `SystemSqlLogList` |
+| Notificações | 3 | 3 | `SystemNotificationDropdown`, `SystemNotificationFormView`, `SystemNotificationList` |
+| Mensagens | 5 | 5 | `SystemMessageDropdown`, `SystemMessageForm`, `SystemMessageFormView`, `SystemMessageList`, `SystemMessageTagForm` |
+| Documentos | 9 | 9 | `SystemDocumentFormWindow`, `SystemDocumentShareForm`, `SystemDriveDocumentCreateForm`, `SystemDriveDocumentUploadForm`, `SystemDriveList`, `SystemFolderForm`, `SystemFolderFormView`, `SystemFolderShareForm`, `SystemTextDocumentEditor` |
+| Wiki | 5 | 5 | `SystemWikiForm`, `SystemWikiList`, `SystemWikiPagePicker`, `SystemWikiSearchList`, `SystemWikiView` |
+| Notícias | 5 | 5 | `SystemPostCommentForm`, `SystemPostCommentList`, `SystemPostFeedView`, `SystemPostForm`, `SystemPostList` |
+| Agenda | 2 | 2 | `SystemScheduleForm`, `SystemScheduleList` |
+| **Total** | **78** | **73** | |
+
+As cinco que ficaram fora são da Administração:
+
+| Tela | Por quê |
+|---|---|
+| `SystemSQLPanel` | Segurança: roda qualquer SQL pelo navegador. |
+| `SystemDatabaseExplorer`, `SystemTableList` | Segurança: abrem qualquer tabela, também as de senhas. Para consultar dados há o `SystemDataBrowser`. |
+| `SystemPHPInfoView` | Não se aplica: mostra a configuração do PHP. O equivalente é o `SystemInformationView`. |
+| `SystemModulesCheckView` | Não se aplica: confere as extensões do PHP. |
+
+Nova, sem par na origem: `SystemAuthLogList` (entradas e tentativas de entrar).
 
 ## Como o Núcleo funciona
 A página é uma classe Python, como no framework de origem. O servidor monta a árvore de componentes e devolve JSON; o React desenha.
@@ -53,7 +79,7 @@ Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. 
 ```powershell
 # 1. servidor Python
 cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
-.venv\Scripts\python -m uvicorn exemplo.servidor:app --port 8017
+.venv\Scripts\python -m uvicorn exemplo.servidor:app --port 8017 --no-proxy-headers
 
 # 2. tela
 cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
@@ -63,15 +89,30 @@ npm run dev        # abra http://127.0.0.1:5180
 Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db`. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
 ### Demonstração do template: um comando só
-Na raiz do projeto, no PowerShell:
+Precisa de Python 3.12 e Node.js. Na raiz do projeto, no PowerShell:
 ```powershell
-powershell -ExecutionPolicy Bypass -File rodar-template.ps1
+powershell -ExecutionPolicy Bypass -File rodar-template.ps1            # SQLite: uma pessoa por vez
+powershell -ExecutionPolicy Bypass -File rodar-template.ps1 -Postgres  # PostgreSQL embutido: várias pessoas gravando juntas
 ```
-Instala o que faltar, cria os bancos SQLite na pasta `.demo-template` (fora do git), aplica as migrações, preenche com dados fictícios (2 unidades, usuários, mensagens, documentos, wiki, notícias e agendamentos), mostra a senha do `admin` e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
-- A senha é nova a cada partida e só aparece no terminal. A mesma entra como `ana` (gestora da unidade), `bruno`, `carla`, `davi` e `elisa`.
-- `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga a demonstração e começa outra.
+Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a senha no terminal e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
+
+| Conta | Quem é | Loja |
+|---|---|---|
+| `admin` | administra tudo | as duas |
+| `ana` | gestora | Papelaria Centro |
+| `bruno` | vendedor | Papelaria Centro |
+| `carla` | compras | as duas |
+| `davi` | vendedor | Papelaria Praia |
+| `elisa` | caixa | Papelaria Praia |
+| `fabio` | estoque, conta desativada: não entra | Papelaria Centro |
+
+- A senha é a mesma para todas as contas, nova a cada partida, e só aparece no terminal.
+- `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga aquela demonstração e começa outra.
+- Cada banco tem a sua pasta, fora do git: `.demo-template` e `.demo-template-postgres`. As duas podem ficar abertas juntas.
+- No SQLite só uma gravação acontece por vez: duas pessoas salvando no mesmo instante podem ver um erro. Para mostrar a mais gente, use `-Postgres`.
+- O PostgreSQL vem do pacote `pgserver`: não precisa instalar nada, e ele só atende este computador. Se a janela for fechada no X, ele continua ligado até a próxima vez que o comando rodar.
 - A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
-- Nada sai para a internet: os e-mails ficam em `.demo-template/emails` por uma hora.
+- Nenhum e-mail sai para a internet: eles ficam por uma hora na pasta `emails` da demonstração.
 
 ### Template: login, Administração e Logs
 ```powershell
@@ -79,7 +120,7 @@ Instala o que faltar, cria os bancos SQLite na pasta `.demo-template` (fora do g
 cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
 $env:DIACERTO_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
 .venv\Scripts\python -m app.database              # só na primeira vez: mostra a senha do admin
-.venv\Scripts\python -m uvicorn app.servidor:app --port 8019
+.venv\Scripts\python -m uvicorn app.servidor:app --port 8019 --no-proxy-headers
 
 # 2. tela
 cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend

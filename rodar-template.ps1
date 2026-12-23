@@ -2,16 +2,20 @@
 .SYNOPSIS
   Abre o template do Diacerto no navegador, com dados fictícios. Um comando só.
 .DESCRIPTION
-  Na primeira vez instala o que faltar, cria os bancos SQLite na pasta .demo-template e os dados de exemplo.
+  Na primeira vez instala o que faltar, cria os bancos e os dados de exemplo.
+  Os bancos são SQLite, na pasta .demo-template. Com -Postgres, PostgreSQL, na .demo-template-postgres.
   Nas outras, abre com o que já estava lá. A senha do admin é nova a cada vez e aparece aqui.
   Ctrl+C encerra tudo. Nada sai para a internet: os e-mails são simulados.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File rodar-template.ps1
 .EXAMPLE
+  powershell -ExecutionPolicy Bypass -File rodar-template.ps1 -Postgres  # PostgreSQL embutido, para várias pessoas gravando juntas
+.EXAMPLE
   powershell -ExecutionPolicy Bypass -File rodar-template.ps1 -Novo      # apaga a demonstração e começa outra
 #>
 param(
   [switch]$Novo,
+  [switch]$Postgres,
   [switch]$SemNavegador,
   [int]$Porta = 5190,
   [int]$PortaDoServidor = 8030
@@ -21,7 +25,8 @@ $ErrorActionPreference = 'Stop'
 $raiz = $PSScriptRoot
 $backend = Join-Path $raiz 'backend'
 $frontend = Join-Path $raiz 'frontend'
-$pasta = Join-Path $raiz '.demo-template'
+# cada banco tem a sua pasta: as duas demonstrações podem ficar abertas juntas
+$pasta = Join-Path $raiz $(if ($Postgres) { '.demo-template-postgres' } else { '.demo-template' })
 $python = Join-Path $backend '.venv\Scripts\python.exe'
 $vite = Join-Path $frontend 'node_modules\vite\bin\vite.js'
 
@@ -52,8 +57,8 @@ function Wait-Servidor([string]$url, $processo, [string]$log) {
 }
 
 # o que a demonstração cria: -Novo só apaga isto
-$criados = 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
-  'anexos', 'saida', 'web', 'cache',
+$criados = 'postgres-senha.txt', 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
+  'anexos', 'saida', 'web', 'cache', 'postgres',
   'servidor.log', 'servidor-saida.log', 'tela.log', 'tela-saida.log'
 
 function Get-Trava {
@@ -61,21 +66,34 @@ function Get-Trava {
   catch { throw 'A demonstração já está aberta em outra janela. Encerre lá com Ctrl+C e rode de novo.' }
 }
 
+function Stop-Postgres { # só o da pasta desta demonstração
+  Push-Location $backend
+  try { & $python -m demonstracao --parar $pasta } finally { Pop-Location }
+}
+
 $trava = $null
 $processos = @()
 try {
   New-Item -ItemType Directory -Force $pasta | Out-Null
   $trava = Get-Trava # uma demonstração por vez na pasta, e ninguém apaga uma aberta
-  if ($Novo) {
-    foreach ($item in Get-ChildItem $pasta -Force | Where-Object { $_.Name -in $criados }) {
-      Remove-Item $item.FullName -Recurse -Force -Confirm:$false
-    }
-  }
-
   if (-not (Test-Path $python)) {
     if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw 'Falta o Python 3.12: https://www.python.org/downloads/' }
     Invoke-Passo 'Criando o ambiente do Python (só na primeira vez)' { & py -3.12 -m venv (Join-Path $backend '.venv') }
     Invoke-Passo 'Instalando as dependências do Python' { & $python -m pip install -q -e $backend }
+  }
+  $env:PYTHONUTF8 = '1'
+  $env:DIACERTO_DEMO_BANCO = if ($Postgres) { 'postgres' } else { 'sqlite' }
+  if ($Postgres) {
+    & $python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('pgserver') is None)"
+    if ($LASTEXITCODE -ne 0) {
+      Invoke-Passo 'Instalando o PostgreSQL embutido (só na primeira vez)' { & $python -m pip install -q -e "$backend[demo]" }
+    }
+    Stop-Postgres # ficou ligado se a janela da outra vez foi fechada no X
+  }
+  if ($Novo) {
+    foreach ($item in Get-ChildItem $pasta -Force | Where-Object { $_.Name -in $criados }) {
+      Remove-Item $item.FullName -Recurse -Force -Confirm:$false
+    }
   }
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Falta o Node.js: https://nodejs.org/' }
   if (-not (Test-Path $vite)) {
@@ -85,7 +103,6 @@ try {
   $servidor = Get-PortaLivre $PortaDoServidor
   $tela = Get-PortaLivre $Porta
   $url = "http://localhost:$tela"
-  $env:PYTHONUTF8 = '1'
   $env:DIACERTO_DEMO_PASTA = $pasta
   $env:DIACERTO_DEMO_URL = $url
   $env:NUCLEO_CACHE_DO_VITE = Join-Path $pasta 'cache' # não disputa com um Vite de desenvolvimento aberto
@@ -99,7 +116,7 @@ try {
   finally { Pop-Location }
 
   $log = Join-Path $pasta 'servidor.log'
-  $processos += $api = Start-Process $python "-m uvicorn demonstracao.servidor:app --port $servidor --log-level warning" `
+  $processos += $api = Start-Process $python "-m uvicorn demonstracao.servidor:app --port $servidor --no-proxy-headers --log-level warning" `
     -WorkingDirectory $backend -NoNewWindow -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $pasta 'servidor-saida.log')
   Wait-Servidor "http://127.0.0.1:$servidor/engine/shell" $api $log
   $log = Join-Path $pasta 'tela.log'
@@ -123,5 +140,9 @@ finally {
     # o python do .venv abre outro python: /T encerra os dois
     if (-not $processo.HasExited) { & taskkill.exe /PID $processo.Id /T /F 2>$null | Out-Null }
   }
-  if ($trava) { $trava.Dispose() }
+  # sem a trava, a demonstração aberta é de outra janela: nada dela se desliga daqui
+  if ($trava) {
+    if ($Postgres -and (Test-Path $python)) { Stop-Postgres }
+    $trava.Dispose()
+  }
 }

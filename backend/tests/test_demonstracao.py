@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import os
 import re
-import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 _NAVEGAR = """
@@ -85,9 +86,52 @@ with ThreadPoolExecutor(6) as juntos:
     list(juntos.map(entrar, ["admin", "ana", "bruno", "carla", "davi", "elisa"]))
 """
 
+# só no PostgreSQL: seis pessoas cadastrando e escrevendo no mesmo instante
+_GRAVAR_JUNTOS = """
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from fastapi.testclient import TestClient
+from demonstracao.servidor import app
+from tests.apoio_telas import Navegador, erros
+telas = [Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1]) for _ in range(6)]
+for tela in telas:  # uma por vez: seis entradas juntas no mesmo login são barradas
+    assert not erros(tela.entrar("admin"))
+def gravar(quem):
+    tela = telas[quem]
+    for vez in range(4):
+        login = f"nova{quem}x{vez}"
+        pessoa = {"name": login, "login": login, "email": f"{login}@exemplo.com.br", "system_unit_id": "1"}
+        senha = {"password": "Certa#12345", "repassword": "Certa#12345"}
+        texto = {"subject": login, "message": "Oi"}
+        listas = {"group_list": ["1", "2"], "unit_list": ["1", "2"]}
+        for resposta in (
+            tela("SystemUserForm", "on_save", **pessoa, **senha, **listas),
+            tela("SystemMessageForm", "on_send", static="1", system_user_to_id=["2"], **texto),
+        ):
+            assert tela.status == 200 and not erros(resposta), (login, tela.status, resposta["commands"])
+with ThreadPoolExecutor(6) as juntos:
+    list(juntos.map(gravar, range(6)))
+"""
 
-def _rodar(*argumentos: str, pasta: Path) -> str:
-    ambiente = {**os.environ, "DIACERTO_DEMO_PASTA": str(pasta)}
+# o que ficou no banco, qualquer que seja ele
+_CONTAR = """
+import os
+from pathlib import Path
+from demonstracao.ambiente import ligar
+from nucleo.database import TTransaction
+ligar(Path(os.environ["DIACERTO_DEMO_PASTA"]))
+for banco, coluna, tabela in (
+    ("permission", "id", "system_users"),
+    ("communication", "substr(created_at, 1, 10)", "system_post"),
+    ("communication", "substr(created_at, 1, 10)", "system_post_comment"),
+):
+    with TTransaction.open(banco) as conn:
+        print(conn.query(f"SELECT count(DISTINCT {coluna}) FROM {tabela}").fetch_column())
+"""
+
+
+def _rodar(*argumentos: str, pasta: Path, banco: str) -> str:
+    ambiente = {**os.environ, "DIACERTO_DEMO_PASTA": str(pasta), "DIACERTO_DEMO_BANCO": banco}
     ambiente.pop("DIACERTO_SEED", None)
     feito = subprocess.run(
         [sys.executable, "-X", "utf8", *argumentos],
@@ -107,22 +151,34 @@ def _senha(saida: str) -> str:
     return achada[1]
 
 
-def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: Path) -> None:
+@pytest.mark.parametrize("banco", ["sqlite", "postgres"], ids=["sqlite", "pgsql"])
+def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: Path, banco: str) -> None:
+    if banco == "postgres":
+        pytest.importorskip("pgserver")
     pasta = tmp_path / "demo"
-    primeira = _rodar("-m", "demonstracao", str(pasta), pasta=pasta)
-    assert "Dados fictícios criados" in primeira
-    _rodar("-c", _NAVEGAR, _senha(primeira), pasta=pasta)
-    _rodar("-c", _ENTRAR_JUNTOS, _senha(primeira), pasta=pasta)
-    segunda = _rodar("-m", "demonstracao", str(pasta), pasta=pasta)
-    assert "Dados fictícios criados" not in segunda and _senha(segunda) != _senha(primeira)
-    _rodar("-c", _NAVEGAR, _senha(segunda), pasta=pasta)
-    _rodar("-c", _CONVERSAR, _senha(segunda), pasta=pasta)
-    with sqlite3.connect(pasta / "permission.db") as conn:
-        assert conn.execute("SELECT count(*) FROM system_users").fetchone() == (7,)
-    with sqlite3.connect(pasta / "communication.db") as conn:  # as notícias não saem todas do mesmo dia
-        for tabela, quantos in (("system_post", 3), ("system_post_comment", 3)):
-            [(dias,)] = conn.execute(f"SELECT count(DISTINCT substr(created_at, 1, 10)) FROM {tabela}")
-            assert dias == quantos, tabela
+
+    def rodar(*argumentos: str) -> str:
+        return _rodar(*argumentos, pasta=pasta, banco=banco)
+
+    try:
+        primeira = rodar("-m", "demonstracao", str(pasta))
+        assert "Dados fictícios criados" in primeira
+        rodar("-c", _NAVEGAR, _senha(primeira))
+        rodar("-c", _ENTRAR_JUNTOS, _senha(primeira))
+        rodar("-m", "demonstracao", "--parar", str(pasta))  # como o Ctrl+C: os dados continuam lá
+        segunda = rodar("-m", "demonstracao", str(pasta))
+        assert "Dados fictícios criados" not in segunda and _senha(segunda) != _senha(primeira)
+        rodar("-c", _NAVEGAR, _senha(segunda))
+        rodar("-c", _CONVERSAR, _senha(segunda))
+        # as notícias e os comentários não saem todos do mesmo dia
+        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]
+        if banco == "postgres":
+            rodar("-c", _GRAVAR_JUNTOS, _senha(segunda))
+            assert rodar("-c", _CONTAR).split()[0] == "31"
+    finally:
+        rodar("-m", "demonstracao", "--parar", str(pasta))
+    assert (pasta / "permission.db").exists() == (banco == "sqlite")
+    assert not (pasta / "postgres" / "postmaster.pid").exists()
     # os anexos ficam na pasta da demonstração, e não na do projeto
     assert len(list((pasta / "files" / "system").rglob("*.*"))) == 4
     # a senha não fica em nenhum arquivo da pasta

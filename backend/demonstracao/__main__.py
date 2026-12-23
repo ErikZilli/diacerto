@@ -1,7 +1,8 @@
 """Prepara a pasta da demonstração e mostra a senha. Rodar na pasta backend: python -m demonstracao PASTA
 
 Na primeira vez cria os bancos e os dados fictícios. Nas outras mantém tudo e só troca a senha, que não fica
-guardada em lugar nenhum além do hash.
+guardada em lugar nenhum além do hash. Com DIACERTO_DEMO_BANCO=postgres usa o PostgreSQL embutido, que fica
+ligado para o servidor da demonstração: python -m demonstracao --parar PASTA desliga.
 """
 
 from __future__ import annotations
@@ -16,11 +17,15 @@ from app.model.admin.SystemUser import SystemUser
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from demonstracao.ambiente import ligar
 from demonstracao.dados import GESTORA, PESSOAS, semear_demonstracao
+from demonstracao.postgres import parar
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 
 
 def main(argumentos: list[str]) -> int:
+    if len(argumentos) == 2 and argumentos[0] == "--parar":
+        parar(Path(argumentos[1]))
+        return 0
     if len(argumentos) != 1:
         print(__doc__)
         return 2

@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+demo = ["pgserver>=0.1.4"] # rodar-template.ps1 -Postgres
 dev = ["httpx>=0.29", "pytest>=8", "ruff", "mypy", "pgserver>=0.1.4"]
 
 [build-system]

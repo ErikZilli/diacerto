@@ -13,3 +13,4 @@ backend/tmp/
 backend/files/
 backend/app/output/
 .demo-template/
+.demo-template-postgres/

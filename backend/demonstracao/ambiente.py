@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.database.migracoes import BANCOS
 from app.partida import iniciar
+from demonstracao.postgres import abrir as abrir_postgres
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.database import TConnection
 
@@ -23,8 +24,12 @@ def ligar(pasta: Path) -> None:
     if not chave.exists():
         chave.write_text(secrets.token_hex(32), "ascii")
     os.environ["DIACERTO_SEED"] = chave.read_text("ascii").strip()
-    for nome in BANCOS:
-        TConnection.set_database_info(nome, {"type": "sqlite", "name": str(pasta / f"{nome}.db")})
+    if os.environ.get("DIACERTO_DEMO_BANCO") == "postgres":
+        bancos = abrir_postgres(pasta, BANCOS)
+    else:
+        bancos = {nome: {"type": "sqlite", "name": str(pasta / f"{nome}.db")} for nome in BANCOS}
+    for nome, dados in bancos.items():
+        TConnection.set_database_info(nome, dados)
     iniciar()
     config = AdiantiApplicationConfig.get()
     config["general"].update(
