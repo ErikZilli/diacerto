@@ -1,22 +1,65 @@
 # Pylar
 
-Molde (framework + template administrativo) em **Python + React**, derivado do Adianti Framework 8.7 (PHP): as mesmas classes e o mesmo jeito de programar, com login, 2FA, administração, logs e comunicação prontos. Sistemas novos nascem a partir dele; o primeiro é o **Diacerto**, plataforma de assinaturas recorrentes, que vai morar em repositório próprio.
+Molde para sistemas administrativos em **Python + React**: um framework e um template prontos, com o jeito de programar do Adianti Framework 8.7 (PHP). Você clona, troca o nome e escreve só as telas do seu negócio.
 
-> Este README ainda está sendo reescrito para o Pylar.
+Já vem com login e verificação em duas etapas, usuários, grupos, papéis e unidades, logs, mensagens, documentos, wiki, notícias, agenda, REST e seis idiomas.
 
-> **Em construção.** O Núcleo e o template administrativo estão prontos; o Diacerto é a próxima etapa. Projeto de portfólio: dados fictícios, nenhum dinheiro real, sem vínculo com o Banco Central.
+| Parte | O que é | Situação |
+|---|---|---|
+| **Núcleo** (`lib/`) | o framework: banco, sessão, páginas, permissão e os componentes de tela | pronto |
+| **Template** (`app/`) | entrada, administração, logs e comunicação | das 78 telas de origem, 73 portadas |
 
-## Andamento
-| Etapa | Situação |
+Tudo é testado em SQLite e em PostgreSQL 16, e as telas também no navegador. Os dados dos exemplos são fictícios.
+
+Para ver funcionando, na raiz do projeto, no PowerShell, com Python 3.12 e Node.js instalados:
+```powershell
+powershell -ExecutionPolicy Bypass -File rodar-template.ps1
+```
+
+## Para quem vem do Adianti
+As classes têm o mesmo nome. Os métodos trocam `onReload` por `on_reload`.
+
+| No Adianti (PHP) | No Pylar |
 |---|---|
-| Núcleo: banco, sessão, log, validadores, páginas, permissão, engine | pronto |
-| Núcleo: componentes de tela, calendário, kanban, gráficos, árvore | pronto |
-| Template: entrada, administração, logs e comunicação | **completo**: das 78 telas de origem, 73 portadas |
-| Diacerto (planos, assinantes, faturas, Pix, régua, simulador) | documentado, a fazer |
+| `class ClienteList extends TPage` | `class ClienteList(TPage):` |
+| `$this->form->addFields(...)` | `self.form.add_fields(...)` |
+| `new TAction([$this, 'onSearch'])` | `TAction([self, "on_search"])` |
+| `TTransaction::open('demo')` … `close()` | `with TTransaction.open("demo"):`, que grava no fim ou desfaz se der erro |
+| telas sem `use`, pelo `AdiantiCoreLoader` | `from app.todos import *` e `from nucleo.todos import *` |
+| `app/config/application.php` e os bancos em `app/config` | `app/config/application.toml` e um `.toml` por banco |
+| `engine.php?class=X&method=onY` | `/engine?class=X&method=on_y` |
+| `cmd.php`, `rest.php` | `python -m comando`, `/rest` |
+| o servidor devolve HTML | o servidor devolve JSON, e o React desenha |
 
-Tudo é testado em SQLite e em PostgreSQL 16, e as telas também no navegador.
+Classe por classe: [`docs/framework/mapa-de-classes.md`](docs/framework/mapa-de-classes.md). Função por função: [`docs/framework/paridade-funcional.md`](docs/framework/paridade-funcional.md).
 
-Classe por classe: [`docs/framework/mapa-de-classes.md`](docs/framework/mapa-de-classes.md).
+## Criar um sistema a partir do Pylar
+1. Clone com o nome do sistema e guarde o Pylar como o remote `pylar`:
+   ```sh
+   git clone https://github.com/ErikZilli/pylar.git meu-sistema
+   cd meu-sistema
+   git remote rename origin pylar
+   git remote add origin <endereço do repositório novo>
+   git push -u origin main
+   ```
+2. Troque o que é do sistema:
+
+   | Onde | O quê |
+   |---|---|
+   | `app/config/application.toml` | `application` e `title`: o nome na tela, nos e-mails e no aplicativo de duas etapas |
+   | `index.html`, `public/manifest.json` | o nome na aba e no celular |
+   | `public/marca.svg`, `public/icone-*.png`, `lib/nucleo-react/casca/Marca.tsx` | o logo |
+   | `public/temas/custom.css` | cores e ajustes de visual |
+   | `pyproject.toml`, `package.json`, este README | nome e descrição |
+3. Gere um `PYLAR_SEED` só dele e guarde: as chaves da verificação em duas etapas são cifradas com esse valor.
+4. Escreva o negócio em `app/control`, `app/model` e `app/service`, com os bancos em `app/database` e os itens no `menu.xml`. Depois cadastre cada tela em **Programas** e dê a um grupo.
+
+Para trazer as melhorias do Pylar mais tarde:
+```sh
+git fetch pylar
+git merge pylar/main
+```
+Quanto menos o sistema mexer em `lib/`, menos conflito aparece aqui. Melhoria que serve para todos entra no Pylar primeiro. Mantenha `LICENSE`, `LICENSE-ORIGEM` e os avisos dos arquivos.
 
 ## As 78 telas do template
 | Parte | Origem | Portadas | Telas |
@@ -111,14 +154,12 @@ npm install && npm run dev   # http://127.0.0.1:5180, com o servidor falso
 ```
 
 ### Vitrine: o Núcleo inteiro no navegador
-Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. Dois terminais do PowerShell:
+Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. Dois terminais do PowerShell, na raiz do projeto:
 ```powershell
 # 1. servidor Python
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 .venv\Scripts\python -m uvicorn exemplos.vitrine.servidor:app --port 8017 --no-proxy-headers
 
 # 2. tela
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8017"
 npm run dev        # abra http://127.0.0.1:5180
 ```
@@ -152,17 +193,18 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 
 ### Template: login, Administração e Logs
 ```powershell
+# em dois terminais, na raiz do projeto
 # 1. servidor Python (guarde o seed: as chaves do 2FA e a senha do SMTP são cifradas com ele)
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
-$env:DIACERTO_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
+$env:PYLAR_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
 .venv\Scripts\python -m app.database              # só na primeira vez: mostra a senha do admin
 .venv\Scripts\python -m uvicorn servidor:app --port 8019 --no-proxy-headers
 
 # 2. tela
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8019"
 npm run dev        # abra http://127.0.0.1:5180
 ```
+Já usava a variável com o nome antigo, `DIACERTO_SEED`? Ela ainda vale por um tempo, com aviso no log. Troque só o nome: o valor continua o mesmo.
+
 ### REST: outro sistema usando os dados
 O endereço é `/rest`, no servidor Python. Primeiro troca login e senha por um código de acesso, que vale 3 horas; depois manda o código em cada pedido:
 ```sh
@@ -201,8 +243,14 @@ Componente novo: crie o arquivo em `ui/<pacote>/`, com teste em `tests/nucleo-re
 
 O `npm run dev` só entrega o que é da tela. Pasta nova que o navegador precise ler entra em `server.fs.allow`, no `vite.config.ts`: na raiz também ficam os bancos e os anexos.
 
-## Créditos e licença
-- O Núcleo é **derivado do Adianti Framework** (Adianti Solutions Ltd.). Licença de origem em [`LICENSE-ORIGEM`](LICENSE-ORIGEM); cada arquivo portado traz o aviso. O Núcleo vive dentro deste projeto e não é distribuído como ferramenta separada.
-- Infraestrutura inspirada no [fastapi-async-sqlmodel-starter](https://github.com/joaoflaviosantos/fastapi-async-sqlmodel-starter) de João Flávio (MIT).
+## Licença
+O Pylar é **derivado do Adianti Framework**, da Adianti Solutions Ltd. (<http://www.adianti.com.br>). Não é um produto da Adianti nem tem vínculo com ela.
+
+- É distribuído nos **mesmos termos da licença de origem**, como pede a cláusula 7 dela para quem publica um framework derivado. O texto está em [`LICENSE`](LICENSE), igual ao de [`LICENSE-ORIGEM`](LICENSE-ORIGEM), o nome citado nos avisos dos arquivos.
+- Cada arquivo portado traz o aviso de copyright da origem, o que mudou e quem mudou. Ao copiar ou alterar, mantenha.
+- O nome de um produto derivado não pode ter "Adianti" sem autorização por escrito da Adianti Solutions (cláusula 6). Um sistema feito com o Pylar também precisa dizer, na documentação, que deriva do Adianti Framework (cláusula 5).
+- O software vem como está, sem garantia.
+
+Infraestrutura inspirada no [fastapi-async-sqlmodel-starter](https://github.com/joaoflaviosantos/fastapi-async-sqlmodel-starter), de João Flávio (MIT).
 
 Erik Zilli · 2026
