@@ -9,6 +9,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import onde, transacao
 from app.model.log.SystemAccessLog import SystemAccessLog
+from app.service.auth.repetidas import Repetidas
 from app.service.log.SystemAuthLogService import SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.contexto import requisicao_atual
@@ -44,7 +45,11 @@ class SystemLoginAttemptService:
     tentativa recusada em uma não soma em nenhuma. Assim um endereço só gasta, no login de outra pessoa, o
     que cabe na dupla, e nunca enche a conta dele. Contra vários endereços juntos, a conta do login não vale
     para o endereço de onde a pessoa já entrou nos últimos 90 dias.
+
+    Na entrada, a mesma senha errada repetida em poucos minutos conta uma vez (`is_repeated`).
     """
+
+    repetidas = Repetidas()
 
     @staticmethod
     def _config(nome: str, padrao: int) -> int:
@@ -79,6 +84,16 @@ class SystemLoginAttemptService:
             raise
 
     @classmethod
+    def is_repeated(cls, login: str, password: str) -> bool:
+        """Este login com esta senha já contou e foi recusado agora há pouco, deste endereço? Então não conta
+        de novo. Quem chama confere a senha do mesmo jeito: ela pode ter sido trocada por essa."""
+        return cls.repetidas.gastar(login.strip().lower(), password, _rede())
+
+    @classmethod
+    def remember_refused(cls, login: str, password: str) -> None:
+        cls.repetidas.guardar(login.strip().lower(), password, _rede())
+
+    @classmethod
     def _contar(cls, tipo: str, login: str) -> None:
         momento = agora().replace(tzinfo=None)
         vence = momento + timedelta(minutes=cls._config("login_lock_minutes", 15))
@@ -100,13 +115,13 @@ class SystemLoginAttemptService:
                 )
 
     @classmethod
-    def clear(cls, tipo: str, login: str) -> None:
+    def clear(cls, tipo: str, login: str, counted: bool = True) -> None:
         """Acertou: zera as contas do login. A do endereço só perde esta tentativa, senão quem tem uma conta
-        no sistema zeraria o limite para atacar as outras."""
+        no sistema zeraria o limite para atacar as outras. Se ela não somou (`counted`), não perde nada."""
         cls.unlock(tipo, login)
         with TTransaction.open("permission") as conn:
             for nome, chave, _ in cls._contas(tipo, login):
-                if nome == "ip":
+                if nome == "ip" and counted:
                     conn.prepare(
                         "UPDATE system_login_attempt SET attempts = attempts - 1 "
                         "WHERE id = ? AND attempts > 0"

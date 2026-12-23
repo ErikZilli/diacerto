@@ -108,8 +108,10 @@ def test_ver_as_unidades_conta_nas_tentativas_da_entrada(
         for _ in range(6):  # nada digitado não é tentativa
             assert combo(navegador("LoginForm", "on_exit_password", static="1", **vazio)) == []
     limite = int(config_do_app["permission"].get("login_max_attempts") or 5)
-    for _ in range(limite):
-        ver_unidades(navegador, senha="x")
+    for n in range(limite):
+        ver_unidades(navegador, senha=f"x{n}")
+        entrada = navegador("LoginForm", "on_login", login="admin", password=f"x{n}", static="1")
+        assert "senha incorreta" in textos(entrada)  # o mesmo par: sair do campo e Entrar contam uma vez
     assert combo(ver_unidades(navegador)) == []  # bloqueado: nem a certa responde, e sem avisar
     entrada = navegador("LoginForm", "on_login", login="admin", password=navegador.senha, static="1")
     assert "Muitas tentativas" in textos(entrada)

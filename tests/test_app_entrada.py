@@ -5,8 +5,10 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from html import unescape
+from itertools import count
 from pathlib import Path
 from typing import Any
 
@@ -22,9 +24,10 @@ from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
 from app.model.log.SystemAccessLog import SystemAccessLog
+from app.service.auth import repetidas
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService as Entrada
 from app.service.auth.ApplicationAuthenticationService import LoginStep
-from app.service.auth.SystemLoginAttemptService import BloqueadoError
+from app.service.auth.SystemLoginAttemptService import BloqueadoError, SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService as Senha
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService as DoisFatores
 from app.service.auth.SystemTwoFactorService import contexto
@@ -96,10 +99,25 @@ def acessos() -> list[Any]:
         return SystemAccessLog.order_by("id").load()
 
 
-def errar(vezes: int, login: str = "ana") -> None:
+_numero = count()
+
+
+def errada() -> str:
+    """Sempre outra: a mesma senha errada de novo conta junto com a primeira."""
+    return f"errada{next(_numero)}"
+
+
+def errar(vezes: int, login: str = "ana", senha: str = "") -> None:
     for _ in range(vezes):
         with pytest.raises(NucleoError, match="senha incorreta"):
-            Entrada.login(login, "errada")
+            Entrada.login(login, senha or errada())
+
+
+def tentativas() -> list[int]:
+    """Quanto somou cada conta: a dupla, o endereço e o login."""
+    with TTransaction.open("permission") as conn:
+        linhas = conn.query("SELECT attempts FROM system_login_attempt ORDER BY id").fetch_all()
+    return [linha["attempts"] for linha in linhas]
 
 
 # --- senha e sessão ------------------------------------------------------------------------------------
@@ -152,6 +170,67 @@ def test_bloqueio_depois_de_cinco_erros_vence_sozinho(relogio: Any) -> None:
         Entrada.login("ANA ", SENHA)
     relogio.momento += timedelta(minutes=1)
     assert Entrada.login("ana", SENHA) is LoginStep.DONE
+
+
+def test_a_mesma_senha_errada_conta_uma_tentativa() -> None:
+    geral(multiunit="1")
+    for n in range(1, 6):
+        senha = errada()
+        assert Entrada.get_units("ana", senha) == {}  # sai do campo
+        errar(1, senha=senha)  # e clica em Entrar: na quinta ainda é "senha incorreta", e não bloqueio
+        assert tentativas() == [n] * 3
+    with pytest.raises(BloqueadoError):  # a sexta senha
+        Entrada.login("ana", errada())
+
+
+def test_bloqueado_repetir_a_senha_certa_nao_passa() -> None:
+    errar(5)
+    for _ in range(3):
+        with pytest.raises(BloqueadoError):
+            Entrada.login("ana", SENHA)
+
+
+def test_so_o_mesmo_par_do_mesmo_endereco_conta_junto() -> None:
+    errar(2, senha="x")
+    assert tentativas() == [1, 1, 1]
+    errar(1, "an", "ax")  # as mesmas letras, divididas em outro lugar
+    requisicao_atual().ip = "10.0.0.2"
+    errar(1, senha="x")
+    assert sum(tentativas()) == 9
+
+
+def test_a_repeticao_vale_poucos_minutos_e_poucas_vezes(relogio: Any) -> None:
+    errar(6, senha="x")
+    assert tentativas() == [1, 1, 1]
+    errar(1, senha="x")  # passou das cinco repetições: conta de novo
+    assert tentativas() == [2, 2, 2]
+    relogio.momento += timedelta(minutes=5)
+    errar(1, senha="x")
+    assert tentativas() == [3, 3, 3]
+
+
+def test_a_repeticao_confere_a_senha_e_nao_devolve_o_que_nao_somou() -> None:
+    errar(1, "outro")
+    errar(1, senha="NovaForte#12")
+    mudar(password=SystemUser.password_hash("NovaForte#12"))
+    assert Entrada.login("ana", "NovaForte#12") is LoginStep.DONE  # a senha passou a ser essa
+    assert sorted(tentativas()) == [1, 1, 2]  # do endereço não saiu nada
+
+
+def test_a_memoria_das_repetidas_tem_teto_e_nao_guarda_a_senha(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(repetidas, "TETO", 3)
+    for n in range(5):
+        errar(1, senha=f"S3GR3DO{n}")
+    guardado = SystemLoginAttemptService.repetidas._pares
+    assert len(guardado) == 3 and "S3GR3DO" not in repr(guardado) and "ana" not in repr(guardado)
+
+
+def test_repeticoes_ao_mesmo_tempo_nao_passam_do_maximo() -> None:
+    pares = repetidas.Repetidas()
+    with ThreadPoolExecutor(8) as juntos:  # nas threads vale a hora de verdade
+        juntos.submit(pares.guardar, "ana", "x", "ip").result()
+        livres = list(juntos.map(lambda _: pares.gastar("ana", "x", "ip"), range(40)))
+    assert livres.count(True) == repetidas.VEZES
 
 
 def test_bloqueio_nao_diz_se_o_login_existe() -> None:

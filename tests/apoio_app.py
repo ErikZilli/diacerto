@@ -11,6 +11,8 @@ import psycopg
 import pytest
 
 from app.database.migracoes import BANCOS, migrar
+from app.service.auth.repetidas import Repetidas
+from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from nucleo.core import AdiantiApplicationLoader
 from nucleo.database import TConnection, TTransaction
 
@@ -23,6 +25,7 @@ def bancos_vazios(
 ) -> Iterator[dict[str, Any]]:
     """Registra permission, communication e log em branco, no tipo de banco da fixture `banco`."""
     monkeypatch.setattr(TConnection, "_cache", {})
+    monkeypatch.setattr(SystemLoginAttemptService, "repetidas", Repetidas())
     AdiantiApplicationLoader.set_root(APP)
     esquemas = []
     for nome in BANCOS:

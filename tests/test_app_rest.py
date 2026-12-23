@@ -158,8 +158,8 @@ def test_sem_codigo_ou_com_outro_tipo_de_autorizacao(rest: Sistema) -> None:
 
 
 def test_senha_errada_conta_nas_tentativas_da_tela(rest: Sistema) -> None:
-    for _ in range(5):
-        status, texto = rest.pedir(senha="errada")
+    for n in range(5):
+        status, texto = rest.pedir(senha=f"errada{n}")
         assert status == 401 and "senha incorreta" in texto
     assert rest.pedir()[0] == 429  # nem com a certa
     resposta = rest.cliente.post(

@@ -245,7 +245,23 @@ class ApplicationAuthenticationService:
 
     @classmethod
     def _conferir(cls, tipo: str, login: str, password: str, load_session_vars: bool) -> SystemUser:
-        SystemLoginAttemptService.register(tipo, login)
+        # sair do campo da senha e clicar em entrar conferem o mesmo par: contam uma tentativa só
+        conta = tipo != "entrada" or not SystemLoginAttemptService.is_repeated(login, password)
+        if conta:
+            SystemLoginAttemptService.register(tipo, login)
+        try:
+            usuario = cls._validar(login, password, load_session_vars)
+        except BancoError:
+            raise
+        except NucleoError:
+            if conta and tipo == "entrada":
+                SystemLoginAttemptService.remember_refused(login, password)
+            raise
+        SystemLoginAttemptService.clear(tipo, login, conta)
+        return usuario
+
+    @classmethod
+    def _validar(cls, login: str, password: str, load_session_vars: bool) -> SystemUser:
         nome = AdiantiApplicationConfig.get().get("permission", {}).get("auth_service")
         with TTransaction.open("permission"):
             if nome:
@@ -258,7 +274,6 @@ class ApplicationAuthenticationService:
                 usuario = SystemUser.authenticate(login, password)
             if load_session_vars:
                 cls.load_session_vars(usuario)
-        SystemLoginAttemptService.clear(tipo, login)
         return usuario
 
     @classmethod

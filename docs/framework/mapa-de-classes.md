@@ -367,7 +367,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 ### Diferenças de comportamento na F1
 
 - A entrada tem etapas (unidade, código, termos, senha vencida), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem com a senha certa (`get_units`), que conta nas mesmas tentativas.
-- Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha.
+- Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha. Na entrada, a mesma senha errada, do mesmo login e endereço, conta uma vez em 5 minutos (até 5 repetições), porque a tela confere ao sair do campo e no botão. O par fica só na memória do processo, em hash (`app/service/auth/repetidas.py`).
 - Recuperação de senha: código aleatório, de uso único, com prazo (`password_reset_minutes`). No banco fica só o hash. A resposta é a mesma, exista ou não o login.
 - Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica cifrada no banco (AES-256-GCM, com chave derivada do `PYLAR_SEED`) e presa ao usuário. `python -m app.database` cifra as que estavam em texto. Trocar o seed obriga todos a ligar o segundo fator de novo (`sem-2fa`).
 - A sessão cai quando a senha muda, quando a conta é desativada e, com `concurrent_sessions = "0"`, quando a pessoa entra em outro aparelho.

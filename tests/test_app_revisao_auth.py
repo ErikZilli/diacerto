@@ -45,7 +45,7 @@ from nucleo.engine import criar_app
 from nucleo.engine.app import COOKIE
 from nucleo.registry import MemorySessionHandler, TSession
 from tests.apoio_app import bancos, bancos_vazios
-from tests.test_app_entrada import SENHA, ambiente, codigo, errar, link, outra_requisicao
+from tests.test_app_entrada import SENHA, ambiente, codigo, errada, errar, link, outra_requisicao
 
 pytestmark = pytest.mark.usefixtures("bancos")
 
@@ -57,7 +57,7 @@ def de(ip: str) -> None:
 def insistir(vezes: int, login: str = "ana") -> None:
     for _ in range(vezes):
         with pytest.raises(NucleoError):
-            Entrada.login(login, "errada")
+            Entrada.login(login, errada())
 
 
 def contas() -> list[Any]:
