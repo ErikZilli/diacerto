@@ -128,7 +128,7 @@ def test_nao_guarda_o_que_veio_no_arquivo(pasta: Path, tmp_path: Path) -> None:
         (imagem("GIF"), "JPG ou PNG"),
         (imagem()[:300], "JPG ou PNG"),
         (imagem(tamanho=(20, 400)), "pequena"),
-        (imagem("PNG", (4001, 60)), "grande"),
+        (imagem("PNG", (4097, 60)), "grande"),
         (imagem("PNG", (8000, 5000)), "grande"),
         (imagem("PNG", (7000, 7000), 0, modo="1"), "grande"),
     ],
@@ -214,7 +214,7 @@ print((pico() - antes) // 2**20, resultados)
 
 @pytest.mark.parametrize(
     ("tamanho", "resultado"),
-    [((8000, 5000), "recusada"), ((4000, 4000), (256, 256))],
+    [((8000, 5000), "recusada"), ((4096, 4096), (256, 256))],
     ids=["bomba", "limite"],
 )
 def test_png_de_poucos_bytes_nao_enche_a_memoria(tmp_path: Path, tamanho: Any, resultado: Any) -> None:
@@ -227,6 +227,14 @@ def test_png_de_poucos_bytes_nao_enche_a_memoria(tmp_path: Path, tamanho: Any, r
     megas, _, resultados = saida.strip().partition(" ")
     assert resultados == str([resultado] * 4)
     assert int(megas) < 100
+
+
+@pytest.mark.parametrize("formato", ["JPEG", "PNG"])
+@pytest.mark.parametrize("tamanho", [(4032, 3024), (3024, 4032)], ids=["deitada", "em_pe"])
+def test_aceita_a_foto_comum_de_celular(tmp_path: Path, formato: str, tamanho: tuple[int, int]) -> None:
+    arquivo = tmp_path / "x"
+    arquivo.write_bytes(imagem(formato, tamanho))
+    assert SystemPhotoService.open(arquivo).size == (256, 256)
 
 
 @pytest.mark.parametrize("formato", ["JPEG", "PNG"])

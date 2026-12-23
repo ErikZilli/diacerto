@@ -29,7 +29,7 @@ EXTENSOES = ("jpg", "jpeg", "png")
 MAXIMO_MB = 5
 _LADO = 256
 _MENOR_LADO = 48
-_MAIOR_LADO = 4000
+_MAIOR_LADO = 4096  # a foto comum de celular tem 4032 x 3024
 _MAIS_PONTOS = 20_000_000  # aberta, a imagem ocupa até 4 bytes por ponto na memória
 _uma_por_vez = threading.Lock()  # várias pessoas juntas não somam a memória de cada foto
 
