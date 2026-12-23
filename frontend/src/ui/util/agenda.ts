@@ -1,6 +1,7 @@
 // Contas da agenda (TFullCalendar) e do TGantt, sem desenho.
 import { curta, hora, inicioDoDia, lerDia, minutosDoDia, somarDias } from '../../util/dia.ts';
 import type { Popover } from '../base/balao.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export type Visao = 'month' | 'agendaWeek' | 'agendaDay' | 'listWeek';
 export interface EventoDoServidor { id: string | number; title?: string; start: string; end?: string | null; url?: string | null; color?: string | null; popover?: Popover | null }
@@ -26,8 +27,8 @@ export function intervaloDe(visao: Visao, data: Date): [Date, Date] {
 }
 
 export const noDia = (e: Evento, dia: Date) => e.ini < somarDias(dia, 1) && e.fim > dia;
-export const horario = (e: Evento) => (e.diaInteiro ? 'Dia inteiro' : `${hora(e.ini)} às ${hora(e.fim)}`);
-export const nomeDoEvento = (e: Evento) => `${e.title ?? 'Sem título'}, ${curta(e.ini)}, ${horario(e)}`;
+export const horario = (e: Evento) => (e.diaInteiro ? _t('Dia inteiro') : _t('^1 às ^2', hora(e.ini), hora(e.fim)));
+export const nomeDoEvento = (e: Evento) => `${e.title ?? _t('Sem título')}, ${curta(e.ini)}, ${horario(e)}`;
 export const minutosDe = (v: string | undefined, padrao: number) => { const m = /^(\d+):(\d\d)/.exec(v ?? ''); return m ? Math.min(1440, Number(m[1]) * 60 + Number(m[2])) : padrao; };
 
 /** Reparte em raias o que acontece ao mesmo tempo. `raias` é quantas o bloco em conflito precisa. */

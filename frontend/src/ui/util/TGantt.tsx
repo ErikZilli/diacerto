@@ -3,13 +3,14 @@
 import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { GRAVA, type Acao, type Filho, type No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
-import { curta, DIAS, diasEntre, hora, inicioDoDia, isoDia, isoHora, lerDia, MESES, minutosDoDia, somarDias } from '../../util/dia.ts';
+import { curta, diasEntre, hora, inicioDoDia, isoDia, isoHora, lerDia, minutosDoDia, nomeDoDia, nomeDoMes, somarDias } from '../../util/dia.ts';
 import { corSegura, tintaSobre } from '../../util/estilo.ts';
 import { puxar, puxarRolagem } from '../base/arrastar.ts';
 import { useBalao, type Popover } from '../base/balao.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 import { emRaias } from './agenda.ts';
+import { _t } from '../../util/idioma.ts';
 
 interface EventoDoServidor { id: string | number; row_id: string | number; title?: string; start_time: string; end_time: string; color?: string; percent?: number | null; popover?: Popover | null }
 interface Evento extends EventoDoServidor { ini: Date; fim: Date }
@@ -94,7 +95,7 @@ export function TGantt({ no }: { no: No }) {
   };
 
   const indices = Array.from({ length: colunas }, (_, i) => i);
-  const nomeDoMes = (d: Date) => `${MESES[d.getMonth()]!.slice(0, 3)} ${d.getFullYear()}`;
+  const mesEAno = (d: Date) => `${nomeDoMes(d.getMonth()).slice(0, 3)} ${d.getFullYear()}`;
   const gruposDeMes = porMes ? [] : indices.reduce<{ d: Date; n: number; i: number }[]>((g, i) => {
     const d = diaDa(i);
     if (g.at(-1)?.d.getMonth() === d.getMonth()) g.at(-1)!.n++; else g.push({ d, n: 1, i });
@@ -102,7 +103,7 @@ export function TGantt({ no }: { no: No }) {
   }, []);
   const hoje = isoDia(new Date());
   const faixasDeMes = p.striped_months ? (porMes ? indices.map((i) => ({ d: diaDa(i), n: 1, i })) : gruposDeMes).filter(({ d }) => d.getMonth() % 2) : [];
-  const nomeDaColuna = (d: Date) => (porMes ? nomeDoMes(d) : p.view_mode === 'MODE_MONTHS_WITH_DAY' || coluna < 60 ? String(d.getDate()) : `${DIAS[d.getDay()]!.slice(0, 3)} ${d.getDate()}`);
+  const nomeDaColuna = (d: Date) => (porMes ? mesEAno(d) : p.view_mode === 'MODE_MONTHS_WITH_DAY' || coluna < 60 ? String(d.getDate()) : `${nomeDoDia(d.getDay()).slice(0, 3)} ${d.getDate()}`);
   const vao = p.remove_space ? 0 : 4;
   const irPara = (acao: Acao | undefined, rotulo: string, icone: string) => acao && <button type="button" className="botao-icone" aria-label={rotulo} title={rotulo} onClick={() => void executar(acao)}><TIcon icone={icone} /></button>;
 
@@ -114,9 +115,9 @@ export function TGantt({ no }: { no: No }) {
           {p.time_title && <span className="gantt-periodo">{p.time_title}</span>}
           <div className="acoes">
             <Filhos nos={p.header} />
-            {irPara(p.navigation?.previous, 'Período anterior', 'fas:chevron-left')}
-            {p.navigation?.today && <button type="button" className="botao" onClick={() => void executar(p.navigation!.today)}>Hoje</button>}
-            {irPara(p.navigation?.next, 'Próximo período', 'fas:chevron-right')}
+            {irPara(p.navigation?.previous, _t('Período anterior'), 'fas:chevron-left')}
+            {p.navigation?.today && <button type="button" className="botao" onClick={() => void executar(p.navigation!.today)}>{_t('Hoje')}</button>}
+            {irPara(p.navigation?.next, _t('Próximo período'), 'fas:chevron-right')}
           </div>
         </header>
       )}
@@ -125,7 +126,7 @@ export function TGantt({ no }: { no: No }) {
           <div className="gantt-topo">
             <span />
             <div>
-              {!porMes && <div>{gruposDeMes.map((g) => <span key={g.i} style={{ width: g.n * coluna }}><b>{nomeDoMes(g.d)}</b></span>)}</div>}
+              {!porMes && <div>{gruposDeMes.map((g) => <span key={g.i} style={{ width: g.n * coluna }}><b>{mesEAno(g.d)}</b></span>)}</div>}
               <div>{indices.map((i) => <span key={i} className={!porMes && isoDia(diaDa(i)) === hoje ? 'hoje' : ''} style={{ width: coluna }}>{nomeDaColuna(diaDa(i))}</span>)}</div>
               {comHora && <div>{indices.flatMap((i) => Array.from({ length: 24 / horasPorMarca }, (_, h) => <span key={`${i}/${h}`} style={{ width: (coluna * horasPorMarca) / 24 }}>{coluna * horasPorMarca / 24 >= 18 && String(h * horasPorMarca).padStart(2, '0')}</span>))}</div>}
             </div>
@@ -147,7 +148,7 @@ export function TGantt({ no }: { no: No }) {
                     const quando = [ini, fim].map((d) => (comHora ? `${curta(d)} ${hora(d)}` : curta(d))).join(' a ');
                     const parte = e.percent === null || e.percent === undefined ? null : Math.max(0, Math.min(100, Number(e.percent) || 0));
                     return (
-                      <button key={e.id} type="button" className={`gantt-evento ${p.event_update_action ? 'pegavel' : ''}`} aria-label={`${e.title ?? 'Sem título'}, ${quando}${parte === null ? '' : `, ${parte}%`}`} title={e.popover ? undefined : `${e.title ?? ''} (${quando})`}
+                      <button key={e.id} type="button" className={`gantt-evento ${p.event_update_action ? 'pegavel' : ''}`} aria-label={`${e.title ?? _t('Sem título')}, ${quando}${parte === null ? '' : `, ${parte}%`}`} title={e.popover ? undefined : `${e.title ?? ''} (${quando})`}
                         style={{ left: x0, width: Math.max(6, x1 - x0), top: vao + raia * (30 + vao), backgroundColor: cor, color: tintaSobre(cor) }} {...prender(e.popover)}
                         onPointerDown={pegarBarra(e, false)} onKeyDown={teclar(e)}
                         onClick={() => { if (p.event_click_action) void executar({ ...p.event_click_action, params: { ...p.event_click_action.params, id: e.id, key: e.id } }); }}>
@@ -161,7 +162,7 @@ export function TGantt({ no }: { no: No }) {
               </div>
             );
           })}
-          {!p.rows?.length && <p className="vazio">Nada para mostrar neste período.</p>}
+          {!p.rows?.length && <p className="vazio">{_t('Nada para mostrar neste período.')}</p>}
         </div>
       </div>
       {balao}

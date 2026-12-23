@@ -20,7 +20,7 @@ from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.communication.SystemMailOutbox import SystemMailOutbox
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, NucleoError, ValidacaoError
-from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.core.adianti_core_translator import IDIOMAS, AdiantiCoreTranslator
 from nucleo.database import TConnection, TTransaction
 from nucleo.registry import TSession
 from nucleo.widget.menu.arquivo_xml import rotulo
@@ -200,7 +200,7 @@ def test_mensagem_da_aplicacao_vence_a_do_template(monkeypatch: Any, tmp_path: P
 @pytest.mark.parametrize("arquivo", ["translations.json", "translations-app.json"])
 def test_traducoes_completas_e_sem_repeticao(arquivo: str) -> None:
     mensagens = json.loads((CONFIG / arquivo).read_text("utf-8"))
-    assert all(set(m) == {"en", "pt", "es"} and all(m.values()) for m in mensagens)
+    assert all(set(m) == set(IDIOMAS) and all(m.values()) for m in mensagens)
     assert len({m["en"] for m in mensagens}) == len(mensagens)
 
 
@@ -329,7 +329,7 @@ def test_application_toml(monkeypatch: pytest.MonkeyPatch) -> None:
     config = AdiantiApplicationConfig.get()
     assert config["general"]["seed"] == "s" * 32
     assert not AdiantiApplicationConfig.is_debug()
-    assert set(config["general"]["lang_options"]) == {"pt", "en", "es"}
+    assert set(config["general"]["lang_options"]) == set(IDIOMAS)
 
 
 def test_config_dos_bancos(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,10 +1,13 @@
+import re
 import threading
 from pathlib import Path
 
 import pytest
 
+from nucleo.core._mensagens import MENSAGENS
+from nucleo.core._mensagens_fr_de_it import FR_DE_IT
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
-from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
+from nucleo.core.adianti_core_translator import IDIOMAS, AdiantiCoreTranslator
 from nucleo.core.contexto import escopo_requisicao, requisicao_atual
 from nucleo.core.excecoes import NucleoError
 
@@ -18,6 +21,18 @@ def test_traduz_nos_tres_idiomas_com_parametro() -> None:
     AdiantiCoreTranslator.set_language("es")
     assert "Nombre" in AdiantiCoreTranslator.translate(chave, "Nombre")
     assert AdiantiCoreTranslator.translate("nada disso") == "Message not found: nada disso"
+
+
+def test_mensagens_completas_em_todos_os_idiomas() -> None:
+    assert set(FR_DE_IT) == set(MENSAGENS) and all(map(all, FR_DE_IT.values()))
+    ditas = set()
+    for idioma in IDIOMAS:
+        AdiantiCoreTranslator.set_language(idioma)
+        ditas.add(AdiantiCoreTranslator.translate("Record saved"))
+    assert len(ditas) == len(IDIOMAS) == 6
+    parametros = {chave: re.findall(r"\^\d", chave) for chave in FR_DE_IT}
+    for chave, textos in FR_DE_IT.items():
+        assert all(set(re.findall(r"\^\d", t)) == set(parametros[chave]) for t in textos), chave
 
 
 def test_idioma_desconhecido_e_ignorado() -> None:

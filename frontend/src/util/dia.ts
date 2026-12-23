@@ -1,6 +1,11 @@
 // Datas de agenda: tudo em hora local e ISO sem fuso, como o servidor manda.
-export const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-export const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+import { local } from './idioma.ts';
+
+const comMaiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Janeiro é 0, como em getMonth. */
+export const nomeDoMes = (mes: number) => comMaiuscula(new Date(2023, mes, 1).toLocaleDateString(local(), { month: 'long' }));
+/** Domingo é 0, como em getDay. Em português sai "Segunda", sem o "-feira". */
+export const nomeDoDia = (dia: number) => comMaiuscula(new Date(2023, 0, dia + 1).toLocaleDateString(local(), { weekday: 'long' }).split('-')[0]!);
 const dois = (n: number) => String(n).padStart(2, '0');
 
 /** Aceita "2026-12-22", "2026-12-22T14:30" e "2026-12-22 14:30:00". */
@@ -18,5 +23,6 @@ export const somarDias = (d: Date, dias: number, minutos = 0) => new Date(d.getF
 export const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const diasEntre = (a: Date, b: Date) => Math.round((inicioDoDia(b).getTime() - inicioDoDia(a).getTime()) / 864e5);
 export const minutosDoDia = (d: Date) => d.getHours() * 60 + d.getMinutes();
-export const porExtenso = (d: Date) => `${d.getDate()} de ${MESES[d.getMonth()]!.toLowerCase()} de ${d.getFullYear()}`;
+export const porExtenso = (d: Date) => d.toLocaleDateString(local(), { day: 'numeric', month: 'long', year: 'numeric' });
+export const diaEMes = (d: Date) => d.toLocaleDateString(local(), { day: 'numeric', month: 'long' });
 export const curta = (d: Date) => `${dois(d.getDate())}/${dois(d.getMonth() + 1)}`;

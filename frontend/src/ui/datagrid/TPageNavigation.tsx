@@ -3,6 +3,7 @@ import { useId } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
 import { TIcon } from '../base/TIcon.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Props { count?: number; limit?: number; page?: number; order?: string; direction?: string; action?: Acao; limits?: number[]; hidden?: boolean; counters?: boolean }
 const VISIVEIS = 5;
@@ -30,21 +31,21 @@ export function TPageNavigation({ no }: { no: No }) {
   };
   return (
     <div className="paginacao" id={no.id}>
-      {p.counters !== false && <span>{total ? `${de + 1} a ${Math.min(de + limite, total)} de ${total} registros` : '0 registros'}</span>}
+      {p.counters !== false && <span>{total ? _t('^1 a ^2 de ^3 registros', de + 1, Math.min(de + limite, total), total) : _t('0 registros')}</span>}
       {p.limits && (
         <span className="por-pagina">
-          <label htmlFor={id}>por página</label>
+          <label htmlFor={id}>{_t('por página')}</label>
           <select id={id} className="entrada" value={limite} onChange={(e) => ir(1, Number(e.target.value))}>
             {[...new Set([...p.limits, limite])].sort((a, b) => a - b).map((n) => <option key={n}>{n}</option>)}
           </select>
         </span>
       )}
-      <nav aria-label="Páginas">
-        <button type="button" aria-label="Página anterior" disabled={atual === 1} onClick={() => ir(atual - 1)}><TIcon icone="fas:angle-left" /></button>
+      <nav aria-label={_t('Páginas')}>
+        <button type="button" aria-label={_t('Página anterior')} disabled={atual === 1} onClick={() => ir(atual - 1)}><TIcon icone="fas:angle-left" /></button>
         {lista.map((n) => (
-          <button key={n} type="button" aria-label={`Página ${n}`} aria-current={n === atual ? 'page' : undefined} onClick={() => ir(n)}>{n}</button>
+          <button key={n} type="button" aria-label={_t('Página ^1', n)} aria-current={n === atual ? 'page' : undefined} onClick={() => ir(n)}>{n}</button>
         ))}
-        <button type="button" aria-label="Próxima página" disabled={atual === paginas} onClick={() => ir(atual + 1)}><TIcon icone="fas:angle-right" /></button>
+        <button type="button" aria-label={_t('Próxima página')} disabled={atual === paginas} onClick={() => ir(atual + 1)}><TIcon icone="fas:angle-right" /></button>
       </nav>
     </div>
   );

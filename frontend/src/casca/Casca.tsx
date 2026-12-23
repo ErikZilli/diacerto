@@ -9,6 +9,7 @@ import { caminhoNoMenu, Menu } from './Menu.tsx';
 import { BarraDeAbas, QuadrosDasAbas, usePaginasEmAbas } from './PaginasEmAbas.tsx';
 import { Avisador, Suspenso } from './Suspenso.tsx';
 import type { Modo, useTema } from './tema.ts';
+import { _t } from '../util/idioma.ts';
 
 const LARGURA_CELULAR = 820;
 
@@ -45,7 +46,7 @@ export function Trilha({ casca }: { casca: DadosDaCasca }) {
       : [titulo];
   }
   return (
-    <nav aria-label="Você está em">
+    <nav aria-label={_t('Você está em')}>
       <ol className="trilha">
         {itens.map((m, i) => <li key={i}>{m.action ? <LinkDeAcao acao={m.action}>{m.label}</LinkDeAcao> : m.label}</li>)}
       </ol>
@@ -74,12 +75,12 @@ export function Casca({ casca, tema, children }: { casca: DadosDaCasca; tema: Mo
 
   const acoes = (
     <>
-      {messages && <Avisador rotulo="Mensagens" icone="fas:envelope" vazio="Nenhuma mensagem nova." dados={messages} />}
-      {notifications && <Avisador rotulo="Avisos" icone="fas:bell" vazio="Nenhum aviso." dados={notifications} />}
+      {messages && <Avisador rotulo={_t('Mensagens')} icone="fas:envelope" vazio={_t('Nenhuma mensagem nova.')} dados={messages} />}
+      {notifications && <Avisador rotulo={_t('Avisos')} icone="fas:bell" vazio={_t('Nenhum aviso.')} dados={notifications} />}
       {shortcuts?.map((a) => <span key={a.label} className="so-grande"><button type="button" className="barra-botao" aria-label={a.label} title={a.label} onClick={() => void executar(a.action)}><TIcon icone={a.icon} /></button></span>)}
-      {casca.theme?.main_mode_switch && <ModoEscuro modo={tema.tela} rotulo="Modo escuro" campo="main_mode" trocar={(tela) => tema.trocar({ tela })} />}
+      {casca.theme?.main_mode_switch && <ModoEscuro modo={tema.tela} rotulo={_t('Modo escuro')} campo="main_mode" trocar={(tela) => tema.trocar({ tela })} />}
       {user && (
-        <Suspenso rotulo={`Usuário ${user.name}`} className="estreito"
+        <Suspenso rotulo={_t('Usuário ^1', user.name)} className="estreito"
           botao={<>{user.photo ? <span className="foto-da-pessoa"><img className="imagem" src={user.photo} alt="" /></span> : <TIcon icone="fas:circle-user" />}<span className="usuario">{user.name}</span><TIcon icone="fas:caret-down" className="usuario" /></>}>
           <p>{naFaixa && <><b>{user.name}</b><br /></>}{user.email}{user.role && <><br />{user.role}</>}</p>
           {!!user.menu?.length && <hr />}
@@ -95,27 +96,27 @@ export function Casca({ casca, tema, children }: { casca: DadosDaCasca; tema: Mo
         <aside className={`lateral ${layout?.master_menu ? 'mestre' : ''}`}>
           <Menu casca={casca} classe={paginas.classe ?? pagina?.class ?? ''} acoes={naFaixa && acoes} abrirEmAba={paginas.ligadas && !celular ? paginas.abrir : undefined}
             aoEscolher={() => { if (layout?.always_collapse) setRecolhido(true); }}
-            modo={casca.theme?.menu_mode_switch && <ModoEscuro modo={tema.menu} rotulo="Menu escuro" campo="menu_mode" trocar={(menu) => tema.trocar({ menu })} />} />
+            modo={casca.theme?.menu_mode_switch && <ModoEscuro modo={tema.menu} rotulo={_t('Menu escuro')} campo="menu_mode" trocar={(menu) => tema.trocar({ menu })} />} />
         </aside>
       )}
       <div className="veu" onClick={() => setGaveta(false)} />
       <div className="area">
         <header className="barra">
-          {comMenu && <button type="button" className="barra-botao" aria-label="Abrir ou fechar o menu" onClick={alternar}><TIcon icone="fas:bars" /></button>}
+          {comMenu && <button type="button" className="barra-botao" aria-label={_t('Abrir ou fechar o menu')} onClick={alternar}><TIcon icone="fas:bars" /></button>}
           <span className="empresa">{company?.name}{company?.subtitle && <small>{company.subtitle}</small>}</span>
           {!!casca.toolbar?.length && <span className="ferramentas"><Filhos nos={casca.toolbar} /></span>}
           {!naFaixa && acoes}
         </header>
         {notice && (
-          <section className="aviso-da-casca" aria-label="Aviso">
+          <section className="aviso-da-casca" aria-label={_t('Aviso')}>
             <TIcon icone={notice.icon} /><span>{notice.text}</span>
             {notice.action && <button type="button" onClick={() => void executar(notice.action!.action)}>{notice.action.label}</button>}
           </section>
         )}
-        {paginas.ligadas && !!paginas.abas.length && <BarraDeAbas paginas={paginas} titulo={pagina?.title ?? 'Início'} />}
+        {paginas.ligadas && !!paginas.abas.length && <BarraDeAbas paginas={paginas} titulo={pagina?.title ?? _t('Início')} />}
         <div className="tela" hidden={paginas.ativa !== null}>{children}</div>
         {paginas.ligadas && <QuadrosDasAbas paginas={paginas} />}
-        {footer && layout?.footer !== 'hidden' && <footer className="rodape"><b>{footer.left}</b>{!!footer.items?.length && <nav aria-label="Atalhos"><Filhos nos={footer.items} /></nav>}{footer.right && <span>{footer.right}</span>}</footer>}
+        {footer && layout?.footer !== 'hidden' && <footer className="rodape"><b>{footer.left}</b>{!!footer.items?.length && <nav aria-label={_t('Atalhos')}><Filhos nos={footer.items} /></nav>}{footer.right && <span>{footer.right}</span>}</footer>}
       </div>
     </div>
   );

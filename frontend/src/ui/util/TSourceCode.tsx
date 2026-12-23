@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { No } from '../../engine/contrato.ts';
 import { TIcon } from '../base/TIcon.tsx';
+import { _t } from '../../util/idioma.ts';
 
 const PALAVRAS = 'and as assert async await break case catch class const continue def del do echo elif else except export extends False false final finally for foreach from function global if implements import in interface is lambda let new None not null or pass private protected public raise return self static super switch this throw True true try use var while with yield '
   + 'SELECT FROM WHERE JOIN LEFT INNER ON INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ALTER DROP ORDER GROUP BY HAVING LIMIT OFFSET AND OR NOT NULL PRIMARY KEY';
@@ -40,7 +41,7 @@ export function TSourceCode({ no }: { no: No }) {
   };
   return (
     <div id={no.id} className={`codigo ${p.row_numbers ? 'numerado' : ''}`}>
-      <button type="button" className="botao" onClick={() => void copiar()}><TIcon icone={copiado ? 'fas:check green' : 'far:copy'} />{copiado ? 'Copiado' : 'Copiar'}</button>
+      <button type="button" className="botao" onClick={() => void copiar()}><TIcon icone={copiado ? 'fas:check green' : 'far:copy'} />{copiado ? _t('Copiado') : _t('Copiar')}</button>
       <pre tabIndex={0}><ol>{linhas.map((l, i) => <li key={i}>{l.length ? l.map(([c, t], j) => (c ? <span key={j} className={`cod-${c}`}>{t}</span> : t)) : '\n'}</li>)}</ol></pre>
     </div>
   );

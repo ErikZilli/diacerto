@@ -2,6 +2,7 @@
 // Cliente do engine: toda TAction vira POST /engine?class=X&method=Y.
 import type { Acao, Casca, Resposta } from './contrato.ts';
 import { usarRotas } from './endereco.ts';
+import { _t } from '../util/idioma.ts';
 
 export interface DadosDoForm { name: string; data: Record<string, unknown> }
 
@@ -19,13 +20,13 @@ async function pedir(url: string, op: RequestInit, buscar: typeof fetch): Promis
     r = await buscar(url, { credentials: 'same-origin', ...op });
   } catch (e) {
     if (op.signal?.aborted) throw e;
-    throw new ErroDeEngine('Sem conexão com o servidor. Confira a internet e tente de novo.');
+    throw new ErroDeEngine(_t('Sem conexão com o servidor. Confira a internet e tente de novo.'));
   }
   try {
     return { corpo: await r.json(), status: r.status };
   } catch (e) {
     if (op.signal?.aborted) throw e;
-    throw new ErroDeEngine(`O servidor respondeu de um jeito inesperado (código ${r.status}). Tente de novo em instantes.`);
+    throw new ErroDeEngine(_t('O servidor respondeu de um jeito inesperado (código ^1). Tente de novo em instantes.', r.status));
   }
 }
 
@@ -54,19 +55,19 @@ export async function enviarArquivo(servico: Acao, nome: string, arquivo: File, 
 
 function lerEnvelope({ corpo, status }: { corpo: unknown; status: number }): Resposta {
   const r = corpo as Partial<Resposta> | null;
-  if (typeof r?.version !== 'number') throw new ErroDeEngine(`O servidor respondeu sem o envelope esperado (código ${status}).`);
-  if (r.version !== VERSAO) throw new ErroDeEngine('O servidor usa outra versão do contrato. Recarregue a página.');
+  if (typeof r?.version !== 'number') throw new ErroDeEngine(_t('O servidor respondeu sem o envelope esperado (código ^1).', status));
+  if (r.version !== VERSAO) throw new ErroDeEngine(_t('O servidor usa outra versão do contrato. Recarregue a página.'));
   if (r.csrf_token) codigoCsrf = r.csrf_token;
   const comandos = r.commands ?? [];
   if (status >= 500 && r.request_id) {
-    for (const c of comandos) if (c.command === 'message') c.text += `\n\nCódigo do erro: ${r.request_id}`;
+    for (const c of comandos) if (c.command === 'message') c.text += `\n\n${_t('Código do erro: ^1', r.request_id)}`;
   }
   return { version: r.version, request_id: r.request_id, page: r.page ?? null, commands: comandos, errors: r.errors ?? null, data: r.data };
 }
 
 export async function buscarCasca(buscar: typeof fetch = fetch): Promise<Casca> {
   const { corpo, status } = await pedir('/engine/shell', { headers: { 'X-Requested-With': 'nucleo' } }, buscar);
-  if (status !== 200) throw new ErroDeEngine(`Não deu para carregar o menu (código ${status}).`);
+  if (status !== 200) throw new ErroDeEngine(_t('Não deu para carregar o menu (código ^1).', status));
   const casca = corpo as Casca;
   codigoCsrf = casca.csrf_token;
   usarRotas(casca.routes);

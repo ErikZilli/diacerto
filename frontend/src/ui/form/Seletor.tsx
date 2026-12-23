@@ -6,6 +6,7 @@ import { filtroDe } from '../datagrid/busca.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { usePosicao } from '../base/Flutuante.tsx';
 import { daParaEscolher, ehGrupo, filtrarComGrupos } from './grupos.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Props {
   id: string; aria: Record<string, string | boolean | undefined>; travado?: boolean; placeholder?: string;
@@ -67,10 +68,10 @@ export function Seletor(p: Props) {
   /** Próxima opção que dá para escolher. Sem nenhuma, fica onde está. */
   const andar = (de: number, passo: number) => { let i = de + passo; while (opcoes[i] && !livre(i)) i += passo; return livre(i) ? i : de; };
   const ativo = livre(marcado) ? marcado : andar(marcado, 1);
-  const recado = curto ? `Digite pelo menos ${p.minimo} letra${p.minimo === 1 ? '' : 's'}.`
-    : remoto && remotos?.q !== q ? 'Buscando...'
-      : !opcoes.length ? 'Nada encontrado.'
-        : achados.length > MAXIMO_NA_LISTA ? 'Digite para ver mais.' : '';
+  const recado = curto ? (p.minimo === 1 ? _t('Digite pelo menos uma letra.') : _t('Digite pelo menos ^1 letras.', p.minimo))
+    : remoto && remotos?.q !== q ? _t('Buscando...')
+      : !opcoes.length ? _t('Nada encontrado.')
+        : achados.length > MAXIMO_NA_LISTA ? _t('Digite para ver mais.') : '';
   const temLista = aberto && !p.travado && (!p.livre || p.itens.length > 0);
   usePosicao(caixa, painel, temLista, { largura: true });
   useEffect(() => { painel.current?.querySelector('[data-ativo]')?.scrollIntoView?.({ block: 'nearest' }); }, [ativo, temLista]);
@@ -118,7 +119,7 @@ export function Seletor(p: Props) {
     <div ref={caixa} className={`seletor entrada ${p.travado ? 'travado' : ''} ${p.livre && !p.itens.length ? 'livre' : ''}`} onClick={() => { if (!p.travado) entrada.current?.focus(); }}>
       {p.multiplo && p.valores.map((v) => (
         <span className="ficha" key={v}>{rotuloDe(v)}
-          {!p.travado && <button type="button" aria-label={`Tirar ${rotuloDe(v)}`} onMouseDown={(e) => e.preventDefault()} onClick={() => tirar(v)}><TIcon icone="fas:xmark" /></button>}
+          {!p.travado && <button type="button" aria-label={_t('Tirar ^1', rotuloDe(v))} onMouseDown={(e) => e.preventDefault()} onClick={() => tirar(v)}><TIcon icone="fas:xmark" /></button>}
         </span>
       ))}
       {p.comIcone && p.valores[0] && <TIcon icone={p.valores[0]} />}
@@ -130,7 +131,7 @@ export function Seletor(p: Props) {
         onClick={() => { abrir(); if (!p.multiplo) entrada.current?.select(); }} onKeyDown={tecla} onBlur={sair}
       />
       {!p.multiplo && !p.semLimpar && !!p.valores.length && !p.travado
-        && <button type="button" className="limpar" aria-label="Limpar escolha" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => { p.mudar([]); fechar(); }}><TIcon icone="fas:xmark" /></button>}
+        && <button type="button" className="limpar" aria-label={_t('Limpar escolha')} tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => { p.mudar([]); fechar(); }}><TIcon icone="fas:xmark" /></button>}
       {temLista && (
         <div ref={painel} className="flutuante lista-de-opcoes" onMouseDown={(e) => e.preventDefault()}>
           <ul role="listbox" id={`${p.id}_lista`} aria-multiselectable={p.multiplo || undefined}>

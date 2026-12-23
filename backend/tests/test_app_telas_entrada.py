@@ -153,6 +153,7 @@ def test_idioma_escolhido_vale_para_as_paginas_e_o_menu(navegador: Navegador) ->
     navegador("LoginForm", "on_login", **dados)
     navegador("LoginForm", "on_choose_unit", unit_id="1", static="1")
     assert navegador.casca()["user"]["menu"][-1]["label"] == "Salir"
+    assert navegador.casca()["language"] == "es"
     assert navegador("WelcomeView")["page"]["title"] == "Bienvenida"
 
 

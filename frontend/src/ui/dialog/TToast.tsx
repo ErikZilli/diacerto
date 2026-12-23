@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Aviso } from '../../engine/Motor.tsx';
 import { despedir } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
+import { _t } from '../../util/idioma.ts';
 
 const ICONES: Record<string, string> = { success: 'fas:circle-check', info: 'fas:circle-info', warning: 'fas:triangle-exclamation', error: 'fas:circle-xmark' };
 const LUGARES = ['top left', 'top center', 'top right', 'bottom left', 'bottom center', 'bottom right'];
@@ -32,7 +33,7 @@ function TToast({ aviso }: { aviso: Aviso }) {
     <div ref={ref} className={`aviso ${aviso.kind}`}>
       <TIcon icone={aviso.icon || ICONES[aviso.kind]} />
       <span className="multilinha">{aviso.text}</span>
-      <button type="button" aria-label="Fechar aviso" onClick={() => tirarAviso(aviso.chave)}><TIcon icone="fas:xmark" /></button>
+      <button type="button" aria-label={_t('Fechar aviso')} onClick={() => tirarAviso(aviso.chave)}><TIcon icone="fas:xmark" /></button>
     </div>
   );
 }

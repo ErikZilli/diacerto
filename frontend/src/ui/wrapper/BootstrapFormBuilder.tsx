@@ -8,6 +8,7 @@ import { Abas, painelDaAba } from '../container/Abas.tsx';
 import { Desenho, Filhos } from '../Desenho.tsx';
 import { Formulario, useForm } from '../form/EstadoDoForm.tsx';
 import { idDoCampo, texto } from '../form/TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Linha { kind?: 'fields' | 'content'; layout?: string[] | null; slots: Filho[][]; id?: string; class?: string; hidden?: boolean }
 interface Props {
@@ -38,7 +39,7 @@ export function BootstrapFormBuilder({ no }: { no: No }) {
           {(p.expandable || !!p.header_actions?.length) && (
             <div className="acoes">
               <Filhos nos={p.header_actions} />
-              {p.expandable && <button type="button" className="botao" aria-expanded={aberto} aria-controls={idDoCorpo} onClick={() => setAberto(!aberto)}><TIcon icone={p.expandable.icon} />{p.expandable.label ?? 'Expandir'}</button>}
+              {p.expandable && <button type="button" className="botao" aria-expanded={aberto} aria-controls={idDoCorpo} onClick={() => setAberto(!aberto)}><TIcon icone={p.expandable.icon} />{p.expandable.label ?? _t('Expandir')}</button>}
             </div>
           )}
         </header>

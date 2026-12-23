@@ -11,6 +11,7 @@ import { Avisos } from './ui/dialog/TToast.tsx';
 import { Janelas } from './ui/dialog/TWindow.tsx';
 import { Protecao } from './ui/Protecao.tsx';
 import './ui/registro.ts';
+import { _t } from './util/idioma.ts';
 
 function Conteudo() {
   const { pagina, casca, ocupado, janelas } = useMotor();
@@ -37,7 +38,7 @@ function Conteudo() {
   const [bloqueio, setBloqueio] = useState<string | null>(null);
   const nomeDoApp = casca?.app.name;
   useEffect(() => {
-    registrarFuncao('block_ui', (mensagem) => setBloqueio(typeof mensagem === 'string' && mensagem ? mensagem : 'Aguarde...'));
+    registrarFuncao('block_ui', (mensagem) => setBloqueio(typeof mensagem === 'string' && mensagem ? mensagem : _t('Aguarde...')));
     registrarFuncao('unblock_ui', () => setBloqueio(null));
     registrarFuncao('set_page_title', (titulo) => { document.title = [String(titulo ?? ''), nomeDoApp].filter(Boolean).join(' | '); });
   }, [nomeDoApp]);

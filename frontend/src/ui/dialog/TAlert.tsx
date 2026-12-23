@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { No } from '../../engine/contrato.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
+import { _t } from '../../util/idioma.ts';
 
 const ICONES = { info: 'fas:circle-info', success: 'fas:circle-check', warning: 'fas:triangle-exclamation', danger: 'fas:circle-xmark' };
 
@@ -15,7 +16,7 @@ export function TAlert({ no }: { no: No }) {
     <div id={no.id} className={`alerta ${tipo}`} role={tipo === 'danger' || tipo === 'warning' ? 'alert' : 'status'}>
       <TIcon icone={ICONES[tipo]} />
       <div><Filhos nos={no.children} /></div>
-      {p.closable && <button type="button" className="botao-icone" aria-label="Fechar aviso" title="Fechar aviso" onClick={() => setFechado(true)}><TIcon icone="fas:xmark" /></button>}
+      {p.closable && <button type="button" className="botao-icone" aria-label={_t('Fechar aviso')} title={_t('Fechar aviso')} onClick={() => setFechado(true)}><TIcon icone="fas:xmark" /></button>}
     </div>
   );
 }

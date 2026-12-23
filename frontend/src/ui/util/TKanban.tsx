@@ -10,6 +10,7 @@ import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 import { medida } from '../form/TField.tsx';
 import { ItensDeMenu, type ItemDeAcao } from './TDropDown.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Cartao { id: string | number; title?: string; color?: string; children?: Filho[]; actions?: (Acao | null)[] }
 interface Etapa { id: string | number; title: string; color?: string; items?: Cartao[]; actions?: ItemDeAcao[]; shortcuts?: ItemDeAcao[] }
@@ -62,21 +63,21 @@ export function TKanban({ no }: { no: No }) {
       <div ref={quadro} className={`kanban ${p.drag_scroll ? 'puxavel' : ''}`} onPointerDown={p.drag_scroll ? puxarRolagem : undefined}>
         {etapas.map((e, n) => {
           const menu: ItemDeAcao[] = [...(e.actions ?? []), ...(p.stage_drop_action ? [
-            ...(n > 0 ? [{ label: 'Mover para a esquerda', icon: 'fas:arrow-left', escolher: () => moverEtapa(e.id, n - 1) }] : []),
-            ...(n < etapas.length - 1 ? [{ label: 'Mover para a direita', icon: 'fas:arrow-right', escolher: () => moverEtapa(e.id, n + 1) }] : []),
+            ...(n > 0 ? [{ label: _t('Mover para a esquerda'), icon: 'fas:arrow-left', escolher: () => moverEtapa(e.id, n - 1) }] : []),
+            ...(n < etapas.length - 1 ? [{ label: _t('Mover para a direita'), icon: 'fas:arrow-right', escolher: () => moverEtapa(e.id, n + 1) }] : []),
           ] : [])];
           return (
             <section key={e.id} aria-label={e.title} style={{ backgroundColor: corSegura(e.color) }}
               {...receber([CARTAO, ETAPA], (de, id) => (de === CARTAO ? moverCartao(id, e.id) : moverEtapa(id, n)))}>
               <header className={p.stage_drop_action ? 'pegavel' : undefined} {...(p.stage_drop_action && pegar(ETAPA, e.id))}>
                 <h3>{e.title}</h3><small>{e.items.length}</small>
-                {!!menu.length && <Flutuante className="botao-interno" direita rotulo={`Ações de ${e.title}`} fecharAoEscolher botao={<TIcon icone="fas:ellipsis" />}><ItensDeMenu itens={menu} /></Flutuante>}
+                {!!menu.length && <Flutuante className="botao-interno" direita rotulo={_t('Ações de ^1', e.title)} fecharAoEscolher botao={<TIcon icone="fas:ellipsis" />}><ItensDeMenu itens={menu} /></Flutuante>}
               </header>
               <ul style={{ height: medida(p.stage_height) }}>
                 {e.items.map((c, i) => {
                   const destinos: ItemDeAcao[] = [
-                    ...(i > 0 ? [{ label: 'Subir', icon: 'fas:arrow-up', escolher: () => moverCartao(c.id, e.id, i - 1) }] : []),
-                    ...(i < e.items.length - 1 ? [{ label: 'Descer', icon: 'fas:arrow-down', escolher: () => moverCartao(c.id, e.id, i + 1) }] : []),
+                    ...(i > 0 ? [{ label: _t('Subir'), icon: 'fas:arrow-up', escolher: () => moverCartao(c.id, e.id, i - 1) }] : []),
+                    ...(i < e.items.length - 1 ? [{ label: _t('Descer'), icon: 'fas:arrow-down', escolher: () => moverCartao(c.id, e.id, i + 1) }] : []),
                     ...etapas.filter((x) => x !== e).map((x) => ({ label: x.title, icon: 'fas:arrow-right', escolher: () => moverCartao(c.id, x.id) })),
                   ];
                   const botoes = acoesDoCartao(c);
@@ -88,7 +89,7 @@ export function TKanban({ no }: { no: No }) {
                       {(botoes?.some(Boolean) || p.item_drop_action) && (
                         <footer>
                           {botoes}
-                          {p.item_drop_action && <Flutuante className="botao-interno" direita rotulo={`Mover ${c.title ?? c.id}`} dica="Mover" fecharAoEscolher botao={<TIcon icone="fas:arrows-up-down-left-right gray" />}><ItensDeMenu itens={destinos} /></Flutuante>}
+                          {p.item_drop_action && <Flutuante className="botao-interno" direita rotulo={_t('Mover ^1', c.title ?? c.id)} dica={_t('Mover')} fecharAoEscolher botao={<TIcon icone="fas:arrows-up-down-left-right gray" />}><ItensDeMenu itens={destinos} /></Flutuante>}
                         </footer>
                       )}
                     </li>

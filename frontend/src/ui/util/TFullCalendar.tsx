@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { GRAVA, type Acao, type No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
-import { DIAS, diasEntre, hora, inicioDoDia, isoDia, isoHora, lerDia, MESES, porExtenso, somarDias } from '../../util/dia.ts';
+import { diaEMes, diasEntre, hora, inicioDoDia, isoDia, isoHora, lerDia, nomeDoDia, nomeDoMes, porExtenso, somarDias } from '../../util/dia.ts';
 import { corSegura, tintaSobre } from '../../util/estilo.ts';
 import { urlSegura } from '../../util/url.ts';
 import { pegar, puxar, receber } from '../base/arrastar.ts';
@@ -12,6 +12,7 @@ import { TIcon } from '../base/TIcon.tsx';
 import { medida } from '../form/TField.tsx';
 import { emRaias, horario, intervaloDe, lerEventos, minutosDe, nomeDoEvento, noDia, trecho, type Evento, type EventoDoServidor, type Visao } from './agenda.ts';
 import { foraDeControle } from './TCardView.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Props {
   current_date?: string; default_view?: Visao; min_time?: string; max_time?: string; enabled_days?: number[]; business_days?: number[]; height?: string | number; full_height?: boolean;
@@ -109,7 +110,7 @@ export function TFullCalendar({ no }: { no: No }) {
     const semanas = Array.from({ length: Math.ceil(dias.length / colunas) }, (_, i) => dias.slice(i * colunas, (i + 1) * colunas));
     return (
       <table className="agenda-mes">
-        <thead><tr>{semanas[0]?.map((d) => <th key={d.getDay()} scope="col" abbr={DIAS[d.getDay()]}>{DIAS[d.getDay()]!.slice(0, 3)}</th>)}</tr></thead>
+        <thead><tr>{semanas[0]?.map((d) => <th key={d.getDay()} scope="col" abbr={nomeDoDia(d.getDay())}>{nomeDoDia(d.getDay()).slice(0, 3)}</th>)}</tr></thead>
         <tbody>{semanas.map((s, i) => (
           <tr key={i}>{s.map((d) => {
             const doDia = eventos.filter((e) => noDia(e, d)).sort((a, b) => a.ini.getTime() - b.ini.getTime());
@@ -153,7 +154,7 @@ export function TFullCalendar({ no }: { no: No }) {
       <div className="agenda-horas" style={{ maxHeight: p.height || p.full_height ? undefined : 620 }}>
         <div className="agenda-topo" style={colunas}>
           <span />
-          {dias.map((d) => <button key={isoDia(d)} type="button" className={classeDoDia(d)} aria-label={`Ver ${porExtenso(d)}`} onClick={() => verDia(d)}>{DIAS[d.getDay()]!.slice(0, 3)} <b>{d.getDate()}</b></button>)}
+          {dias.map((d) => <button key={isoDia(d)} type="button" className={classeDoDia(d)} aria-label={_t('Ver ^1', porExtenso(d))} onClick={() => verDia(d)}>{nomeDoDia(d.getDay()).slice(0, 3)} <b>{d.getDate()}</b></button>)}
           {inteiros.some((e) => dias.some((d) => noDia(e, d))) && <><small>dia todo</small>{dias.map((d) => <div key={isoDia(d)} className="agenda-inteiro" {...soltarNoDia(d)}>{inteiros.filter((e) => noDia(e, d)).map((e) => desenhar(e, d, e.title, ''))}</div>)}</>}
         </div>
         <div className={`agenda-grade ${arrastando ? 'arrastando' : ''}`} style={colunas}>
@@ -185,24 +186,24 @@ export function TFullCalendar({ no }: { no: No }) {
 
   const listaDaSemana = () => {
     const comEventos = dias.map((d) => [d, eventos.filter((e) => noDia(e, d)).sort((a, b) => a.ini.getTime() - b.ini.getTime())] as const).filter(([, l]) => l.length);
-    if (!comEventos.length) return <p className="vazio">Nada marcado nesta semana.</p>;
-    return <div className="agenda-lista">{comEventos.map(([d, l]) => <section key={isoDia(d)}><h3>{DIAS[d.getDay()]}, {porExtenso(d)}</h3>{l.map((e) => desenhar(e, d, <><i style={{ background: corSegura(e.color) }} /><span>{horario(e)}</span><b>{e.title}</b></>, 'em-lista', { background: undefined, color: undefined }))}</section>)}</div>;
+    if (!comEventos.length) return <p className="vazio">{_t('Nada marcado nesta semana.')}</p>;
+    return <div className="agenda-lista">{comEventos.map(([d, l]) => <section key={isoDia(d)}><h3>{nomeDoDia(d.getDay())}, {porExtenso(d)}</h3>{l.map((e) => desenhar(e, d, <><i style={{ background: corSegura(e.color) }} /><span>{horario(e)}</span><b>{e.title}</b></>, 'em-lista', { background: undefined, color: undefined }))}</section>)}</div>;
   };
 
   const andar = (n: number) => setData(visao === 'month' ? new Date(data.getFullYear(), data.getMonth() + n, 1) : somarDias(data, visao === 'agendaDay' ? n : n * 7));
   const ultimo = somarDias(ate, -1);
-  const titulo = visao === 'month' ? `${MESES[data.getMonth()]} ${data.getFullYear()}` : visao === 'agendaDay' ? `${DIAS[data.getDay()]}, ${porExtenso(data)}`
-    : de.getMonth() === ultimo.getMonth() ? `${de.getDate()} a ${porExtenso(ultimo)}` : `${de.getDate()} de ${MESES[de.getMonth()]!.toLowerCase()} a ${porExtenso(ultimo)}`;
+  const titulo = visao === 'month' ? `${nomeDoMes(data.getMonth())} ${data.getFullYear()}` : visao === 'agendaDay' ? `${nomeDoDia(data.getDay())}, ${porExtenso(data)}`
+    : de.getMonth() === ultimo.getMonth() ? _t('^1 a ^2', de.getDate(), porExtenso(ultimo)) : _t('^1 a ^2', diaEMes(de), porExtenso(ultimo));
   return (
     <div id={no.id} ref={caixa} className="agenda cartao" style={{ height: medida(p.height) ?? (p.full_height ? 'max(500px, calc(100vh - 170px))' : undefined) }}>
       <header className="cartao-topo">
         <div className="junto">
-          <button type="button" className="botao-icone" aria-label="Anterior" title="Anterior" onClick={() => andar(-1)}><TIcon icone="fas:chevron-left" /></button>
-          <button type="button" className="botao-icone" aria-label="Próximo" title="Próximo" onClick={() => andar(1)}><TIcon icone="fas:chevron-right" /></button>
-          <button type="button" className="botao" onClick={() => setData(inicioDoDia(new Date()))}>Hoje</button>
+          <button type="button" className="botao-icone" aria-label={_t('Anterior')} title={_t('Anterior')} onClick={() => andar(-1)}><TIcon icone="fas:chevron-left" /></button>
+          <button type="button" className="botao-icone" aria-label={_t('Próximo')} title={_t('Próximo')} onClick={() => andar(1)}><TIcon icone="fas:chevron-right" /></button>
+          <button type="button" className="botao" onClick={() => setData(inicioDoDia(new Date()))}>{_t('Hoje')}</button>
         </div>
         <h2 aria-live="polite">{titulo}</h2>
-        <div className="agenda-visoes" role="group" aria-label="Ver por">{VISOES.map(([v, r]) => <button key={v} type="button" aria-pressed={v === visao} onClick={() => setVisao(v)}>{r}</button>)}</div>
+        <div className="agenda-visoes" role="group" aria-label={_t('Ver por')}>{VISOES.map(([v, r]) => <button key={v} type="button" aria-pressed={v === visao} onClick={() => setVisao(v)}>{_t(r)}</button>)}</div>
       </header>
       {visao === 'month' ? mes() : visao === 'listWeek' ? listaDaSemana() : horas()}
       {balao}

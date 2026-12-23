@@ -25,6 +25,7 @@ from app.service.log.acesso import quem_personifica
 from app.service.system.SystemPhotoService import SystemPhotoService
 from app.service.system.SystemThemeService import SystemThemeService
 from nucleo.core import AdiantiApplicationConfig, AdiantiCoreApplication
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
 from nucleo.widget.util import TActionLink
@@ -70,6 +71,7 @@ def _casca() -> dict[str, Any]:
     partes: dict[str, Any] = {
         "app": {"name": nome},
         "company": {"name": nome},
+        "language": AdiantiCoreTranslator.get_language(),
         "theme": SystemThemeService.get_data(),
     }
     partes["layout"] = _disposicao()

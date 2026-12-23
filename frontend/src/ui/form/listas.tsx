@@ -7,6 +7,7 @@ import { moverPara, pegar, receber } from '../base/arrastar.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 import { CaixaDoCampo, lista, medida, texto, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export function TArrowStep({ no }: { no: No }) {
   const p = (no.props ?? {}) as {
@@ -73,17 +74,17 @@ export function TSortList({ no }: { no: No }) {
             <TIcon icone={p.item_icon ?? 'fas:grip-vertical gray'} /><span>{rotuloDe(k)}</span>
             {!c.travado && (
               <>
-                <button type="button" aria-label={`Subir ${rotuloDe(k)}`} disabled={i === 0} onClick={() => ordenar(i, i - 1)}><TIcon icone={horizontal ? 'fas:chevron-left' : 'fas:chevron-up'} /></button>
-                <button type="button" aria-label={`Descer ${rotuloDe(k)}`} disabled={i === valores.length - 1} onClick={() => ordenar(i, i + 1)}><TIcon icone={horizontal ? 'fas:chevron-right' : 'fas:chevron-down'} /></button>
+                <button type="button" aria-label={_t('Subir ^1', rotuloDe(k))} disabled={i === 0} onClick={() => ordenar(i, i - 1)}><TIcon icone={horizontal ? 'fas:chevron-left' : 'fas:chevron-up'} /></button>
+                <button type="button" aria-label={_t('Descer ^1', rotuloDe(k))} disabled={i === valores.length - 1} onClick={() => ordenar(i, i + 1)}><TIcon icone={horizontal ? 'fas:chevron-right' : 'fas:chevron-down'} /></button>
                 {ligadas.map((n) => {
-                  const dica = `Mover ${rotuloDe(k)} para ${extrasDe(n)?.rotulo || n}`;
+                  const dica = _t('Mover ^1 para ^2', rotuloDe(k), extrasDe(n)?.rotulo || n);
                   return <button key={n} type="button" aria-label={dica} title={dica} disabled={cheia(n)} onClick={() => levar(nome, n, k, valoresDe(n).length)}><TIcon icone="fas:right-left" /></button>;
                 })}
               </>
             )}
           </li>
         ))}
-        {!valores.length && <li className="vazio">Nenhum item.</li>}
+        {!valores.length && <li className="vazio">{_t('Nenhum item.')}</li>}
       </ul>
     </CaixaDoCampo>
   );
@@ -107,7 +108,7 @@ export function TCheckList({ no }: { no: No }) {
       <div className="grade-rolagem lista-de-marcar" id={c.id} tabIndex={-1} role="group" aria-label={c.rotulo} style={{ maxHeight: medida(p.height) }}>
         <table className="tabela">
           <thead><tr>
-            <th className="grade-marca">{p.check_all !== false && <input type="checkbox" aria-label="Marcar todos" checked={todos} disabled={c.travado || !ids.length} onChange={() => { c.mudar(todos ? [] : ids); c.acionar(p.select_action); }} />}</th>
+            <th className="grade-marca">{p.check_all !== false && <input type="checkbox" aria-label={_t('Marcar todos')} checked={todos} disabled={c.travado || !ids.length} onChange={() => { c.mudar(todos ? [] : ids); c.acionar(p.select_action); }} />}</th>
             {colunas.map((col) => <th key={col.name} scope="col" className={`al-${col.align ?? 'left'}`} style={{ width: medida(col.width) }}>{col.label}</th>)}
           </tr></thead>
           <tbody>
@@ -117,7 +118,7 @@ export function TCheckList({ no }: { no: No }) {
                 {colunas.map((col) => <td key={col.name} className={`al-${col.align ?? 'left'}`}><Filhos nos={[l.cells[col.name] ?? null]} /></td>)}
               </tr>
             ))}
-            {!linhas.length && <tr><td className="vazio" colSpan={colunas.length + 1}>Nenhum registro encontrado.</td></tr>}
+            {!linhas.length && <tr><td className="vazio" colSpan={colunas.length + 1}>{_t('Nenhum registro encontrado.')}</td></tr>}
           </tbody>
         </table>
       </div>

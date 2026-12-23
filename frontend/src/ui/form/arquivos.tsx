@@ -7,6 +7,7 @@ import { urlDoSistema } from '../../util/url.ts';
 import { useBalao, type Popover } from '../base/balao.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, medida, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Arquivo { file_name: string; file_id?: string; upload_id?: string; url?: string; previa?: string }
 interface Props { popover?: Popover | null; service?: Acao; extensions?: string[]; limit_size?: number; gallery?: { width?: number | string; height?: number | string } | null; complete_action?: Acao; error_action?: Acao }
@@ -30,8 +31,8 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
   const extensoes = p.extensions?.map((e) => e.replace(/^\./, '').toLowerCase());
 
   const motivo = (f: File): string => {
-    if (extensoes?.length && !extensoes.includes(f.name.split('.').pop()!.toLowerCase())) return `${f.name}: tipo não aceito. Só aceita: ${extensoes.join(', ')}.`;
-    if (p.limit_size && f.size > p.limit_size * 1024 * 1024) return `${f.name}: passa do limite de ${p.limit_size} MB.`;
+    if (extensoes?.length && !extensoes.includes(f.name.split('.').pop()!.toLowerCase())) return _t('^1: tipo não aceito. Só aceita: ^2.', f.name, extensoes.join(', '));
+    if (p.limit_size && f.size > p.limit_size * 1024 * 1024) return _t('^1: passa do limite de ^2 MB.', f.name, p.limit_size);
     return '';
   };
   const subir = async (f: File) => {
@@ -41,7 +42,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
     c.form?.esperar(-1);
     setSubindo((s) => s.filter((_, i) => i !== s.indexOf(f.name)));
     if (!ehArquivo(r) || !r.upload_id) {
-      if (!p.service) setRecusa('Este campo está sem serviço de envio.');
+      if (!p.service) setRecusa(_t('Este campo está sem serviço de envio.'));
       c.acionar(p.error_action);
       return;
     }
@@ -62,7 +63,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
         <div className="soltar">
           <input id={c.id} type="file" multiple={varios} accept={extensoes?.map((e) => `.${e}`).join(',')} {...c.aria}
             onChange={(e) => { const lista = [...(e.target.files ?? [])]; e.target.value = ''; escolher(varios ? lista : lista.slice(0, 1)); }} />
-          <TIcon icone="fas:upload" /><span><b>{!varios && arquivos.length ? 'Trocar arquivo' : varios ? 'Escolher arquivos' : 'Escolher arquivo'}</b> ou solte aqui</span>
+          <TIcon icone="fas:upload" /><span><b>{!varios && arquivos.length ? _t('Trocar arquivo') : varios ? _t('Escolher arquivos') : _t('Escolher arquivo')}</b> {_t('ou solte aqui')}</span>
         </div>
       )}
       {(!!arquivos.length || !!subindo.length) && (
@@ -75,7 +76,7 @@ function CampoDeArquivo({ no, varios }: { no: No; varios: boolean }) {
               <li key={a.upload_id ?? a.file_id ?? i} {...prender(foto && p.popover, <img src={foto} alt={a.file_name} />)}>
                 {imagem ? <img src={imagem} alt="" style={{ width: medida(p.gallery!.width) ?? '120px', height: medida(p.gallery!.height) ?? '90px' }} /> : <TIcon icone="far:file-lines" />}
                 {url ? <a href={url} target="_blank" rel="noopener noreferrer">{a.file_name}</a> : <span>{a.file_name}</span>}
-                {!c.travado && <button type="button" aria-label={`Tirar ${a.file_name}`} title="Tirar" onClick={() => tirar(a)}><TIcon icone="fas:xmark" /></button>}
+                {!c.travado && <button type="button" aria-label={_t('Tirar ^1', a.file_name)} title={_t('Tirar')} onClick={() => tirar(a)}><TIcon icone="fas:xmark" /></button>}
               </li>
             );
           })}

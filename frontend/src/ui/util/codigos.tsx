@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { No } from '../../engine/contrato.ts';
 import { texto } from '../form/TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Desenhado { largura: number; altura: number; tracos: string }
 const FORMATOS: Record<string, string> = { ean13: 'EAN13', code128: 'CODE128', code39: 'CODE39', inter25: 'ITF', codabar: 'codabar', upca: 'UPC', pharma: 'pharmacode' };
@@ -56,5 +57,5 @@ export const TQRCodeDisplay = ({ no }: { no: No }) => <Codigo no={no} nome="QR C
 
 export function TBarcodeDisplay({ no }: { no: No }) {
   const tipo = texto(no.props?.barcode_type) || 'code128';
-  return <Codigo no={no} nome="Código de barras" tipo={tipo} altura={Number(no.props?.height) || 100} desenhar={(v) => desenharBarras(v, tipo)} />;
+  return <Codigo no={no} nome={_t('Código de barras')} tipo={tipo} altura={Number(no.props?.height) || 100} desenhar={(v) => desenharBarras(v, tipo)} />;
 }

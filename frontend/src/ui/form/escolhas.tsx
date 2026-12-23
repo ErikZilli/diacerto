@@ -6,6 +6,7 @@ import { useMotor } from '../../engine/Motor.tsx';
 import { Opcoes, primeiraEscolha } from './grupos.tsx';
 import { Seletor } from './Seletor.tsx';
 import { CaixaDoCampo, lista, medida, texto, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface PropsDeLista { items?: ItemDeCombo[]; default_option?: string | false; search?: boolean }
 
@@ -61,7 +62,7 @@ export function TMultiCombo({ no }: { no: No }) {
   const c = useCampo(no, { ler: lista });
   return (
     <CaixaDoCampo {...c}>
-      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items)} valores={c.valores} multiplo placeholder={c.p.placeholder ?? 'Escolha'}
+      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items)} valores={c.valores} multiplo placeholder={c.p.placeholder ?? _t('Escolha')}
         mudar={(v) => { c.mudar(v); c.aoMudar(); }} />
     </CaixaDoCampo>
   );
@@ -73,7 +74,7 @@ export function TMultiEntry({ no }: { no: No }) {
   const c = useCampo(no, { ler: lista });
   return (
     <CaixaDoCampo {...c}>
-      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={SEM_ITENS} valores={c.valores} multiplo livre maximo={p.max_size} placeholder={c.p.placeholder ?? 'Digite e aperte Enter'}
+      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={SEM_ITENS} valores={c.valores} multiplo livre maximo={p.max_size} placeholder={c.p.placeholder ?? _t('Digite e aperte Enter')}
         mudar={(v) => { c.mudar(v); c.aoMudar(); }} />
     </CaixaDoCampo>
   );
@@ -92,7 +93,7 @@ function CampoDeBusca({ no, multiplo }: { no: No; multiplo: boolean }) {
   return (
     <CaixaDoCampo {...c}>
       <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items)} buscar={buscar} minimo={p.min_length ?? 1} valores={c.valores} multiplo={multiplo} maximo={p.max_size}
-        semLimpar={p.allow_clear === false} semBusca={p.allow_search === false} placeholder={c.p.placeholder ?? 'Buscar'}
+        semLimpar={p.allow_clear === false} semBusca={p.allow_search === false} placeholder={c.p.placeholder ?? _t('Buscar')}
         mudar={(v) => { c.mudar(multiplo ? v : v[0] ?? ''); c.aoMudar(); }} />
     </CaixaDoCampo>
   );
@@ -133,7 +134,7 @@ export function TCheckGroup({ no }: { no: No }) {
   return (
     <CaixaDoCampo {...c}>
       <div role="group" id={c.id} tabIndex={-1} className={classeDoGrupo(p)} style={colunasDoGrupo(p)} aria-label={c.rotulo} aria-describedby={c.aria['aria-describedby']}>
-        {p.check_all && <label className="marcador"><input type="checkbox" className={classe} checked={todos} disabled={c.travado} onChange={() => mudar(todos ? [] : chaves)} />Marcar todos</label>}
+        {p.check_all && <label className="marcador"><input type="checkbox" className={classe} checked={todos} disabled={c.travado} onChange={() => mudar(todos ? [] : chaves)} />{_t('Marcar todos')}</label>}
         {itens.map(([k, r]) => {
           const chave = String(k);
           const marcado = c.valores.includes(chave);

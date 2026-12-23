@@ -169,8 +169,8 @@ Limites desta auditoria:
 | Rodapé | Atalhos DB e PHP do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Diferente de propósito | As telas não foram portadas: dariam acesso direto ao banco, ou só existem em PHP |
 | Rodapé | Atalhos Framework e System do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Igual | Mais o de Banco de dados. Só para quem administra, e não no celular, como na origem |
 | Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | **FALTA** | Só a parte Dumps existe (`Despejos.tsx`) |
-| Idioma | Francês, alemão e italiano | app/config/translations.json, `general.lang_options` | **FALTA** | Aqui: português, inglês e espanhol |
-| Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | **FALTA** | `Casca.tsx` tem textos fixos em português (`Buscar no menu`, `Mensagens`, `Avisos`, `Nenhum aviso.`), e o `lang` do HTML é sempre `pt-BR` |
+| Idioma | Francês, alemão e italiano | app/config/translations.json, `general.lang_options` | Igual | Os seis, no Núcleo, no template e nos textos fixos da tela. Trocar em `general.lang_options` |
+| Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | Igual | Também os dos componentes (`frontend/src/util/idioma.ts`), as datas e os números. O nome dos ícones no seletor continua em português |
 | Idioma | Escolha do idioma | app/control/admin/LoginForm.php | Igual | Só na entrada, nos dois. Não há seletor no cabeçalho da origem |
 | Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | **FALTA** | `frontend/public` só tem `marca.svg` |
 | Celular | Esconder peças no celular (`hide-mobile`) | app/templates/adminbs5/css/mobile.css | Igual | Em andamento |

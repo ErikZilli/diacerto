@@ -11,6 +11,7 @@ import { Desenho, Filhos } from '../Desenho.tsx';
 import { useForm } from '../form/EstadoDoForm.tsx';
 import { medida } from '../form/TField.tsx';
 import { ItensDeMenu } from './TDropDown.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Cartao { id: string | number; title?: Filho[]; children?: Filho[]; color?: string; search_text?: string; actions?: (Acao | null)[] }
 interface Props {
@@ -59,7 +60,7 @@ export function TCardView({ no }: { no: No }) {
           );
         })}
       </ul>
-      {!itens.length && <p className="cartao cartao-corpo vazio">{p.empty_message ?? 'Nenhum registro encontrado.'}</p>}
+      {!itens.length && <p className="cartao cartao-corpo vazio">{p.empty_message ?? _t('Nenhum registro encontrado.')}</p>}
       {p.navigation && <Desenho no={p.navigation} />}
     </div>
   );

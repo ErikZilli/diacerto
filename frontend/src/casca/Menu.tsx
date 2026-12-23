@@ -9,6 +9,7 @@ import { TIcon } from '../ui/base/TIcon.tsx';
 import { semAcento } from '../util/texto.ts';
 import { urlSegura } from '../util/url.ts';
 import { Marca } from './Marca.tsx';
+import { _t } from '../util/idioma.ts';
 
 /** Do módulo até o item da tela. Primeiro a tela que é do próprio item, depois a que só o mantém aceso. */
 export function caminhoNoMenu(menu: ItemDeMenu[], classe: string): ItemDeMenu[] | null {
@@ -53,7 +54,7 @@ function Item({ item, galho }: { item: ItemDeMenu; galho: Galho }) {
   return (
     <>
       <LinkDeAcao acao={item.action} aria-current={caminho.at(-1) === item ? 'page' : undefined}>{rosto}</LinkDeAcao>
-      {abrirEmAba && <button type="button" className="abrir-em-aba" aria-label={`Abrir ${item.label} em aba`} title="Abrir em aba" onClick={() => abrirEmAba(item)}><TIcon icone="fas:folder-plus" /></button>}
+      {abrirEmAba && <button type="button" className="abrir-em-aba" aria-label={_t('Abrir ^1 em aba', item.label)} title={_t('Abrir em aba')} onClick={() => abrirEmAba(item)}><TIcon icone="fas:folder-plus" /></button>}
     </>
   );
 }
@@ -86,13 +87,13 @@ export function Menu({ casca, classe, modo, acoes, abrirEmAba, aoEscolher }: {
       <div className="menu-titulo"><p>{emModulo && modulo ? modulo.label : 'MENU'}</p>{modo}</div>
       <label className="menu-busca">
         <TIcon icone="fas:magnifying-glass" />
-        <input type="search" placeholder="Buscar no menu" aria-label="Buscar no menu" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <input type="search" placeholder={_t('Buscar no menu')} aria-label={_t('Buscar no menu')} value={busca} onChange={(e) => setBusca(e.target.value)} />
       </label>
-      <nav aria-label="Principal" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) aoEscolher?.(); }}>
+      <nav aria-label={_t('Principal')} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) aoEscolher?.(); }}>
         {emModulo
           ? <ul className="menu-grupo do-modulo"><Itens {...galho} itens={modulo?.items ?? []} nivel={1} chave={`/${modulo?.label}`} /></ul>
           : itens.map((i) => <div className="menu-grupo" key={i.label}><Item item={i} galho={{ ...galho, itens, nivel: 0 }} /></div>)}
-        {!itens.length && !!q && <p className="menu-nota">Nada com esse nome.</p>}
+        {!itens.length && !!q && <p className="menu-nota">{_t('Nada com esse nome.')}</p>}
       </nav>
       {casca.menu_note && <p className="menu-nota">{casca.menu_note}</p>}
     </div>
@@ -102,7 +103,7 @@ export function Menu({ casca, classe, modo, acoes, abrirEmAba, aoEscolher }: {
     <>
       <div className="faixa">
         <span className="faixa-marca"><Marca /></span>
-        <nav aria-label="Módulos">
+        <nav aria-label={_t('Módulos')}>
           {casca.menu.map((i) => {
             const rosto = <TIcon icone={i.icon ?? 'far:circle'} />;
             if (i.url) return <a key={i.label} href={urlSegura(i.url)} target="_blank" rel="noopener noreferrer" aria-label={i.label} title={i.label}>{rosto}</a>;

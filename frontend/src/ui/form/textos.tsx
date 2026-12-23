@@ -8,6 +8,7 @@ import { ICONES } from './icones.ts';
 import { Seletor } from './Seletor.tsx';
 import { Entrada, formatarTexto } from './TEntry.tsx';
 import { CaixaDoCampo, medida, texto, useAcionar, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export function TText({ no }: { no: No }) {
   const p = (no.props ?? {}) as { height?: string | number; max_length?: number; force_case?: 'upper' | 'lower'; vertical_resize?: boolean };
@@ -35,7 +36,7 @@ export function TSeekButton({ no }: { no: No }) {
   return (
     <>
       <Entrada no={no} depois={(travado) => (
-        <button type="button" className="botao" aria-label="Procurar" title="Procurar" disabled={travado || !p.action} onClick={() => acionar(p.action)}><TIcon icone={p.icon ?? 'fas:magnifying-glass'} /></button>
+        <button type="button" className="botao" aria-label={_t('Procurar')} title={_t('Procurar')} disabled={travado || !p.action} onClick={() => acionar(p.action)}><TIcon icone={p.icon ?? 'fas:magnifying-glass'} /></button>
       )} />
       {p.auxiliar && <Desenho no={{ ...p.auxiliar, props: { rotulo_aria: p.auxiliar.props?.label, ...p.auxiliar.props } }} />}
     </>
@@ -68,11 +69,11 @@ export function TSpinner({ no }: { no: No }) {
   return (
     <CaixaDoCampo {...c}>
       <div className="junto passo">
-        {p.stepper !== false && botao('Diminuir', 'fas:minus', -1, !!c.valor && atual <= min)}
+        {p.stepper !== false && botao(_t('Diminuir'), 'fas:minus', -1, !!c.valor && atual <= min)}
         <input id={c.id} name={c.nome} type="text" inputMode="decimal" role="spinbutton" aria-valuenow={c.valor && Number.isFinite(atual) ? atual : undefined} aria-valuemin={p.min} aria-valuemax={p.max}
           className="entrada numero" value={c.valor} disabled={c.travado} {...c.aria} onChange={(e) => c.mudar(e.target.value.replace(/[^\d.,-]/g, ''))} onBlur={sair}
           onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); somar(e.key === 'ArrowUp' ? 1 : -1); } }} />
-        {p.stepper !== false && botao('Aumentar', 'fas:plus', 1, !!c.valor && atual >= max)}
+        {p.stepper !== false && botao(_t('Aumentar'), 'fas:plus', 1, !!c.valor && atual >= max)}
       </div>
     </CaixaDoCampo>
   );
@@ -111,7 +112,7 @@ export function TColor({ no }: { no: No }) {
   return (
     <CaixaDoCampo {...c}>
       <div className="junto cor">
-        <input type="color" aria-label="Escolher cor" className={c.valor ? '' : 'sem-cor'} value={COR.test(c.valor) ? c.valor : '#ffffff'} disabled={c.travado} onChange={(e) => c.mudar(e.target.value)} onBlur={sair} />
+        <input type="color" aria-label={_t('Escolher cor')} className={c.valor ? '' : 'sem-cor'} value={COR.test(c.valor) ? c.valor : '#ffffff'} disabled={c.travado} onChange={(e) => c.mudar(e.target.value)} onBlur={sair} />
         <input id={c.id} name={c.nome} type="text" className="entrada" maxLength={7} placeholder={c.p.placeholder ?? '#rrggbb'} value={c.valor} disabled={c.travado} {...c.aria}
           onChange={(e) => c.mudar(e.target.value)} onBlur={sair} />
       </div>
@@ -124,7 +125,7 @@ export function CampoDeIcone({ no }: { no: No }) {
   const c = useCampo(no);
   return (
     <CaixaDoCampo {...c}>
-      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items ?? ICONES)} valores={c.valores} comIcone placeholder={c.p.placeholder ?? 'Escolha um ícone'}
+      <Seletor id={c.id} aria={c.aria} travado={c.travado} itens={c.itens(p.items ?? ICONES)} valores={c.valores} comIcone placeholder={c.p.placeholder ?? _t('Escolha um ícone')}
         mudar={([v = '']) => { c.mudar(v); c.aoMudar(); }} />
     </CaixaDoCampo>
   );

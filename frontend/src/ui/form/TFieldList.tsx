@@ -8,6 +8,7 @@ import { moverPara, pegar, receber } from '../base/arrastar.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Desenho } from '../Desenho.tsx';
 import { CaixaDoCampo, ContextoDaLinha, medida, texto, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 type Dados = Record<string, unknown>;
 interface CampoDaLista { label?: string; width?: string | number; sum?: boolean; uniqid?: boolean; field: No }
@@ -125,32 +126,32 @@ export function TFieldList({ no }: { no: No }) {
             <thead><tr>
               {mexe && p.sortable && <th className="grade-marca" />}
               {visiveis.map((f) => <th key={nomeDe(f)} scope="col" style={{ width: medida(f.width) }} className={f.sum || f.field.type === 'TNumeric' ? 'al-right' : f.field.type === 'TSpinner' ? 'al-center' : 'al-left'}>{f.label}</th>)}
-              {temAcoes && <th className="grade-acoes"><span className="so-leitor">Ações</span></th>}
+              {temAcoes && <th className="grade-acoes"><span className="so-leitor">{_t('Ações')}</span></th>}
             </tr></thead>
           )}
           <tbody>
             {linhas.map((l, i) => (
               <LinhaDaLista key={l.id} nome={c.nome} linha={l} params={paramsDe} visiveis={visiveis} ocultos={ocultos} travada={!mexe}
                 soltar={mexe && p.sortable ? receber([c.nome], (_, id) => ordenar(atuais.current.findIndex((x) => x.id === id), i)) : {}}
-                alca={mexe && p.sortable && <td className="grade-marca"><span className="alca" title="Arraste para mudar a ordem" {...pegar(c.nome, l.id)}><TIcon icone="fas:grip-vertical gray" /></span></td>}
+                alca={mexe && p.sortable && <td className="grade-marca"><span className="alca" title={_t('Arraste para mudar a ordem')} {...pegar(c.nome, l.id)}><TIcon icone="fas:grip-vertical gray" /></span></td>}
                 acoes={temAcoes && (
                   <td className="grade-acoes">
                     {p.sortable && (
                       <>
-                        <button type="button" className="botao-icone" aria-label="Subir linha" title="Subir linha" disabled={i === 0} onClick={() => ordenar(i, i - 1)}><TIcon icone="fas:chevron-up" /></button>
-                        <button type="button" className="botao-icone" aria-label="Descer linha" title="Descer linha" disabled={i === linhas.length - 1} onClick={() => ordenar(i, i + 1)}><TIcon icone="fas:chevron-down" /></button>
+                        <button type="button" className="botao-icone" aria-label={_t('Subir linha')} title={_t('Subir linha')} disabled={i === 0} onClick={() => ordenar(i, i - 1)}><TIcon icone="fas:chevron-up" /></button>
+                        <button type="button" className="botao-icone" aria-label={_t('Descer linha')} title={_t('Descer linha')} disabled={i === linhas.length - 1} onClick={() => ordenar(i, i + 1)}><TIcon icone="fas:chevron-down" /></button>
                       </>
                     )}
                     {p.row_actions?.map((a) => <button key={a.title} type="button" className="botao-icone" aria-label={a.title} title={a.title} onClick={() => {
                       if (a.function) chamarFuncao(a.function, [{ _field_name: c.nome, ...paramsDe(l.id) }]);
                       c.acionar(a.action, paramsDe(l.id));
                     }}><TIcon icone={a.icon} /></button>)}
-                    {p.clonable && <button type="button" className="botao-icone" aria-label="Copiar linha" title="Copiar linha" onClick={() => clonar(i)}><TIcon icone="far:copy" /></button>}
-                    {p.removable !== false && <button type="button" className="botao-icone" aria-label="Tirar linha" title="Tirar linha" onClick={() => tirar(l.id)}><TIcon icone="fas:xmark red" /></button>}
+                    {p.clonable && <button type="button" className="botao-icone" aria-label={_t('Copiar linha')} title={_t('Copiar linha')} onClick={() => clonar(i)}><TIcon icone="far:copy" /></button>}
+                    {p.removable !== false && <button type="button" className="botao-icone" aria-label={_t('Tirar linha')} title={_t('Tirar linha')} onClick={() => tirar(l.id)}><TIcon icone="fas:xmark red" /></button>}
                   </td>
                 )} />
             ))}
-            {!linhas.length && <tr><td className="vazio" colSpan={colunas}>Nenhum item.</td></tr>}
+            {!linhas.length && <tr><td className="vazio" colSpan={colunas}>{_t('Nenhum item.')}</td></tr>}
           </tbody>
           {temTotal && (
             <tfoot><tr>
@@ -161,7 +162,7 @@ export function TFieldList({ no }: { no: No }) {
           )}
         </table>
       </div>
-      {mexe && <button type="button" className="botao adicionar" onClick={adicionar}><TIcon icone="fas:plus green" />Adicionar linha</button>}
+      {mexe && <button type="button" className="botao adicionar" onClick={adicionar}><TIcon icone="fas:plus green" />{_t('Adicionar linha')}</button>}
     </CaixaDoCampo>
   );
 }

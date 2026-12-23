@@ -5,6 +5,7 @@ import type { No } from '../../engine/contrato.ts';
 import { aplicarMascara, dataParaIso, isoParaData, mascaraDaData } from '../../util/mascara.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, texto, useCampo, useCursor } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Props { mask?: string }
 const ISO = /^(\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}.*)?|\d{2}:\d{2}(:\d{2}.*)?)$/;
@@ -37,7 +38,7 @@ function CampoDeData({ no, padrao }: { no: No; padrao: string }) {
           onBlur={() => c.aoSair()} />
         <input ref={nativo} type={temData ? (temHora ? 'datetime-local' : 'date') : 'time'} className="data-nativa" tabIndex={-1} aria-hidden="true" disabled={c.travado}
           value={dataParaIso(c.valor, formato)} onChange={(e) => mudar(isoParaData(e.target.value, formato))} />
-        <button type="button" className="botao-interno" aria-label={temData ? 'Abrir calendário' : 'Abrir relógio'} disabled={c.travado} onClick={() => nativo.current?.showPicker?.()}>
+        <button type="button" className="botao-interno" aria-label={temData ? _t('Abrir calendário') : _t('Abrir relógio')} disabled={c.travado} onClick={() => nativo.current?.showPicker?.()}>
           <TIcon icone={temData ? 'far:calendar' : 'far:clock'} />
         </button>
       </span>

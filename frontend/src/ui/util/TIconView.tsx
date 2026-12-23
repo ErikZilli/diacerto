@@ -9,6 +9,7 @@ import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 import { foraDeControle } from './TCardView.tsx';
 import { ItensDeMenu, type ItemDeAcao } from './TDropDown.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Item { id: string | number; icon?: string; label?: string; children?: Filho[]; info?: Record<string, unknown>; popover?: Popover | null; menu?: ItemDeAcao[]; drag?: boolean; drop?: boolean }
 interface Props { items?: Item[]; double_click?: boolean; move_action?: Acao | null }
@@ -36,13 +37,13 @@ export function TIconView({ no }: { no: No }) {
         {itens.map((i) => {
           const primeira = i.menu?.find((m) => m.action)?.action;
           const destinos = p.move_action && i.drag ? itens.filter((d) => d.drop && d !== i) : [];
-          const menu: ItemDeAcao[] = [...(i.menu ?? []), ...(destinos.length ? [{ kind: 'header' as const, label: 'Mover para' }] : []),
+          const menu: ItemDeAcao[] = [...(i.menu ?? []), ...(destinos.length ? [{ kind: 'header' as const, label: _t('Mover para') }] : []),
             ...destinos.map((d) => ({ label: d.label ?? String(d.id), icon: d.icon, escolher: () => mover(i, d) }))];
           return (
             <li key={i.id} {...prender(i.popover)} onContextMenu={abrirMenu} onDoubleClick={p.double_click && primeira ? foraDeControle(() => void executar(primeira)) : undefined}
               {...(p.move_action && i.drag && pegar(GRUPO, String(i.id)))} {...(p.move_action && i.drop && receber([GRUPO], (_, id) => mover(itens.find((x) => String(x.id) === id), i)))}>
               {i.children?.length ? <Filhos nos={i.children} /> : <><TIcon icone={i.icon} className="icone-grande" /><span>{i.label}</span></>}
-              {!!menu.length && <Flutuante className="botao-interno" rotulo={`Ações de ${i.label ?? i.id}`} fecharAoEscolher botao={<TIcon icone="fas:ellipsis-vertical" />}><ItensDeMenu itens={menu} /></Flutuante>}
+              {!!menu.length && <Flutuante className="botao-interno" rotulo={_t('Ações de ^1', i.label ?? i.id)} fecharAoEscolher botao={<TIcon icone="fas:ellipsis-vertical" />}><ItensDeMenu itens={menu} /></Flutuante>}
             </li>
           );
         })}

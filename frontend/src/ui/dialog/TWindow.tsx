@@ -8,6 +8,7 @@ import { Desenho } from '../Desenho.tsx';
 import { Protecao } from '../Protecao.tsx';
 import { medida } from '../form/TField.tsx';
 import { Avisos } from './TToast.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export function Janelas() {
   const { janelas } = useMotor();
@@ -34,7 +35,7 @@ function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
     <dialog ref={ref} className={`dialogo janela ${cortina ? 'cortina' : ''}`} aria-label={janela.title ?? janela.class} style={{ width: medida(cortina ? janela.container_width : janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>
       <header className="cartao-topo">
         <h2>{janela.title}</h2>
-        <button type="button" className="botao-icone" aria-label="Fechar janela" onClick={fechar}><TIcon icone="fas:xmark" /></button>
+        <button type="button" className="botao-icone" aria-label={_t('Fechar janela')} onClick={fechar}><TIcon icone="fas:xmark" /></button>
       </header>
       <div className="cartao-corpo janela-corpo" style={{ height: medida(janela.window?.height) }}><Protecao key={janela.chave}><Desenho no={janela.tree} /></Protecao></div>
       {/* O que está fora do dialog fica atrás do fundo escuro. */}

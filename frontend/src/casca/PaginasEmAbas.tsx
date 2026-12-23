@@ -5,6 +5,7 @@ import type { Casca, ItemDeMenu } from '../engine/contrato.ts';
 import { urlDaAcao } from '../engine/endereco.ts';
 import { TIcon } from '../ui/base/TIcon.tsx';
 import { urlDoSistema } from '../util/url.ts';
+import { _t } from '../util/idioma.ts';
 
 interface AbaDePagina { rotulo: string; url: string; classe?: string }
 
@@ -46,12 +47,12 @@ function guardadas(chave: string): AbaDePagina[] {
 
 export function BarraDeAbas({ paginas: { abas, ativa, mostrar, fechar }, titulo }: { paginas: ReturnType<typeof usePaginasEmAbas>; titulo: string }) {
   return (
-    <nav className="paginas-em-abas" aria-label="Páginas abertas">
+    <nav className="paginas-em-abas" aria-label={_t('Páginas abertas')}>
       <button type="button" aria-current={ativa === null ? 'page' : undefined} onClick={() => mostrar(null)}><TIcon icone="fas:house" />{titulo}</button>
       {abas.map((a) => (
         <span key={a.url} className={a.url === ativa ? 'atual' : undefined}>
           <button type="button" aria-current={a.url === ativa ? 'page' : undefined} onClick={() => mostrar(a.url)}>{a.rotulo}</button>
-          <button type="button" className="fechar-aba" aria-label={`Fechar ${a.rotulo}`} onClick={() => fechar(a.url)}><TIcon icone="fas:xmark" /></button>
+          <button type="button" className="fechar-aba" aria-label={_t('Fechar ^1', a.rotulo)} onClick={() => fechar(a.url)}><TIcon icone="fas:xmark" /></button>
         </span>
       ))}
     </nav>

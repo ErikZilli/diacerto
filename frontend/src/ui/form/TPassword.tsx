@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { No } from '../../engine/contrato.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 interface Props { max_length?: number; toggle_visibility?: boolean; autocomplete?: boolean; inner_icon?: { icon: string; side?: string } }
 
@@ -21,7 +22,7 @@ export function TPassword({ no }: { no: No }) {
           onChange={(e) => c.mudar(e.target.value)} onBlur={() => c.aoSair()}
         />
         {alterna
-          ? <button type="button" className="botao-interno" aria-label={visivel ? 'Esconder senha' : 'Mostrar senha'} disabled={c.travado}
+          ? <button type="button" className="botao-interno" aria-label={visivel ? _t('Esconder senha') : _t('Mostrar senha')} disabled={c.travado}
               onClick={() => setVisivel(!visivel)}><TIcon icone={visivel ? 'far:eye-slash' : 'far:eye'} /></button>
           : p.inner_icon && <TIcon icone={p.inner_icon.icon} />}
       </span>

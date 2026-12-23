@@ -106,6 +106,8 @@ export interface Casca {
   app: { name: string };
   company?: { name: string; subtitle?: string };
   home: Acao;
+  /** Idioma da pessoa: pt, en, es, fr, de ou it. Vale para os textos fixos da tela. */
+  language?: string;
   menu: ItemDeMenu[];
   /** Como a casca se arruma (`template.navbar`). Só vem o que sai do comum. */
   layout?: { master_menu?: boolean; always_collapse?: boolean; only_top_menu?: boolean; page_tabs?: boolean; header?: 'hidden'; footer?: 'hidden' };

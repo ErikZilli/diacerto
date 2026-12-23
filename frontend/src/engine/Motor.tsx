@@ -6,6 +6,7 @@ import { buscarCasca, chamarEngine, enviarArquivo, type DadosDoForm } from './cl
 import type { Acao, Casca, Comando, ComandoDeGrade, ComandoDeLista, EstadoDeCampo, ItemDeCombo, Pagina, Resposta } from './contrato.ts';
 import { acaoDaUrl, urlDaAcao } from './endereco.ts';
 import { chamarFuncao, registrarFuncao } from './funcoes.ts';
+import { usarIdioma } from '../util/idioma.ts';
 
 export interface ControleDoForm {
   nome: string;
@@ -182,6 +183,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const carregarCasca = useCallback(async () => {
     try {
       const nova = await buscarCasca(buscar);
+      await usarIdioma(nova.language);
       setCasca(nova);
       return nova;
     } catch (e) {

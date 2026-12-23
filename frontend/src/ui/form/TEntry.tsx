@@ -6,6 +6,7 @@ import { TIcon } from '../base/TIcon.tsx';
 import { publicarBusca } from '../datagrid/busca.ts';
 import { useSugestoes } from './sugestoes.tsx';
 import { CaixaDoCampo, texto, useCampo, useCursor } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export interface PropsDeEntrada {
   mask?: string; numeric_mask?: MascaraNumerica; max_length?: number; min_length?: number; input_type?: string;
@@ -30,7 +31,7 @@ export function Entrada({ no, depois }: { no: No; depois?: (travado: boolean) =>
   const c = useCampo(no, { ler });
   const cursor = useCursor(c.valor);
   const [visivel, setVisivel] = useState(false);
-  const dica = visivel ? 'Esconder valor' : 'Mostrar valor';
+  const dica = visivel ? _t('Esconder valor') : _t('Mostrar valor');
   const mascara = c.form?.mascaras[c.nome] ?? p.mask;
   const mascarado = !!(mascara || p.numeric_mask || p.force_case);
   const tipo = !mascarado && p.input_type && TIPOS.has(p.input_type) ? p.input_type : 'text';

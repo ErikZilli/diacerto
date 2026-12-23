@@ -36,6 +36,9 @@ request_log_types = "cli,web,rest"
 pt = "Português"
 en = "English"
 es = "Español"
+fr = "Français"
+de = "Deutsch"
+it = "Italiano"
 
 [permission]
 login_class = "LoginForm"

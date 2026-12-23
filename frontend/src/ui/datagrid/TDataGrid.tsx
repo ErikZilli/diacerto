@@ -10,6 +10,7 @@ import { Filhos } from '../Desenho.tsx';
 import { medida } from '../form/TField.tsx';
 import { useForm } from '../form/EstadoDoForm.tsx';
 import { filtroDe, useBuscaRapida } from './busca.ts';
+import { _t } from '../../util/idioma.ts';
 
 interface Coluna {
   name: string; label: string; align?: 'left' | 'center' | 'right'; width?: string | number | null;
@@ -126,7 +127,7 @@ export function TDataGrid({ no }: { no: No }) {
                     setEditando(null);
                     if (value !== null) void executar({ ...edicao.action, params: { ...edicao.action.params, field: c.name, value } }, form);
                   }} />
-                : <button type="button" className="celula-editavel" title="Clique para editar" aria-label={`Editar ${c.label}: ${textoDe(l.cells[c.name])}`} onClick={() => setEditando(id)}>{conteudo}<TIcon icone="fas:pen gray" /></button>}
+                : <button type="button" className="celula-editavel" title={_t('Clique para editar')} aria-label={_t('Editar ^1: ^2', c.label, textoDe(l.cells[c.name]))} onClick={() => setEditando(id)}>{conteudo}<TIcon icone="fas:pen gray" /></button>}
             </td>
           );
         }), acoes.length > 0 && <td className="grade-acoes">{botoes(l)}</td>)}
@@ -147,17 +148,17 @@ export function TDataGrid({ no }: { no: No }) {
                       {c.label}{c.sorted && <TIcon icone={c.sorted === 'asc' ? 'fas:caret-up gray' : 'fas:caret-down gray'} />}
                     </button>
                   : c.label}
-                {c.searchable && <input type="search" className="entrada busca-na-coluna" aria-label={`Buscar em ${c.label}`} placeholder="Buscar" value={buscas[c.name] ?? ''}
+                {c.searchable && <input type="search" className="entrada busca-na-coluna" aria-label={_t('Buscar em ^1', c.label)} placeholder={_t('Buscar')} value={buscas[c.name] ?? ''}
                   onChange={(e) => setBuscas({ ...buscas, [c.name]: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} />}
               </th>
-            )), acoes.length > 0 && <th className="grade-acoes"><span className="so-leitor">Ações</span></th>)}
+            )), acoes.length > 0 && <th className="grade-acoes"><span className="so-leitor">{_t('Ações')}</span></th>)}
           </tr>
         </thead>
         <tbody>
           {linhas.map(desenharLinha)}
           {!linhas.length && (
             <tr><td className="vazio" colSpan={total}>
-              {filtrando ? 'Nenhum registro desta página tem esse texto.' : p.empty_message ?? 'Nenhum registro encontrado. Mude o filtro e busque de novo.'}
+              {filtrando ? _t('Nenhum registro desta página tem esse texto.') : p.empty_message ?? _t('Nenhum registro encontrado. Mude o filtro e busque de novo.')}
             </td></tr>
           )}
         </tbody>

@@ -37,7 +37,9 @@ from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
 
 pytestmark = pytest.mark.usefixtures("bancos")
-DE_TODOS = dict.fromkeys(("LoginForm", "EmptyPage", "SearchBox", "SystemPermissionController"), True)
+# o tema é de cada pessoa, então todos podem gravar o seu
+_CLASSES = ("LoginForm", "EmptyPage", "SearchBox", "SystemPermissionController", "SystemThemeController")
+DE_TODOS = dict.fromkeys(_CLASSES, True)
 SENHA = "Certa#12345"
 
 

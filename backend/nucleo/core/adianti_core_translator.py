@@ -1,4 +1,4 @@
-"""Tradutor das mensagens do framework (pt, en, es).
+"""Tradutor das mensagens do framework (pt, en, es, fr, de, it).
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -8,9 +8,10 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 from nucleo.core._mensagens import MENSAGENS
+from nucleo.core._mensagens_fr_de_it import FR_DE_IT
 from nucleo.core.contexto import estado_requisicao, requisicao_atual
 
-IDIOMAS = ("en", "pt", "es")
+IDIOMAS = ("en", "pt", "es", "fr", "de", "it")
 _padrao = "pt"
 _idioma = estado_requisicao("nucleo_idioma")
 
@@ -50,8 +51,8 @@ class AdiantiCoreTranslator:
         if word not in MENSAGENS:
             return f"Message not found: {word}"
         idioma = cls.get_language()
-        pt, es = MENSAGENS[word]
-        mensagem = {"en": word, "pt": pt, "es": es}[idioma]
+        textos = (word, *MENSAGENS[word], *FR_DE_IT.get(word, (word,) * 3))
+        mensagem = textos[IDIOMAS.index(idioma)]
         for indice, valor in enumerate(params, start=1):
             if valor is not None:
                 mensagem = mensagem.replace(f"^{indice}", str(valor))

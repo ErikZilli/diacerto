@@ -1,5 +1,6 @@
 // Contas dos gráficos, sem desenho.
 import { lerNumero, type MascaraNumerica } from '../../util/mascara.ts';
+import { _t, local } from '../../util/idioma.ts';
 
 export type Valor = number | string | null | undefined;
 export const MAXIMO_DE_SERIES = 8;
@@ -29,18 +30,17 @@ export interface Fatia { name: string; value: Valor }
 export function reduzir(fatias: Fatia[]): Fatia[] {
   if (fatias.length <= MAXIMO_DE_SERIES) return fatias;
   const resto = fatias.slice(MAXIMO_DE_SERIES - 1);
-  return [...fatias.slice(0, MAXIMO_DE_SERIES - 1), { name: `Outros (${resto.length})`, value: resto.reduce((t, f) => t + Math.max(0, numero(f.value) ?? 0), 0) }];
+  return [...fatias.slice(0, MAXIMO_DE_SERIES - 1), { name: _t('Outros (^1)', resto.length), value: resto.reduce((t, f) => t + Math.max(0, numero(f.value) ?? 0), 0) }];
 }
 
 export interface Formato { number_prefix?: string; numeric_mask?: MascaraNumerica }
-const livre = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
-const curto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const escrever = (n: number, opcoes: Intl.NumberFormatOptions) => new Intl.NumberFormat(local(), opcoes).format(n);
 
 export function formatar(v: Valor, { number_prefix, numeric_mask }: Formato): string {
   const n = numero(v);
   if (n === null) return 'sem dado';
-  const texto = numeric_mask ? lerNumero(typeof v === 'string' ? v : Number.isInteger(n) ? n : n.toFixed(Math.min(20, numeric_mask.decimals + 6)), numeric_mask) : livre.format(n);
+  const texto = numeric_mask ? lerNumero(typeof v === 'string' ? v : Number.isInteger(n) ? n : n.toFixed(Math.min(20, numeric_mask.decimals + 6)), numeric_mask) : escrever(n, { maximumFractionDigits: 2 });
   return number_prefix ? `${number_prefix} ${texto}` : texto;
 }
 /** Marca do eixo: inteira até 10 mil, curta dali em diante, um jeito só por eixo. */
-export const formatarMarca = (marcas: number[]) => (Math.max(...marcas.map(Math.abs)) >= 1e4 ? (n: number) => curto.format(n) : (n: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6 }).format(n));
+export const formatarMarca = (marcas: number[]) => (Math.max(...marcas.map(Math.abs)) >= 1e4 ? (n: number) => escrever(n, { notation: 'compact', maximumFractionDigits: 1 }) : (n: number) => escrever(n, { maximumFractionDigits: 6 }));

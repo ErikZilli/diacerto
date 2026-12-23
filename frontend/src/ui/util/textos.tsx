@@ -8,6 +8,7 @@ import { LinkDeAcao } from '../base/LinkDeAcao.tsx';
 import { Ocultavel } from '../base/Ocultavel.tsx';
 import { TIcon } from '../base/TIcon.tsx';
 import { medida } from '../form/TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 export function TTextDisplay({ no }: { no: No }) {
   const p = (no.props ?? {}) as PropsDeTexto & { toggle_visibility?: boolean };
@@ -42,7 +43,7 @@ export function TImage({ no }: { no: No }) {
 export function TMiniLoader({ no }: { no: No }) {
   const p = (no.props ?? {}) as { size?: string | number; color?: string };
   const lado = medida(p.size) ?? '12px';
-  return <span id={no.id} className="tres-pontos" role="status" aria-label="Carregando">{[0, 1, 2].map((i) => <i key={i} style={{ width: lado, height: lado, backgroundColor: corSegura(p.color) }} />)}</span>;
+  return <span id={no.id} className="tres-pontos" role="status" aria-label={_t('Carregando')}>{[0, 1, 2].map((i) => <i key={i} style={{ width: lado, height: lado, backgroundColor: corSegura(p.color) }} />)}</span>;
 }
 
 export function TProgressBar({ no }: { no: No }) {
@@ -51,7 +52,7 @@ export function TProgressBar({ no }: { no: No }) {
   const texto = (p.mask ?? '{value}%').replaceAll('{value}', String(p.value ?? 0));
   return (
     <div id={no.id} className="progresso">
-      <div role="progressbar" aria-label={p.label ?? 'Progresso'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={texto} className={`progresso-trilho ${p.class ?? ''}`}>
+      <div role="progressbar" aria-label={p.label ?? _t('Progresso')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={valor} aria-valuetext={texto} className={`progresso-trilho ${p.class ?? ''}`}>
         <i style={{ width: `${valor}%` }} />
       </div>
       <span>{texto}</span>
@@ -66,7 +67,7 @@ export function TExceptionView({ no }: { no: No }) {
       <p className="multilinha"><TIcon icone="fas:circle-exclamation red" /><strong>{p.message}</strong></p>
       {!!p.trace?.length && (
         <details>
-          <summary>Caminho do erro</summary>
+          <summary>{_t('Caminho do erro')}</summary>
           <ol>{p.trace.map((t, i) => <li key={i}><code>{t.call}</code><small>{t.file}{t.line ? `, linha ${t.line}` : ''}</small></li>)}</ol>
         </details>
       )}

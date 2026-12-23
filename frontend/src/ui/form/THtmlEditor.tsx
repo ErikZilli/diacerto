@@ -6,6 +6,7 @@ import { limparHtml } from '../../util/html.ts';
 import { urlSegura } from '../../util/url.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { CaixaDoCampo, medida, texto, useCampo } from './TField.tsx';
+import { _t } from '../../util/idioma.ts';
 
 const BOTOES: [comando: string, rotulo: string, icone: string][] = [
   ['bold', 'Negrito', 'fas:bold'], ['italic', 'Itálico', 'fas:italic'], ['underline', 'Sublinhado', 'fas:underline'], ['strikeThrough', 'Riscado', 'fas:strikethrough'],
@@ -87,17 +88,17 @@ export function THtmlEditor({ no }: { no: No }) {
     <CaixaDoCampo {...c}>
       <div className={`editor entrada ${c.travado ? 'travado' : ''}`}>
         {p.toolbar !== false && !c.travado && (
-          <div className="editor-barra" role="toolbar" aria-label="Formatação" onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('select, input')) e.preventDefault(); }}>
-            <select aria-label="Estilo do texto" value="" onChange={(e) => { const v = e.target.value; voltarSelecao(); comandar('formatBlock', v); }}>
-              <option value="" hidden>Estilo</option><option value="p">Texto</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Citação</option><option value="pre">Código</option>
+          <div className="editor-barra" role="toolbar" aria-label={_t('Formatação')} onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('select, input')) e.preventDefault(); }}>
+            <select aria-label={_t('Estilo do texto')} value="" onChange={(e) => { const v = e.target.value; voltarSelecao(); comandar('formatBlock', v); }}>
+              <option value="" hidden>{_t('Estilo')}</option><option value="p">{_t('Texto')}</option><option value="h2">{_t('Título')}</option><option value="h3">{_t('Subtítulo')}</option><option value="blockquote">{_t('Citação')}</option><option value="pre">{_t('Código')}</option>
             </select>
-            {BOTOES.map(([comando, rotulo, icone]) => <button key={comando} type="button" title={rotulo} aria-label={rotulo} onClick={() => { voltarSelecao(); comandar(comando); }}><TIcon icone={icone} /></button>)}
-            <button type="button" title="Link" aria-label="Link" aria-expanded={link !== null} onClick={() => setLink(link === null ? '' : null)}><TIcon icone="fas:link" /></button>
+            {BOTOES.map(([comando, rotulo, icone]) => <button key={comando} type="button" title={_t(rotulo)} aria-label={_t(rotulo)} onClick={() => { voltarSelecao(); comandar(comando); }}><TIcon icone={icone} /></button>)}
+            <button type="button" title={_t('Link')} aria-label={_t('Link')} aria-expanded={link !== null} onClick={() => setLink(link === null ? '' : null)}><TIcon icone="fas:link" /></button>
             {link !== null && (
               <span className="junto editor-link">
-                <input className="entrada" autoFocus aria-label="Endereço do link" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)}
+                <input className="entrada" autoFocus aria-label={_t('Endereço do link')} placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); criarLink(); } if (e.key === 'Escape') { e.preventDefault(); setLink(null); } }} />
-                <button type="button" className="botao" onClick={criarLink}>Aplicar</button>
+                <button type="button" className="botao" onClick={criarLink}>{_t('Aplicar')}</button>
               </span>
             )}
           </div>
@@ -106,8 +107,8 @@ export function THtmlEditor({ no }: { no: No }) {
           {...c.aria} aria-label={c.rotulo} aria-disabled={c.travado || undefined} data-placeholder={c.valor ? undefined : c.p.placeholder}
           onInput={emitir} onBeforeInput={antes} onPaste={colar} onDrop={(e) => e.preventDefault()}
           onBlur={() => { const s = getSelection(); if (s?.rangeCount && area.current?.contains(s.anchorNode)) selecao.current = s.getRangeAt(0).cloneRange(); }} />
-        {passou && <small className="editor-conta editor-passou" role="alert">Texto grande demais: {Math.ceil(bytes / 1024)} KB. O limite é de {Math.floor(p.max_bytes! / 1024)} KB, contando as imagens.</small>}
-        {!!p.max_length && <small className="editor-conta">{tamanho} de {p.max_length}</small>}
+        {passou && <small className="editor-conta editor-passou" role="alert">{_t('Texto grande demais: ^1 KB. O limite é de ^2 KB, contando as imagens.', Math.ceil(bytes / 1024), Math.floor(p.max_bytes! / 1024))}</small>}
+        {!!p.max_length && <small className="editor-conta">{_t('^1 de ^2', tamanho, p.max_length)}</small>}
       </div>
     </CaixaDoCampo>
   );
