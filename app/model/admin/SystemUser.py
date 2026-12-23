@@ -28,7 +28,7 @@ from app.model.admin.SystemUserRole import SystemUserRole
 from app.model.admin.SystemUserTheme import SystemUserTheme
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.administradores import manter_administrador
-from app.model.apoio import onde
+from app.model.apoio import eh_o_usuario_da_sessao, onde, usuario_da_sessao
 from app.model.ligacoes import apagar
 from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
 from app.service.system.SystemPhotoService import SystemPhotoService
@@ -97,6 +97,26 @@ class SystemUser(SystemChangeLogTrait, TRecord):
         )
         if antes and mudou:
             SystemRestTokenService.revoke(self.id)
+
+    # --- a pessoa da sessão --------------------------------------------------------------------------
+
+    @staticmethod
+    def is_logged_user(id: Any) -> bool:
+        return eh_o_usuario_da_sessao(id)
+
+    @staticmethod
+    def is_logged_user_admin() -> bool:
+        """Quem está usando é de um grupo de `admin_groups`?"""
+        from app.model.communication.alcance import administra  # precisa deste modelo
+
+        return administra(usuario_da_sessao())
+
+    def turn_on_off(self) -> None:
+        """Ativa ou desativa. O sistema não fica sem administrador."""
+        ligado: Any = getattr(self, "active", None)
+        self.active = "N" if ligado == "Y" else "Y"
+        with manter_administrador():
+            self.store()
 
     # --- cópia e exclusão ----------------------------------------------------------------------------
 

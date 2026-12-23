@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from app.lib.control.admin.usuarios import ListaDeUsuarios
+from app.control.admin.SystemUserList import SystemUserList
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemRole import SystemRole
 from app.model.admin.SystemUnit import SystemUnit
@@ -23,13 +23,14 @@ from nucleo.widget.template import THtmlRenderer
 _CARTAO = Path(__file__).resolve().parents[2] / "resources/system/admin/unit_users.html"
 
 
-class SystemUnitUsersList(ListaDeUsuarios):
+class SystemUnitUsersList(SystemUserList):
+    _cadastro = "SystemUnitUserForm"
+
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
         criterio = TCriteria()
         criterio.add(TFilter("id", "IN", SystemUnitManagerService.get_reachable_user_ids()))
         self.set_criteria(criterio)
-        self._montar_usuarios("SystemUnitUserForm")
         cartao = THtmlRenderer(_CARTAO)
         cartao.enable_translation()
         cartao.enable_section("main", {"unit_name": TSession.get_value("userunitname")})

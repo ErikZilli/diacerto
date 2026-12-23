@@ -57,6 +57,22 @@ class ClienteList(TPage):
                 self.datagrid.add_item(cliente)
 ```
 
+### Imports de uma tela: duas linhas
+No Adianti as telas não têm `use`, porque o `AdiantiCoreLoader` dá um apelido global a cada classe. Aqui o padrão das telas é:
+
+```python
+from app.todos import *  # modelos, serviços, _t e a lista base do template
+from nucleo.todos import *  # TPage, TAction, TEntry, TTransaction... e Any
+
+
+class SystemUserList(SystemStandardList): ...
+```
+
+- São imports de verdade: o editor completa os nomes e o `mypy` acusa o que não existe. Nada vai para `builtins`.
+- **Só em telas** (`app/control`). Modelo, serviço e o próprio Núcleo usam o import de cada classe: o `import *` de `app.todos` carrega todos os modelos e serviços, então um deles dependeria de si mesmo. A mensagem do erro explica isso.
+- O import de cada classe continua valendo em qualquer lugar, e é como estão as outras telas. Exemplo convertido: [`SystemUserList`](app/control/admin/SystemUserList.py).
+- Modelo ou serviço novo: `python -m app.todos` refaz o `app/todos.pyi`, que o editor lê. Um teste avisa se faltar.
+
 Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato entre Python e React em [`docs/framework/contrato-json.md`](docs/framework/contrato-json.md).
 
 ## Onde fica cada coisa
@@ -65,6 +81,7 @@ As pastas são as do Adianti:
 | Pasta ou arquivo | O que tem | Na origem |
 |---|---|---|
 | `app/control`, `app/model`, `app/service` | telas, tabelas e serviços | iguais |
+| `app/todos.py`, `lib/nucleo/todos.py` | os imports das telas em duas linhas | `AdiantiCoreLoader` |
 | `app/config`, `app/database`, `app/resources` | configuração, bancos com as migrações, modelos de HTML | iguais |
 | `app/lib` | menu, tradutor, validadores e o apoio das telas (`app/lib/control`) | `app/lib` |
 | `lib/nucleo` | o Núcleo, em Python | `lib/adianti` |

@@ -31,10 +31,15 @@ LIMITES = (10, 20, 50, 100, 1000)
 _MENU = MENUS / "menu.xml"
 
 
-class ListaDoTemplate(TStandardList):
+class SystemStandardList(TStandardList):
     """As ajudas começam com `_`: método sem isso em uma página pode ser chamado pelo navegador."""
 
     _busca_rapida: str | None = "name"
+
+    @staticmethod
+    def _sim_ou_nao(valor: Any) -> TElement:
+        """Transformador de coluna: o selo verde ou vermelho."""
+        return sim_ou_nao(valor)
 
     def _preparar(
         self, banco: str, modelo: str, titulo: str, ordem: str = "id", direcao: str = "asc"
@@ -190,6 +195,9 @@ class ListaDoTemplate(TStandardList):
             raise NucleoError(_t("Invalid parameter (^1) in ^2", limite, "limit"))
         TSession.set_value(f"{cls.__name__}_limit", int(limite))
         AdiantiCoreApplication.load_page(cls.__name__, "on_reload")
+
+
+ListaDoTemplate = SystemStandardList  # o nome nas telas com import explícito
 
 
 def sim_ou_nao(valor: Any) -> TElement:

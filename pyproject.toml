@@ -45,7 +45,14 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "lib/nucleo/core/_mensagens.py" = ["E501"]
+# as telas usam `from app.todos import *`: nome que não existe quem acusa é o mypy
+"app/control/*.py" = ["F403", "F405"]
 "tests/test_app_*.py" = ["F401", "F811"] # fixtures importadas de tests/apoio_app.py
+
+[tool.pyright] # Pylance, o editor do VS Code
+extraPaths = ["lib"]
+venvPath = "."
+venv = ".venv"
 
 [tool.mypy]
 python_version = "3.12"

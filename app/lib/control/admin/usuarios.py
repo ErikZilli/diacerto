@@ -1,4 +1,4 @@
-"""O que as telas de usuário têm em comum: a do administrador e a do gestor da unidade.
+"""O que os cadastros de usuário têm em comum: o do administrador e o do gestor da unidade.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
@@ -7,29 +7,22 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Any
 
 from app.lib.control.admin.cadastro import CadastroDoTemplate, codigo, texto
-from app.lib.control.lista import ListaDoTemplate, sim_ou_nao
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.administradores import manter_administrador
-from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
-from app.model.communication.alcance import administra
+from app.model.apoio import eh_o_usuario_da_sessao
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.auth.SystemEmailService import SystemEmailService
-from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
-from app.service.log.SystemAuthLogService import AuthEvent, SystemAuthLogService
 from app.service.system.SystemHookService import SystemHookService
 from nucleo.core import AdiantiApplicationConfig
-from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TTransaction
 from nucleo.validator import TEmailValidator
-from nucleo.widget.base import TElement, TScript
-from nucleo.widget.form import TCombo, TEntry, TLabel, TPassword
+from nucleo.widget.form import TLabel, TPassword
 from nucleo.widget.wrapper import TDBUniqueSearch
 
 EXTRAS = (("address", "Address"), ("phone", "Phone"), ("function_name", "Function"), ("about", "About"))
@@ -41,142 +34,6 @@ def _permissao(nome: str, padrao: str = "1") -> bool:
 
 def com_extras() -> bool:
     return _permissao("additional_user_fields")
-
-
-class ListaDeUsuarios(ListaDoTemplate):
-    def _montar_usuarios(self, cadastro: str) -> None:
-        self._preparar("permission", "SystemUser", _t("Users"))
-        ativo = TCombo("active")
-        ativo.add_items({"Y": _t("Yes"), "N": _t("No")})
-        self._filtro("Id", TEntry("id"), "=")
-        self._filtro(_t("Name"), TEntry("name"))
-        self._filtro(_t("Email"), TEntry("email"))
-        self._filtro(_t("Active"), ativo, "=")
-        self._coluna("id", "Id", "center", 70)
-        self._coluna("name", _t("Name"))
-        self._coluna("login", _t("Login name"), some_em=820)
-        self._coluna("email", _t("Email"), some_em=1100)
-        # o segredo cifrado não pode sair no arquivo exportado
-        self._coluna(
-            "otp_secret", "2FA", "center", 80, ordena=False, transformador=sim_ou_nao
-        ).disable_printing()
-        if str(AdiantiApplicationConfig.get().get("general", {}).get("require_terms")) == "1":
-            self._coluna(
-                "accepted_term_policy", _t("Terms of use"), "center", 150, False, 820, transformador=_aceite()
-            )
-        self._coluna("active", _t("Active"), "center", 90, False, 500, transformador=sim_ou_nao)
-        self._editar_e_excluir(cadastro, _permissao("user_deletion"))
-        self._acao(_t("Clone"), [self, "on_clone"], "far:clone green", grava=True)
-        self._acao(_t("Activate/Deactivate"), [self, "on_turn_on_off"], "fas:power-off orange", grava=True)
-        self._acao(_t("Impersonation"), [self, "on_impersonation"], "far:user-circle gray", grava=True)
-        self._acao(_t("Unlock login"), [self, "on_unlock_login"], "fas:unlock blue", grava=True)
-        self._acao(
-            _t("Disable two-factor authentication"),
-            [self, "on_unlock"],
-            "fas:shield-halved gray",
-            grava=True,
-            se=lambda usuario: bool(usuario.otp_secret),
-        )
-        self._montar(cadastro)
-
-    def _exigir_alcance(self, usuario: SystemUser) -> None:
-        """A lista da unidade recusa quem não é dela. O critério da lista já vale para todas."""
-
-    def _copiar(self, usuario: SystemUser) -> None:
-        usuario.clone_user()
-
-    def _mudar(self, param: Any, mudanca: Callable[[SystemUser], None], em_si: bool = False) -> None:
-        """Abre o usuário da linha, confere se a pessoa pode mexer nele e aplica `mudanca` na transação."""
-        id = (param or {}).get("id")
-        with TTransaction.open("permission"):
-            usuario = self._usuario(id, em_si)
-            mudanca(usuario)
-
-    def _usuario(self, id: Any, em_si: bool = False) -> SystemUser:
-        if not id:
-            raise NucleoError(_t("Invalid parameter (^1) in ^2", "id", "param"))
-        self._conferir_criterio(SystemUser, id)
-        if not em_si and eh_o_usuario_da_sessao(id):
-            raise NucleoError(_t("You can not do this with your own user"))
-        usuario = SystemUser(id)
-        self._exigir_alcance(usuario)
-        return usuario
-
-    def on_turn_on_off(self, param: Any) -> None:
-        def trocar(usuario: SystemUser) -> None:
-            usuario.active = "N" if usuario.active == "Y" else "Y"
-            with manter_administrador():
-                usuario.store()
-
-        self._mudar(param, trocar)
-        self.on_reload({})
-
-    def on_clone(self, param: Any) -> None:
-        self._mudar(param, self._copiar, em_si=True)
-        self.on_reload({})
-
-    def on_unlock(self, param: Any) -> None:
-        """Desliga a verificação em duas etapas de quem perdeu o aparelho."""
-
-        def desligar(usuario: SystemUser) -> None:
-            usuario.otp_secret = usuario.otp_last_step = None
-            usuario.store()
-            SystemAuthLogService.register(AuthEvent.TWO_FACTOR_OFF, usuario.id)
-
-        self._mudar(param, desligar)
-        self.on_reload({})
-
-    def on_unlock_login(self, param: Any) -> None:
-        """Libera quem errou a senha vezes demais."""
-        logins: list[str] = []
-        self._mudar(param, lambda usuario: logins.append(str(usuario.login)), em_si=True)
-        SystemLoginAttemptService.unlock("entrada", logins[0])
-        self._avisar(_t("Login unlocked"))
-
-    def on_impersonation(self, param: Any) -> None:
-        """Passa a usar o sistema como outra pessoa. Os logs guardam quem fez isso."""
-        with TTransaction.open("permission"):
-            usuario = self._usuario((param or {}).get("id"))
-            if usuario.active != "Y":
-                raise NucleoError(_t("Inactive user"))
-            ApplicationAuthenticationService.start_impersonation(usuario)
-        TScript.create("reload_shell")
-        AdiantiCoreApplication.goto_page("EmptyPage")
-
-    def delete(self, param: Any = None) -> None:
-        try:
-            if not _permissao("user_deletion"):
-                raise NucleoError(_t("Permission denied"))
-            with TTransaction.open("permission"):
-                self._usuario((param or {}).get("key") or (param or {}).get("id"))
-        except Exception as erro:
-            AdiantiCoreApplication.mostrar_erro(erro)
-            return
-        super().delete(param)
-
-    def delete_collection(self, param: Any = None) -> None:
-        """A lista não marca várias linhas, e a exclusão em grupo não passaria pelas regras de `delete`."""
-        raise NucleoError(_t("Permission denied"))
-
-
-def _aceite() -> Callable[[Any, Any], TElement]:
-    """O endereço e o navegador guardados como prova são dado pessoal: só quem administra o sistema recebe."""
-    tudo = administra(usuario_da_sessao())
-    return lambda valor, usuario: _selo_do_aceite(valor, usuario, tudo)
-
-
-def _selo_do_aceite(valor: Any, usuario: Any, tudo: bool) -> TElement:
-    selo = sim_ou_nao(valor)
-    if valor == "Y":
-        linhas = [f"{_t('Date')}: {data_e_hora(usuario.accepted_term_policy_at)}"]
-        ip, _, programa = str((tudo and usuario.accepted_term_policy_data) or "").partition(" user_agent=")
-        if ip:
-            linhas.append(f"IP: {ip.removeprefix('ip=')}")
-        if programa:
-            linhas.append(f"{_t('Browser')}: {programa}")
-        conteudo = [TElement.tag("div", linha) for linha in linhas]
-        selo.set_popover(_t("Terms of use and privacy policy"), conteudo, "left")
-    return selo
 
 
 def _email(dados: Any) -> str | None:

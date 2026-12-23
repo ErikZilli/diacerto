@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import sys
 import threading
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -72,10 +73,19 @@ class AdiantiApplicationLoader:
 
     @classmethod
     def _indexar(cls) -> None:
-        raiz = cls._raiz.resolve()
+        cls._indice = cls._mapear(cls._raiz.resolve(), cls._pacote, PASTAS)
+
+    @staticmethod
+    def _mapear(raiz: Path, pacote: str, pastas: Iterable[str]) -> dict[str, str]:
         indice: dict[str, str] = {}
-        for pasta in PASTAS:
+        for pasta in pastas:
             for arquivo in sorted((raiz / pasta).rglob("*.py")):
-                partes = (cls._pacote, *arquivo.relative_to(raiz).with_suffix("").parts)
+                partes = (pacote, *arquivo.relative_to(raiz).with_suffix("").parts)
                 indice.setdefault(arquivo.stem, ".".join(partes))
-        cls._indice = indice
+        return indice
+
+    @classmethod
+    def map_classes(cls, path: Path, package: str, folders: Iterable[str] = PASTAS) -> dict[str, str]:
+        """`{classe: módulo}` dos arquivos com nome de classe, ou seja, que começam com maiúscula."""
+        mapa = cls._mapear(path.resolve(), package, folders)
+        return {classe: modulo for classe, modulo in mapa.items() if classe[0].isupper()}
