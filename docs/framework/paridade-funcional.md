@@ -49,7 +49,7 @@ Limites desta auditoria:
 | Movimento | Linha do formulário some e aparece (0,2 s), página nova volta ao topo rolando | tform.js (`tform_hide_field`), application.js | Igual | |
 | Movimento | Dropdown, painel recolhível e TWindow abrem na hora | Bootstrap, tpanelgroup.js, tjquerydialog.js | Igual | A origem também não anima |
 | Movimento | Dica do atributo `title` com surgimento | hovers/tooltip.js (tippy) | Diferente de propósito | Usamos a dica do próprio navegador, que não tem animação |
-| Movimento | Quem pede menos movimento no sistema | (não há) | Diferente de propósito | `prefers-reduced-motion` desliga tudo |
+| Movimento | Quem pede menos movimento no sistema | (não há) | Igual | As animações rodam sempre. `template.respect_reduced_motion = "1"`, que é nossa, desliga tudo para essa pessoa |
 | Menu | Começar sempre recolhido | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.always_collapse` | Igual | Na origem a chave recolhe o menu a cada item aberto, e é o que fazemos |
 | Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | Igual | Ligado de fábrica, como na origem (`has_master_menu`) |
 | Menu | Só o menu do topo, sem a lateral | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.only_top_menu` | Igual | `only_top_menu` |

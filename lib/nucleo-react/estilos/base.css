@@ -30,4 +30,5 @@ button:disabled { cursor: default; }
 .cor-blue { color: var(--azul); } .cor-red { color: light-dark(#c0353f, #f08a92); } .cor-green { color: light-dark(#1d8a55, #5cc492); } .cor-orange { color: var(--laranja); } .cor-gray { color: var(--tinta-3); }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .multilinha { white-space: pre-line; overflow-wrap: anywhere; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; } }
+/* só com template.respect_reduced_motion */
+@media (prefers-reduced-motion: reduce) { .menos-movimento *, .menos-movimento *::before, .menos-movimento *::after, .menos-movimento ::backdrop { transition: none !important; animation: none !important; } }

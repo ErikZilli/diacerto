@@ -49,6 +49,7 @@ export function useTema(tema: Tema | undefined) {
   useEffect(() => {
     const raiz = document.documentElement;
     raiz.classList.toggle('em-caixa', !!tema?.box_layout);
+    raiz.classList.toggle('menos-movimento', !!tema?.respect_reduced_motion);
     for (const [nome, cor] of [['--menu-escuro', tema?.menu_dark_color], ['--menu-claro', tema?.menu_light_color]] as const) {
       if (cor && COR.test(cor)) raiz.style.setProperty(nome, cor); else raiz.style.removeProperty(nome);
     }

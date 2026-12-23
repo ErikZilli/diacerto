@@ -78,6 +78,12 @@ def test_cores_caixa_e_css_proprio(navegador: Navegador, config_do_app: dict[str
     assert "stylesheet" not in navegador.casca()["theme"]
 
 
+def test_animacoes_so_param_se_a_config_pedir(navegador: Navegador, config_do_app: dict[str, Any]) -> None:
+    assert "respect_reduced_motion" not in navegador.casca()["theme"]  # de fábrica rodam sempre
+    config_do_app["template"]["respect_reduced_motion"] = "1"
+    assert navegador.casca()["theme"]["respect_reduced_motion"] is True
+
+
 def test_excluir_a_pessoa_leva_a_escolha(navegador: Navegador) -> None:
     navegador.entrar()
     criar("ana")

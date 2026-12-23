@@ -1,11 +1,12 @@
 // Animações da origem (theme.css, theme.js, jQuery UI e Bootstrap 5), com os mesmos tempos.
-// Quem pediu menos movimento no sistema (prefers-reduced-motion) vê tudo abrir e fechar na hora.
+// Rodam sempre, como na origem. Com template.respect_reduced_motion, quem pediu menos movimento no sistema vê tudo na hora.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 /** O "swing" do jQuery, usado na cortina e nas linhas que somem. */
 const SWING = 'cubic-bezier(.37, 0, .63, 1)';
 
-const parado = (el: Element) => !('animate' in el) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const parado = (el: Element) => !('animate' in el)
+  || (document.documentElement.classList.contains('menos-movimento') && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export const rolagemAoTopo = (): ScrollToOptions => ({ top: 0, behavior: parado(document.body) ? 'auto' : 'smooth' });
 

@@ -244,7 +244,6 @@ test('o menu, a cortina e os diálogos se movem como na origem', async ({ page }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const menu = page.locator('.lateral');
   const area = page.locator('.area');
-  const botao = page.getByRole('button', { name: 'Abrir ou fechar o menu' });
   const x = async () => Math.round((await area.boundingBox())!.x);
 
   // computador: a área acompanha o menu, e o menu escondido sai do Tab
@@ -285,13 +284,46 @@ test('o menu, a cortina e os diálogos se movem como na origem', async ({ page }
   await expect(cortina).toHaveCount(0);
   await expect(page.locator('.cortina.de-saida')).toHaveCount(1);
   await expect(page.locator('.de-saida')).toHaveCount(0);
-
-  // menos movimento: tudo na hora
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await botao.click();
-  expect(await x()).toBeLessThanOrEqual(0);
-  await expect(menu).toBeHidden();
 });
+
+for (const [valor, respeita] of [['0', false], ['1', true]] as const) {
+  test(`sistema que pede menos movimento, com respect_reduced_motion = "${valor}"`, async ({ page }) => {
+    if (respeita) {
+      await page.route('**/engine/shell*', async (rota) => {
+        const resposta = await rota.fetch();
+        const casca = await resposta.json();
+        casca.theme.respect_reduced_motion = true;
+        await rota.fulfill({ response: resposta, json: casca });
+      });
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await entrar(page);
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    const conferir = (passos: number) => (respeita ? expect(passos).toBe(0) : expect(passos).toBeGreaterThan(3));
+
+    // menu: pelo CSS
+    const aberta = Math.round((await page.locator('.area').boundingBox())!.x);
+    conferir(noMeio(await caminho(page, '.area', 'x', '.barra > .barra-botao'), 0, aberta));
+    await expect(page.locator('.lateral')).toBeHidden();
+
+    // cortina: entra pelo CSS e sai pelo JavaScript
+    await page.goto('/?class=SystemGroupList');
+    await page.getByRole('link', { name: /Novo|Cadastrar/ }).or(page.getByRole('button', { name: /Novo|Cadastrar/ })).first().click();
+    const cortina = page.locator('dialog.cortina');
+    await expect(cortina).toBeVisible();
+    expect(await cortina.evaluate((el) => getComputedStyle(el).animationName)).toBe(respeita ? 'none' : 'da-direita');
+    await cortina.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const saidas = await page.evaluate(async () => {
+      (document.querySelector('dialog.cortina [aria-label="Fechar janela"]') as HTMLElement).click();
+      let vistas = 0;
+      for (let i = 0; i < 10; i++) { await new Promise((r) => requestAnimationFrame(r)); vistas += document.querySelectorAll('.cortina.de-saida').length; }
+      return vistas;
+    });
+    if (respeita) expect(saidas).toBe(0); else expect(saidas).toBeGreaterThan(0);
+    await expect(cortina).toHaveCount(0);
+    await expect(page.locator('.de-saida')).toHaveCount(0);
+  });
+}
 
 test('modo escuro da tela e do menu ficam com a pessoa', async ({ page }) => {
   await entrar(page);

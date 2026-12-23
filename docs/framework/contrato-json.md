@@ -238,7 +238,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 
 `language`, opcional, é o idioma da pessoa (`pt`, `en`, `es`, `fr`, `de` ou `it`) e vale para os textos fixos da tela.
 
-`theme`, opcional, é o visual: `main_mode` e `menu_mode` (`light` ou `dark`), `main_mode_switch` e `menu_mode_switch` (mostra o botão; a escolha vai por `SystemThemeController::on_save`), `menu_dark_color`, `menu_light_color`, `box_layout` e `stylesheet` (só `/temas/<nome>.css`). Sem login, `main_mode` é o `login_mode` da configuração.
+`theme`, opcional, é o visual: `main_mode` e `menu_mode` (`light` ou `dark`), `main_mode_switch` e `menu_mode_switch` (mostra o botão; a escolha vai por `SystemThemeController::on_save`), `menu_dark_color`, `menu_light_color`, `box_layout`, `centered_dialogs`, `respect_reduced_motion` (sem animação para quem pede menos movimento no sistema; sem ele, rodam sempre) e `stylesheet` (só `/temas/<nome>.css`). Sem login, `main_mode` é o `login_mode` da configuração.
 
 Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications`, `messages` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
 

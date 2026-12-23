@@ -48,6 +48,8 @@ class SystemThemeService:
                 dados[cor] = tema[cor]
         if str(tema.get("box_layout")) == "1":
             dados["box_layout"] = True
+        if str(template.get("respect_reduced_motion")) == "1":
+            dados["respect_reduced_motion"] = True
         if str(template.get("dialogs", {}).get("use_swal")) == "1":
             dados["centered_dialogs"] = True
         nome = str(config.get("general", {}).get("theme") or "")

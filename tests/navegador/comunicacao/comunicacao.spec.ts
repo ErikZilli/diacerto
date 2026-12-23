@@ -156,7 +156,7 @@ test('cria pasta, envia arquivo, move, edita e exclui', async ({ page }) => {
   await page.getByText('Editar', { exact: true }).click();
   await page.getByRole('textbox', { name: 'Lista de compras' }).fill('Papel\nCola');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.locator('pre')).toContainText('Cola'); // só a versão nova: a antiga e o editor fecharam
+  await expect(page.locator('pre:not(.de-saida *)')).toContainText('Cola'); // só a versão nova: a antiga e o editor fecharam
   await expect(page.locator('dialog[open]')).toHaveCount(1);
   expect(falhas).toEqual([]);
 });

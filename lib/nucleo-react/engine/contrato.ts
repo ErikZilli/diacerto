@@ -99,6 +99,8 @@ export interface Tema {
   /** Diálogos com o ícone grande no meio (`dialogs.use_swal`). */
   centered_dialogs?: boolean;
   box_layout?: boolean;
+  /** Sem animação para quem pede menos movimento no sistema. Sem isto elas rodam sempre, como na origem. */
+  respect_reduced_motion?: boolean;
   /** CSS próprio da instalação, carregado por último. */
   stylesheet?: string;
 }
