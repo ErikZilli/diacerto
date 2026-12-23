@@ -1,7 +1,7 @@
 /* Transições da origem: Bootstrap 5 (campo, botão, aba, diálogo), jQuery UI (cortina) e iziToast (aviso).
    A saída das peças que somem está em ui/base/movimento.ts. Menos movimento: base.css desliga tudo. */
 .entrada, .menu-busca, .botao-interno { transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out, background-color .15s ease-in-out; }
-.botao, .botao-icone, .barra-botao, .abas button, .paginacao nav button, .menu-grupo > button, .menu-grupo a, .etapas button {
+.botao, .botao-icone, .barra-botao, .abas button, .paginacao nav button, .menu-grupo button, .menu-grupo a, .paginas-em-abas > *, .etapas button {
   transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 .flutua > label { transition: opacity .1s ease-in-out, transform .1s ease-in-out; }

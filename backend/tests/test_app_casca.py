@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.casca import _arrumar
 from app.model.admin.SystemUserGroup import SystemUserGroup
 from app.model.apoio import onde
 from nucleo.database import TTransaction
@@ -28,13 +29,48 @@ def _rodape(casca: dict[str, Any]) -> list[str]:
     return [no["props"]["value"] for no in nos(casca["footer"].get("items"), "TActionLink")]
 
 
-def test_rodape_leva_as_telas_da_comunicacao(ana: Navegador, config_do_app: dict[str, Any]) -> None:
-    assert _rodape(ana.casca()) == ["Documentos", "Contatos", "Notícias", "Manuais"]
+def _atalhos(casca: dict[str, Any]) -> list[str]:
+    return [atalho["label"] for atalho in casca["shortcuts"]]
+
+
+def test_topo_e_rodape_levam_as_telas_da_comunicacao(ana: Navegador, config_do_app: dict[str, Any]) -> None:
+    casca = ana.casca()
+    assert _atalhos(casca) == ["Documentos", "Contatos"]
+    assert _rodape(casca) == ["Notícias", "Manuais"] and casca["footer"]["left"] == casca["company"]["name"]
     config_do_app["template"]["navbar"].update(has_docs="0", has_wiki="0")
-    assert _rodape(ana.casca()) == ["Contatos", "Notícias"]
+    casca = ana.casca()
+    assert _atalhos(casca) == ["Contatos"] and _rodape(casca) == ["Notícias"]
     with TTransaction.open("permission"):
         onde(SystemUserGroup, system_user_id=2).delete()
-    assert _rodape(ana.casca()) == []
+    casca = ana.casca()
+    assert _atalhos(casca) == [] and _rodape(casca) == []
+
+
+def test_quem_administra_tem_atalhos_no_rodape(navegador: Navegador) -> None:
+    navegador.entrar()
+    casca = navegador.casca()
+    assert _rodape(casca) == ["Banco de dados", "Framework", "Sistema", "Notícias", "Manuais"]
+    estilos = [no["props"].get("class") for no in nos(casca["footer"]["items"], "TActionLink")]
+    assert estilos[:3] == ["hide-mobile"] * 3 and not any(estilos[3:])
+
+
+def test_disposicao_vem_da_configuracao(navegador: Navegador, config_do_app: dict[str, Any]) -> None:
+    assert navegador.casca()["layout"] == {}
+    config_do_app["template"]["navbar"].update(
+        has_master_menu="1", always_collapse="1", allow_page_tabs="1", only_top_menu="1"
+    )
+    config_do_app["template"]["navbar"].update(header_display="hidden", footer_display="hidden")
+    ligadas = dict.fromkeys(("master_menu", "always_collapse", "only_top_menu", "page_tabs"), True)
+    assert navegador.casca()["layout"] == {**ligadas, "header": "hidden", "footer": "hidden"}
+
+
+def test_menu_em_tres_niveis_mantem_o_item_da_lista_aceso() -> None:
+    fundo = {"label": "C", "action": {"class": "SystemUserList"}}
+    fora = {"label": "D", "action": {"class": "SystemRegistrationForm"}}
+    menu = [{"label": "A", "items": [{"label": "B", "items": [fundo, fora]}]}, {"label": "E", "url": "https://x"}]
+    arrumado = _arrumar(menu, {"SystemRegistrationForm"})
+    assert [i["label"] for i in arrumado[0]["items"][0]["items"]] == ["C"]
+    assert fundo["related"] == ["SystemUserForm"] and arrumado[1]["url"] == "https://x"
 
 
 def test_rodape_publico_so_oferece_conta_nova_com_o_cadastro_ligado(

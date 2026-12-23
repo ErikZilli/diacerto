@@ -95,19 +95,19 @@ background = ""
 has_program_search = "1" # campo de busca na barra do topo. No celular, a busca é a do menu
 has_notifications = "1"
 has_messages = "1"
-has_docs = "1" # Documentos, Contatos, Notícias e Manuais ficam no rodapé, para quem pode abrir
+has_docs = "1" # Documentos e Contatos: botões no topo. Notícias e Manuais: no rodapé. Só para quem pode abrir
 has_contacts = "1"
 has_support_form = "1" # "Abrir chamado", no menu da pessoa. "0" fecha também a tela. Só aparece com o e-mail de suporte nas Preferências
 has_wiki = "1"
 has_news = "1"
 has_menu_mode_switch = "1"
 has_main_mode_switch = "1"
-has_master_menu = "1"
-always_collapse = "0"
-allow_page_tabs = "0"
-only_top_menu = "0"
-header_display = "visible"
-footer_display = "visible"
+has_master_menu = "0" # "1": uma faixa com um botão por módulo, e os itens do escolhido ao lado (de fábrica na origem)
+always_collapse = "0" # "1": o menu se recolhe a cada item aberto
+allow_page_tabs = "0" # "1": cada item do menu também abre em aba, dentro da tela
+only_top_menu = "0" # "1": sem o menu da esquerda. Sobra o do topo (menu-top.xml)
+header_display = "visible" # "hidden": sem a barra do topo no computador. No celular ela fica, pelo botão do menu
+footer_display = "visible" # "hidden": sem rodapé
 
 [template.theme]
 # "light" ou "dark". Com o botão ligado (has_main_mode_switch, has_menu_mode_switch), cada pessoa escolhe o dela

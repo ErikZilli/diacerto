@@ -142,8 +142,8 @@ Limites desta auditoria:
 | Tema | Fonte Source Sans e tokens de cor, raio e tamanho | app/templates/adminbs5/theme.css, fonts/ | Igual | Source Sans 3 e tokens em `frontend/src/estilos/base.css`. O visual é próprio, pelo mockup aprovado |
 | Menu | Grupos que abrem e fecham, ícones e item atual aceso | app/templates/adminbs5/layout.html, app/templates/adminbs5/js/theme.js (`connectMenu`, `findQueryStringMenuItem`) | Igual |  |
 | Menu | Busca | app/control/SearchBox.php, app/templates/adminbs5/js/theme.js (`collapseLeftSearchPanel`) | Diferente de propósito | Uma busca no menu e outra no topo (`has_program_search`). No celular fica só a do menu |
-| Menu | Terceiro nível (menu dentro de menu) | menu.xml, app/lib/menu/AdiantiMenuBuilder.php | **FALTA** | O Python devolve os níveis, mas `Casca.tsx` só desenha grupo e item. Pela leitura, também quebra a casca. O arquivo atual não usa |
-| Menu | Item solto no primeiro nível, sem grupo, e item com endereço externo | menu.xml | **FALTA** | `Casca.tsx` lê `g.items.length` e `i.action.class`: pela leitura, um item solto quebra a casca. Não testei rodando |
+| Menu | Terceiro nível (menu dentro de menu) | menu.xml, app/lib/menu/AdiantiMenuBuilder.php | Igual | `caminhoNoMenu` e `Item` em `frontend/src/casca/Menu.tsx`, em quantos níveis o menu.xml tiver |
+| Menu | Item solto no primeiro nível, sem grupo, e item com endereço externo | menu.xml | Igual | Outro site abre em aba nova, com o endereço conferido |
 | Menu | Recolher, e gaveta no celular, com o movimento de 0,35 s | app/templates/adminbs5/js/theme.js (`adjustMenu`), theme.css (`#sidebar`, `.main`) | Igual | A auditoria tinha marcado Igual sem ver que faltava a animação: entrou em 2026-12-23. Corte em 820 px (na origem, 767). No celular o fundo também escurece |
 | Movimento | Submenu e sanfona abrem pela altura (0,35 s), seta gira (0,2 s) | theme.css, Bootstrap (`.collapsing`) | Igual | `useRecolher` em `frontend/src/ui/base/movimento.ts` |
 | Movimento | Cortina entra e sai deslizando pela direita (0,32 s) | app/templates/adminbs5/js/theme.js | Igual | O foco volta na hora: quem se move na saída é uma cópia muda |
@@ -153,21 +153,21 @@ Limites desta auditoria:
 | Movimento | Dropdown, painel recolhível e TWindow abrem na hora | Bootstrap, tpanelgroup.js, tjquerydialog.js | Igual | A origem também não anima |
 | Movimento | Dica do atributo `title` com surgimento | hovers/tooltip.js (tippy) | Diferente de propósito | Usamos a dica do próprio navegador, que não tem animação |
 | Movimento | Quem pede menos movimento no sistema | (não há) | Diferente de propósito | `prefers-reduced-motion` desliga tudo |
-| Menu | Começar sempre recolhido | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.always_collapse` | **FALTA** | Chave no toml, sem uso |
-| Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | **FALTA** | Na origem vem ligado de fábrica. Aqui a chave está em 1, sem uso |
-| Menu | Só o menu do topo, sem a lateral | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.only_top_menu` | **FALTA** | Chave no toml. Só o leitor de template conhece, a casca não |
-| Abas | Páginas em abas: abrir pelo menu, fechar, Home, e voltar com as mesmas ao recarregar | app/templates/adminbs5/js/theme.js (`createPageTab`, `openPageTab`, `closePageTab`, `restorePageTabsLocalStorage`), `navbar.allow_page_tabs` | **FALTA** | Na origem vem desligado. Chave no toml, sem uso |
+| Menu | Começar sempre recolhido | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.always_collapse` | Igual | Na origem a chave recolhe o menu a cada item aberto, e é o que fazemos |
+| Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | Igual | Pronto e desligado de fábrica (`has_master_menu = "0"`), para manter o menu do mockup aprovado. Na origem vem ligado |
+| Menu | Só o menu do topo, sem a lateral | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.only_top_menu` | Igual | `only_top_menu` |
+| Abas | Páginas em abas: abrir pelo menu, fechar, Home, e voltar com as mesmas ao recarregar | app/templates/adminbs5/js/theme.js (`createPageTab`, `openPageTab`, `closePageTab`, `restorePageTabsLocalStorage`), `navbar.allow_page_tabs` | Igual | Botão "Abrir em aba" em cada item, com `allow_page_tabs`. Desligado de fábrica, como na origem |
 | Cabeçalho | Atalhos do arquivo `menu-top.xml`, com submenu, dica e esconder no celular | menu-top.xml, app/lib/menu/AdiantiNavBarParser.php | Igual | Submenu vira título na mesma lista |
 | Cabeçalho | Envelope de mensagens | app/templates/adminbs5/layout.html (`envelope_messages`) | Igual | Com número no lugar da bolinha |
 | Cabeçalho | Sino de avisos | app/templates/adminbs5/layout.html (`envelope_notifications`) | Igual | Com número no lugar da bolinha |
-| Cabeçalho | Botões Documentos e Contatos | app/templates/adminbs5/layout.html (`has_docs`, `has_contacts`) | Diferente de propósito (motivo deduzido) | Foram para o rodapé (trabalho em andamento). As chaves valem |
+| Cabeçalho | Botões Documentos e Contatos | app/templates/adminbs5/layout.html (`has_docs`, `has_contacts`) | Igual | No topo, como botões com ícone |
 | Cabeçalho | Menu da pessoa: e-mail, Perfil, Recarregar, Sair | app/templates/adminbs5/layout.html | Igual | Ganhou 2FA, Abrir chamado e voltar da conta de outra pessoa |
-| Cabeçalho | Esconder ou fixar cabeçalho e rodapé | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.header_display` e `footer_display` | **FALTA** | Chaves no toml, sem uso |
-| Rodapé | Nome da unidade | app/templates/adminbs5/layout.html (`userunitname`) | Diferente de propósito (motivo deduzido) | A unidade aparece no cabeçalho. O rodapé mostra o nome do sistema |
+| Cabeçalho | Esconder ou fixar cabeçalho e rodapé | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.header_display` e `footer_display` | Igual | Escondida, a barra ainda aparece no celular, como na origem |
+| Rodapé | Nome da unidade | app/templates/adminbs5/layout.html (`userunitname`) | Igual | Nome da unidade à esquerda |
 | Rodapé | Itens do arquivo `menu-bottom.xml` | app/templates/adminbs5/layout.html (`MENUBOTTOM`), menu-bottom.xml | Igual | Em andamento. O arquivo ainda não existe em `backend/app/config` (na origem ele é vazio), e sem ele a lista fica vazia, sem erro |
 | Rodapé | Notícias, Manuais e Abrir chamado | app/templates/adminbs5/layout.html (`has_news`, `has_wiki`, `has_support_form`) | Igual | Notícias e Manuais no rodapé (em andamento). Abrir chamado no menu da pessoa |
 | Rodapé | Atalhos DB e PHP do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Diferente de propósito | As telas não foram portadas: dariam acesso direto ao banco, ou só existem em PHP |
-| Rodapé | Atalhos Framework e System do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Diferente de propósito (motivo deduzido) | Estão no menu Administração |
+| Rodapé | Atalhos Framework e System do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Igual | Mais o de Banco de dados. Só para quem administra, e não no celular, como na origem |
 | Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | **FALTA** | Só a parte Dumps existe (`Despejos.tsx`) |
 | Idioma | Francês, alemão e italiano | app/config/translations.json, `general.lang_options` | **FALTA** | Aqui: português, inglês e espanhol |
 | Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | **FALTA** | `Casca.tsx` tem textos fixos em português (`Buscar no menu`, `Mensagens`, `Avisos`, `Nenhum aviso.`), e o `lang` do HTML é sempre `pt-BR` |

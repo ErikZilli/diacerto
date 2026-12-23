@@ -204,6 +204,64 @@ describe('casca', () => {
     }
   });
 
+  it('menu com terceiro nível, item solto e outro site', async () => {
+    const antes = casca.menu;
+    casca.menu = [
+      { label: 'Solto', action: { class: 'SoltoView' } }, { label: 'Ajuda', url: 'https://exemplo.com.br' }, { label: 'Ruim', url: 'javascript:alert(1)' },
+      { label: 'Cadastros', items: [{ label: 'Tabelas', items: [{ label: 'Cidades', action: { class: 'Tela' } }] }, { label: 'Outras', items: [{ label: 'Bairros', action: { class: 'BairroList' } }] }] },
+    ];
+    try {
+      const { pedidos, usuario } = abrir(pagina(['oi'], { breadcrumb: null }));
+      const menu = await screen.findByRole('navigation', { name: 'Principal' });
+      await waitFor(() => expect(within(menu).getByRole('link', { name: 'Cidades' })).toHaveAttribute('aria-current', 'page'));
+      expect(within(screen.getByRole('navigation', { name: 'Você está em' })).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Cadastros', 'Tabelas', 'Cidades']);
+      expect(within(menu).queryByRole('link', { name: 'Bairros' })).toBeNull();
+      await usuario.click(within(menu).getByRole('button', { name: 'Outras' }));
+      expect(within(menu).getByRole('link', { name: 'Bairros' })).toBeVisible();
+      expect(within(menu).getByRole('link', { name: 'Ajuda' })).toHaveAttribute('target', '_blank');
+      expect(within(menu).getByText('Ruim')).not.toHaveAttribute('href');
+      await usuario.click(within(menu).getByRole('link', { name: 'Solto' }));
+      expect(pedidos.at(-1)!.class).toBe('SoltoView');
+    } finally { casca.menu = antes; }
+  });
+
+  it('menu mestre: um botão por módulo, e só os itens do escolhido', async () => {
+    casca.layout = { master_menu: true, footer: 'hidden' };
+    try {
+      const { usuario } = abrir(pagina(['oi']));
+      const modulos = await screen.findByRole('navigation', { name: 'Módulos' });
+      const menu = screen.getByRole('navigation', { name: 'Principal' });
+      await waitFor(() => expect(within(modulos).getByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true'));
+      expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Início']);
+      await usuario.click(within(modulos).getByRole('button', { name: 'Cadastros' }));
+      expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Assinantes', 'Faturas e cobrança']);
+      await usuario.type(screen.getByRole('searchbox', { name: 'Buscar no menu' }), 'inicio');
+      expect(within(menu).getByRole('link', { name: 'Início' })).toBeVisible();
+      expect(screen.queryByRole('contentinfo')).toBeNull();
+    } finally { delete casca.layout; }
+  });
+
+  it('páginas em abas: abre, volta, fecha e lembra ao recarregar', async () => {
+    casca.layout = { page_tabs: true };
+    localStorage.clear();
+    try {
+      const { usuario, unmount, container } = abrir(pagina(['conteúdo normal']));
+      await usuario.click(await screen.findByRole('button', { name: 'Abrir Assinantes em aba' }));
+      await usuario.click(screen.getByRole('button', { name: 'Abrir Faturas e cobrança em aba' }));
+      const abas = screen.getByRole('navigation', { name: 'Páginas abertas' });
+      expect(within(abas).getByRole('button', { name: 'Faturas e cobrança' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByText('conteúdo normal')).not.toBeVisible();
+      expect(container.querySelectorAll('iframe')).toHaveLength(2);
+      await usuario.click(screen.getByRole('button', { name: 'Fechar Faturas e cobrança' }));
+      expect(within(abas).getByRole('button', { name: 'Assinantes' })).toHaveAttribute('aria-current', 'page');
+      await usuario.click(within(abas).getByRole('button', { name: 'Tela' }));
+      expect(screen.getByText('conteúdo normal')).toBeVisible();
+      unmount();
+      abrir(pagina(['conteúdo normal']));
+      expect(await screen.findByRole('button', { name: 'Fechar Assinantes' })).toBeVisible();
+    } finally { delete casca.layout; localStorage.clear(); }
+  });
+
   it('menu em grupos com busca sem acento, item ativo e migalha', async () => {
     const { pedidos, usuario } = abrir(pagina(['a'], { class: 'AssinanteForm', title: 'Editar' }));
     const menu = await screen.findByRole('navigation', { name: 'Principal' });

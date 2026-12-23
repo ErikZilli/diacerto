@@ -84,8 +84,8 @@ export interface Resposta {
   csrf_token?: string;
 }
 
-export interface ItemDeMenu { label: string; icon?: string; action: Acao; related?: string[] }
-export interface GrupoDeMenu { label: string; icon?: string; items: ItemDeMenu[] }
+/** Grupo (`items`), tela (`action`) ou outro site (`url`), em qualquer nível. */
+export interface ItemDeMenu { label: string; icon?: string; action?: Acao; url?: string; related?: string[]; items?: ItemDeMenu[] }
 
 export interface Avisador { count: number; items: { label: string; text?: string; icon?: string; action: Acao }[]; actions?: { label: string; icon?: string; action: Acao }[] }
 
@@ -106,7 +106,11 @@ export interface Casca {
   app: { name: string };
   company?: { name: string; subtitle?: string };
   home: Acao;
-  menu: GrupoDeMenu[];
+  menu: ItemDeMenu[];
+  /** Como a casca se arruma (`template.navbar`). Só vem o que sai do comum. */
+  layout?: { master_menu?: boolean; always_collapse?: boolean; only_top_menu?: boolean; page_tabs?: boolean; header?: 'hidden'; footer?: 'hidden' };
+  /** Botões do topo, antes do nome da pessoa. */
+  shortcuts?: { label: string; icon?: string; action: Acao }[];
   menu_note?: string;
   toolbar?: No[];
   /** Faixa embaixo da barra. No computador ela não aparece: o nome no topo já avisa. */

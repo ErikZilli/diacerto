@@ -19,6 +19,7 @@ from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.util.AdiantiRouteTranslator import AdiantiRouteTranslator
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemPermission import SystemPermission
+from app.model.communication.alcance import administra
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.log.acesso import quem_personifica
 from app.service.system.SystemPhotoService import SystemPhotoService
@@ -35,9 +36,18 @@ _DESLIGAVEIS = {
     "SystemRegistrationForm": "user_register",
     "SystemRequestPasswordResetForm": "reset_password",
 }
-_ATALHOS = (
+# botões da barra do topo: a opção de `template.navbar`, o texto, o ícone e a tela
+_NO_TOPO = (
     ("has_docs", "Documents", "far:folder", "SystemDriveList"),
     ("has_contacts", "Contacts", "far:address-card", "SystemContactsList"),
+)
+# no rodapé, só para quem administra. No celular não aparecem
+_DE_QUEM_ADMINISTRA = (
+    ("Database", "fas:database", "SystemDataBrowser"),
+    ("Framework", "fas:sitemap", "SystemFilesDiff"),
+    ("System", "fas:microchip", "SystemInformationView"),
+)
+_NO_RODAPE = (
     ("has_news", "News", "fas:rss", "SystemPostFeedView"),
     ("has_wiki", "Manuals", "fas:book", "SystemWikiSearchList"),
 )
@@ -62,6 +72,7 @@ def _casca() -> dict[str, Any]:
         "company": {"name": nome},
         "theme": SystemThemeService.get_data(),
     }
+    partes["layout"] = _disposicao()
     if not ApplicationAuthenticationService.check_session():
         if str(geral.get("public_view")) != "1":
             return {**partes, "footer": {"left": nome}, "menu": [], "home": {"class": classe_de_login()}}
@@ -96,7 +107,12 @@ def _casca() -> dict[str, Any]:
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
         "toolbar": [*busca, *_barra("menu-top.xml")],
-        "footer": _rodape(nome, "menu-bottom.xml"),
+        "shortcuts": [
+            _item(texto, icone, classe, "")
+            for opcao, texto, icone, classe in _NO_TOPO
+            if _pode(opcao, classe)
+        ],
+        "footer": _rodape(unidade or nome, "menu-bottom.xml"),
         "home": {"class": TSession.get_value("frontpage") or VAZIA},
         "user": {
             "name": nome_da_pessoa,
@@ -119,6 +135,33 @@ def _na_barra(opcao: str) -> bool:
     return str(AdiantiApplicationConfig.get().get("template", {}).get("navbar", {}).get(opcao)) == "1"
 
 
+def _disposicao() -> dict[str, Any]:
+    """Como a casca se arruma, conforme `template.navbar`. Só vem o que sai do comum."""
+    barra = AdiantiApplicationConfig.get().get("template", {}).get("navbar", {})
+    ligadas = {
+        nome: True
+        for nome, opcao in (
+            ("master_menu", "has_master_menu"),
+            ("always_collapse", "always_collapse"),
+            ("only_top_menu", "only_top_menu"),
+            ("page_tabs", "allow_page_tabs"),
+        )
+        if _na_barra(opcao)
+    }
+    escondidas = {
+        nome: "hidden"
+        for nome, opcao in (("header", "header_display"), ("footer", "footer_display"))
+        if barra.get(opcao) == "hidden"
+    }
+    return {**ligadas, **escondidas}
+
+
+def _pode(opcao: str, classe: str) -> bool:
+    return bool(
+        _na_barra(opcao) and TSession.get_value("logged") and SystemPermission.check_permission(classe)
+    )
+
+
 def _item(rotulo: str, icone: str, classe: str, metodo: str, grava: bool = False) -> dict[str, Any]:
     acao = {"class": classe, "method": metodo, "static": grava, "post": grava}
     return {"label": _t(rotulo), "icon": icone, "action": acao}
@@ -128,16 +171,21 @@ def _menu(arquivo: str) -> list[dict[str, Any]]:
     """O cadastro que a lista abre mantém aceso o item da lista."""
     grupos = AdiantiMenuBuilder.parse(_MENUS / arquivo)
     desligadas = _desligadas()
-    for grupo in grupos:
-        if "items" in grupo:
-            grupo["items"] = [
-                i for i in grupo["items"] if (i.get("action") or {}).get("class") not in desligadas
-            ]
-        for item in grupo.get("items") or ():
-            classe = str((item.get("action") or {}).get("class") or "")
-            if classe.endswith("List"):
-                item["related"] = [f"{classe.removesuffix('List')}Form"]
-    return grupos
+    return _arrumar(grupos, desligadas)
+
+
+def _arrumar(itens: list[dict[str, Any]], desligadas: set[str]) -> list[dict[str, Any]]:
+    ficam = []
+    for item in itens:
+        classe = str((item.get("action") or {}).get("class") or "")
+        if classe in desligadas:
+            continue
+        if classe.endswith("List"):
+            item["related"] = [f"{classe.removesuffix('List')}Form"]
+        if "items" in item:
+            item["items"] = _arrumar(item["items"], desligadas)
+        ficam.append(item)
+    return ficam
 
 
 def _barra(arquivo: str) -> list[Any]:
@@ -146,16 +194,21 @@ def _barra(arquivo: str) -> list[Any]:
 
 def _rodape(nome: str, arquivo: str) -> dict[str, Any]:
     """O menu do rodapé e os atalhos que o tema da origem põe na casca, conforme `template.navbar`."""
-    links = []
-    for opcao, texto, icone, classe in _ATALHOS:
-        if _na_barra(opcao) and TSession.get_value("logged") and SystemPermission.check_permission(classe):
-            links.append(_link(texto, icone, classe))
+    links = [
+        _link(texto, icone, classe) for opcao, texto, icone, classe in _NO_RODAPE if _pode(opcao, classe)
+    ]
+    if TSession.get_value("logged") and administra(TSession.get_value("userid")):
+        de_admin = [a for a in _DE_QUEM_ADMINISTRA if SystemPermission.check_permission(a[2])]
+        links = [_link(*atalho, estilo="hide-mobile") for atalho in de_admin] + links
     itens = [*_barra(arquivo), *links]
     return {"left": nome, **({"items": itens} if itens else {})}
 
 
-def _link(texto: str, icone: str, classe: str) -> dict[str, Any]:
-    no = TActionLink(_t(texto), icon=icone).show() or {}
+def _link(texto: str, icone: str, classe: str, estilo: str = "") -> dict[str, Any]:
+    link = TActionLink(_t(texto), icon=icone)
+    if estilo:
+        link.add_style_class(estilo)
+    no = link.show() or {}
     return {**no, "props": {**no["props"], "action": {"class": classe}}}
 
 

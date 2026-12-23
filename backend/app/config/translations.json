@@ -384,6 +384,8 @@
   { "en": "This program does not have a screen", "pt": "Este programa não tem tela", "es": "Este programa no tiene pantalla" },
   { "en": "Server information", "pt": "Informações do servidor", "es": "Información del servidor" },
   { "en": "Database data", "pt": "Dados do banco", "es": "Datos de la base" },
+  { "en": "Framework", "pt": "Framework", "es": "Framework" },
+  { "en": "System", "pt": "Sistema", "es": "Sistema" },
   { "en": "Modified files", "pt": "Arquivos alterados", "es": "Archivos modificados" },
   { "en": "There is no record of the files yet. On the server, run: ^1", "pt": "Ainda não há registro dos arquivos. No servidor, rode: ^1", "es": "Todavía no hay registro de los archivos. En el servidor, ejecute: ^1" },
   { "en": "No file changed since the last record", "pt": "Nenhum arquivo mudou desde o último registro", "es": "Ningún archivo cambió desde el último registro" },
