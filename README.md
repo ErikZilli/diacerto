@@ -110,7 +110,7 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 - `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga aquela demonstração e começa outra.
 - Cada banco tem a sua pasta, fora do git: `.demo-template` e `.demo-template-postgres`. As duas podem ficar abertas juntas.
 - No SQLite só uma gravação acontece por vez: duas pessoas salvando no mesmo instante podem ver um erro. Para mostrar a mais gente, use `-Postgres`.
-- O PostgreSQL vem do pacote `pgserver`: não precisa instalar nada, e ele só atende este computador. Se a janela for fechada no X, ele continua ligado até a próxima vez que o comando rodar.
+- O PostgreSQL vem do pacote `pgserver`: não precisa instalar nada, e ele só atende este computador. `Ctrl+C` desliga tudo. Se a janela for fechada no X, a tela e o servidor param, e o banco continua ligado até a próxima vez que o comando rodar com `-Postgres`: ele é desligado, e a demonstração abre com o que já estava gravado. Se o banco for cortado no meio (o computador desligou), ele se recupera sozinho ao abrir.
 - A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
 - Nenhum e-mail sai para a internet: eles ficam por uma hora na pasta `emails` da demonstração.
 

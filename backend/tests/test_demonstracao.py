@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
+import psutil
 import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -184,3 +187,85 @@ def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: 
     # a senha não fica em nenhum arquivo da pasta
     for arquivo in pasta.rglob("*"):
         assert not arquivo.is_file() or _senha(segunda).encode() not in arquivo.read_bytes(), arquivo.name
+
+
+def _derrubar(pasta: Path) -> None:
+    """Como o computador desligando: todos os processos cortados no meio."""
+    postmaster = psutil.Process(int((pasta / "postgres" / "postmaster.pid").read_bytes().split()[0]))
+    processos = [*postmaster.children(recursive=True), postmaster]
+    for processo in processos:
+        with contextlib.suppress(psutil.NoSuchProcess):
+            processo.kill()
+    psutil.wait_procs(processos, timeout=20)
+
+
+def test_banco_cortado_no_meio_reabre_de_primeira_com_os_dados(tmp_path: Path) -> None:
+    pytest.importorskip("pgserver")
+    pasta = tmp_path / "demo"
+
+    def rodar(*argumentos: str) -> str:
+        return _rodar(*argumentos, pasta=pasta, banco="postgres")
+
+    try:
+        rodar("-m", "demonstracao", str(pasta))
+        _derrubar(pasta)
+        assert (pasta / "postgres" / "postmaster.pid").exists()  # ficou para trás
+        # o rodar-template.ps1 começa desligando o que tiver sobrado
+        rodar("-m", "demonstracao", "--parar", str(pasta))
+        assert "Dados fictícios criados" not in rodar("-m", "demonstracao", str(pasta))
+        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]
+        _derrubar(pasta)
+        rodar("-m", "demonstracao", str(pasta))  # e também sem desligar antes
+        # preso ao desligar: `parar` corta só o banco desta pasta
+        rodar(
+            "-c",
+            "import sys; from demonstracao.postgres import *; from demonstracao.postgres import _cortar;"
+            "_cortar(Path(sys.argv[1]).resolve() / 'postgres')",
+            str(pasta),
+        )
+        rodar("-m", "demonstracao", str(pasta))
+    finally:
+        rodar("-m", "demonstracao", "--parar", str(pasta))
+    assert not (pasta / "postgres" / "postmaster.pid").exists()
+
+
+# prepara a demonstração em uma janela própria e fecha essa janela no X, que mata tudo que estiver preso a ela
+_FECHAR_NO_X = """
+import ctypes
+import sys
+import time
+from demonstracao.__main__ import main
+main(sys.argv[1:])
+janela = ctypes.windll.kernel32.GetConsoleWindow()
+assert janela
+ctypes.windll.user32.PostMessageW(janela, 0x0010, 0, 0)  # WM_CLOSE
+time.sleep(60)
+"""
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="a janela de console é do Windows")
+def test_janela_fechada_no_x_nao_derruba_o_banco_e_a_proxima_abre(tmp_path: Path) -> None:
+    pytest.importorskip("pgserver")
+    pasta = tmp_path / "demo"
+
+    def rodar(*argumentos: str) -> str:
+        return _rodar(*argumentos, pasta=pasta, banco="postgres")
+
+    escondida = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=0)
+    inicio = time.monotonic()
+    try:
+        fechada = subprocess.run(
+            [sys.executable, "-X", "utf8", "-c", _FECHAR_NO_X, str(pasta)],
+            cwd=RAIZ,
+            env={**os.environ, "DIACERTO_DEMO_PASTA": str(pasta), "DIACERTO_DEMO_BANCO": "postgres"},
+            creationflags=subprocess.CREATE_NEW_CONSOLE,
+            startupinfo=escondida,
+        )
+        assert fechada.returncode != 0 and time.monotonic() - inicio < 60  # foi o X, e não o fim do sleep
+        assert rodar("-c", _CONTAR).split() == ["7", "3", "3"]  # com o banco que continuou ligado
+        rodar("-m", "demonstracao", "--parar", str(pasta))
+        assert "Dados fictícios criados" not in rodar("-m", "demonstracao", str(pasta))
+        registro = (pasta / "postgres.log").read_text("utf-8", errors="replace")
+        assert "interrupted" not in registro and "not properly shut down" not in registro
+    finally:
+        rodar("-m", "demonstracao", "--parar", str(pasta))

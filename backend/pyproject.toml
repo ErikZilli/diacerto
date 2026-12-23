@@ -50,5 +50,5 @@ check_untyped_defs = true
 disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["openpyxl.*", "reportlab.*"]
+module = ["openpyxl.*", "psutil.*", "reportlab.*"]
 ignore_missing_imports = true

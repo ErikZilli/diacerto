@@ -58,7 +58,7 @@ function Wait-Servidor([string]$url, $processo, [string]$log) {
 
 # o que a demonstração cria: -Novo só apaga isto
 $criados = 'postgres-senha.txt', 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
-  'anexos', 'saida', 'web', 'cache', 'postgres',
+  'anexos', 'saida', 'web', 'cache', 'postgres', 'postgres.log',
   'servidor.log', 'servidor-saida.log', 'tela.log', 'tela-saida.log'
 
 function Get-Trava {
@@ -88,7 +88,7 @@ try {
     if ($LASTEXITCODE -ne 0) {
       Invoke-Passo 'Instalando o PostgreSQL embutido (só na primeira vez)' { & $python -m pip install -q -e "$backend[demo]" }
     }
-    Stop-Postgres # ficou ligado se a janela da outra vez foi fechada no X
+    Stop-Postgres # continua ligado se a janela da outra vez foi fechada no X
   }
   if ($Novo) {
     foreach ($item in Get-ChildItem $pasta -Force | Where-Object { $_.Name -in $criados }) {
