@@ -68,7 +68,7 @@ await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, heigh
       await page.getByRole('option', { name: 'Forquilhinha' }).waitFor();
       await foto('15b-sugestoes', false);
       await page.keyboard.press('Escape');
-      await page.getByRole('combobox', { name: 'Outra turma' }).click();
+      await page.getByRole('combobox', { name: 'Outro setor' }).click();
       await foto('15c-grupos', false);
       await page.keyboard.press('Escape');
     }

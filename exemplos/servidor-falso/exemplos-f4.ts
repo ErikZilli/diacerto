@@ -140,7 +140,7 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
       name: 'form_extras', title: 'Matrícula', expandable: { label: 'Mostrar campos', icon: 'fas:sliders', start_hidden: false },
       pages: [{ title: null, rows: [
         { slots: [rotulo('Cidade'), [no('TEntry', { name: 'cidade', completion_service: estatica('ExemploExtras', 'on_cidade'), delimiter: ',', placeholder: 'Uma ou mais, com vírgula' })], rotulo('Vendedor'), [no('TEntry', { name: 'vendedor', completion: NOMES })]] },
-        { slots: [rotulo('Setor'), [no('TCombo', { name: 'setor', items: SETORES })], rotulo('Outra turma'), [no('TCombo', { name: 'setor_2', items: SETORES, search: true })]] },
+        { slots: [rotulo('Setor'), [no('TCombo', { name: 'setor', items: SETORES })], rotulo('Outro setor'), [no('TCombo', { name: 'setor_2', items: SETORES, search: true })]] },
         { slots: [rotulo('Documento'), [no('TEntry', { name: 'documento', mask: '999.999.999-99', value: '123.456.789-01' })], rotulo('Saldo'), rotulo('R$ 1.840,00', { toggle_visibility: true, decoration: 'b' })] },
         { slots: [rotulo('Responsável'), [no('TEntry', { name: 'responsavel' })]], hidden: true },
         { slots: [rotulo('Visitas'), [no('TFieldList', { name: 'visitas', label: 'Visitas', fields: [{ label: 'Dia', field: no('TEntry', { name: 'dia' }) }, { label: 'Hora', field: no('TTime', { name: 'hora' }) }], rows: [{ dia: 'Terça', hora: '08:00' }] })]] },
