@@ -1,3 +1,6 @@
+# Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+# Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+# Modificado em 2026: refeito para o Pylar por Erik Zilli.
 # O banco da unidade em que a pessoa entrou, com general.multi_database ligado.
 # O nome vem do campo "Banco de dados" da unidade: uma conexão desta pasta, sem o .toml.
 # Na classe, use DATABASE = "unit_database".

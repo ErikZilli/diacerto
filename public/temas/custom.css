@@ -1,3 +1,6 @@
+/* Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+   Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+   Modificado em 2026: refeito para o Pylar por Erik Zilli. */
 /* CSS próprio desta instalação (o custom.css da origem). Carrega depois de todos os outros, então vence.
    Outro nome de arquivo: general.theme em app/config/application.toml. As cores e medidas estão no começo de
    lib/nucleo-react/estilos/base.css. light-dark(clara, escura) dá uma cor para cada modo. Exemplo:

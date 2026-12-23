@@ -1,6 +1,8 @@
 # Configuração da aplicação. Sistema novo: troque `application` e `title`, e o que mais o README listar.
 # ${NOME} lê a variável de ambiente, para nenhum segredo ficar no repositório.
 # Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+# Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+# Modificado em 2026: refeito para o Pylar por Erik Zilli.
 
 [general]
 application = "pylar"

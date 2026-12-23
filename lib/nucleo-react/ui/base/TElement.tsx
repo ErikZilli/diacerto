@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Elemento genérico. Só passa tag e atributo das listas abaixo: o resto é descartado.
 import { createElement, type MouseEvent, type ReactNode } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';

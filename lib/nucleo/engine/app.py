@@ -1,6 +1,10 @@
 """Rotas do engine, conforme docs/framework/contrato-json.md. Faz o papel do engine.php da origem.
 
 O Núcleo é síncrono, como o banco dele: cada pedido roda em uma thread, com o próprio estado.
+
+Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+Modificado em 2026: portado de PHP para Python por Erik Zilli.
 """
 
 from __future__ import annotations

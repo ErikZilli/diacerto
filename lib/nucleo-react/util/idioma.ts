@@ -1,3 +1,6 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Textos fixos da tela no idioma da pessoa. O português fica no código; os outros vêm do traducoes.json, que só é
 // baixado por quem usa outro idioma. Os textos das telas chegam do servidor já traduzidos.
 const IDIOMAS = ['en', 'es', 'fr', 'de', 'it'];

@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // TDate, TDateTime e TTime: texto com máscara e o seletor do próprio navegador no botão.
 import { useMemo, useRef } from 'react';
 import type { No } from '../../engine/contrato.ts';

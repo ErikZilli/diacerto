@@ -1,3 +1,6 @@
+# Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+# Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+# Modificado em 2026: refeito para o Pylar por Erik Zilli.
 # Modelo de conexão: copie com outro nome (ex.: unit_a.toml) e preencha.
 # ${NOME} vem do ambiente ou do .env. Senha nunca fica escrita aqui.
 type = "sqlite" # ou "pgsql"

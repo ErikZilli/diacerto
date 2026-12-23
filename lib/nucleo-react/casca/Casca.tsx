@@ -1,3 +1,6 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { GRAVA } from '../engine/contrato.ts';
 import type { Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';

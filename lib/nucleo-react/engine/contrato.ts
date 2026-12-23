@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Tipos do contrato entre o Núcleo e o React. A referência é docs/framework/contrato-json.md.
 
 export type Escalar = string | number | boolean | null;

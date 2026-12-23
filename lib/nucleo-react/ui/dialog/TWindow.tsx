@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Janela sobre a tela (page.target = "window"). A de trás continua viva: é nela que o TSeekButton escreve.
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Janela } from '../../engine/Motor.tsx';

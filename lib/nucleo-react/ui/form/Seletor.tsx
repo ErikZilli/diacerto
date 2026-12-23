@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Campo de escolha com busca. Base de TCombo (search), TSelect (search), TMultiCombo, TMultiEntry, TMultiSearch, TUniqueSearch e TIcon.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { ItemDeCombo } from '../../engine/contrato.ts';

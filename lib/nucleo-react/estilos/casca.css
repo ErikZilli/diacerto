@@ -1,3 +1,6 @@
+/* Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+   Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+   Modificado em 2026: refeito para o Pylar por Erik Zilli. */
 .casca { display: flex; min-height: 100vh; }
 .lateral { width: 264px; flex: none; background: var(--menu); color: var(--menu-texto); position: sticky; top: 0; height: 100vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: light-dark(#c2c8cf, #555c65) transparent; color-scheme: dark; box-shadow: 2px 0 10px #0003; z-index: 5; transition: margin-left .35s ease-in-out, visibility 0s; }
 [data-menu="light"] .lateral { color-scheme: light; }

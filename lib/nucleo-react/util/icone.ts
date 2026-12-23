@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Ícone em texto, como no TImage da origem: "fa:search", "far:edit blue", "fas:plus #1d8a55". A segunda cor é o fundo.
 
 const CORES = new Set(['blue', 'red', 'green', 'orange', 'gray']);

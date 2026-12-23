@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Busca rápida (enable_search da origem): o datagrid filtra pelo que foi digitado em um campo da página.
 import { useSyncExternalStore } from 'react';
 import { semAcento } from '../../util/texto.ts';

@@ -1,3 +1,6 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Menu da esquerda, em quantos níveis o menu.xml tiver. Com o menu mestre (generateMasterMenu do theme.js) há
 // uma faixa com um botão por módulo, e ao lado só os itens do módulo escolhido.
 import { useState, type ReactNode } from 'react';

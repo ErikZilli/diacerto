@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Valor que começa escondido, com um botão de olho para mostrar (toggle_visibility de TLabel e TTextDisplay).
 import { useState, type ReactNode } from 'react';
 import { TIcon } from './TIcon.tsx';

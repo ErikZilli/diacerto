@@ -1,3 +1,6 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Animações da origem (theme.css, theme.js, jQuery UI e Bootstrap 5), com os mesmos tempos.
 // Rodam sempre, como na origem. Com template.respect_reduced_motion, quem pediu menos movimento no sistema vê tudo na hora.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';

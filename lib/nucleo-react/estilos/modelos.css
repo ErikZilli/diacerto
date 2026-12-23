@@ -1,3 +1,6 @@
+/* Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+   Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+   Modificado em 2026: refeito para o Pylar por Erik Zilli. */
 /* Classes usadas pelos modelos de app/resources */
 .modelo .panel, .info-box, .jumbotron, .list-group { background: var(--cartao); border: 1px solid var(--linha-cartao); border-radius: var(--raio); box-shadow: var(--sombra); }
 .modelo .panel-heading { padding: 14px 18px; border-bottom: 1px solid var(--linha); }

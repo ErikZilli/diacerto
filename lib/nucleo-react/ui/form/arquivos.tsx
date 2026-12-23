@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // TFile e TMultiFile: o arquivo sobe assim que é escolhido; no formulário vai só o código que o servidor devolveu.
 import { useState } from 'react';
 import type { Acao, No } from '../../engine/contrato.ts';

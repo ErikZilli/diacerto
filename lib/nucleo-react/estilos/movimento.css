@@ -1,3 +1,6 @@
+/* Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+   Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+   Modificado em 2026: refeito para o Pylar por Erik Zilli. */
 /* Transições da origem: Bootstrap 5 (campo, botão, aba, diálogo), jQuery UI (cortina) e iziToast (aviso).
    A saída das peças que somem está em ui/base/movimento.ts. Com template.respect_reduced_motion, base.css desliga tudo para quem pede menos movimento. */
 .entrada, .menu-busca, .botao-interno { transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out, background-color .15s ease-in-out; }

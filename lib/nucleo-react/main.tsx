@@ -1,3 +1,6 @@
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 import '@fontsource-variable/source-sans-3';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './estilos/base.css';

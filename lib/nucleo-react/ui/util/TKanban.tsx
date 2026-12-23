@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Quadro de etapas. Muda na hora e avisa o servidor, que devolve reload quando recusa.
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { GRAVA, type Acao, type Filho, type No } from '../../engine/contrato.ts';

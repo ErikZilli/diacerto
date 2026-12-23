@@ -1,6 +1,8 @@
 # Endereço curto de cada tela. Só vale com general.friendly_urls = "1".
 # O servidor da página precisa devolver o index.html para qualquer endereço que não seja arquivo nem /engine.
 # Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+# Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+# Modificado em 2026: refeito para o Pylar por Erik Zilli.
 
 login-form = "class=LoginForm"
 welcome-view = "class=WelcomeView"

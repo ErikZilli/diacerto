@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Linha do tempo por recurso. Mover e esticar com o mouse ou com Alt e as setas (Shift muda só o fim).
 import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import { GRAVA, type Acao, type Filho, type No } from '../../engine/contrato.ts';

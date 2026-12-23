@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // Sugestões do TEntry, de uma lista fixa ou de um serviço. Quem não escolhe nenhuma fica com o que digitou.
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import type { Acao } from '../../engine/contrato.ts';

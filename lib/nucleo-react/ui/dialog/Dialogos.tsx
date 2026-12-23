@@ -1,4 +1,6 @@
-// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
+// Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+// Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+// Modificado em 2026: refeito em TypeScript e React por Erik Zilli.
 // TMessage e TQuestion: um diálogo por vez, na ordem em que o servidor mandou.
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Dialogo } from '../../engine/Motor.tsx';
