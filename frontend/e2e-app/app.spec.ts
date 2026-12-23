@@ -137,3 +137,42 @@ test('entra como outra pessoa, vê o aviso e volta', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Administração' }).first()).toBeVisible();
   expect(falhas).toEqual([]);
 });
+
+test('busca um programa na barra do topo e abre um chamado', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await entrar(page);
+  const busca = page.getByRole('combobox', { name: 'Buscar programa' });
+  await busca.fill('usuarios');
+  await expect(page.getByRole('option', { name: 'Usuários', exact: true })).toBeVisible();
+  await foto(page, '24-busca-de-programas');
+  await page.getByRole('option', { name: 'Usuários', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'Ana Prado' })).toBeVisible();
+  await expect(busca).toHaveValue('');
+  // de novo, só com o teclado
+  await busca.fill('grupos');
+  await busca.press('Enter');
+  await expect(page).toHaveURL(/SystemGroupList/);
+
+  const pessoa = page.getByRole('button', { name: /^Usuário / });
+  await pessoa.click();
+  await expect(page.getByRole('button', { name: 'Abrir chamado' })).toHaveCount(0); // falta o endereço
+  await page.goto('/?class=SystemPreferenceForm&method=on_edit');
+  await page.locator('input[name="mail_support"]').fill('suporte@exemplo.com.br');
+  await page.locator('input[name="mail_from"]').fill('sistema@exemplo.com.br');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByText('Registro salvo')).toBeVisible();
+  await page.goto('/?class=WelcomeView');
+  await pessoa.click();
+  await page.getByRole('button', { name: 'Abrir chamado' }).click();
+  await page.locator('input[name="subject"]').fill('A impressora parou');
+  await page.locator('[contenteditable="true"]').fill('Não imprime desde ontem.');
+  await foto(page, '25-chamado');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await foto(page, '25-chamado-celular');
+  await expect(busca).toBeHidden(); // no celular, a busca é a do menu
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByText('Mensagem enviada')).toBeVisible();
+  await expect(page.locator('input[name="subject"]')).toHaveCount(0);
+  expect(falhas).toEqual([]);
+});

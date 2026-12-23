@@ -99,7 +99,6 @@ DESATIVADOS = {
     "SystemModulesCheckView",
     "SystemPHPInfoView",
     "WelcomeDashboardView",
-    "SystemSupportForm",
 }
 
 

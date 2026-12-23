@@ -16,6 +16,7 @@ from enum import StrEnum
 from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
+from app.model.admin.SystemPermission import DE_QUEM_ENTROU
 from app.model.admin.SystemPreference import SystemPreference
 from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
@@ -248,7 +249,7 @@ class ApplicationAuthenticationService:
             "userunitids": user.get_system_user_unit_ids(),
             "userroleids": user.get_system_user_role_ids(),
             "userroles": user.get_system_user_role_codes(),
-            "programs": {**user.get_programs(), "LoginForm": True, "EmptyPage": True},
+            "programs": {**user.get_programs(), "LoginForm": True, **dict.fromkeys(DE_QUEM_ENTROU, True)},
             "methods": user.get_methods(),
             "password_mark": marca_da_senha(user),
             "permission_mark": marca_das_permissoes(user.id),

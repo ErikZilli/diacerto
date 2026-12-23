@@ -155,9 +155,9 @@ def test_senha_muda_de_uma_instalacao_para_outra(bancos: Any) -> None:
 def test_programas_dos_dados_iniciais(bancos: Any) -> None:
     comando.preparar()
     with TTransaction.open("permission"):
-        assert SystemProgram.count() == len(PROGRAMAS) - len(DESATIVADOS) == 60
+        assert SystemProgram.count() == len(PROGRAMAS) - len(DESATIVADOS) == 61
         de_admin, de_usuario, livre = (SystemGroup(id).get_system_programs() for id in (1, 2, 3))
-        assert (len(de_admin), len(de_usuario), len(livre)) == (32, 26, 0)
+        assert (len(de_admin), len(de_usuario), len(livre)) == (32, 27, 0)
         # default_screen = 30 no application.toml
         assert SystemProgram(30).controller == "WelcomeView"
 
@@ -317,6 +317,31 @@ def test_email_repetido_fica_com_o_mais_antigo_ativo(
     assert all("já é de ana" in aviso for aviso in avisos)
     comando.preparar()
     assert "sem e-mail" not in capsys.readouterr().out
+
+
+def test_suporte_volta_em_banco_antigo_para_quem_tem_perfil(bancos_vazios: Any, tmp_path: Path) -> None:
+    with TTransaction.open("permission") as conn:
+        migrar("permission", _ate(tmp_path, 6))
+        for id, tela in ((5, "SystemUserList"), (32, "SystemProfileView")):
+            conn.prepare("INSERT INTO system_program (id, name, controller) VALUES (?, ?, ?)").execute(
+                [id, tela, tela]
+            )
+        for id, (grupo, programa) in enumerate(((1, 5), (2, 32), (3, 32)), start=1):
+            conn.prepare("INSERT INTO system_group (id, name) VALUES (?, ?)").execute([grupo, "Grupo"])
+            conn.prepare(
+                "INSERT INTO system_group_program (id, system_group_id, system_program_id) VALUES (?, ?, ?)"
+            ).execute([id, grupo, programa])
+    comando.preparar()
+    comando.preparar()
+    with TTransaction.open("permission"):
+        tela = SystemProgram.find_by_controller("SystemSupportForm")
+        assert tela is not None and (tela.id, tela.name) == (33, "Suporte")
+        com = [
+            grupo.id
+            for grupo in SystemGroup.order_by("id").load()
+            if tela.id in [programa.id for programa in grupo.get_system_programs()]
+        ]
+        assert com == [2, 3]
 
 
 def test_o_banco_recusa_email_repetido(bancos: Any) -> None:

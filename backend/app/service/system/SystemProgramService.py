@@ -11,6 +11,7 @@ import inspect
 from pathlib import Path
 from typing import Any
 
+from app.model.admin.SystemPermission import DE_QUEM_ENTROU
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.apoio import transacao
 from nucleo.control import TPage
@@ -41,7 +42,7 @@ class SystemProgramService:
         if just_new_programs:
             with transacao("permission"):
                 registradas = {str(programa.controller) for programa in SystemProgram.get()}
-            livres = registradas | {"EmptyPage", classe_de_login()}
+            livres = registradas | {*DE_QUEM_ENTROU, classe_de_login()}
             telas = {n: c for n, c in telas.items() if n not in livres and not classe_publica(n)}
         return {nome: nome for nome in telas}
 

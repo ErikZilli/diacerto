@@ -60,6 +60,7 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
   .empresa small, .usuario, .so-grande { display: none; }
   .ferramentas { margin: 0; font-size: 14px; }
   .ferramentas .botao { padding: 0 9px; }
+  .ferramentas form { display: none; } /* no celular, a busca é a do menu */
   .suspenso > div, .suspenso > div.estreito { position: fixed; inset: 58px 8px auto; width: auto; }
   main { padding: 12px 12px 24px; }
   .aviso-da-casca { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 12px; background: #fff1cc; border-bottom: 1px solid #e8c766; color: #4a3600; font-size: 15px; line-height: 1.25; position: sticky; top: 60px; z-index: 3; }

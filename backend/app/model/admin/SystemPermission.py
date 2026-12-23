@@ -9,6 +9,9 @@ from __future__ import annotations
 
 from nucleo.core.permissao import permissao_da_sessao
 
+# telas de qualquer pessoa que entrou. Não são programas: não aparecem no cadastro nem se dão a um grupo
+DE_QUEM_ENTROU = ("EmptyPage", "SearchBox", "SystemPermissionController")
+
 
 class SystemPermission:
     @staticmethod

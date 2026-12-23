@@ -550,7 +550,21 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `control/communication/documents` | `SystemDocumentFormWindow`, `SystemDocumentShareForm`, `SystemDriveDocumentCreateForm`, `SystemDriveDocumentUploadForm`, `SystemDriveList`, `SystemFolderForm`, `SystemFolderFormView`, `SystemFolderShareForm`, `SystemTextDocumentEditor` | pronto (com teste) |
 | `control/admin` | `SystemInformationView` (junta o `SystemPHPInfoView`), `SystemDataBrowser`, `SystemFilesDiff` | pronto (com teste e navegador) |
 | `service/system` | `AdiantiFileHashGeneratorService`, `SystemDatabaseInformationService` | pronto (com teste) |
-| `control/admin` e outros | `SystemSQLPanel`, `SystemDatabaseExplorer`, `SystemTableList`, `SystemModulesCheckView`, `SystemPHPInfoView`, `SystemSupportForm`, `WelcomeDashboardView` | não será portado (desativado) |
+| `control`, `control/admin` | `SearchBox`, `SystemSupportForm`, `SystemPermissionController` | pronto (com teste e navegador) |
+| `control/admin` e outros | `SystemSQLPanel`, `SystemDatabaseExplorer`, `SystemTableList`, `SystemModulesCheckView`, `SystemPHPInfoView`, `WelcomeDashboardView` | não será portado (desativado) |
+
+As oito telas que faltavam, e o que foi decidido em cada uma:
+
+| Tela da origem | Aqui | Por quê |
+|---|---|---|
+| `SearchBox` | portada | Busca na barra do topo, ligada por `template.navbar.has_program_search`. Só mostra o que está no menu e a pessoa pode abrir, conferido de novo ao escolher. No celular some: o menu já tem a dele |
+| `SystemSupportForm` | portada, com e-mail simulado | "Abrir chamado", no menu da pessoa, com `template.navbar.has_support_form` e o e-mail de suporte nas Preferências. O e-mail diz quem pediu (na origem não diz) e o texto não vai para os logs. O anexo sai do servidor depois do envio: a caixa de saída guarda só nome e tamanho |
+| `SystemPermissionController` | portada | `reload_permissions` recarrega o que a pessoa da sessão pode fazer, para quem chama por ação própria. O menu da pessoa usa o do `LoginForm`, como na origem |
+| `SystemSQLPanel` | não | Segurança: rodaria qualquer comando no banco, por cima das permissões e dos logs |
+| `SystemDatabaseExplorer` | não | Segurança: abriria toda tabela, com hash de senha e texto particular. O `SystemDataBrowser` só lê e esconde essas partes |
+| `SystemTableList` | não | Segurança: é a lista de tabelas do explorador |
+| `SystemPHPInfoView` | não | Só existe em PHP. O equivalente é o `SystemInformationView` (Informações do servidor) |
+| `SystemModulesCheckView` | não | Só existe em PHP: confere extensões dele. O equivalente também é o `SystemInformationView` |
 
 Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `get_token` e `from_token` (entram com a API REST), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
 

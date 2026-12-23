@@ -11,8 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from app.control.admin.etapas import VAZIA
+from app.control.admin.SystemSupportForm import SystemSupportForm
 from app.control.communication.messages.SystemMessageDropdown import SystemMessageDropdown
 from app.control.communication.SystemNotificationDropdown import SystemNotificationDropdown
+from app.control.SearchBox import SearchBox
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
@@ -57,13 +59,17 @@ def casca() -> dict[str, Any]:
         "notifications": SystemNotificationDropdown.get_data(),
         "messages": SystemMessageDropdown.get_data(),
     }
+    busca = [SearchBox().form.show()] if _na_barra("has_program_search") else []
+    suporte = []
+    if _na_barra("has_support_form") and SystemSupportForm.get_support_mail():
+        suporte = [_item("Open ticket", "far:life-ring", "SystemSupportForm", "")]
     return {
         **partes,
         **faixa,
         **{icone: dados for icone, dados in avisos.items() if dados is not None},  # sem programa, sem ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),
-        "toolbar": _atalhos("menu-top.xml"),
+        "toolbar": [*busca, *_atalhos("menu-top.xml")],
         "home": {"class": TSession.get_value("frontpage") or VAZIA},
         "user": {
             "name": nome_da_pessoa,
@@ -73,11 +79,16 @@ def casca() -> dict[str, Any]:
                 *voltar,
                 _item("Profile", "far:user", "SystemProfileView", "on_load"),
                 _item("Two factor authentication", "fas:shield-halved", "SystemProfile2FAForm", "on_load"),
+                *suporte,
                 _item("Reload permissions", "fas:rotate", "LoginForm", "reload_permissions", grava=True),
                 _item("Log out", "fas:right-from-bracket", "LoginForm", "on_logout", grava=True),
             ],
         },
     }
+
+
+def _na_barra(opcao: str) -> bool:
+    return str(AdiantiApplicationConfig.get().get("template", {}).get("navbar", {}).get(opcao)) == "1"
 
 
 def _item(rotulo: str, icone: str, classe: str, metodo: str, grava: bool = False) -> dict[str, Any]:

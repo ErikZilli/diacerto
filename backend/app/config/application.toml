@@ -81,12 +81,12 @@ logo = ""
 background = ""
 
 [template.navbar]
-has_program_search = "1"
+has_program_search = "1" # campo de busca na barra do topo. No celular, a busca é a do menu
 has_notifications = "1"
 has_messages = "1"
 has_docs = "1"
 has_contacts = "1"
-has_support_form = "0"
+has_support_form = "1" # "Abrir chamado", no menu da pessoa. Só aparece com o e-mail de suporte nas Preferências
 has_wiki = "1"
 has_news = "1"
 has_menu_mode_switch = "1"

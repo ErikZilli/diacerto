@@ -96,6 +96,8 @@ def _limpar(valor: Any, nome: str = "") -> Any:
 
 
 def _de_comunicacao(classe: str) -> bool:
+    if classe == "SystemSupportForm":  # está nas telas de administração, mas também leva um texto a alguém
+        return True
     tela = AdiantiApplicationLoader.autoload(classe)
     return tela is not None and ".control.communication." in f".{tela.__module__}."
 

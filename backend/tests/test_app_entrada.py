@@ -37,6 +37,7 @@ from nucleo.registry import TSession
 from tests.apoio_app import bancos, bancos_vazios
 
 pytestmark = pytest.mark.usefixtures("bancos")
+DE_TODOS = dict.fromkeys(("LoginForm", "EmptyPage", "SearchBox", "SystemPermissionController"), True)
 SENHA = "Certa#12345"
 
 
@@ -107,7 +108,7 @@ def test_entrar_e_sair() -> None:
     assert Entrada.login("ana", SENHA) is LoginStep.DONE
     assert TSession.get_id() != antes and TSession.get_value("resto") is None
     assert (TSession.get_value("logged"), TSession.get_value("username")) == (True, "Ana")
-    assert TSession.get_value("programs") == {"LoginForm": True, "EmptyPage": True}
+    assert TSession.get_value("programs") == DE_TODOS
     sessao = TSession.get_id()
     Entrada.logout()
     assert TSession.get_value("logged") is None and TSession.get_id() != sessao
@@ -557,7 +558,7 @@ def test_recarregar_permissoes() -> None:
         ana_.add_system_user_program(programa)
     mudar(frontpage_id=programa.id)
     SystemPermissionService.reload_permissions()
-    assert TSession.get_value("programs") == {"AList": True, "LoginForm": True, "EmptyPage": True}
+    assert TSession.get_value("programs") == {"AList": True, **DE_TODOS}
     assert requisicao_atual().comandos[-1]["action"]["class"] == "AList"
 
 
