@@ -28,6 +28,8 @@ from tests.apoio_telas import (
 )
 
 SENHA = "Certa#1234"
+SENHAS = {"password": "Trocada#1234", "repassword": "Trocada#1234"}
+EMAIL_DA_BIA = "bia@exemplo.com.br"
 LISTAS = {
     "SystemRoleList": "SystemRoleForm",
     "SystemUnitList": "SystemUnitForm",
@@ -219,9 +221,42 @@ def test_usuario_novo_entra_no_sistema(navegador: Navegador, admin: Navegador) -
 def test_editar_sem_senha_mantem_a_antiga(admin: Navegador) -> None:
     bia = criar("bia")
     antes = usuario(bia).password
-    assert not erros(admin("SystemUserForm", "on_save", id=bia, name="Bia B", login="bia", active="N"))
+    assert not erros(
+        admin("SystemUserForm", "on_save", id=bia, name="Bia B", login="bia", email=EMAIL_DA_BIA)
+    )
     depois = usuario(bia)
     assert (depois["name"], depois.password, depois.active) == ("Bia B", antes, "Y")
+
+
+@pytest.mark.parametrize("mudanca", [SENHAS, {"email": "outro@exemplo.com.br"}, {"email": ""}])
+def test_conta_de_outra_pessoa_pede_a_senha_de_quem_muda(admin: Navegador, mudanca: dict[str, str]) -> None:
+    bia = criar("bia")
+    antes = (usuario(bia).password, usuario(bia).email)
+    dados = {"id": bia, "name": "Bia", "login": "bia", "email": EMAIL_DA_BIA, **mudanca}
+    assert "sua própria senha" in textos(admin("SystemUserForm", "on_save", **dados))
+    assert erros(admin("SystemUserForm", "on_save", **dados, current_password=SENHA))  # é a da Bia
+    assert (usuario(bia).password, usuario(bia).email) == antes
+    assert not erros(admin("SystemUserForm", "on_save", **dados, current_password=admin.senha))
+    assert (usuario(bia).password, usuario(bia).email) != antes
+
+
+def test_errar_a_propria_senha_conta_tentativa(admin: Navegador) -> None:
+    dados = {"id": criar("bia"), "name": "Bia", "login": "bia", "email": EMAIL_DA_BIA, **SENHAS}
+    for _ in range(5):
+        assert erros(admin("SystemUserForm", "on_save", **dados, current_password="Errada#1234"))
+    assert erros(admin("SystemUserForm", "on_save", **dados, current_password=admin.senha))  # bloqueou
+
+
+def test_gestor_tambem_digita_a_senha_dele(gestora: Navegador) -> None:
+    dados = {
+        "id": criar("colega"),
+        "name": "C",
+        "login": "colega",
+        "email": "colega@exemplo.com.br",
+        **SENHAS,
+    }
+    assert "sua própria senha" in textos(gestora("SystemUnitUserForm", "on_save", **dados))
+    assert not erros(gestora("SystemUnitUserForm", "on_save", **dados, current_password=SENHA))
 
 
 def test_acoes_da_lista_de_usuarios(admin: Navegador) -> None:
@@ -290,11 +325,11 @@ def test_gestor_so_ve_a_unidade_dele(gestora: Navegador) -> None:
 
 def test_gestor_nao_vira_administrador(gestora: Navegador) -> None:
     chefe, colega = criar("chefe", (1, 2)), criar("colega", (2, 3))
-    novas = {"password": "Trocada#1234", "repassword": "Trocada#1234"}
-    dados = {"id": chefe, "name": "Chefe", "login": "chefe", **novas}
+    dados = {"id": chefe, "name": "Chefe", "login": "chefe", **SENHAS}
     assert "negada" in textos(gestora("SystemUnitUserForm", "on_save", **dados))
     assert erros(gestora("SystemUnitUsersList", "on_impersonation", id=chefe))
-    gestora("SystemUnitUserForm", "on_save", id=colega, name="Colega", login="colega", group_list=["1", "2"])
+    dados = {"id": colega, "name": "Colega", "login": "colega", "email": "colega@exemplo.com.br"}
+    assert not erros(gestora("SystemUnitUserForm", "on_save", **dados, group_list=["1", "2"]))
     with TTransaction.open("permission"):
         assert 1 not in SystemUser(colega).get_system_user_group_ids()
 
@@ -304,7 +339,8 @@ def test_gestor_nao_apaga_o_que_a_tela_nao_mostra(gestora: Navegador, config_do_
     colega = criar("colega")
     with TTransaction.open("permission"):
         SystemUser(colega).add_system_user_program(SystemProgram(30))
-    feito = gestora("SystemUnitUserForm", "on_save", id=colega, name="C", login="colega", group_list=["3"])
+    dados = {"id": colega, "name": "C", "login": "colega", "email": "colega@exemplo.com.br"}
+    feito = gestora("SystemUnitUserForm", "on_save", **dados, group_list=["3"])
     assert not erros(feito)
     with TTransaction.open("permission"):
         salvo = SystemUser(colega)

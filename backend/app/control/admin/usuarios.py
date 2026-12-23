@@ -165,6 +165,10 @@ def _aceite(valor: Any, usuario: Any) -> TElement:
     return selo
 
 
+def _email(dados: Any) -> str | None:
+    return str(dados.email or "").strip() or None
+
+
 class CadastroDeUsuario(CadastroDoTemplate):
     def _preparar_usuario(self, lista: str) -> None:
         self._preparar("SystemUser", lista, _t("User"))
@@ -187,6 +191,12 @@ class CadastroDeUsuario(CadastroDoTemplate):
             senha.disable_auto_complete()
             senha.set_size("100%")
             self.form.add_fields([TLabel(rotulo)], [senha])
+        propria = TPassword("current_password")
+        propria.disable_auto_complete()
+        propria.set_size("100%")
+        dica = _t("Only to change password or e-mail")
+        propria.set_property("placeholder", dica)
+        self.form.add_fields([TLabel(_t("Your own password"))], [propria])
 
     # para cada tela completar
     def _exigir_alcance(self, usuario: SystemUser) -> None: ...
@@ -201,6 +211,7 @@ class CadastroDeUsuario(CadastroDoTemplate):
         try:
             self.form.validate()
             dados = self.form.get_data()
+            self._confirmar_quem_muda(dados)
             with TTransaction.open("permission"):
                 with manter_administrador():
                     usuario = self._gravar(dados)
@@ -210,6 +221,26 @@ class CadastroDeUsuario(CadastroDoTemplate):
             return None
         self._avisar_gravado(usuario)
         return usuario
+
+    def _confirmar_quem_muda(self, dados: Any) -> None:
+        """Trocar a senha ou o e-mail de outra pessoa pede a senha de quem está fazendo a troca.
+
+        Sem isto, uma tela esquecida aberta entrega qualquer conta. Criar uma pessoa não pede: não há conta
+        a tomar. Fica fora da transação de `on_save` para a tentativa errada contar mesmo sem gravar nada.
+        """
+        if not dados.id or eh_o_usuario_da_sessao(dados.id):  # `_gravar` manda a própria conta para o Perfil
+            return
+        with TTransaction.open("permission"):
+            usuario = SystemUser(dados.id)
+            self._exigir_alcance(usuario)
+            muda = bool(dados.password) or _email(dados) != (usuario.email or None)
+        if not muda:
+            return
+        if not dados.current_password:
+            raise NucleoError(
+                _t("Type your own password to change the password or the e-mail of this person")
+            )
+        ApplicationAuthenticationService.confirm_password(dados.current_password)
 
     def _gravar(self, dados: Any) -> SystemUser:
         novo = not dados.id
@@ -223,7 +254,7 @@ class CadastroDeUsuario(CadastroDoTemplate):
         do_login = SystemUser.new_from_login(dados.login, False)
         if do_login is not None and do_login.id != usuario.id:
             raise NucleoError(_t("An user with this login is already registered"))
-        email = str(dados.email or "").strip() or None
+        email = _email(dados)
         if eh_o_usuario_da_sessao(usuario.id) and (dados.password or email != (usuario.email or None)):
             # é pelo e-mail que se recupera a senha: a tela aberta não basta para trocar nenhum dos dois
             raise NucleoError(_t("To change your own e-mail or password, use the Profile screen"))
