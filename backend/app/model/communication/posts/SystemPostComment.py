@@ -11,6 +11,7 @@ from typing import Any
 
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import data_e_hora, onde
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.database import TRecord
 from nucleo.widget.base import TElement
 
@@ -40,4 +41,6 @@ class SystemPostComment(TRecord):
         autor = self.get_system_user()
         data = TElement.tag("div", self.get_date(), {"class": "post-comment-date"})
         nome = TElement.tag("b", autor.name if autor else "")
-        return TElement.tag("div", [data, nome, str(self.comment)], {"class": "post-comment"})
+        texto = TElement.tag("div", [data, nome, str(self.comment)])
+        foto = SystemPhotoService.get_image(autor.id if autor else None)
+        return TElement.tag("div", [foto, texto], {"class": "post-comment com-foto"})

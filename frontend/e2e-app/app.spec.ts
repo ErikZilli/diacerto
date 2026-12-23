@@ -176,3 +176,34 @@ test('busca um programa na barra do topo e abre um chamado', async ({ page }) =>
   await expect(page.locator('input[name="subject"]')).toHaveCount(0);
   expect(falhas).toEqual([]);
 });
+
+test('manda a foto do perfil, vê no perfil e nos contatos, e tira', async ({ page }) => {
+  const falhas = vigiar(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await entrar(page);
+  const desenho = await page.evaluate(() => {
+    const tela = Object.assign(document.createElement('canvas'), { width: 900, height: 600 });
+    const c = tela.getContext('2d')!;
+    const bola = (cor: string, x: number, y: number, r: number) => { c.fillStyle = cor; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    c.fillStyle = '#7fc4a8'; c.fillRect(0, 0, 900, 600);
+    bola('#33516b', 450, 700, 270); bola('#4a2f24', 450, 235, 150); bola('#e7b48f', 450, 270, 130);
+    return tela.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.goto('/?class=SystemProfileForm&method=on_edit');
+  const envio = page.locator('input[type=file]');
+  await envio.setInputFiles({ name: 'eu.png', mimeType: 'image/png', buffer: Buffer.from(desenho, 'base64') });
+  await expect(page.getByText('eu.png')).toBeVisible();
+  await foto(page, '18d-perfil-foto-enviada');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  const retrato = page.locator('.foto-da-pessoa.grande img');
+  await expect(retrato).toHaveAttribute('src', /engine\/download/);
+  await expect.poll(() => retrato.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(256);
+  await foto(page, '18e-perfil-com-foto');
+  await page.goto('/?class=SystemContactsList');
+  await expect(page.locator('.com-foto img[src*=download]')).toHaveCount(1);
+  await foto(page, '26-contatos');
+  await page.goto('/?class=SystemProfileForm&method=on_edit');
+  await page.getByText('Tirar a foto').click();
+  await expect(retrato).toHaveAttribute('src', '/stub.png');
+  expect(falhas).toEqual([]);
+});

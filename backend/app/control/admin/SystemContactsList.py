@@ -12,6 +12,7 @@ from typing import Any
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.communication.alcance import quem_alcanco
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.base import AdiantiStandardCollectionTrait
 from nucleo.control import TAction, TPage
 from nucleo.database import TConnection
@@ -64,7 +65,9 @@ class SystemContactsList(AdiantiStandardCollectionTrait, TPage):
 
     @staticmethod
     def _contato(pessoa: SystemUser) -> TElement:
+        com_foto = TElement.tag("div", None, {"class": "com-foto"})
         caixa = TElement.tag("div", None, {"class": "contato"})
+        com_foto.add(SystemPhotoService.get_image(pessoa.id, "media"), caixa)
         if pessoa.function_name:
             caixa.add(TElement.tag("span", pessoa.function_name, {"class": "label label-info"}))
         if pessoa.about:
@@ -75,4 +78,4 @@ class SystemContactsList(AdiantiStandardCollectionTrait, TPage):
         if numero:
             caixa.add(THyperLink(pessoa.phone, f"tel:{numero}", icon="fas:phone"))
             caixa.add(THyperLink("WhatsApp", f"https://wa.me/{numero}", icon="fab:whatsapp"))
-        return caixa
+        return com_foto

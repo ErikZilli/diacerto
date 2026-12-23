@@ -1,0 +1,6 @@
+/* Telas de administração, perfil e foto da pessoa. Cor, fonte e raio só pelos tokens de base.css. */
+.foto-da-pessoa { display: inline-block; flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--linha); vertical-align: middle; }
+.foto-da-pessoa.media { width: 56px; height: 56px; } .foto-da-pessoa.grande { display: block; width: 112px; height: 112px; margin: 0 auto; }
+.foto-da-pessoa .imagem { display: block; width: 100%; height: 100%; object-fit: cover; }
+.com-foto { display: flex; align-items: flex-start; gap: 12px; } .com-foto > :last-child { flex: 1; }
+.creditos .foto-da-pessoa { margin-right: 8px; }

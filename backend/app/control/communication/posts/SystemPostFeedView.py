@@ -16,6 +16,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import codigo_do_pedido, onde, usuario_da_sessao
 from app.model.communication.posts.SystemPost import SystemPost
 from app.model.communication.posts.SystemPostLike import SystemPostLike
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.base import AdiantiStandardCollectionTrait
 from nucleo.control import TAction, TPage
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
@@ -64,7 +65,10 @@ class SystemPostFeedView(AdiantiStandardCollectionTrait, TPage):
         caixa.add(
             TElement.tag(
                 "p",
-                f"{autor.name if autor else _t('Removed user')} · {post.get_date()}",
+                [
+                    SystemPhotoService.get_image(autor.id if autor else None),
+                    f"{autor.name if autor else _t('Removed user')} · {post.get_date()}",
+                ],
                 {"class": "creditos"},
             ),
             etiquetas(post.get_tags()),

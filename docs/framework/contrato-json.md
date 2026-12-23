@@ -226,7 +226,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "toolbar": [],
   "notifications": { "count": 20, "items": [ { "label": "Joana Prates", "text": "Suspensa", "action": {} } ] },
   "messages": { "count": 1, "items": [], "actions": [ { "label": "Ver todas", "icon": "fas:inbox", "action": {} } ] },
-  "user": { "name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora", "menu": [] },
+  "user": { "name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora", "photo": "/stub.png", "menu": [] },
   "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
 }
 ```

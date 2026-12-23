@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.168",
     "nh3>=0.3",
     "openpyxl>=3.1",
+    "pillow>=11",
     "psycopg[binary]>=3.2",
     "python-multipart>=0.0.37",
     "reportlab>=5.2",

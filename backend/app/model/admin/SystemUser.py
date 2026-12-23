@@ -30,6 +30,7 @@ from app.model.administradores import manter_administrador
 from app.model.apoio import onde
 from app.model.ligacoes import apagar
 from app.model.log.SystemChangeLogTrait import SystemChangeLogTrait
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.core.excecoes import NucleoError
 from nucleo.database import TFilter, TRecord, TRepository
 
@@ -138,6 +139,7 @@ class SystemUser(SystemChangeLogTrait, TRecord):
             apagados = super().delete(id)
         if pessoa is not None:
             tirar_pessoa(pessoa.id, pessoa.name, unidades, administrava)
+            SystemPhotoService.delete(pessoa.id)
         return apagados
 
     # --- grupos, unidades, papéis e programas --------------------------------------------------------

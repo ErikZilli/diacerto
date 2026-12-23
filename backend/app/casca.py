@@ -21,6 +21,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemPermission import SystemPermission
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.log.acesso import quem_personifica
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.core import AdiantiApplicationConfig, AdiantiCoreApplication
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
@@ -96,6 +97,7 @@ def _casca() -> dict[str, Any]:
             "name": nome_da_pessoa,
             "email": TSession.get_value("usermail"),
             "role": TSession.get_value("login"),
+            "photo": SystemPhotoService.get_url(TSession.get_value("userid")),
             "menu": [
                 *voltar,
                 _item("Profile", "far:user", "SystemProfileView", "on_load"),

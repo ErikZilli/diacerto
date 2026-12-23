@@ -13,6 +13,7 @@ from app.control.admin.usuarios import EXTRAS, com_extras
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import usuario_da_sessao
+from app.service.system.SystemPhotoService import SystemPhotoService
 from nucleo.control import TAction, TPage
 from nucleo.core.permissao import abre_por_link
 from nucleo.database import TTransaction
@@ -37,6 +38,7 @@ class SystemProfileView(TPage):
                 (_t("Two factor authentication"), _t("On") if usuario.otp_secret else _t("Off")),
             ]
         ficha = BootstrapFormBuilder("form_profile_view")
+        ficha.add_content([SystemPhotoService.get_image(usuario.id, "grande")])
         for rotulo, valor in campos:
             ficha.add_fields([TLabel(rotulo)], [TLabel(str(valor or "-"))])
         ficha.add_action_link(_t("Edit"), TAction(["SystemProfileForm", "on_edit"]), "far:edit")

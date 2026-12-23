@@ -381,8 +381,8 @@ def test_pagina_e_noticia(pessoas: tuple[SystemUser, SystemUser], relogio: Any) 
         )
         assert [t.get_children() for t in post.get_tags_formatted()] == [["<b>"]]
         assert comentario.system_post.id == post.id
-        assert comentario.get_html_content().get_children()[2] == "<i>oi</i>"
-        assert comentario.get_html_content().get_children()[1].get_children() == ["Ana"]
+        data, nome, texto = comentario.get_html_content().get_children()[1].get_children()
+        assert nome.get_children() == ["Ana"] and texto == "<i>oi</i>"  # sem interpretar a marcação
         post.delete()
         assert SystemPostLike.count() == SystemPostComment.count() == SystemPostTag.count() == 0
 
