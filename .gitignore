@@ -12,3 +12,4 @@ backend/demo/demo_f1.html
 backend/tmp/
 backend/files/
 backend/app/output/
+.demo-template/

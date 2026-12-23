@@ -62,6 +62,17 @@ npm run dev        # abra http://127.0.0.1:5180
 ```
 Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db`. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
+### Demonstração do template: um comando só
+Na raiz do projeto, no PowerShell:
+```powershell
+powershell -ExecutionPolicy Bypass -File rodar-template.ps1
+```
+Instala o que faltar, cria os bancos SQLite na pasta `.demo-template` (fora do git), aplica as migrações, preenche com dados fictícios (2 unidades, usuários, mensagens, documentos, wiki, notícias e agendamentos), mostra a senha do `admin` e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
+- A senha é nova a cada partida e só aparece no terminal. A mesma entra como `ana` (gestora da unidade), `bruno`, `carla`, `davi` e `elisa`.
+- `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga a demonstração e começa outra.
+- A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
+- Nada sai para a internet: os e-mails ficam em `.demo-template/emails` por uma hora.
+
 ### Template: login, Administração e Logs
 ```powershell
 # 1. servidor Python (guarde o seed: as chaves do 2FA e a senha do SMTP são cifradas com ele)

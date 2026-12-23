@@ -1,0 +1,47 @@
+"""Prepara a pasta da demonstração e mostra a senha. Rodar na pasta backend: python -m demonstracao PASTA
+
+Na primeira vez cria os bancos e os dados fictícios. Nas outras mantém tudo e só troca a senha, que não fica
+guardada em lugar nenhum além do hash.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from app.database.__main__ import preparar
+from app.database.dados_iniciais import ADMIN
+from app.lib.util.senha import senha_aleatoria
+from app.model.admin.SystemUser import SystemUser
+from app.service.auth.SystemPasswordService import SystemPasswordService
+from demonstracao.ambiente import ligar
+from demonstracao.dados import GESTORA, PESSOAS, semear_demonstracao
+from nucleo.core.excecoes import NucleoError
+from nucleo.database import TTransaction
+
+
+def main(argumentos: list[str]) -> int:
+    if len(argumentos) != 1:
+        print(__doc__)
+        return 2
+    ligar(Path(argumentos[0]).resolve())
+    if preparar():
+        semear_demonstracao()
+        print("Dados fictícios criados.")
+    senha = senha_aleatoria()
+    logins = [ADMIN, *(pessoa.login for pessoa in PESSOAS if pessoa.ativa)]
+    with TTransaction.open("permission"):
+        for login in logins:
+            if usuario := SystemUser.new_from_login(login):
+                SystemPasswordService.set_password(usuario, senha)
+    print(f"\n  Login: {ADMIN}\n  Senha: {senha}\n")
+    print(f"  A mesma senha entra como {', '.join(logins[1:])} ({GESTORA} é gestora da unidade).")
+    print("  Ela muda a cada vez que a demonstração abre.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except NucleoError as erro:
+        sys.exit(f"Erro: {erro}")
