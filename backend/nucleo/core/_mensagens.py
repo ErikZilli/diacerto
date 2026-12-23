@@ -606,6 +606,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Imagem de outro site: ^1",
         "Imagen de otro sitio: ^1",
     ),
+    "The text is too large: the limit is ^1 KB, counting images": (
+        "O texto é grande demais: o limite é de ^1 KB, contando as imagens",
+        "El texto es demasiado grande: el límite es de ^1 KB, contando las imágenes",
+    ),
     "The text is too large. Use smaller images": (
         "O texto está grande demais. Use imagens menores",
         "El texto es demasiado grande. Use imágenes más pequeñas",
@@ -714,10 +718,6 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Esta ação não pode ser aberta por um link",
         "Esta acción no se puede abrir por un enlace",
     ),
-    "Your session has expired": (
-        "Sua sessão expirou. Entre de novo",
-        "Su sesión ha expirado. Entre de nuevo",
-    ),
     "Authorization error": (
         "Falta o código de acesso, ou ele não é válido",
         "Falta el código de acceso, o no es válido",
@@ -733,6 +733,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
     "The database refused the data. Check the values and what depends on them": (
         "O banco recusou os dados. Confira os valores e o que depende deles",
         "La base de datos rechazó los datos. Revise los valores y lo que depende de ellos",
+    ),
+    "Your session has expired": (
+        "Sua sessão expirou. Entre de novo",
+        "Su sesión ha expirado. Entre de nuevo",
     ),
     "Invalid request": (
         "Pedido inválido",

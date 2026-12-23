@@ -110,9 +110,10 @@ def test_3_com_um_banco_so_a_comunicacao_continua_escondida(admin: Navegador) ->
     """Como em um PostgreSQL só para os três: a tabela aparece também embaixo dos outros nomes."""
     with TTransaction.open("permission") as conn:
         migrar("communication")
-        conn.prepare("INSERT INTO system_message (subject, message) VALUES (?, ?)").execute([TEXTO, TEXTO])
+        conn.prepare("INSERT INTO system_message (subject) VALUES (?)").execute([TEXTO])
+        conn.prepare("INSERT INTO system_message_text (id, message) VALUES (?, ?)").execute([1, TEXTO])
         conn.prepare("INSERT INTO system_document (title, content) VALUES (?, ?)").execute([TEXTO, TEXTO])
-    for tabela in ("system_message", "system_document"):
+    for tabela in ("system_message", "system_message_text", "system_document"):
         for extra in ({}, {"search": TEXTO}, {"order": "id"}):
             resposta = admin("SystemDataBrowser", "on_reload", table=f"permission.{tabela}", **extra)
             pagina = texto(resposta)
@@ -126,7 +127,7 @@ def test_3_com_um_banco_so_a_comunicacao_continua_escondida(admin: Navegador) ->
 
 def test_3_a_lista_sai_das_migracoes_da_comunicacao() -> None:
     tabelas = tabelas_particulares()
-    assert {"system_message", "system_document", "system_notification", "system_mail_outbox"} <= tabelas
+    assert {"system_message", "system_message_text", "system_document", "system_mail_outbox"} <= tabelas
     assert not {"system_users", "system_request_log", "migracao"} & tabelas
 
 

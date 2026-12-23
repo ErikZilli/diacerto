@@ -119,6 +119,74 @@ def test_1_quem_nao_administra_exclui_e_os_documentos_vao_para_o_administrador(d
     assert ler(SystemDocument, id).system_user_id == 1
 
 
+# --- 4: o texto da mensagem ------------------------------------------------------------------------------
+
+
+def test_4_o_texto_e_gravado_uma_vez(ana: Navegador) -> None:
+    assert not erros(mandar(ana, ["1", "3"], texto="<p>" + "x" * 150_000 + "</p>"))
+    assert quantos(SystemMessage) == 2 and quantos(SystemMessageText) == 1
+    for id, login in ((2, "bia"), (1, "admin")):
+        entrar(ana, login)
+        assert "x" * 1000 in texto_da(ana("SystemMessageFormView", "on_view", id=id))
+
+
+def test_4_texto_grande_demais_e_recusado_com_aviso(ana: Navegador) -> None:
+    maximo = 200 * 1024
+    assert not erros(mandar(ana, ["3"], texto="x" * maximo))
+    for grande in ("x" * (maximo + 1), "é" * (maximo // 2 + 1)):  # em bytes
+        assert "200 KB" in str(erros(mandar(ana, ["3"], texto=grande)))
+    assert quantos(SystemMessage) == 1
+    [editor] = nos(ana("SystemMessageForm", "on_clear")["page"], "THtmlEditor")
+    assert editor["props"]["max_bytes"] == maximo
+
+
+def test_4_a_busca_pelo_texto_continua(ana: Navegador) -> None:
+    mensagem(subject="A", message="<p>Reunião 100%</p>")
+    mensagem(subject="B", message="<p>outra coisa</p>")
+    achadas = str(ana("SystemMessageList", "on_search", static="1", subject="", message="reuni"))
+    achadas += str(ana("SystemMessageList", "on_reload"))
+    assert "100%" in achadas and "outra coisa" not in achadas
+
+
+def test_4_o_texto_sai_com_a_ultima_mensagem(ana: Navegador) -> None:
+    assert not erros(mandar(ana, ["1", "3"]))
+    for sai, textos in ((2, 1), (3, 1)):
+        _excluir(sai)
+        assert quantos(SystemMessageText) == textos
+    with TTransaction.open("communication"):
+        for restante in SystemMessage.order_by("id").load():
+            restante.delete()
+    assert quantos(SystemMessageText) == 0
+
+
+def test_4_a_migracao_junta_as_copias_antigas(bancos_vazios: Any, tmp_path: Any) -> None:
+    antes = tmp_path / "communication"
+    antes.mkdir()
+    for arquivo in sorted((PASTA / "communication").glob("000[1-5]_*.sql")):
+        (antes / arquivo.name).write_bytes(arquivo.read_bytes())
+    with TTransaction.open("communication") as conn:
+        migrar("communication", tmp_path)
+        for id, envio, texto in (
+            (1, None, "só"),
+            (2, 2, "três"),
+            (3, 2, "três"),
+            (4, 2, "três"),
+            (6, 5, "resta"),
+        ):
+            sql = "INSERT INTO system_message (id, sending_id, message) VALUES (?, ?, ?)"
+            conn.prepare(sql).execute([id, envio, texto])
+    with TTransaction.open("communication"):
+        migrar("communication")
+        assert [m.message for m in SystemMessage.order_by("id").load()] == [
+            "só",
+            "três",
+            "três",
+            "três",
+            "resta",
+        ]
+        assert SystemMessageText.count() == 3
+
+
 # --- 5: envios ao mesmo tempo ----------------------------------------------------------------------------
 
 

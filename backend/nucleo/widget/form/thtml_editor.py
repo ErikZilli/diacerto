@@ -24,6 +24,7 @@ class THtmlEditor(TField):
         super().__init__(name)
         self._height: Any = None
         self._toolbar = True
+        self._max_bytes: int | None = None
 
     def set_size(self, width: Any, height: Any = None) -> None:
         self._size = width
@@ -36,6 +37,10 @@ class THtmlEditor(TField):
     def set_max_length(self, length: int) -> None:
         self._max_length = length if length > 0 else None
 
+    def set_max_bytes(self, size: int) -> None:
+        """Limite do HTML gravado, com a formatação e as imagens. O editor avisa antes de enviar."""
+        self._max_bytes = size if size > 0 else None
+
     def disable_toolbar(self) -> None:
         self._toolbar = False
 
@@ -43,7 +48,11 @@ class THtmlEditor(TField):
         valor = super().get_post_data()
         if len(str(valor or "")) > TAMANHO:  # a limpeza cortaria, e a pessoa só veria depois de gravar
             raise NucleoError(AdiantiCoreTranslator.translate("The text is too large. Use smaller images"))
-        return limpar_html(valor)
+        limpo = limpar_html(valor)
+        if self._max_bytes and len(limpo.encode()) > self._max_bytes:
+            mensagem = "The text is too large: the limit is ^1 KB, counting images"
+            raise NucleoError(AdiantiCoreTranslator.translate(mensagem, self._max_bytes // 1024))
+        return limpo
 
     @staticmethod
     def insert_text(form_name: str, field: str, content: str) -> None:
@@ -60,5 +69,6 @@ class THtmlEditor(TField):
             "value": limpar_html(self._value) or None,
             "height": self._height,
             "max_length": self._max_length,
+            "max_bytes": self._max_bytes,
             "toolbar": None if self._toolbar else False,
         }

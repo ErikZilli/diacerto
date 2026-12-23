@@ -13,7 +13,7 @@ from typing import Any
 from app.control.communication.messages.pastas import da_conversa, minha_mensagem
 from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, onde, usuario_da_sessao
+from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
 from app.model.communication.alcance import conferir_alcance, quem_alcanco, quem_recebe
 from app.model.communication.cota import conferir_cota, conferir_ritmo, dos_envios, maximo_de_destinatarios
 from app.model.communication.messages.SystemMessage import SystemMessage
@@ -30,6 +30,7 @@ from nucleo.widget.form import TEntry, THidden, THtmlEditor, TMultiFile
 from nucleo.widget.wrapper import TDBMultiSearch
 from nucleo.wrapper import BootstrapFormBuilder
 
+MAIOR_TEXTO = 200 * 1024
 _PASTA = "files/system/messages"
 
 
@@ -59,6 +60,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         assunto.add_validation(_t("Subject"), TMaxLengthValidator(), [200])
         mensagem = THtmlEditor("message")
         mensagem.set_size("100%", 300)
+        mensagem.set_max_bytes(MAIOR_TEXTO)
         mensagem.add_validation(_t("Message"), TRequiredValidator())
         anexos = TMultiFile("attachments")
         self.form = BootstrapFormBuilder("form_SystemMessage")
@@ -124,13 +126,14 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
             conferir_ritmo()
             conferir_cota(dos_envios(dados.attachments))
             anexos = envio = None
+            texto = {"message": dados.message}  # gravado uma vez: as outras apontam para ele
             for posicao, destino in enumerate(destinos):
                 mensagem = SystemMessage.create(
                     {
                         "system_user_id": usuario_da_sessao(),
                         "system_user_to_id": destino,
                         "subject": dados.subject,
-                        "message": dados.message,
+                        **(texto if posicao == 0 else {}),
                         "dt_message": agora_texto(),
                         "checked": "N",
                         "removed": "N",
@@ -141,8 +144,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
                 )
                 if posicao == 0:  # cada arquivo enviado só entra uma vez: as outras apontam para ele
                     self.save_files_by_comma(mensagem, dados, "attachments", _PASTA)
-                    anexos, envio = mensagem.attachments, mensagem.id
-                    onde(SystemMessage, id=envio).update({"sending_id": envio})
+                    anexos, envio = mensagem.attachments, mensagem.sending_id
         TToast.show("success", _t("Message sent successfully"))
         TScript.create("reload_shell")
         TWindow.close_window()

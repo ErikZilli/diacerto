@@ -29,6 +29,15 @@ describe('o que faltava da F3', () => {
     expect(funcao).toHaveBeenCalledOnce();
   });
 
+  it('THtmlEditor avisa quando o texto passa do limite em bytes', async () => {
+    await mostrar(no('TForm', { name: 'f' }, [
+      no('THtmlEditor', { name: 'a', label: 'Cabe', value: `<p>${'x'.repeat(1000)}</p>`, max_bytes: 2048 }),
+      no('THtmlEditor', { name: 'b', label: 'Passa', value: `<p>${'é'.repeat(1500)}</p>`, max_bytes: 2048 }),
+    ]));
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('Texto grande demais: 3 KB. O limite é de 2 KB, contando as imagens.');
+  });
+
   it('TModalForm liga rótulos, envia com Enter e mostra o erro no campo', async () => {
     const t = abrir(pagina([no('TModalForm', {
       name: 'entrar', title: 'Entrar',

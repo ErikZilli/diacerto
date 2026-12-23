@@ -23,6 +23,7 @@ from nucleo.widget.form import TEntry
 from nucleo.widget.util import TActionLink, TImage
 
 _PASTA = "SystemMessageList_pasta"
+_TEXTO = "(SELECT t.message FROM system_message_text t WHERE t.id = system_message.sending_id)"
 
 
 class SystemMessageList(SemExclusao, ListaDoTemplate):
@@ -33,7 +34,7 @@ class SystemMessageList(SemExclusao, ListaDoTemplate):
         super().__init__(param)
         self._preparar("communication", "SystemMessage", _t("Messages"), "id", "desc")
         self._filtro(_t("Subject"), TEntry("subject"))
-        self._filtro(_t("Message"), TEntry("message"))
+        self._filtro(_t("Message"), TEntry("message"), coluna=_TEXTO)
         self._coluna("system_user_id", _t("User"), "left", 160, ordena=False, transformador=self._pessoa)
         self._coluna("subject", _t("Message"), ordena=False, transformador=self._resumo)
         self._coluna("dt_message", _t("Date"), "center", 150, some_em=500, transformador=data_e_hora)

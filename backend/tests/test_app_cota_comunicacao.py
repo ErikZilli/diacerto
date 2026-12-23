@@ -118,7 +118,7 @@ def test_anexo_conta_uma_vez_para_quem_mandou(um_mega: Navegador) -> None:
 
 def test_o_texto_da_mensagem_nao_conta(um_mega: Navegador) -> None:
     enviar(um_mega, "a.zip", b"x" * (MB - 10))
-    assert not erros(mandar(um_mega, ["1", "3"], texto="x" * 600_000))  # espaço cheio não cala ninguém
+    assert not erros(mandar(um_mega, ["1", "3"], texto="x" * 200_000))  # espaço cheio não cala ninguém
     assert usado() == MB - 10
     assert erros(mandar(um_mega, ["3"], b"x" * 11)) and quantos(SystemMessage) == 2
 

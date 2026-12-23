@@ -224,6 +224,7 @@ textarea.entrada { height: 90px; min-height: 38px; padding: 8px 11px; line-heigh
 .editor-area a { color: var(--azul); } .editor-area img { max-width: 100%; }
 .editor-area blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--linha-campo); color: var(--tinta-2); }
 .editor-area[data-placeholder]:not(:focus)::before { content: attr(data-placeholder); color: var(--tinta-3); }
+.editor-conta.editor-passou { color: var(--vermelho); text-align: left; }
 .editor-conta { display: block; text-align: right; padding: 3px 10px; color: var(--tinta-2); border-top: 1px solid var(--linha); }
 
 /* Arquivos */

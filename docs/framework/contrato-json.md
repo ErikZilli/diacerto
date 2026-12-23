@@ -286,7 +286,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 | `TEntry` | mais `exit_on_enter` (Enter sai do campo, em vez de acionar o formulário) | texto |
 | `TCombo` | mais `search: true` | texto |
 | `TText` | `height`, `max_length`, `force_case`, `vertical_resize`, `exit_action` | texto |
-| `THtmlEditor` | `height`, `max_length`, `toolbar` (padrão `true`) | HTML |
+| `THtmlEditor` | `height`, `max_length`, `max_bytes` (do HTML; acima dele o editor avisa e o servidor recusa), `toolbar` (padrão `true`) | HTML |
 | `TCheckButton` | `index_value` (padrão `on`), `use_switch`, `caption`, `change_action` | `index_value` ou `""` |
 | `TCheckGroup` | `items`, `layout` (`vertical` ou `horizontal`), `break_items`, `use_button`, `use_switch`, `check_all`, `change_action` | lista |
 | `TRadioGroup` | `items`, `layout`, `break_items`, `use_button`, `change_action` | texto |

@@ -16,7 +16,7 @@ const BOTOES: [comando: string, rotulo: string, icone: string][] = [
 const ler = (v: unknown) => limparHtml(texto(v));
 
 export function THtmlEditor({ no }: { no: No }) {
-  const p = (no.props ?? {}) as { height?: string | number; max_length?: number; toolbar?: boolean };
+  const p = (no.props ?? {}) as { height?: string | number; max_length?: number; max_bytes?: number; toolbar?: boolean };
   const area = useRef<HTMLDivElement>(null);
   const emitido = useRef<string | null>(null);
   const selecao = useRef<Range | null>(null);
@@ -73,6 +73,8 @@ export function THtmlEditor({ no }: { no: No }) {
     if (!cabe(puro.length)) return;
     comandar(html ? 'insertHTML' : 'insertText', html ? limparHtml(html) : puro);
   };
+  const bytes = p.max_bytes ? new TextEncoder().encode(c.valor).length : 0;
+  const passou = !!p.max_bytes && bytes > p.max_bytes;
   const criarLink = () => {
     const alvo = link?.trim() ?? '';
     const url = urlSegura(/^([a-z][a-z\d+.-]*:|\/|#)/i.test(alvo) ? alvo : alvo && `https://${alvo}`);
@@ -104,6 +106,7 @@ export function THtmlEditor({ no }: { no: No }) {
           {...c.aria} aria-label={c.rotulo} aria-disabled={c.travado || undefined} data-placeholder={c.valor ? undefined : c.p.placeholder}
           onInput={emitir} onBeforeInput={antes} onPaste={colar} onDrop={(e) => e.preventDefault()}
           onBlur={() => { const s = getSelection(); if (s?.rangeCount && area.current?.contains(s.anchorNode)) selecao.current = s.getRangeAt(0).cloneRange(); }} />
+        {passou && <small className="editor-conta editor-passou" role="alert">Texto grande demais: {Math.ceil(bytes / 1024)} KB. O limite é de {Math.floor(p.max_bytes! / 1024)} KB, contando as imagens.</small>}
         {!!p.max_length && <small className="editor-conta">{tamanho} de {p.max_length}</small>}
       </div>
     </CaixaDoCampo>
