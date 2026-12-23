@@ -11,6 +11,7 @@ import pytest
 
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
 from app.lib.menu.AdiantiNavBarParser import AdiantiNavBarParser
+from app.lib.util.AdiantiTemplateTranslator import AdiantiTemplateTranslator
 from app.lib.util.ApplicationTranslator import ApplicationTranslator
 from app.lib.util.MailService import MailService
 from app.lib.util.TMail import TMail
@@ -169,8 +170,36 @@ def test_traduzir_modelo(aplicacao: Any) -> None:
     assert ApplicationTranslator.translate_template(texto) == "<p>Users: Users, {$nome}</p>"
 
 
-def test_traducoes_completas_e_sem_repeticao() -> None:
-    mensagens = json.loads((CONFIG / "translations.json").read_text("utf-8"))
+def test_tradutor_do_template_nao_inventa() -> None:
+    traduzir = AdiantiTemplateTranslator.translate
+    assert traduzir("Users") == "Usuários"
+    assert traduzir("Usuários", source_language="pt") == "Usuários"
+    assert traduzir("The field ^1 is not a valid date (^2)", "F", "M") == traduzir(
+        "The field ^1 is not a valid date (^2)"
+    ).replace("^1", "F").replace("^2", "M")  # type: ignore[union-attr]
+    assert traduzir("Isto não existe") is None
+    assert AdiantiTemplateTranslator.translate_template("_t{Users}") == "Usuários"
+
+
+def test_mensagem_da_aplicacao_vence_a_do_template(monkeypatch: Any, tmp_path: Path) -> None:
+    arquivo = tmp_path / "translations-app.json"
+    arquivo.write_text(
+        '[{"en": "Users", "pt": "Alunos", "es": "Alumnos"}, {"en": "Classroom", "pt": "Sala de aula"}]',
+        "utf-8",
+    )
+    monkeypatch.setattr(ApplicationTranslator, "ARQUIVO", arquivo)
+    assert ApplicationTranslator.translate("Users") == "Alunos"
+    assert ApplicationTranslator.translate_template("_t{Classroom}: _t{Groups}") == "Sala de aula: Grupos"
+    assert AdiantiTemplateTranslator.translate("Users") == "Usuários"
+    ApplicationTranslator.set_language("es")
+    assert ApplicationTranslator.translate("Classroom") == "Classroom"  # sem o idioma, fica o original
+    monkeypatch.setattr(ApplicationTranslator, "ARQUIVO", tmp_path / "nao-existe.json")
+    assert ApplicationTranslator.translate("Users") == "Usuarios"
+
+
+@pytest.mark.parametrize("arquivo", ["translations.json", "translations-app.json"])
+def test_traducoes_completas_e_sem_repeticao(arquivo: str) -> None:
+    mensagens = json.loads((CONFIG / arquivo).read_text("utf-8"))
     assert all(set(m) == {"en", "pt", "es"} and all(m.values()) for m in mensagens)
     assert len({m["en"] for m in mensagens}) == len(mensagens)
 

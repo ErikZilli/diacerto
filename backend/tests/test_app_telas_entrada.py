@@ -211,8 +211,10 @@ def test_paginas_publicas(navegador: Navegador, config_do_app: dict[str, Any]) -
 
 
 def test_todo_texto_do_app_tem_traducao() -> None:
-    traducoes = json.loads((APP / "config" / "translations.json").read_text("utf-8"))
-    conhecidos = {m["en"] for m in traducoes} | set(MENSAGENS)
+    textos_do_app = [
+        json.loads(arquivo.read_text("utf-8")) for arquivo in APP.glob("config/translations*.json")
+    ]
+    conhecidos = {m["en"] for traducoes in textos_do_app for m in traducoes} | set(MENSAGENS)
     faltam = set()
     for arquivo in APP.rglob("*.py"):
         for no in ast.walk(ast.parse(arquivo.read_text("utf-8"))):
