@@ -33,6 +33,14 @@ class NaoEncontradoError(NucleoError):
     """Classe ou método que não existe ou não é público (HTTP 404)."""
 
 
+class MuitosPedidosError(NucleoError):
+    """Passou do limite (HTTP 429). `espera` em segundos, quando se sabe."""
+
+    def __init__(self, mensagem: str, espera: int | None = None) -> None:
+        super().__init__(mensagem)
+        self.espera = espera
+
+
 class BancoError(NucleoError):
     """Erro vindo do driver do banco. `sqlstate` só existe no PostgreSQL."""
 

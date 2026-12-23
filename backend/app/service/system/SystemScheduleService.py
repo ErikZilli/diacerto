@@ -19,6 +19,7 @@ from app.model.apoio import onde
 from app.model.communication.schedule.SystemSchedule import SystemSchedule
 from app.model.log.SystemScheduleLog import SystemScheduleLog
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
+from app.service.auth.SystemRestTokenService import SystemRestTokenService
 from nucleo.core import AdiantiApplicationLoader
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.contexto import escopo_requisicao
@@ -44,6 +45,7 @@ class SystemScheduleService(AdiantiJob):
         """Devolve quantas tarefas rodaram. Uma que falha vai para o log e não impede as outras."""
         momento = agora()
         SystemLoginAttemptService.purge()
+        SystemRestTokenService.purge()
         with TTransaction.open("communication"):
             ativas = onde(SystemSchedule, active="Y").order_by("id").load()
         rodaram = 0

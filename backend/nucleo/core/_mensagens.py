@@ -718,6 +718,22 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Sua sessão expirou. Entre de novo",
         "Su sesión ha expirado. Entre de nuevo",
     ),
+    "Authorization error": (
+        "Falta o código de acesso, ou ele não é válido",
+        "Falta el código de acceso, o no es válido",
+    ),
+    "Too many requests. Try again in ^1 second(s)": (
+        "Pedidos demais. Tente de novo em ^1 segundo(s)",
+        "Demasiadas solicitudes. Intente de nuevo en ^1 segundo(s)",
+    ),
+    "This method changes data: use POST": (
+        "Este método altera dados: use POST",
+        "Este método cambia datos: use POST",
+    ),
+    "The database refused the data. Check the values and what depends on them": (
+        "O banco recusou os dados. Confira os valores e o que depende deles",
+        "La base de datos rechazó los datos. Revise los valores y lo que depende de ellos",
+    ),
     "Invalid request": (
         "Pedido inválido",
         "Solicitud inválida",

@@ -27,11 +27,11 @@ MODELOS = sorted((APP / "model").rglob("System*.py"))
 SEM_TABELA = {"SystemPermission", "SystemChangeLogTrait"}
 
 
-def test_os_41_modelos_da_origem_existem_e_quatro_sao_novos() -> None:
+def test_os_41_modelos_da_origem_existem_e_seis_sao_novos() -> None:
     por_pasta = {
         p: len(list((APP / "model" / p).rglob("System*.py"))) for p in ("admin", "communication", "log")
     }
-    assert por_pasta == {"admin": 16, "communication": 21, "log": 8}
+    assert por_pasta == {"admin": 17, "communication": 22, "log": 8}
 
 
 def test_cada_modelo_bate_com_a_sua_tabela(bancos: Any) -> None:

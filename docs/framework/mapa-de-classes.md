@@ -566,7 +566,28 @@ As oito telas que faltavam, e o que foi decidido em cada uma:
 | `SystemPHPInfoView` | não | Só existe em PHP. O equivalente é o `SystemInformationView` (Informações do servidor) |
 | `SystemModulesCheckView` | não | Só existe em PHP: confere extensões dele. O equivalente também é o `SystemInformationView` |
 
-Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `get_token` e `from_token` (entram com a API REST), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
+Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `permission.auth_service`), `Recaptcha` (chama serviço de fora; o bloqueio por tentativas ocupa o lugar), `SystemTemplateMigrationJob` (as migrações fazem isso) e `MyExampleService`.
+
+### REST
+
+| Origem | Aqui | Status |
+|---|---|---|
+| `rest-secure.php.dist` (vira o `rest.php`) | `nucleo/engine/rest.py`, rota `/rest`, ligada por `criar_app(..., autenticar_rest=...)` | pronto (com teste) |
+| `ApplicationAuthenticationRestService` | mesmo nome. `getToken` -> `get_token`; novos: `revoke_token`, `revoke_all_tokens` | pronto (com teste) |
+| `ApplicationAuthenticationService.fromToken` | `from_token`; novo: `create_token` | pronto (com teste) |
+| `RecordServiceExample` | mesmo nome, com as unidades | pronto (com teste) |
+| sem par | `SystemRestToken`, `SystemRestTokenService` | pronto (com teste) |
+
+O que muda em relação à origem:
+- **O código não é um JWT.** O da origem vale até vencer, mesmo com a senha trocada, e quem descobre o `seed` fabrica um para qualquer conta. Aqui ele é sorteado, o banco guarda só o hash, e cada pedido confere a pessoa e as permissões dela na hora.
+- **Só Bearer.** A chave única (`Basic`, com `rest_key` ou `REST_KEY` na classe) não entrou: não diz quem pede, e as permissões são por pessoa. A opção `general.rest_key` saiu do `application.toml`.
+- **A entrada confere o que a tela confere:** tentativas, segundo fator (`code`) e unidade (`unit_id`). Termos por aceitar e senha vencida se resolvem no navegador. Login e senha só no corpo do pedido.
+- **Só classe que herda de `AdiantiRestService`**, e só com o programa liberado. Tela não roda por aqui.
+- **`GET` só lê.** Método próprio que só lê leva `@abre_por_link`; os outros pedem `POST`.
+- **`PUT` só altera o que existe** (404). `load_all` sem `limit` devolve até `MAX_LIMIT` (1000).
+- **Limite de pedidos** por pessoa e por endereço, em `[rest]`: passou, 429 com `Retry-After`. A conta fica na memória de cada processo.
+- **Resposta** no formato da origem, `{"status", "data"}`, com o código HTTP certo: 400, 401, 403, 404, 409, 429 ou 500, este sem detalhe.
+- Endereço amigável, como `/users/3` do `htaccess-dist`, não entrou: use `/rest?class=...&id=3`.
 
 ### Banco e configuração
 

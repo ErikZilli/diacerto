@@ -11,7 +11,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 import hashlib
-from datetime import timedelta
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -24,6 +24,7 @@ from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.apoio import transacao
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
+from app.service.auth.SystemRestTokenService import SystemRestTokenService
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
 from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from app.service.log.acesso import PERSONIFICACAO
@@ -32,7 +33,13 @@ from app.service.log.SystemAccessNotificationLogService import SystemAccessNotif
 from app.service.system.SystemHookService import SystemHookService
 from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
 from nucleo.core.contexto import estado_requisicao, requisicao_atual
-from nucleo.core.excecoes import NaoAutenticadoError, NucleoError, PermissaoNegadaError
+from nucleo.core.excecoes import (
+    BancoError,
+    MuitosPedidosError,
+    NaoAutenticadoError,
+    NucleoError,
+    PermissaoNegadaError,
+)
 from nucleo.core.permissao import classe_publica, permissao_da_sessao
 from nucleo.core.relogio import agora, agora_texto
 from nucleo.database import TTransaction
@@ -40,6 +47,7 @@ from nucleo.registry import TSession
 
 _PENDENTE = "login_pendente"
 _PRAZO = timedelta(minutes=10)  # entre a senha e a última etapa
+TOKEN_DO_REST = "rest_token"  # na sessão do pedido: qual código foi usado
 _conferida = estado_requisicao("app_sessao_conferida")
 
 
@@ -304,6 +312,73 @@ class ApplicationAuthenticationService:
         opcoes = AdiantiApplicationConfig.get().get("general", {}).get("lang_options") or {}
         if _geral("multi_lang") == "1" and lang_id in opcoes:
             TSession.set_value("user_language", lang_id)
+
+    # --- entrada de outros sistemas (REST) -----------------------------------------------------------
+
+    @classmethod
+    def create_token(
+        cls, login: str, password: str, code: str = "", unit_id: Any = None
+    ) -> tuple[str, datetime]:
+        """Confere tudo o que a tela confere e devolve um código de acesso e o prazo dele.
+
+        O que só se resolve na tela (aceitar os termos, trocar a senha vencida) é recusado com a explicação.
+        """
+        try:
+            usuario = cls.authenticate(login, password, False)
+            with transacao("permission"):
+                falta = cls._falta(usuario, {"codigo": False, "unit_id": unit_id})
+            if falta is LoginStep.TWO_FACTOR:
+                if not code:
+                    raise NucleoError(_t("Send the authentication code of the second factor in code"))
+                SystemTwoFactorService.verify(usuario, code)
+                with transacao("permission"):
+                    falta = cls._falta(usuario, {"codigo": True, "unit_id": unit_id})
+        except (BancoError, MuitosPedidosError):
+            raise
+        except NucleoError as erro:
+            raise NaoAutenticadoError(str(erro)) from None
+        if falta is LoginStep.UNIT:
+            raise NucleoError(_t("You have more than one unit. Send unit_id"))
+        if falta is not LoginStep.DONE:
+            raise PermissaoNegadaError(_t("Open the system in the browser first: there is a pending step"))
+        cls._sessao_do_pedido(usuario, unit_id)
+        return SystemRestTokenService.create(
+            usuario.id, TSession.get_value("userunitid"), marca_da_senha(usuario)
+        )
+
+    @classmethod
+    def from_token(cls, token: str) -> None:
+        """Abre a sessão da pessoa só para este pedido, com as permissões que ela tem agora.
+
+        O código cai junto com a sessão do navegador: senha ou segundo fator trocado, conta desativada ou
+        unidade perdida.
+        """
+        with transacao("permission"):
+            registro = SystemRestTokenService.find(token)
+            usuario = SystemUser.find(registro.system_user_id) if registro else None
+            if (
+                registro is None
+                or usuario is None
+                or usuario.active != "Y"
+                or marca_da_senha(usuario) != registro.password_mark
+            ):
+                raise NaoAutenticadoError(_t("Invalid or expired access code"))
+            try:
+                cls._sessao_do_pedido(usuario, registro.system_unit_id)
+            except PermissaoNegadaError:
+                raise NaoAutenticadoError(_t("Invalid or expired access code")) from None
+        TSession.set_value(TOKEN_DO_REST, registro.id)
+
+    @classmethod
+    def _sessao_do_pedido(cls, usuario: SystemUser, unit_id: Any) -> None:
+        """Sem `load_session_vars`, que gravaria esta como a sessão da pessoa e derrubaria a do navegador."""
+        TSession.free_session()
+        with transacao("permission"):
+            cls.load_mini_session_vars(usuario)
+            cls._load_permissions(usuario)
+            cls.set_unit(unit_id)
+        TSession.set_value("logged", True)
+        _conferida.set(True)  # acabou de sair do banco: check_session não precisa olhar de novo
 
     # --- a conta de outra pessoa ---------------------------------------------------------------------
 

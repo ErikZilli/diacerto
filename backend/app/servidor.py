@@ -10,10 +10,11 @@ from __future__ import annotations
 from app.casca import casca
 from app.lib.util.registro_de_erros import ligar
 from app.partida import iniciar
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from nucleo.engine import criar_app
 
 iniciar()
 ligar()
 SystemPasswordService.void_links_if_disabled()
-app = criar_app(casca)
+app = criar_app(casca, autenticar_rest=ApplicationAuthenticationService.from_token)

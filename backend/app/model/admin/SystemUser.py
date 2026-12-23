@@ -18,6 +18,7 @@ from app.model.admin.SystemGroupProgram import SystemGroupProgram
 from app.model.admin.SystemPasswordReset import SystemPasswordReset
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemProgramMethodRole import SystemProgramMethodRole
+from app.model.admin.SystemRestToken import SystemRestToken
 from app.model.admin.SystemRole import SystemRole
 from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUserGroup import SystemUserGroup
@@ -130,7 +131,7 @@ class SystemUser(SystemChangeLogTrait, TRecord):
         with manter_administrador():
             for ligacao in _LIGACOES:
                 apagar(ligacao, system_user_id=id)
-            for tabela in (SystemUserOldPassword, SystemPasswordReset):
+            for tabela in (SystemUserOldPassword, SystemPasswordReset, SystemRestToken):
                 onde(tabela, system_user_id=id).delete()
             apagados = super().delete(id)
         if pessoa is not None:

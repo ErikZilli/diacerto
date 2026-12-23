@@ -7,7 +7,6 @@ title = "Diacerto"
 timezone = "America/Sao_Paulo"
 language = "pt"
 seed = "${DIACERTO_SEED}" # 32 caracteres ou mais: python -c "import secrets; print(secrets.token_hex(32))". Não troque depois: as chaves do 2FA são cifradas com ela
-rest_key = "" # vazia: serviços REST por chave desligados. Para ligar, use "${DIACERTO_REST_KEY}"
 url = "" # endereço público, como https://app.exemplo.com.br. Sem ele a recuperação de senha não funciona
 # Atrás de proxy (Nginx, Traefik), rode o uvicorn com --proxy-headers --forwarded-allow-ips=<endereço do proxy>.
 # Sem isso todos chegam com o endereço do proxy, e os erros de senha de uma pessoa bloqueiam as outras.
@@ -71,6 +70,15 @@ user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e anexos que m
 max_recipients = 50 # pessoas por mensagem. 0: sem limite
 max_messages_per_hour = 30 # de cada pessoa. Quem administra não tem limite. 0: sem limite para ninguém
 max_tickets_per_hour = 5 # chamados de suporte de cada pessoa, também de quem administra. 0: sem limite
+
+[rest] # /rest, para outros sistemas. Cada pedido leva um código de acesso, preso a uma pessoa e ao que ela pode
+enabled = "1" # "0" fecha o /rest
+public_classes = ["ApplicationAuthenticationRestService"] # atende sem código: é quem troca login e senha por ele
+token_hours = 3 # validade do código
+max_tokens = 10 # códigos valendo por pessoa. Passou, o mais antigo cai
+requests_per_minute = 60 # de cada pessoa, somando os códigos dela. 0: sem limite
+requests_per_minute_per_address = 300 # de cada endereço, com ou sem código. 0: sem limite
+# As duas contas ficam na memória: com vários processos do servidor, cada um conta as suas
 
 [hooks] # "Classe.metodo", de uma classe em app/
 after_user_creation = []

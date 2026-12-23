@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timedelta
-from ipaddress import ip_address, ip_network
 
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
@@ -13,7 +12,8 @@ from app.model.log.SystemAccessLog import SystemAccessLog
 from app.service.log.SystemAuthLogService import SystemAuthLogService
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.core.contexto import requisicao_atual
-from nucleo.core.excecoes import NucleoError
+from nucleo.core.excecoes import MuitosPedidosError
+from nucleo.core.rede import rede_de
 from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
 
@@ -32,7 +32,7 @@ WHERE system_login_attempt.expires_at <= :agora OR system_login_attempt.attempts
 RETURNING attempts"""
 
 
-class BloqueadoError(NucleoError):
+class BloqueadoError(MuitosPedidosError):
     """Passou do limite de tentativas."""
 
 
@@ -95,7 +95,9 @@ class SystemLoginAttemptService:
                 falta = datetime.strptime(linha["expires_at"], _FORMATO) - momento
                 minutos = max(1, -(-int(falta.total_seconds()) // 60))
                 # dentro da transação: o erro desfaz o que esta tentativa somou nas contas de antes
-                raise BloqueadoError(_t("Too many attempts. Try again in ^1 minute(s)", minutos))
+                raise BloqueadoError(
+                    _t("Too many attempts. Try again in ^1 minute(s)", minutos), minutos * 60
+                )
 
     @classmethod
     def clear(cls, tipo: str, login: str) -> None:
@@ -131,16 +133,7 @@ def _texto(momento: datetime) -> str:
 
 
 def _rede() -> str:
-    """O endereço de quem pede. No IPv6 vale o bloco /64, que é o que cada cliente recebe: contar um a um
-    daria tentativas sem fim."""
-    texto = requisicao_atual().ip
-    try:
-        ip = ip_address(texto)
-    except ValueError:
-        return texto
-    if ip.version == 4:
-        return str(ip)
-    return str(ip.ipv4_mapped or ip_network(f"{ip}/64", strict=False).network_address)
+    return rede_de(requisicao_atual().ip)
 
 
 def _ja_entrou_daqui(login: str, momento: datetime) -> bool:

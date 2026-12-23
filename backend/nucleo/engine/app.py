@@ -31,6 +31,7 @@ from nucleo.core.assinatura import TELA_VENCIDA
 from nucleo.core.contexto import Requisicao, devolver_dados, emitir_comando, escopo_requisicao
 from nucleo.core.json_contrato import para_json
 from nucleo.core.permissao import classe_de_login
+from nucleo.engine import rest
 from nucleo.registry.session_handler import MemorySessionHandler, SessionHandler
 from nucleo.registry.tsession import TSession
 
@@ -110,10 +111,15 @@ class _Trava:
         self.lock = threading.Lock()
 
 
-def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | None = None) -> FastAPI:
+def criar_app(
+    casca: Callable[[], Mapping[str, Any]],
+    sessoes: SessionHandler | None = None,
+    autenticar_rest: Callable[[str], None] | None = None,
+) -> FastAPI:
     """`casca` devolve o que fica em volta das páginas (menu, usuário, empresa), já com a sessão aberta.
 
     `sessoes` guarda as sessões. O padrão é a memória, que só serve para um processo.
+    `autenticar_rest` liga o /rest: recebe o código do pedido e abre a sessão da pessoa (ver engine/rest.py).
     """
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(_LimiteDoCorpo)
@@ -239,12 +245,19 @@ def criar_app(casca: Callable[[], Mapping[str, Any]], sessoes: SessionHandler | 
 
         return await run_in_threadpool(executar, request, {}, tratar)
 
+    if autenticar_rest is not None:
+        rest.registrar(app, autenticar_rest, _ler_objeto)
+
     @app.exception_handler(_Recusado)
-    async def recusado(_: Request, erro: _Recusado) -> Response:
+    async def recusado(request: Request, erro: _Recusado) -> Response:
+        if request.url.path == rest.ROTA:
+            return rest.resposta_de_erro(erro.status, _t(str(erro)))
         return _envelope_de_erro(erro.status, _t(str(erro)))
 
     @app.exception_handler(HTTPException)
-    async def erro_http(_: Request, erro: HTTPException) -> Response:
+    async def erro_http(request: Request, erro: HTTPException) -> Response:
+        if request.url.path == rest.ROTA:
+            return rest.resposta_de_erro(erro.status_code, _t("Invalid request"))
         return _envelope_de_erro(erro.status_code, _t("Invalid request"))
 
     return app
@@ -348,9 +361,13 @@ def _objeto(texto: Any) -> dict[str, Any]:
     return valor
 
 
-async def _ler_corpo(request: Request) -> dict[str, Any]:
+async def _ler_objeto(request: Request) -> dict[str, Any]:
     _conferir_tamanho(request, _CORPO_MAXIMO)
-    pedido = _objeto(await request.body() or "{}")
+    return _objeto(await request.body() or "{}")
+
+
+async def _ler_corpo(request: Request) -> dict[str, Any]:
+    pedido = await _ler_objeto(request)
     params = pedido.get("params") or {}
     formulario = pedido.get("form") or {}
     dados = formulario.get("data") or {} if isinstance(formulario, dict) else None

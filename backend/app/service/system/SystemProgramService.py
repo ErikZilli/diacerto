@@ -15,10 +15,10 @@ from app.model.admin.SystemPermission import DE_QUEM_ENTROU
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.apoio import transacao
 from nucleo.control import TPage
-from nucleo.core import AdiantiApplicationLoader
+from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
 from nucleo.core.excecoes import NucleoError
 from nucleo.core.permissao import classe_de_login, classe_publica, metodo_publico
-from nucleo.service import AdiantiJob
+from nucleo.service import AdiantiJob, AdiantiRestService
 
 _APP = Path(__file__).resolve().parents[2]
 
@@ -36,9 +36,11 @@ def _classes(pasta: str, base: type) -> dict[str, type]:
 class SystemProgramService:
     @staticmethod
     def get_programs(just_new_programs: bool = False) -> dict[str, str]:
-        """Telas que podem ser cadastradas. `just_new_programs` tira as já cadastradas e as que abrem para
-        qualquer um."""
+        """Telas e serviços do REST que podem ser cadastrados. `just_new_programs` tira os já cadastrados
+        e os que abrem para qualquer um."""
         telas = _classes("control", TPage)
+        abertos = AdiantiApplicationConfig.get().get("rest", {}).get("public_classes") or ()
+        telas |= {n: c for n, c in _classes("service", AdiantiRestService).items() if n not in abertos}
         if just_new_programs:
             with transacao("permission"):
                 registradas = {str(programa.controller) for programa in SystemProgram.get()}
@@ -50,7 +52,7 @@ class SystemProgramService:
     def get_program_methods(controller: str) -> list[str]:
         """Métodos que o navegador pode chamar, para restringir a um papel."""
         classe: Any = AdiantiApplicationLoader.autoload(controller)
-        if classe is None or not issubclass(classe, TPage):
+        if classe is None or not issubclass(classe, TPage | AdiantiRestService):
             raise NucleoError(f"Class {controller} not found")
         return [nome for nome in dir(classe) if metodo_publico(classe, nome)]
 

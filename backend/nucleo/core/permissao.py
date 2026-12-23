@@ -16,6 +16,7 @@ from typing import Any
 
 from nucleo.core.adianti_application_config import AdiantiApplicationConfig
 from nucleo.core.adianti_class_map import AdiantiClassMap
+from nucleo.core.contexto import requisicao_atual
 
 METODOS_DE_LEITURA = frozenset({"", "on_reload", "on_edit", "on_view", "on_show", "on_clear"})
 
@@ -82,7 +83,10 @@ def classe_de_login() -> str:
 
 
 def classe_publica(classe: str) -> bool:
-    publicas = AdiantiApplicationConfig.get().get("permission", {}).get("public_classes") or ()
+    config = AdiantiApplicationConfig.get()
+    if requisicao_atual().rest:  # as telas abertas a qualquer um não valem no REST, nem o contrário
+        return classe in (config.get("rest", {}).get("public_classes") or ())
+    publicas = config.get("permission", {}).get("public_classes") or ()
     return classe == classe_de_login() or classe in publicas
 
 

@@ -20,6 +20,8 @@ EVENTOS = {
     AuthEvent.TWO_FACTOR_ON: ("Two factor authentication turned on", "success"),
     AuthEvent.TWO_FACTOR_OFF: ("Two factor authentication turned off", "warning"),
     AuthEvent.TABLE_OPENED: ("Table opened", "warning"),
+    AuthEvent.TOKEN_CREATED: ("REST access code created", "info"),
+    AuthEvent.TOKEN_REVOKED: ("REST access code revoked", "warning"),
 }
 
 

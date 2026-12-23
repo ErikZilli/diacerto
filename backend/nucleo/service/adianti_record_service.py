@@ -17,8 +17,8 @@ from typing import Any, ClassVar
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import requisicao_atual
-from nucleo.core.excecoes import NucleoError
-from nucleo.core.permissao import metodo_web
+from nucleo.core.excecoes import NaoEncontradoError, NucleoError
+from nucleo.core.permissao import abre_por_link, metodo_web
 from nucleo.database import TCriteria, TFilter, TRepository, TTransaction
 from nucleo.database.trecord import TRecord, resolver_classe
 from nucleo.service.adianti_rest_service import AdiantiRestService
@@ -36,21 +36,25 @@ class AdiantiRecordService(AdiantiRestService):
     ACTIVE_RECORD: ClassVar[type[TRecord] | str]
     # Colunas que o serviço mostra e aceita. Sem isto, valem as que o modelo declara
     ATTRIBUTES: ClassVar[Sequence[str] | None] = None
+    # Registros por vez em load_all. Quem não manda `limit` recebe até isto; para o resto, use `offset`
+    MAX_LIMIT: ClassVar[int] = 1000
 
-    @metodo_web
+    @abre_por_link
     def load(self, param: Param) -> dict[str, Any]:
         with TTransaction.open(self.DATABASE):
-            return self._mostrar(self._modelo()(_id(param), False))
+            return self._mostrar(self._achar(param, False))
 
     @metodo_web
     def delete(self, param: Param) -> None:
         with TTransaction.open(self.DATABASE):
-            self._modelo()(_id(param)).delete()
+            self._achar(param).delete()
 
     @metodo_web
     def store(self, param: Param) -> dict[str, Any]:
         """Grava `data`. Com `id` altera, sem `id` cria."""
-        dados = dict(param.get("data") or {})
+        dados = param.get("data") or {}
+        if not isinstance(dados, Mapping):
+            raise _invalido(dados, "data")
         with TTransaction.open(self.DATABASE):
             objeto = self._modelo()()
             chave = objeto.get_primary_key()
@@ -62,7 +66,7 @@ class AdiantiRecordService(AdiantiRestService):
             objeto.store()
             return self._mostrar(objeto)
 
-    @metodo_web
+    @abre_por_link
     def load_all(self, param: Param) -> list[dict[str, Any]]:
         """`offset`, `limit`, `order`, `direction` e `filters` (`[[coluna, operador, valor]]`)."""
         with TTransaction.open(self.DATABASE):
@@ -78,7 +82,7 @@ class AdiantiRecordService(AdiantiRestService):
                 raise NucleoError(_t("Invalid parameter (^1) in ^2", "filters", "delete_all()"))
             return TRepository(self._modelo()).delete(criterio)
 
-    @metodo_web
+    @abre_por_link
     def count_all(self, param: Param) -> int:
         with TTransaction.open(self.DATABASE):
             return TRepository(self._modelo()).count(self._criterio(param, False))
@@ -90,7 +94,8 @@ class AdiantiRecordService(AdiantiRestService):
         com_id = dados.get("id") not in (None, "")
         verbo = str(getattr(requisicao_atual(), "http_method", "") or "").upper()
         if verbo == "PUT":
-            _id(dados)
+            with TTransaction.open(self.DATABASE):  # altera o que existe. Quem cria é o POST
+                self._achar(dados)
         metodo = {
             "GET": "load" if com_id else "load_all",
             "POST": "store",
@@ -106,6 +111,12 @@ class AdiantiRecordService(AdiantiRestService):
 
     def _modelo(self) -> type[TRecord]:
         return resolver_classe(self.ACTIVE_RECORD)
+
+    def _achar(self, param: Param, call_object_load: bool = True) -> TRecord:
+        id, modelo = _id(param), self._modelo()
+        if modelo.find(id) is None:
+            raise NaoEncontradoError(_t("Object ^1 not found in ^2", id, type(self).__name__))
+        return modelo(id, call_object_load)
 
     def _colunas(self, objeto: TRecord) -> set[str] | None:
         """Colunas que o serviço mostra. None se nem ele nem o modelo dizem quais são."""
@@ -136,6 +147,11 @@ class AdiantiRecordService(AdiantiRestService):
                     if not (texto.isascii() and texto.isdigit()):
                         raise _invalido(texto, nome)
                     criterio.set_property(nome, int(texto))
+            limite = criterio.get_property("limit")
+            if limite is None:
+                criterio.set_property("limit", self.MAX_LIMIT)
+            elif int(limite) > self.MAX_LIMIT:
+                raise _invalido(limite, "limit")
         return criterio
 
 

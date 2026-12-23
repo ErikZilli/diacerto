@@ -127,6 +127,18 @@ cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8019"
 npm run dev        # abra http://127.0.0.1:5180
 ```
+### REST: outro sistema usando os dados
+O endereço é `/rest`, no servidor Python. Primeiro troca login e senha por um código de acesso, que vale 3 horas; depois manda o código em cada pedido:
+```sh
+curl -X POST "http://127.0.0.1:8019/rest?class=ApplicationAuthenticationRestService&method=get_token" \
+  -H "Content-Type: application/json" -d '{"login": "ana", "password": "..."}'
+curl "http://127.0.0.1:8019/rest?class=RecordServiceExample" -H "Authorization: Bearer <código>"
+```
+- O serviço é uma classe curta: veja `backend/app/service/rest/RecordServiceExample.py`. `GET` lê, `POST` cria, `PUT` altera e `DELETE` apaga.
+- O serviço só atende quem tem o programa: cadastre a classe em **Programas** e dê a um grupo.
+- O código faz só o que a pessoa pode, e cai se ela trocar a senha, for desativada ou sair da unidade. `revoke_token` e `revoke_all_tokens` cancelam na hora.
+- Limites e prazo ficam em `[rest]`, no `application.toml`. `enabled = "0"` fecha o `/rest`.
+
 `npm run app` testa as telas no navegador, com bancos temporários, e refaz os prints de `design/prints-app/`.
 
 ## Créditos e licença

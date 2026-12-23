@@ -43,6 +43,7 @@ class Requisicao:
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex)
     comandos: list[dict[str, Any]] = field(default_factory=list)
     from_url: bool = False  # nasceu de um link: só pode ler
+    rest: bool = False  # veio pelo /rest, de outro sistema
     status: int = 200
     erros: dict[str, Any] | None = None  # {"form": ..., "fields": {campo: [mensagem]}}
     dados: Any = None  # resposta de serviço, vai em `data`

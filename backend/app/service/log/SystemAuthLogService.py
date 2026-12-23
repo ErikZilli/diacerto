@@ -21,6 +21,8 @@ class AuthEvent(StrEnum):
     TWO_FACTOR_ON = "two_factor_on"
     TWO_FACTOR_OFF = "two_factor_off"
     TABLE_OPENED = "table_opened"
+    TOKEN_CREATED = "token_created"
+    TOKEN_REVOKED = "token_revoked"
 
 
 class SystemAuthLogService:

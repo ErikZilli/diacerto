@@ -7,10 +7,11 @@ from pathlib import Path
 
 from app.casca import casca
 from app.lib.util.registro_de_erros import ligar as ligar_registro
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from demonstracao.ambiente import ligar, ligar_log_de_sql
 from nucleo.engine import criar_app
 
 ligar(Path(os.environ["DIACERTO_DEMO_PASTA"]))
 ligar_log_de_sql()
 ligar_registro()
-app = criar_app(casca)
+app = criar_app(casca, autenticar_rest=ApplicationAuthenticationService.from_token)
