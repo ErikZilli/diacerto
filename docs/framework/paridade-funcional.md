@@ -2,131 +2,29 @@
 
 Auditoria de 2026-12-23, por leitura do código. Compara o que a pessoa vê e usa, não as classes (essas estão em [mapa-de-classes.md](mapa-de-classes.md)).
 
-**Faltam 48 recursos.**
+**Eram 48 recursos em falta na auditoria. Hoje, nenhuma linha das tabelas está como FALTA.** O que é "Diferente de propósito" tem o motivo ao lado.
 
 | Área | FALTA | Linhas comparadas |
 |---|---:|---:|
-| Layout e tema | 17 | 39 |
-| Entrada, perfil e administração | 17 | 41 |
-| Logs | 1 | 14 |
-| Comunicação | 7 | 24 |
-| Configuração | 4 | 19 |
-| Imagens e recursos | 2 | 8 |
-| **Total** | **48** | **145** |
-
-## O que olhar primeiro
-
-1. **Foto de perfil.** São 6 linhas do mesmo recurso: envio, perfil, contatos, notícias, comentários e a pasta com a foto reserva.
-2. **Tema.** Modo escuro da tela, modo do menu, cor do menu e gráficos.
-3. **Opções que não fazem nada.** 16 chaves do `application.toml` existem mas não mudam nada na tela. Quem mudar não vê efeito nem aviso: `login.logo`, `login.background`, `login_mode`, `menu_mode`, `main_mode`, `box_layout`, `has_menu_mode_switch`, `has_main_mode_switch`, `has_master_menu`, `always_collapse`, `allow_page_tabs`, `only_top_menu`, `header_display`, `footer_display`, `has_notifications` e `has_messages`.
-4. **Menu com item solto ou terceiro nível.** Pela leitura, qualquer um dos dois no `menu.xml` quebra a casca. Vale testar.
-
-## O que FALTA, por tela
-
-### Layout e tema (17)
-
-- **Tema**
-  - Modo escuro da tela inteira, com a escolha guardada por pessoa
-  - Modo claro ou escuro só do menu, guardado por pessoa
-  - Cor do menu pela configuração
-  - Gráficos trocam de cor com o tema
-  - Página em caixa, com margem dos lados
-  - Arquivo próprio para o cliente mudar o visual
-- **Menu**
-  - Terceiro nível (menu dentro de menu)
-  - Item solto no primeiro nível, sem grupo, e item com endereço externo
-  - Começar sempre recolhido
-  - Menu mestre: uma faixa com os módulos e os itens de cada um ao lado
-  - Só o menu do topo, sem a lateral
-- **Abas**
-  - Páginas em abas: abrir pelo menu, fechar, Home, e voltar com as mesmas ao recarregar
-- **Cabeçalho**
-  - Esconder ou fixar cabeçalho e rodapé
-- **Rodapé**
-  - Painel Trace: endereço e corpo do último pedido, e girar o painel
-- **Idioma**
-  - Francês, alemão e italiano
-  - Textos da casca no idioma da pessoa
-- **Celular**
-  - Instalar como aplicativo: manifesto, ícone e cor da barra
-
-### Entrada, perfil e administração (17)
-
-- **LoginForm**
-  - Logo na entrada
-  - Imagem de fundo na entrada
-  - Entrada clara ou escura
-- **SystemProfileForm**
-  - Foto (envio de JPG)
-- **SystemProfileView**
-  - Foto redonda, com imagem reserva
-- **SystemContactsList**
-  - Foto do contato
-- **SystemUserList**
-  - Balão com data e dados de quem aceitou os termos
-- **SystemUnitUsersList**
-  - Cartão com o nome da unidade administrada
-- **SystemUnitForm**
-  - Escolher o banco em uma lista
-- **SystemDataBrowser**
-  - Filtro por coluna
-- **SystemFilesDiff**
-  - Filtro por situação e por arquivo
-  - Versão do framework no título
-- **SystemInformationView**
-  - Memória RAM e swap, com barra e percentual
-  - Uso da CPU em círculo e lista de processadores
-  - Discos por ponto de montagem, com barra
-  - Placas de rede: tipo, velocidade, enviado, recebido
-  - Temperaturas, tempo ligado, processos e servidor web
-
-### Logs (1)
-
-- **SystemSqlLogList**
-  - Comando com cores nas palavras e nos valores
-
-### Comunicação (7)
-
-- **Editor de texto**
-  - Fonte e tamanho da letra
-  - Cor do texto e do fundo
-  - Tabela, linha horizontal e altura da linha
-  - Botão de inserir imagem
-- **Avisos**
-  - Nome e ícone próprios da ação, na lista
-- **Notícias**
-  - Foto do autor
-  - Foto em cada comentário
-
-### Configuração (4)
-
-- **highlight**
-  - Cores do código fonte
-- **template.navbar**
-  - `has_notifications`: esconder o sino
-  - `has_messages`: esconder o envelope
-- **palettes.php**
-  - Quatro paletas prontas para os gráficos
-
-### Imagens e recursos (2)
-
-- **app/images**
-  - Pasta das fotos (`photos/`) e foto reserva (`stub.png`)
-- **app/resources**
-  - E-mails com visual: redefinir senha e aviso de acesso
+| Layout e tema | 0 | 39 |
+| Entrada, perfil e administração | 0 | 41 |
+| Logs | 0 | 14 |
+| Comunicação | 0 | 24 |
+| Configuração | 0 | 19 |
+| Imagens e recursos | 0 | 8 |
+| **Total** | **0** | **145** |
 
 ## Como ler as tabelas
 
 - **Igual**: a função existe. O visual pode ser outro.
 - **Diferente de propósito**: o motivo está no `mapa-de-classes.md` ou no próprio código.
-- **Diferente de propósito (motivo deduzido)**: não achei a decisão escrita. Se não foi escolha, vira FALTA.
 - **FALTA**: a origem faz e o nosso não faz.
 - **Contado em ...**: a mesma falta já está em outra área, e não conta duas vezes.
 
 Limites desta auditoria:
 
-- Só leitura. Não abri a demonstração nem rodei testes.
-- O código é o do commit `f46f6cf` com mudanças ainda não gravadas de outra pessoa do time (rodapé, barra do topo e REST). O que está marcado "em andamento" pode mudar.
+- A comparação foi por leitura. O que foi fechado depois tem teste.
+- A auditoria partiu do commit `f46f6cf`.
 - REST e SOAP ficaram fora: não são telas.
 
 ## Layout e tema
@@ -187,41 +85,41 @@ Limites desta auditoria:
 |---|---|---|---|---|
 | LoginForm | Login, senha, idioma, termos, 2FA e renovação da senha | app/control/admin/LoginForm.php | Igual |  |
 | LoginForm | Escolha da unidade | app/control/admin/LoginForm.php | Diferente de propósito | Vem depois da senha, para não contar as unidades a quem não entrou |
-| LoginForm | Logo na entrada | `login.logo` | **FALTA** | Chave no toml, sem uso |
-| LoginForm | Imagem de fundo na entrada | `login.background` | **FALTA** | Chave no toml, sem uso |
-| LoginForm | Entrada clara ou escura | app/templates/adminbs5/login.html, `theme.login_mode` | **FALTA** | Chave no toml, sem uso |
+| LoginForm | Logo na entrada | `login.logo` | Igual | `login.logo`: arquivo da pasta pública do cliente |
+| LoginForm | Imagem de fundo na entrada | `login.background` | Igual | `login.background` |
+| LoginForm | Entrada clara ou escura | app/templates/adminbs5/login.html, `theme.login_mode` | Igual | `login_mode` vale para quem ainda não entrou |
 | LoginForm | Recaptcha | app/service/auth/RecaptchaServices.php | Diferente de propósito | Chama serviço de fora. O bloqueio por tentativas ocupa o lugar |
 | Cadastro e senha | Cadastro público, pedir senha, criar senha e renovar | app/control/admin/SystemRegistrationForm.php e outros 3 | Igual | Regras de senha mais fortes. Cadastro público sem unidade, de propósito |
-| SystemProfileForm | Foto (envio de JPG) | app/control/admin/SystemProfileForm.php (`photo`), app/images/photos/ | **FALTA** | Nada do lado do servidor nem do React |
+| SystemProfileForm | Foto (envio de JPG) | app/control/admin/SystemProfileForm.php (`photo`), app/images/photos/ | Igual | JPG e PNG, com tamanho e dimensão limitados. Redimensionada no servidor |
 | SystemProfileForm | Nome, login, e-mail, endereço, telefone, função, sobre e senha | app/control/admin/SystemProfileForm.php | Igual | Mudar e-mail ou senha pede a senha atual, de propósito |
-| SystemProfileView | Foto redonda, com imagem reserva | app/control/admin/SystemProfileView.php, app/resources/system/admin/profile.html | **FALTA** |  |
+| SystemProfileView | Foto redonda, com imagem reserva | app/control/admin/SystemProfileView.php, app/resources/system/admin/profile.html | Igual |  |
 | SystemProfileView | Dados da pessoa e botões | app/control/admin/SystemProfileView.php | Igual | Mais uma linha com o estado do 2FA |
 | SystemProfile2FAForm | Ligar e desligar o segundo fator | app/control/admin/SystemProfile2FAForm.php | Diferente de propósito | Em passos, com senha e código, no lugar do interruptor |
-| SystemContactsList | Foto do contato | app/control/admin/SystemContactsList.php, app/resources/system/admin/contact.html | **FALTA** |  |
+| SystemContactsList | Foto do contato | app/control/admin/SystemContactsList.php, app/resources/system/admin/contact.html | Igual | Só chega a quem pode ver a pessoa |
 | SystemContactsList | Endereço do contato | app/resources/system/admin/contact.html | Diferente de propósito | Dado particular |
 | SystemContactsList | Nome, função, sobre, e-mail, telefone, WhatsApp, busca e enviar mensagem | app/control/admin/SystemContactsList.php | Igual | Só aparece quem divide uma unidade com a pessoa, de propósito |
 | SystemUserList | Colunas, filtros, exportar, itens por página, ativar, clonar e entrar como | app/control/admin/SystemUserList.php | Igual | Mais Desbloquear login |
-| SystemUserList | Balão com data e dados de quem aceitou os termos | app/control/admin/SystemUserList.php (`accepted_term_policy_data`) | **FALTA** | Só a data, na dica do selo |
-| SystemUnitUsersList | Cartão com o nome da unidade administrada | app/resources/system/admin/unit_users.html | **FALTA** | A lista não diz de qual unidade é |
+| SystemUserList | Balão com data e dados de quem aceitou os termos | app/control/admin/SystemUserList.php (`accepted_term_policy_data`) | Igual | Abre com o mouse, o toque ou o teclado. Guarda IP e navegador, e não o pedido inteiro |
+| SystemUnitUsersList | Cartão com o nome da unidade administrada | app/resources/system/admin/unit_users.html | Igual |  |
 | SystemUnitUsersList | Resto da lista e do cadastro | app/control/admin/SystemUnitUsersList.php, SystemUnitUserForm.php | Igual | O gestor só dá o que a configuração permite, de propósito |
 | SystemUserForm | Campos, grupos, unidades, programas e papéis | app/control/admin/SystemUserForm.php | Igual | Gestor marcado por unidade, de propósito |
 | Programas, grupos e papéis | Listas e cadastros | app/control/admin/SystemProgram*, SystemGroup*, SystemRole* | Igual |  |
-| SystemUnitForm | Escolher o banco em uma lista | app/control/admin/SystemUnitForm.php (`getConnections`) | **FALTA** | Aqui é texto livre. Só aparece com `multi_database` ligado |
+| SystemUnitForm | Escolher o banco em uma lista | app/control/admin/SystemUnitForm.php (`getConnections`) | Igual | Com `multi_database` ligado. Nome fora da lista é recusado |
 | SystemUnitForm e List | Resto dos campos e colunas | app/control/admin/SystemUnitForm.php, SystemUnitList.php | Igual |  |
 | SystemPreferenceForm | E-mail, SMTP, suporte e termos | app/control/admin/SystemPreferenceForm.php | Igual | A senha do SMTP nunca volta para a tela, de propósito |
 | SystemSupportForm | Abrir chamado com anexo | app/control/admin/SystemSupportForm.php | Igual | E-mail simulado e limite por hora, de propósito |
 | SystemAdministrationDashboard | Números e gráficos | app/control/admin/SystemAdministrationDashboard.php | Igual |  |
 | SystemPHPErrorLogView | Log de erros | app/control/admin/SystemPHPErrorLogView.php | Diferente de propósito | Mostra os erros do Python, sem o caminho do arquivo |
-| SystemDataBrowser | Filtro por coluna | app/control/admin/SystemDataBrowser.php | **FALTA** | Só há uma busca única em todas as colunas |
+| SystemDataBrowser | Filtro por coluna | app/control/admin/SystemDataBrowser.php | Igual | A coluna é escolhida ao lado da busca, no lugar de um campo por coluna. Em coluna de número vale o valor exato, como na origem |
 | SystemDataBrowser | Ver linhas, ordenar e paginar | app/control/admin/SystemDataBrowser.php | Igual | Esconde colunas secretas, de propósito |
-| SystemFilesDiff | Filtro por situação e por arquivo | app/control/admin/SystemFilesDiff.php | **FALTA** |  |
-| SystemFilesDiff | Versão do framework no título | app/control/admin/SystemFilesDiff.php (`lib/VERSION`) | **FALTA** |  |
+| SystemFilesDiff | Filtro por situação e por arquivo | app/control/admin/SystemFilesDiff.php | Igual | Mais a situação Novo |
+| SystemFilesDiff | Versão do framework no título | app/control/admin/SystemFilesDiff.php (`lib/VERSION`) | Igual | `nucleo/core/versao.py`: a versão do Adianti que o Núcleo porta |
 | SystemFilesDiff | Lista de arquivos mudados | app/control/admin/SystemFilesDiff.php | Igual | O registro é feito por `python -m app.arquivos` |
-| SystemInformationView | Memória RAM e swap, com barra e percentual | app/control/admin/SystemInformationView.php (`getMemoryInfo`) | **FALTA** | Só a memória livre em texto, e só no Linux |
-| SystemInformationView | Uso da CPU em círculo e lista de processadores | app/control/admin/SystemInformationView.php (`getCpuUsage`, `getCpuInfo`) | **FALTA** | Só a quantidade de processadores |
-| SystemInformationView | Discos por ponto de montagem, com barra | app/control/admin/SystemInformationView.php (`getDiskInfo`) | **FALTA** | Só o espaço livre do disco atual |
-| SystemInformationView | Placas de rede: tipo, velocidade, enviado, recebido | app/control/admin/SystemInformationView.php (`getNetWorkInfo`) | **FALTA** |  |
-| SystemInformationView | Temperaturas, tempo ligado, processos e servidor web | app/control/admin/SystemInformationView.php (`createPanelSystemProcess`) | **FALTA** |  |
+| SystemInformationView | Memória RAM e swap, com barra e percentual | app/control/admin/SystemInformationView.php (`getMemoryInfo`) | Igual | Medido com `psutil`, no Linux e no Windows |
+| SystemInformationView | Uso da CPU em círculo e lista de processadores | app/control/admin/SystemInformationView.php (`getCpuUsage`, `getCpuInfo`) | Igual | Rosca do `TPieChart` |
+| SystemInformationView | Discos por ponto de montagem, com barra | app/control/admin/SystemInformationView.php (`getDiskInfo`) | Igual |  |
+| SystemInformationView | Placas de rede: tipo, velocidade, enviado, recebido | app/control/admin/SystemInformationView.php (`getNetWorkInfo`) | Igual | Sem o endereço de cada placa |
+| SystemInformationView | Temperaturas, tempo ligado, processos e servidor web | app/control/admin/SystemInformationView.php (`createPanelSystemProcess`) | Igual | A temperatura aparece quando o sistema informa (o Windows não informa) |
 | SystemInformationView | Sistema, hora, bancos, opções e componentes | app/control/admin/SystemInformationView.php, SystemPHPInfoView.php | Diferente de propósito | Junta a tela do PHP. Não mostra chave, usuário nem caminho |
 | Telas do banco | SystemDatabaseExplorer, SystemSQLPanel e SystemTableList | app/control/admin/SystemDatabaseExplorer.php e outros | Diferente de propósito | Segurança: passariam por cima das permissões e dos logs |
 | SystemModulesCheckView | Conferir extensões do PHP | app/control/admin/SystemModulesCheckView.php | Diferente de propósito | Só existe em PHP |
@@ -234,10 +132,10 @@ Limites desta auditoria:
 | Todas | Exportar, busca rápida e itens por página | não existe nas telas de log da origem | Só no nosso |  |
 | Todas | Excluir registro é negado | app/control/log/*.php (`Delete`) | Igual |  |
 | SystemAccessLogList | Colunas, selos, período e atalhos para SQL, alterações e requisições | app/control/log/SystemAccessLogList.php | Igual |  |
-| Acesso e requisições | Coluna com o código da sessão | app/control/log/SystemAccessLogList.php, SystemRequestLogList.php | Diferente de propósito (motivo deduzido) | O código só é guardado como hash. O filtro por sessão continua |
+| Acesso e requisições | Coluna com o código da sessão | app/control/log/SystemAccessLogList.php, SystemRequestLogList.php | Diferente de propósito | Segurança: quem lê o log não pode usar a sessão de ninguém. O código só é guardado como hash. O filtro por sessão continua |
 | SystemChangeLogView | Agrupar por transação, balão com a execução, filtros e colunas | app/control/log/SystemChangeLogView.php | Igual |  |
 | SystemSqlLogList | Agrupar por transação, balão com a execução, filtros e colunas | app/control/log/SystemSqlLogList.php | Igual |  |
-| SystemSqlLogList | Comando com cores nas palavras e nos valores | app/control/log/SystemSqlLogList.php (transformador de `sql_command`) | **FALTA** | Só o selo com o tipo do comando |
+| SystemSqlLogList | Comando com cores nas palavras e nos valores | app/control/log/SystemSqlLogList.php (transformador de `sql_command`) | Igual |  |
 | SystemRequestLogList | Filtros, colunas e atalho para o detalhe | app/control/log/SystemRequestLogList.php | Igual |  |
 | SystemRequestLogView | Consulta do endereço (`Query String`) | app/control/log/SystemRequestLogView.php | Igual | Vem junto do endereço, na mesma linha |
 | SystemRequestLogView | Demais campos, cabeçalhos e corpo | app/control/log/SystemRequestLogView.php | Igual | Mais a duração. Segredos aparecem como `[REDACTED]` |
@@ -254,7 +152,7 @@ Limites desta auditoria:
 | SystemDriveList | Abrir, lixeira, restaurar, excluir de vez, favoritar, compartilhar, propriedades e arrastar | app/control/communication/documents/SystemDriveList.php | Igual | Mudar é só do dono, de propósito |
 | SystemDriveList | Busca na tela e busca global | app/control/communication/documents/SystemDriveList.php (`fuse`, `global`) | Diferente de propósito | Uma busca só, que olha todas as pastas da visão aberta |
 | SystemDriveList | Ver PDF na tela | app/control/communication/documents/SystemDriveList.php (`showFile`) | Diferente de propósito | O PDF é baixado |
-| SystemDriveList | Ver imagem e texto na tela | app/control/communication/documents/SystemDriveList.php (`showFile`) | Igual | SVG é baixado, por segurança (deduzido) |
+| SystemDriveList | Ver imagem e texto na tela | app/control/communication/documents/SystemDriveList.php (`showFile`) | Igual | SVG é baixado, por segurança: ele pode levar código |
 | Documentos | Enviar arquivo, criar texto ou HTML, nova pasta e editar texto | app/control/communication/documents/SystemDriveDocument*.php, SystemFolderForm.php, SystemTextDocumentEditor.php | Igual |  |
 | Documentos | Data de envio e de criação nas propriedades | app/control/communication/documents/SystemDocumentFormWindow.php, SystemFolderFormView.php | Igual | Só para leitura, como na origem (`setEditable(false)`) |
 | Documentos | Compartilhar com grupos e pessoas | app/control/communication/documents/SystemDocumentShareForm.php, SystemFolderShareForm.php | Igual | Só com quem a pessoa alcança, de propósito |
@@ -270,8 +168,8 @@ Limites desta auditoria:
 | Grade | Clicar no grupo recolhe as linhas dele | lib/adianti/include/components/tdatagrid/tdatagrid.js (`tdatagrid_enable_groups`) | Igual | Não estava na primeira conferência. O subtotal do grupo continua à vista |
 | Avisos | Lista, abrir e executar a ação | app/control/communication/SystemNotificationList.php, SystemNotificationFormView.php | Igual |  |
 | Avisos | Nome e ícone próprios da ação, na lista | app/control/communication/SystemNotificationList.php (`action_label`, `icon_ok`) | Igual | Sem nome próprio, fica Abrir ou Marcar como lido |
-| Notícias | Foto do autor | app/control/communication/posts/SystemPostFeedView.php (`getTitleTemplate`) | **FALTA** |  |
-| Notícias | Foto em cada comentário | app/model/communication/posts/SystemPostComment.php (`get_html_content`) | **FALTA** |  |
+| Notícias | Foto do autor | app/control/communication/posts/SystemPostFeedView.php (`getTitleTemplate`) | Igual |  |
+| Notícias | Foto em cada comentário | app/model/communication/posts/SystemPostComment.php (`get_html_content`) | Igual |  |
 | Notícias | Curtir, comentar, contagens, marcadores e páginas | app/control/communication/posts/SystemPostFeedView.php | Igual |  |
 | Notícias | Cadastro, lista, grupos e marcadores | app/control/communication/posts/SystemPostForm.php, SystemPostList.php | Igual | Mais o campo Ativo: na origem a notícia nova não aparece para ninguém |
 | Manuais | Lista, cadastro, busca e leitura | app/control/communication/pages/*.php | Igual | No lugar de Voltar, Editar e Buscar páginas |
@@ -283,22 +181,22 @@ Limites desta auditoria:
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
 | general | timezone, language, application, title, seed, rest_key, multiunit, public_view, public_entry, debug, strict_request, multi_lang, require_terms, concurrent_sessions, multi_database, validate_strong_pass, notification_login, welcome_message, request_log*, password_renewal_interval | app/config/application.php | Igual | `debug` desligado de fábrica. `seed` vem do ambiente |
-| general | `theme` (pasta do template) | app/config/application.php | Diferente de propósito (motivo deduzido) | Há um visual só, em React |
+| general | `theme` (pasta do template) | app/config/application.php | Igual | Há um visual só, em React. O nome escolhe o CSS próprio em `frontend/public/temas/` |
 | general | `lang_options` | app/config/application.php | Contado em Layout | Faltam fr, de e it |
 | permission | public_classes, admin_groups, user_register, reset_password, default_*, user_deletion, allowed_unit_groups | app/config/application.php | Igual | `user_register` desligado de fábrica |
 | hooks | after_user_creation, after_unit_creation, after_login, before_logout | app/config/application.php | Igual |  |
 | recaptcha | enabled, key, secret | app/config/application.php | Diferente de propósito | Recurso não portado |
-| highlight | Cores do código fonte | app/config/application.php | **FALTA** | O `TSourceCode` colore com cores fixas |
-| login | logo, background | app/config/application.php | Contado em Entrada | No toml, sem uso |
+| highlight | Cores do código fonte | app/config/application.php | Igual | `number` no lugar de `html`: o `TSourceCode` não separa HTML, e separa número. Vazio usa a cor de fábrica, que muda com o modo escuro |
+| login | logo, background | app/config/application.php | Contado em Entrada |  |
 | template.navbar | has_program_search, has_docs, has_contacts, has_wiki, has_news, has_support_form | app/config/application.php | Igual |  |
-| template.navbar | `has_notifications`: esconder o sino | app/config/application.php | **FALTA** | No toml, sem uso. O sino depende só da permissão |
-| template.navbar | `has_messages`: esconder o envelope | app/config/application.php | **FALTA** | No toml, sem uso. O envelope depende só da permissão |
+| template.navbar | `has_notifications`: esconder o sino | app/config/application.php | Igual |  |
+| template.navbar | `has_messages`: esconder o envelope | app/config/application.php | Igual |  |
 | template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Contado em Layout | No toml, sem uso |
 | template.theme | login_mode, menu_mode, main_mode, box_layout, menu_dark_color | app/config/application.php | Contado em Layout e Entrada | `menu_dark_color` nem existe no toml |
 | template.dialogs | `use_swal` | app/config/application.php | Igual | Ver Janelas |
-| palettes.php | Quatro paletas prontas para os gráficos | app/config/palettes.php | **FALTA** | `set_palette` procura a seção `palettes`, que não existe no toml. As cores da `palette1` já são o padrão |
+| palettes.php | Quatro paletas prontas para os gráficos | app/config/palettes.php | Igual | As mesmas 50 cores de cada uma, em `[palettes]` |
 | Bancos | permission, communication, log | app/config/*.php | Igual |  |
-| Bancos | Exemplos de um banco por unidade e de conexão | app/config/unit_a.php, unit_b.php, unit_database.php, sample.php | Diferente de propósito (motivo deduzido) | São exemplos. `multi_database` existe |
+| Bancos | Exemplos de um banco por unidade e de conexão | app/config/unit_a.php, unit_b.php, unit_database.php, sample.php | Igual | `sample.toml` e `unit_database.toml`. Os bancos `unit_a` e `unit_b` são o modelo copiado com outro nome |
 | ldap.ini | Entrada por LDAP | app/config/ldap.ini | Diferente de propósito | Dá para plugar outra em `permission.auth_service` |
 | framework_hashes.php | Registro dos arquivos | app/config/framework_hashes.php | Diferente de propósito | Feito por `python -m app.arquivos` |
 
@@ -306,9 +204,9 @@ Limites desta auditoria:
 
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
-| app/images | Pasta das fotos (`photos/`) e foto reserva (`stub.png`) | app/images/photos/, app/images/stub.png | **FALTA** | Base das fotos de perfil, contatos, notícias e comentários |
+| app/images | Pasta das fotos (`photos/`) e foto reserva (`stub.png`) | app/images/photos/, app/images/stub.png | Igual | As fotos ficam fora da pasta pública e saem só com permissão |
 | app/images | `icon.png` e `favicon.png` | app/images/icon.png, favicon.png | Diferente de propósito | Marca própria em `frontend/public/marca.svg`. O ícone de aplicativo está em Layout |
-| app/resources | E-mails com visual: redefinir senha e aviso de acesso | app/resources/system/admin/reset_password.html, access_notification.html | **FALTA** | Aqui saem em texto puro |
+| app/resources | E-mails com visual: redefinir senha e aviso de acesso | app/resources/system/admin/reset_password.html, access_notification.html | Igual | Mais o `welcome.html`, pronto para um gancho de `after_user_creation` usar |
 | app/resources | Telas em HTML: drive, mensagens, painéis, perfil, contatos, avisos | app/resources/system/** | Diferente de propósito | Viraram peças em Python e React |
 | app/resources | Gráficos do Google | app/resources/google_*_chart.html | Diferente de propósito | Viraram gráficos próprios |
 | app/resources | Estilos de impressão do PDF | app/resources/styles-print*.css | Diferente de propósito | O PDF das listas é feito em Python |

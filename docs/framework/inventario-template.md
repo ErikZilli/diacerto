@@ -6,30 +6,12 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 
 | Parte | Arquivos | Portado | Fora de propósito | Falta |
 |---|---:|---:|---:|---:|
-| Classes e configuração: os .php de `app/` | 162 | 148 | 13 | 1 |
-| Modelos: `app/resources` | 35 | 29 | 1 | 5 |
-| Visual: `app/templates/adminbs5` | 59 | 53 | 1 | 5 |
-| Entradas, menus e exemplos da raiz | 30 | 24 | 5 | 1 |
-| Outros arquivos de `app/` | 8 | 4 | 1 | 3 |
-| **Total** | **294** | **258** | **21** | **15** |
-
-## O que falta
-
-- `app/config/palettes.php`: `TChartBase.set_palette` já lê a seção `palettes`, mas as paletas da origem não estão na configuração (com o Bigorna)
-- `app/resources/system/admin/access_notification.html`: O e-mail sai só em texto (`SystemAccessNotificationLogService`). Falta o visual (com o Bigorna)
-- `app/resources/system/admin/reset_password.html`: O e-mail sai só em texto (`SystemPasswordService`). Falta o visual (com o Bigorna)
-- `app/resources/system/admin/unit_users.html`: O cartão com o nome da unidade em `SystemUnitUsersList` (com o Bigorna)
-- `app/resources/system/circle.html`: O círculo de uso em `SystemInformationView` (com o Bigorna)
-- `app/resources/welcome.html`: E-mail de boas-vindas: vai com os e-mails com visual (com o Bigorna)
-- `app/templates/adminbs5/css/pagetabs.css`: As páginas em abas
-- `app/templates/adminbs5/custom.css`: O arquivo próprio para o cliente mudar o visual
-- `app/templates/adminbs5/js/theme.js`: `frontend/src/casca/Casca.tsx`. O que falta é o mesmo do `layout.html`
-- `app/templates/adminbs5/layout.html`: `frontend/src/casca/Casca.tsx`. Faltam as opções de tema, abas e menu listadas em [paridade-funcional.md](paridade-funcional.md)
-- `app/templates/adminbs5/login.html`: control/admin/LoginForm.py. Faltam logo, fundo e tema da entrada (com o Bigorna)
-- `manifest.json`: Instalar no celular: manifesto, ícone e cor da barra
-- `app/config/translations.json`: config/translations.json. Faltam francês, alemão e italiano
-- `app/images/icon.png`: Ícone para instalar no celular
-- `app/images/photos/`: Foto de perfil (com o Bigorna)
+| Classes e configuração: os .php de `app/` | 162 | 149 | 13 | 0 |
+| Modelos: `app/resources` | 35 | 34 | 1 | 0 |
+| Visual: `app/templates/adminbs5` | 59 | 58 | 1 | 0 |
+| Entradas, menus e exemplos da raiz | 30 | 25 | 5 | 0 |
+| Outros arquivos de `app/` | 8 | 7 | 1 | 0 |
+| **Total** | **294** | **273** | **21** | **0** |
 
 ## Classes e configuração: os .php de `app/`
 
@@ -39,7 +21,7 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `app/config/communication.php` | Portado | `backend/app/config/communication.toml` |
 | `app/config/framework_hashes.php` | Portado | o arquivo é gerado: `service/system/AdiantiFileHashGeneratorService.py` e `control/admin/SystemFilesDiff.py` |
 | `app/config/log.php` | Portado | `backend/app/config/log.toml` |
-| `app/config/palettes.php` | **Falta** | `TChartBase.set_palette` já lê a seção `palettes`, mas as paletas da origem não estão na configuração (com o Bigorna) |
+| `app/config/palettes.php` | Portado | `backend/app/config/application.toml`, seção `palettes` |
 | `app/config/permission.php` | Portado | `backend/app/config/permission.toml` |
 | `app/config/sample.php` | Portado | `backend/app/config/sample.toml` |
 | `app/config/unit_a.php` | Fora de propósito | Exemplo de conexão com banco de exemplo. O modelo é `config/sample.toml` |
@@ -219,14 +201,14 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `app/resources/styles-print-slim.css` | Portado | `backend/app/resources/styles-print.css`, um só arquivo, embutido no documento |
 | `app/resources/styles-print.css` | Portado | `backend/app/resources/styles-print.css` |
 | `app/resources/styles-print.html` | Portado | `backend/app/resources/styles-print.css`, um só arquivo, embutido no documento |
-| `app/resources/system/admin/access_notification.html` | **Falta** | O e-mail sai só em texto (`SystemAccessNotificationLogService`). Falta o visual (com o Bigorna) |
+| `app/resources/system/admin/access_notification.html` | Portado | `backend/app/resources/system/admin/access_notification.html` |
 | `app/resources/system/admin/contact.html` | Portado | `backend/app/control/admin/SystemContactsList.py` |
 | `app/resources/system/admin/dashboard.html` | Portado | `backend/app/control/admin/SystemAdministrationDashboard.py` |
 | `app/resources/system/admin/notification_view.html` | Portado | `backend/app/control/communication/SystemNotificationFormView.py` |
 | `app/resources/system/admin/profile.html` | Portado | `backend/app/control/admin/SystemProfileView.py` |
-| `app/resources/system/admin/reset_password.html` | **Falta** | O e-mail sai só em texto (`SystemPasswordService`). Falta o visual (com o Bigorna) |
-| `app/resources/system/admin/unit_users.html` | **Falta** | O cartão com o nome da unidade em `SystemUnitUsersList` (com o Bigorna) |
-| `app/resources/system/circle.html` | **Falta** | O círculo de uso em `SystemInformationView` (com o Bigorna) |
+| `app/resources/system/admin/reset_password.html` | Portado | `backend/app/resources/system/admin/reset_password.html` |
+| `app/resources/system/admin/unit_users.html` | Portado | `backend/app/resources/system/admin/unit_users.html` |
+| `app/resources/system/circle.html` | Portado | `backend/app/control/admin/SystemInformationView.py`, com o `TPieChart` |
 | `app/resources/system/database/browser.html` | Portado | `backend/app/control/admin/SystemDataBrowser.py` |
 | `app/resources/system/docs/drive.html` | Portado | `backend/app/control/communication/documents/SystemDriveList.py` |
 | `app/resources/system/docs/file_item.html` | Portado | `backend/app/control/communication/documents/SystemDriveList.py` |
@@ -236,7 +218,7 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `app/resources/system/log/dashboard.html` | Portado | `backend/app/control/log/SystemLogDashboard.py` |
 | `app/resources/system/public/concurrent_access.html` | Portado | `backend/app/control/public/SystemConcurrentAccessView.py` |
 | `app/resources/system/public/invalid_access.html` | Portado | `backend/app/control/public/SystemInvalidAccessView.py` |
-| `app/resources/welcome.html` | **Falta** | E-mail de boas-vindas: vai com os e-mails com visual (com o Bigorna) |
+| `app/resources/welcome.html` | Portado | `backend/app/resources/welcome.html` |
 
 ## Visual: `app/templates/adminbs5`
 
@@ -268,7 +250,7 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `app/templates/adminbs5/css/mobile.css` | Portado | `frontend/src/estilos/casca.css` |
 | `app/templates/adminbs5/css/modals.css` | Portado | `frontend/src/estilos/componentes.css` |
 | `app/templates/adminbs5/css/navbar.css` | Portado | `frontend/src/estilos/casca.css` |
-| `app/templates/adminbs5/css/pagetabs.css` | **Falta** | As páginas em abas |
+| `app/templates/adminbs5/css/pagetabs.css` | Portado | `frontend/src/estilos/casca.css` |
 | `app/templates/adminbs5/css/popover.css` | Portado | `frontend/src/estilos/pecas.css` |
 | `app/templates/adminbs5/css/posts.css` | Portado | `frontend/src/estilos/comunicacao.css` |
 | `app/templates/adminbs5/css/progress.css` | Portado | `frontend/src/estilos/pecas.css` |
@@ -279,13 +261,13 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `app/templates/adminbs5/css/toggler.css` | Portado | `frontend/src/estilos/casca.css` |
 | `app/templates/adminbs5/css/wiki.css` | Portado | `frontend/src/estilos/comunicacao.css` |
 | `app/templates/adminbs5/css/windows.css` | Portado | `frontend/src/estilos/componentes.css` |
-| `app/templates/adminbs5/custom.css` | **Falta** | O arquivo próprio para o cliente mudar o visual |
+| `app/templates/adminbs5/custom.css` | Portado | `frontend/public/temas/custom.css` |
 | `app/templates/adminbs5/iframe.html` | Portado | `frontend/src/casca/Casca.tsx`, página em quadro |
-| `app/templates/adminbs5/js/theme.js` | **Falta** | `frontend/src/casca/Casca.tsx`. O que falta é o mesmo do `layout.html` |
+| `app/templates/adminbs5/js/theme.js` | Portado | `frontend/src/casca/Casca.tsx`, `Menu.tsx`, `PaginasEmAbas.tsx` e `tema.ts`, na mesma pasta |
 | `app/templates/adminbs5/layout-basic.html` | Fora de propósito | Versão reduzida do `layout.html`. As opções do `application.toml` desligam cada peça |
-| `app/templates/adminbs5/layout.html` | **Falta** | `frontend/src/casca/Casca.tsx`. Faltam as opções de tema, abas e menu listadas em [paridade-funcional.md](paridade-funcional.md) |
+| `app/templates/adminbs5/layout.html` | Portado | `frontend/src/casca/Casca.tsx` |
 | `app/templates/adminbs5/libraries.html` | Portado | `frontend/src/main.tsx`, com tudo empacotado e nada de fora |
-| `app/templates/adminbs5/login.html` | **Falta** | control/admin/LoginForm.py. Faltam logo, fundo e tema da entrada (com o Bigorna) |
+| `app/templates/adminbs5/login.html` | Portado | `backend/app/control/admin/LoginForm.py` e control/admin/entrada.py |
 | `app/templates/adminbs5/public.html` | Portado | `frontend/src/casca/Casca.tsx`, com `menu-public.xml` |
 | `app/templates/adminbs5/theme.css` | Portado | `frontend/src/estilos/base.css` |
 | `app/templates/adminbs5/VERSION` | Portado | `backend/pyproject.toml` |
@@ -305,7 +287,7 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | `htaccess-dist` | Portado | `backend/app/config/routes.toml` e `lib/util/AdiantiRouteTranslator.py`. As rotas de REST ficam em `/rest?class=...` |
 | `index.php` | Portado | `backend/app/servidor.py`, que entrega a casca |
 | `init.php` | Portado | `backend/app/partida.py` |
-| `manifest.json` | **Falta** | Instalar no celular: manifesto, ícone e cor da barra |
+| `manifest.json` | Portado | `frontend/public/manifest.json` |
 | `menu-basic.xml` | Fora de propósito | Exemplo de menu curto. O menu é o `config/menu.xml` |
 | `menu-bottom-public.xml` | Portado | `backend/app/config/menu-bottom-public.xml` |
 | `menu-bottom.xml` | Portado | vazio na origem. Se existir em `config/`, a casca lê |
@@ -331,10 +313,10 @@ Arquivo por arquivo do template Adianti 8.7: onde está aqui, por que ficou de f
 | Origem | Situação | Aqui, ou o motivo |
 |---|---|---|
 | `app/config/ldap.ini` | Fora de propósito | Igual ao `LdapAuthenticationService` |
-| `app/config/translations.json` | **Falta** | config/translations.json. Faltam francês, alemão e italiano |
+| `app/config/translations.json` | Portado | `backend/app/config/translations.json` |
 | `app/database/*.db` | Portado | criados por `python -m app.database` |
 | `app/database/*.sql` | Portado | `backend/app/database/migracoes/` |
-| `app/images/icon.png` | **Falta** | Ícone para instalar no celular |
-| `app/images/photos/` | **Falta** | Foto de perfil (com o Bigorna) |
+| `app/images/icon.png` | Portado | `frontend/public/icone-180.png` |
+| `app/images/photos/` | Portado | `backend/app/service/system/SystemPhotoService.py:` fora da pasta pública, com a permissão conferida |
 | `app/images/stub.png` | Portado | `frontend/public/stub.png` |
 | `app/lib/include/` | Portado | `frontend/src/engine/` |

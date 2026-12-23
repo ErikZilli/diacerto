@@ -530,7 +530,7 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `model/log` | `SystemAccessLog`, `SystemAccessNotificationLog`, `SystemAuthLog` (novo), `SystemChangeLog`, `SystemChangeLogTrait`, `SystemRequestLog`, `SystemScheduleLog`, `SystemSqlLog` | pronto (com teste) |
 | `lib/menu` | `AdiantiMenuBuilder` (junta o `AdiantiNavBarParser`) | pronto (com teste) |
 | `lib/validator` | `TDateValidator`, `TStrongPasswordValidator` | pronto (com teste) |
-| `lib/util` | `ApplicationTranslator`, `MailService`, `TMail` | pronto (com teste) |
+| `lib/util` | `ApplicationTranslator`, `MailService`, `TMail`, `EmailTemplate` (novo: modelo de app/resources com o valor sempre escapado) | pronto (com teste) |
 | `lib/util` | `totp` (novo: segundo fator, RFC 6238), `cifra` (novo: segredo no banco) | pronto (com teste) |
 | `model/admin` | `SystemLoginAttempt`, `SystemPasswordReset` (novos) | pronto (com teste) |
 | `service/log` | `SystemAccessLogService`, `SystemAccessNotificationLogService`, `SystemAuthLogService` (novo), `SystemChangeLogService`, `SystemRequestLogService`, `SystemSqlLogService` | pronto (com teste) |
@@ -631,7 +631,7 @@ O que muda em relação à origem:
 - A Comunicação separa as unidades (`app/model/communication/alcance.py`): a pessoa só vê nos Contatos, manda mensagem e compartilha com quem divide uma unidade com ela. Quem é de `admin_groups` alcança todos, e o que compartilha chega a todos. Vale na leitura: compartilhar com um grupo só atinge quem o dono alcança, e sair da unidade corta o que já estava compartilhado. Quem recebeu uma mensagem sempre pode responder a quem mandou e a quem recebeu junto (`sending_id`, `on_reply_all`), mesmo de outra unidade. Só a resposta: mensagem nova e encaminhada seguem a regra. A mensagem aberta mostra todos os que a receberam. Com `multiunit` desligado, todos se alcançam. Os Contatos não mostram o endereço. Wiki e notícias seguem por grupo. Na origem todos veem todos.
 - Cada pessoa tem um espaço (`communication.user_quota_mb`, 100 MB) para documentos, lixeira e anexos que mandou. O anexo conta uma vez, mesmo para várias pessoas. O texto da mensagem não conta: quem encheu o espaço ainda escreve, sem anexo. A mensagem vai para no máximo `communication.max_recipients` pessoas (50), cada uma uma vez. Cada pessoa manda até `communication.max_messages_per_hour` mensagens por hora (30), com as respostas, e a mandada a várias pessoas conta uma vez. Quem administra não tem esse limite. Zero tira qualquer um dos três. Os documentos de quem foi excluído passam a contar para quem os recebeu.
 - O link de um documento só vale enquanto a pessoa tem acesso: parar de compartilhar, mandar para a lixeira ou sair da unidade derruba na hora.
-- `SystemPostComment.get_html_content` ainda não mostra a foto: ela entra com a tela de perfil.
+- `SystemPostComment.get_html_content` mostra a foto de quem comentou, ou a reserva.
 
 **Log**
 - Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
@@ -651,7 +651,7 @@ O que muda em relação à origem:
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 
 **Telas (`control/admin` e `control/log`)**
-- A unidade é escolhida depois da senha, em uma janela. Não há recaptcha, foto no perfil nem unidade no cadastro público.
+- A unidade é escolhida depois da senha, em uma janela. Não há recaptcha nem unidade no cadastro público.
 - A gestão é por unidade (`system_user_unit.manager`, marcada no cadastro do usuário) e vale para a unidade em que a pessoa entrou. O gestor só alcança quem está nela, tem todas as unidades geridas por ele, não administra nada, por grupo, programa direto ou papel, e tem todos os grupos e papéis dentro de `allowed_unit_groups` e `allowed_unit_roles`. Fora disso a pessoa nem aparece na lista dele. Tela que dá acesso conta como administração mesmo fora de `admin_groups` (`SystemUnitManagerService`).
 - O gestor só dá os grupos e papéis de `permission.allowed_unit_groups` e `allowed_unit_roles`, e nunca muda os próprios. De fábrica o grupo é só o 2 ("Usuários", o Standard da origem), e papel nenhum. O que a tela não mostra fica como está. A cópia que ele faz leva só a unidade atual e o que ele pode dar.
 - A unidade principal precisa ser uma das unidades da pessoa. Tirar a unidade tira o acesso na hora.
@@ -677,6 +677,8 @@ O que muda em relação à origem:
 
 **E-mail e validadores**
 - `TMail` não tem SMTP: `send()` grava em `system_mail_outbox` (modelo `SystemMailOutbox`, novo). O link de senha não vai para o banco nem para o log de SQL: a mensagem inteira fica só em `general.mail_dir`, por uma hora (`MailService.send(..., secret=codigo)`). Do anexo ficam nome e tamanho.
+- `SystemInformationView` mede o servidor com `psutil` (`SystemServerInformationService`). Não mostra nome da máquina, usuário, endereço de rede nem pasta do sistema.
+- `TElement.set_popover` é o `popover`/`poptitle`/`popcontent` da origem. O conteúdo é nó, nunca HTML em texto.
 - `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` pede 10 caracteres (a origem, 6) e recusa palavra comum com enfeite, como `Senha@1234`. A lista está em `app/config/senhas-comuns.txt`.
 
 **Configuração**
