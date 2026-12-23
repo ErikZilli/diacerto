@@ -12,6 +12,8 @@ from pathlib import Path
 from nucleo.database import TConnection, TTransaction
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config"
+# a configuração do sistema (com o seed), o modelo para copiar e o desvio para o banco da unidade
+_NAO_SAO_BANCOS = ("application", "sample", "unit_database")
 
 
 class SystemDatabaseInformationService:
@@ -20,7 +22,7 @@ class SystemDatabaseInformationService:
         """`{nome: tipo}` de cada banco em `app/config`."""
         bancos = {}
         for arquivo in sorted(_CONFIG.glob("*.toml")):
-            if arquivo.stem == "application":  # é a configuração do sistema, com o seed
+            if arquivo.stem in _NAO_SAO_BANCOS:
                 continue
             tipo = (TConnection.get_database_info(arquivo.stem) or {}).get("type")
             if tipo:

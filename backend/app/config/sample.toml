@@ -1,0 +1,8 @@
+# Modelo de conexão: copie com outro nome (ex.: unit_a.toml) e preencha.
+# ${NOME} vem do ambiente ou do .env. Senha nunca fica escrita aqui.
+type = "sqlite" # ou "pgsql"
+name = "app/database/sample.db" # arquivo do SQLite, ou nome do banco
+host = ""
+port = ""
+user = ""
+pass = ""

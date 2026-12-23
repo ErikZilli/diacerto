@@ -1,0 +1,4 @@
+# O banco da unidade em que a pessoa entrou, com general.multi_database ligado.
+# O nome vem do campo "Banco de dados" da unidade: uma conexão desta pasta, sem o .toml.
+# Na classe, use DATABASE = "unit_database".
+session = "unit_database"

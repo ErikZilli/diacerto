@@ -73,7 +73,20 @@ class TConnection:
 
     @classmethod
     def get_database_info(cls, database: str) -> dict[str, Any] | None:
-        """Configuração do banco (cópia), ou None se não houver arquivo."""
+        """Configuração do banco (cópia), ou None se não houver arquivo.
+
+        Com a chave `session`, vale a conexão que tem o nome guardado nela: é o banco da unidade.
+        """
+        info = cls._read(database)
+        if info is None or "session" not in info:
+            return info
+        from nucleo.registry.tsession import TSession
+
+        escolhida = cls._read(str(TSession.get_value(info["session"]) or ""))
+        return escolhida if escolhida and "session" not in escolhida else None
+
+    @classmethod
+    def _read(cls, database: str) -> dict[str, Any] | None:
         if database in cls._cache:
             return dict(cls._cache[database])
         if not _NOME.fullmatch(database or ""):
