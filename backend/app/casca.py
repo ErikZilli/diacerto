@@ -47,16 +47,19 @@ def casca() -> dict[str, Any]:
         }
     unidade = TSession.get_value("userunitname")
     nome_da_pessoa, voltar = TSession.get_value("username"), []
+    faixa: dict[str, Any] = {}
     if abriu := quem_personifica():  # sempre à vista: o que for feito aqui sai no nome de outra pessoa
+        texto = _t("You are in the account of ^1", nome_da_pessoa)
         nome_da_pessoa = _t("^1 (opened by ^2)", nome_da_pessoa, abriu)
-        rotulo = "Back to my account"
-        voltar = [_item(rotulo, "fas:user-check", "LoginForm", "on_end_impersonation", grava=True)]
+        voltar = [_item("Back to my account", "fas:user-check", "LoginForm", "on_end_impersonation", True)]
+        faixa = {"notice": {"text": texto, "icon": "fas:user-secret", "action": voltar[0]}}
     avisos = {
         "notifications": SystemNotificationDropdown.get_data(),
         "messages": SystemMessageDropdown.get_data(),
     }
     return {
         **partes,
+        **faixa,
         **{icone: dados for icone, dados in avisos.items() if dados is not None},  # sem programa, sem ícone
         "company": {"name": unidade or nome},
         "menu": _menu("menu.xml"),

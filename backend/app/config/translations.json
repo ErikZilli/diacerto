@@ -176,7 +176,6 @@
   { "en": "Create", "pt": "Criar", "es": "Crear" },
   { "en": "Record deleted", "pt": "Registro excluído", "es": "Registro eliminado" },
   { "en": "Edit", "pt": "Editar", "es": "Editar" },
-  { "en": "Files of ^1", "pt": "Arquivos de ^1", "es": "Archivos de ^1" },
   { "en": "Account security", "pt": "Segurança da sua conta", "es": "Seguridad de su cuenta" },
   { "en": "Two factor authentication was turned on in your account at ^1", "pt": "A verificação em duas etapas foi ligada na sua conta em ^1", "es": "La verificación en dos pasos fue activada en su cuenta en ^1" },
   { "en": "Two factor authentication was turned off in your account at ^1", "pt": "A verificação em duas etapas foi desligada na sua conta em ^1", "es": "La verificación en dos pasos fue desactivada en su cuenta en ^1" },
@@ -359,6 +358,7 @@
   { "en": "You are already using the account of another person. Go back to yours first", "pt": "Você já está na conta de outra pessoa. Volte para a sua primeiro", "es": "Ya está en la cuenta de otra persona. Vuelva primero a la suya" },
   { "en": "You are already in your own account", "pt": "Você já está na sua conta", "es": "Ya está en su propia cuenta" },
   { "en": "^1 (opened by ^2)", "pt": "^1 (aberta por ^2)", "es": "^1 (abierta por ^2)" },
+  { "en": "You are in the account of ^1", "pt": "Você está na conta de ^1", "es": "Usted está en la cuenta de ^1" },
   { "en": "Back to my account", "pt": "Voltar para a minha conta", "es": "Volver a mi cuenta" },
   { "en": "This program does not have a screen", "pt": "Este programa não tem tela", "es": "Este programa no tiene pantalla" },
   { "en": "Server information", "pt": "Informações do servidor", "es": "Información del servidor" },
@@ -394,5 +394,9 @@
   { "en": "Detail", "pt": "Detalhe", "es": "Detalle" },
   { "en": "The content of the communication tables is private", "pt": "O conteúdo das tabelas de Comunicação é particular. Aqui aparecem só as colunas e a quantidade", "es": "El contenido de las tablas de Comunicación es privado. Aquí aparecen solo las columnas y la cantidad" },
   { "en": "^1 records", "pt": "^1 registros", "es": "^1 registros" },
-  { "en": "The database ^1 did not respond", "pt": "O banco ^1 não respondeu", "es": "La base ^1 no respondió" }
+  { "en": "The database ^1 did not respond", "pt": "O banco ^1 não respondeu", "es": "La base ^1 no respondió" },
+  { "en": "Files of ^1", "pt": "Arquivos de ^1", "es": "Archivos de ^1" },
+  { "en": "Your own password", "pt": "Sua própria senha", "es": "Su propia contraseña" },
+  { "en": "Only to change password or e-mail", "pt": "Só para trocar senha ou e-mail", "es": "Solo para cambiar contraseña o correo" },
+  { "en": "Type your own password to change the password or the e-mail of this person", "pt": "Digite a sua própria senha para trocar a senha ou o e-mail desta pessoa", "es": "Escriba su propia contraseña para cambiar la contraseña o el correo de esta persona" }
 ]

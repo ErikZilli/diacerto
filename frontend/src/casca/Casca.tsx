@@ -126,7 +126,7 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
     return () => document.removeEventListener('keydown', esc);
   }, []);
   const alternar = () => (window.innerWidth <= LARGURA_CELULAR ? setGaveta(!gaveta) : setRecolhido(!recolhido));
-  const { company, messages, notifications, user, footer } = casca;
+  const { company, messages, notice, notifications, user, footer } = casca;
 
   return (
     <div className={`casca ${recolhido ? 'recolhida' : ''} ${gaveta ? 'gaveta' : ''}`}>
@@ -151,6 +151,12 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
             </Suspenso>
           )}
         </header>
+        {notice && (
+          <section className="aviso-da-casca" aria-label="Aviso">
+            <TIcon icone={notice.icon} /><span>{notice.text}</span>
+            {notice.action && <button type="button" onClick={() => void executar(notice.action!.action)}>{notice.action.label}</button>}
+          </section>
+        )}
         {children}
         {footer && <footer className="rodape"><b>{footer.left}</b><span>{footer.right}</span></footer>}
       </div>

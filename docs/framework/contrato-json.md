@@ -230,6 +230,8 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
 }
 ```
+`notice`, opcional, é `{text, icon, action: {label, icon, action}}`: a faixa embaixo da barra, só no celular, onde o nome no topo não aparece. O template usa para quem está na conta de outra pessoa.
+
 `notifications` (sino) e `messages` (envelope) têm o mesmo formato. `icon` no item e `actions`, os botões do fim da lista, são opcionais.
 
 Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications`, `messages` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.

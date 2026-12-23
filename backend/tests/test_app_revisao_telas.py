@@ -120,6 +120,7 @@ def test_2_so_concede_o_que_esta_na_lista(gestora: Navegador, config_do_app: dic
     config_do_app["permission"].update(allowed_unit_groups=[1, 3, suporte.id], allowed_unit_roles=["1", "2"])
     colega = criar("colega", (2,))
     dados = {"id": colega, "name": "C", "login": "colega", "role_list": ["1", "2"]}
+    dados["email"] = "colega@exemplo.com.br"
     grupos = ["1", "2", "3", str(suporte.id)]
     assert not erros(gestora("SystemUnitUserForm", "on_save", **dados, group_list=grupos))
     with TTransaction.open("permission"):
@@ -233,7 +234,7 @@ def test_5_sem_a_unidade_a_principal_nao_vale(gestora: Navegador) -> None:
 
 def test_5_cadastro_recusa_principal_fora_da_lista(admin: Navegador) -> None:
     bia = criar("bia")
-    dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1"}
+    dados = {"id": bia, "name": "Bia", "login": "bia", "email": "bia@exemplo.com.br", "system_unit_id": "1"}
     assert erros(admin("SystemUserForm", "on_save", **dados, unit_list=["2"]))
     assert erros(admin("SystemUserForm", "on_save", **dados))
     assert not erros(admin("SystemUserForm", "on_save", **dados, unit_list=["1", "2"]))
@@ -280,6 +281,7 @@ def test_7_registra_quem_deu_acesso_a_quem(admin: Navegador) -> None:
     bia = criar("bia")
     antes = len(mudancas())
     dados = {"id": bia, "name": "Bia", "login": "bia", "email": "b@exemplo.com.br", **SENHAS}
+    dados["current_password"] = admin.senha
     dados |= {"system_unit_id": "1", "unit_list": ["1"], "group_list": ["1", "2"], "program_list": ["7"]}
     assert not erros(admin("SystemUserForm", "on_save", **dados))
     novas = mudancas()[antes:]
@@ -362,8 +364,11 @@ def test_9_guarda_quem_comecou_e_nao_encadeia(admin: Navegador) -> None:
     admin("SystemUserList", "on_impersonation", id=caio)
     casca = admin.casca()
     assert "admin" in casca["user"]["name"]  # aviso sempre à vista
+    assert "Caio" in casca["notice"]["text"] or "caio" in casca["notice"]["text"]
+    assert casca["notice"]["action"]["action"]["method"] == "on_end_impersonation"
     assert erros(admin("SystemUserList", "on_impersonation", id=bia))
-    admin("SystemUserForm", "on_save", id=bia, name="Bia B", login="bia", email="nova@exemplo.com.br")
+    dados = {"id": bia, "name": "Bia B", "login": "bia", "email": "nova@exemplo.com.br"}
+    assert not erros(admin("SystemUserForm", "on_save", **dados, current_password=SENHA))  # a do Caio
     with TTransaction.open("log"):
         for modelo in (SystemAccessLog, SystemChangeLog, SystemAuthLog):
             ultimo = modelo.order_by("id", "desc").first()
@@ -381,6 +386,7 @@ def test_9_volta_para_a_propria_conta(admin: Navegador) -> None:
     assert not erros(admin("LoginForm", "on_end_impersonation", static="1"))
     casca = admin.casca()
     assert casca["user"]["name"] == "Administrador"
+    assert "notice" not in casca
     assert "on_end_impersonation" not in str(casca) and linhas(admin("SystemUserList"))
     # sem personificação, o método não faz nada
     assert erros(admin("LoginForm", "on_end_impersonation", static="1"))
@@ -403,6 +409,7 @@ def test_9_cai_se_quem_comecou_perde_o_acesso(admin: Navegador) -> None:
 def test_10_email_e_unico_tambem_na_edicao(admin: Navegador, repetido: str) -> None:
     bia = criar("bia")
     dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    dados["current_password"] = admin.senha
     assert "Já existe" in textos(admin("SystemUserForm", "on_save", **dados, email=repetido))
     assert usuario(bia).email == "bia@exemplo.com.br"
 
@@ -417,6 +424,7 @@ def test_10_troca_registra_e_avisa_o_endereco_antigo(admin: Navegador) -> None:
         SystemPreference.set_preference("mail_from", "sistema@exemplo.com.br")
     bia = criar("bia")
     dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    dados["current_password"] = admin.senha
     assert not erros(admin("SystemUserForm", "on_save", **dados, email="nova@exemplo.com.br"))
     entrar(admin, "admin", senha=admin.senha)
     perfil = {"name": "Administrador", "email": "chefe@exemplo.com.br", "current_password": admin.senha}
@@ -435,6 +443,7 @@ def test_10_troca_registra_e_avisa_o_endereco_antigo(admin: Navegador) -> None:
 def test_10_sem_remetente_a_troca_vale_e_fica_no_log(admin: Navegador) -> None:
     bia = criar("bia")
     dados = {"id": bia, "name": "Bia", "login": "bia", "system_unit_id": "1", "unit_list": ["1"]}
+    dados["current_password"] = admin.senha
     assert not erros(admin("SystemUserForm", "on_save", **dados, email="nova@exemplo.com.br"))
     with TTransaction.open("log"):
         assert onde(SystemAuthLog, event="email_changed").count() == 1

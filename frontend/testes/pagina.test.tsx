@@ -210,6 +210,16 @@ describe('casca', () => {
     await usuario.click(within(menu).getByRole('link', { name: 'Faturas e cobrança' }));
     await waitFor(() => expect(pedidos.at(-1)).toMatchObject({ class: 'FaturaList' }));
   });
+  it('aviso da casca aparece no topo e executa a ação', async () => {
+    casca.notice = { text: 'Você está na conta de Ana', icon: 'fas:user-check', action: { label: 'Voltar', action: { class: 'LoginForm', method: 'on_end_impersonation', static: true } } };
+    try {
+      const { pedidos, usuario } = abrir(pagina(['a']));
+      const aviso = await screen.findByRole('region', { name: 'Aviso' });
+      expect(aviso).toHaveTextContent('Você está na conta de Ana');
+      await usuario.click(within(aviso).getByRole('button', { name: 'Voltar' }));
+      await waitFor(() => expect(pedidos.at(-1)).toMatchObject({ class: 'LoginForm', method: 'on_end_impersonation' }));
+    } finally { delete casca.notice; }
+  });
   it('layout blank não mostra o menu', async () => {
     abrir(pagina(['entrar'], { layout: 'blank' }));
     expect(await screen.findByText('entrar')).toBeVisible();

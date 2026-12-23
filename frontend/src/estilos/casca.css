@@ -37,6 +37,7 @@
 .suspenso > div > p, .suspenso small { color: var(--tinta-2); font-size: 15px; }
 .suspenso > div > button:hover { background: #f2f5fa; }
 .suspenso hr { border: 0; border-top: 1px solid var(--linha); margin: 6px 0; }
+.aviso-da-casca { display: none; }
 
 main { flex: 1; padding: 14px 22px 26px; }
 main:focus { outline: 0; }
@@ -61,6 +62,9 @@ main.solta { min-height: 100vh; display: grid; place-content: center; }
   .ferramentas .botao { padding: 0 9px; }
   .suspenso > div, .suspenso > div.estreito { position: fixed; inset: 58px 8px auto; width: auto; }
   main { padding: 12px 12px 24px; }
+  .aviso-da-casca { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 12px; background: #fff1cc; border-bottom: 1px solid #e8c766; color: #4a3600; font-size: 15px; line-height: 1.25; position: sticky; top: 60px; z-index: 3; }
+  .aviso-da-casca span { flex: 1; overflow-wrap: anywhere; }
+  .aviso-da-casca button { min-height: 44px; padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 }
 .bloqueio { position: fixed; inset: 0; z-index: 28; background: #0006; display: grid; place-items: center; }
 .bloqueio p { background: #fff; padding: 16px 24px; border-radius: 8px; box-shadow: var(--sombra-alta); font-weight: 600; }

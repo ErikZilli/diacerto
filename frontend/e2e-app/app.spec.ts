@@ -76,7 +76,7 @@ test('cadastra um usuário, busca, edita e filtra', async ({ page }) => {
   await page.getByRole('textbox', { name: /^Login/ }).last().fill('gisele');
   await page.getByRole('textbox', { name: 'E-mail', exact: true }).last().fill('gisele@exemplo.com.br');
   await page.locator('input[type=password]').first().fill(senha);
-  await page.locator('input[type=password]').last().fill(senha);
+  await page.locator('input[type=password]').nth(1).fill(senha); // o terceiro é a senha de quem administra
   await page.getByRole('tab', { name: 'Grupos' }).click();
   await foto(page, '07c-usuario-grupos');
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -120,9 +120,19 @@ test('entra como outra pessoa, vê o aviso e volta', async ({ page }) => {
   await linha.getByRole('button', { name: 'Entrar como esta pessoa' }).click({ timeout: 10_000 });
   const conta = page.getByRole('button', { name: /aberta por admin/ });
   await expect(conta).toBeVisible();
+  const faixa = page.getByRole('region', { name: 'Aviso' });
+  await expect(faixa).toBeHidden(); // no computador o nome no topo já avisa
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(faixa).toContainText('Você está na conta de Ana Prado');
+  await foto(page, '20c-conta-de-outra-pessoa-celular');
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await conta.click();
   await foto(page, '20b-conta-de-outra-pessoa');
-  await page.getByText('Voltar para a minha conta').click();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await faixa.getByRole('button', { name: 'Voltar para a minha conta' }).click();
+  await expect(faixa).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(conta).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Administração' }).first()).toBeVisible();
   expect(falhas).toEqual([]);
