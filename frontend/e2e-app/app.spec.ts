@@ -301,3 +301,24 @@ test('modo escuro da tela e do menu ficam com a pessoa', async ({ page }) => {
   expect(await fundo('.barra')).toBe(clara);
   await page.waitForLoadState('networkidle');
 });
+
+test('filtra os dados do banco por coluna e os arquivos, e vê o servidor', async ({ page }) => {
+  const falhas = vigiar(page);
+  await entrar(page);
+  await page.goto('/?class=SystemDataBrowser&method=on_reload&table=permission.system_program');
+  await page.getByRole('textbox', { name: 'Buscar', exact: true }).fill('1');
+  await page.getByRole('combobox', { name: 'Na coluna' }).selectOption('id');
+  await page.getByRole('button', { name: 'Abrir', exact: true }).click();
+  await expect(page.getByText('1 a 1 de 1 registros')).toBeVisible(); // e não o 10, o 11 e o 21
+
+  await page.goto('/?class=SystemFilesDiff');
+  await page.getByRole('combobox', { name: 'Situação' }).selectOption({ label: 'Removido' });
+  await page.getByRole('button', { name: 'Buscar', exact: true }).last().click();
+  await expect(page.getByRole('combobox', { name: 'Situação' })).toHaveValue('R');
+
+  await page.goto('/?class=SystemInformationView');
+  for (const parte of ['Memória', 'Uso do processador', 'Discos', 'Placas de rede']) {
+    await expect(page.getByText(parte, { exact: true }).first()).toBeVisible();
+  }
+  expect(falhas).toEqual([]);
+});
