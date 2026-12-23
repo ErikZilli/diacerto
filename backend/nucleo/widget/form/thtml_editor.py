@@ -12,8 +12,10 @@ from __future__ import annotations
 from html import escape
 from typing import Any
 
+from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import emitir_comando
-from nucleo.util.html_seguro import limpar_html
+from nucleo.core.excecoes import NucleoError
+from nucleo.util.html_seguro import TAMANHO, limpar_html
 from nucleo.widget.form.tfield import TField
 
 
@@ -38,7 +40,10 @@ class THtmlEditor(TField):
         self._toolbar = False
 
     def get_post_data(self) -> Any:
-        return limpar_html(super().get_post_data())
+        valor = super().get_post_data()
+        if len(str(valor or "")) > TAMANHO:  # a limpeza cortaria, e a pessoa só veria depois de gravar
+            raise NucleoError(AdiantiCoreTranslator.translate("The text is too large. Use smaller images"))
+        return limpar_html(valor)
 
     @staticmethod
     def insert_text(form_name: str, field: str, content: str) -> None:

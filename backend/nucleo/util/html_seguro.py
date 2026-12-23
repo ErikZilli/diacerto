@@ -19,7 +19,32 @@ _TAGS = set(
 _ATRIBUTOS = {"*": {"title", "align", "colspan", "rowspan"}, "a": {"href"}, "img": {"src", "alt"}}
 
 FUNDO = 100  # marcas uma dentro da outra. Quem monta a página desce uma por uma, e muitas derrubam o pedido
-MARCAS = 20_000  # o tempo da limpeza cresce com o quadrado do fundo: daqui para cima, só o texto
+# Daqui para cima, só o texto. O tempo da limpeza cresce com o quadrado do fundo e da quantidade de `&`
+MARCAS = 10_000
+ECOMERCIAL = 100_000
+TAMANHO = 1_000_000  # caracteres que entram. O editor recusa antes, com aviso
+SAIDA = 2_000_000
+REPETIDO = 5_000_000  # quanto a formatação aberta pode ser repetida, nas contas de `_repetido`
+_POR_MARCA = 100  # cada marca repetida ocupa memória, por menor que seja o texto dela
+# As que o leitor de HTML abre de novo em cada bloco, mesmo as que a limpeza tira depois
+_FORMATACAO = frozenset("a b big code em font i nobr s small strike strong tt u".split())
+_SEM_FIM = frozenset(
+    "area base basefont bgsound br col embed frame hr image img input keygen link meta param source track "
+    "wbr".split()
+)
+# Dentro destas o leitor segue outras regras, e um `</b>` pode não fechar nada
+_OUTRAS_REGRAS = frozenset(
+    "frameset iframe math noembed noframes noscript plaintext script select style svg template textarea "
+    "title xmp".split()
+)
+_ABRE = re.compile(r"<(?=[a-zA-Z/!?])")
+# Só os espaços do HTML. Os quantificadores com `+` no fim não voltam atrás: o tempo segue o tamanho
+_EXATA = re.compile(
+    r"""<(/?)([a-zA-Z][a-zA-Z\d:-]*+)"""
+    r"""(?:[ \t\n\r\f]++[\w:-]++(?:=(?:"[^"<>]*+"|'[^'<>]*+'|[^ \t\n\r\f"'<>=`]++))?+)*+[ \t\n\r\f]*+/?>""",
+    re.ASCII,
+)
+_COMENTARIO = re.compile(r"<!--(?!-?>).*?--!?>|<(?:!(?!--)|\?)[^>]*>", re.DOTALL)
 _VAZIAS = frozenset(("br", "hr", "img"))
 # o texto e os atributos saem da limpeza com `<` escapado, mas o atributo pode ter `>`
 _MARCA = re.compile(r'<(/?)([a-z][a-z\d]*)((?:\s+[\w-]+="[^"]*")*)\s*>')
@@ -40,8 +65,8 @@ def limpar_html(valor: Any) -> str:
     Imagem de outro site vira link: carregada sozinha, ela contaria a quem mandou que a pessoa leu, e de onde.
     """
     html = str(valor or "")
-    if len(re.findall("<[a-zA-Z]", html)) > MARCAS:
-        return escape(unescape(re.sub(r"<[^<>]*>", " ", html)))
+    if _pesado(html):
+        return _so_o_texto(html)
     limpo = nh3.clean(
         html,
         tags=_TAGS,
@@ -49,7 +74,60 @@ def limpar_html(valor: Any) -> str:
         attribute_filter=_conferir,
         url_schemes={"http", "https", "mailto", "tel", "data"},
     )
-    return _arrumar(limpo)
+    limpo = _arrumar(limpo)
+    return limpo if len(limpo) <= SAIDA else _so_o_texto(html)
+
+
+def _so_o_texto(html: str) -> str:
+    texto = unescape(re.sub(r"<[^<>]*>", " ", html))
+    return escape(texto[: SAIDA // 6])  # escapado, um caractere vira no máximo seis
+
+
+def _pesado(html: str) -> bool:
+    return (
+        len(html) > TAMANHO
+        or html.count("&") > ECOMERCIAL
+        or len(re.findall("<[a-zA-Z]", html)) > MARCAS
+        or len(re.findall("</[a-zA-Z]", html)) > MARCAS
+        or _repetido(html) > REPETIDO
+    )
+
+
+def _repetido(html: str) -> int:
+    """No máximo quanto a limpeza vai repetir da formatação aberta, em uma passada só.
+
+    O leitor de HTML abre de novo, em cada bloco, toda formatação que ficou sem fechar: 1.600 `<b>` e 1.600
+    parágrafos, em 37 KB, viravam 771 MB. Só desconta o fechamento que com certeza vale: o da última marca
+    aberta, sem nada estranho antes (aspas soltas, `<svg>`, comentário sem fim). Na dúvida, conta a mais.
+    """
+    total = abertas = lido = 0
+    pilha: list[tuple[str, int]] = []
+    confia = True
+    for abre in _ABRE.finditer(html):
+        inicio = abre.start()
+        if inicio < lido:
+            continue  # dentro de um comentário
+        if confia and html[inicio + 1] in "!?" and (comentario := _COMENTARIO.match(html, inicio)):
+            lido = comentario.end()
+            continue
+        marca = _EXATA.match(html, inicio)
+        nome = marca[2].lower() if marca else ""
+        if marca is None:
+            confia = False
+            fim = html.find("<", inicio + 1)
+            abertas += (fim if fim >= 0 else len(html)) - inicio + _POR_MARCA
+        elif marca[1]:
+            if confia and pilha and pilha[-1][0] == nome:
+                abertas -= pilha.pop()[1]
+        elif nome not in _SEM_FIM:
+            confia = confia and nome not in _OUTRAS_REGRAS
+            peso = len(marca[0]) + _POR_MARCA if nome in _FORMATACAO else 0
+            abertas += peso
+            pilha.append((nome, peso))
+        total += abertas
+        if total > REPETIDO:
+            break
+    return total
 
 
 def _arrumar(limpo: str) -> str:

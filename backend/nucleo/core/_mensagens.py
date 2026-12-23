@@ -606,6 +606,10 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "Imagem de outro site: ^1",
         "Imagen de otro sitio: ^1",
     ),
+    "The text is too large. Use smaller images": (
+        "O texto está grande demais. Use imagens menores",
+        "El texto es demasiado grande. Use imágenes más pequeñas",
+    ),
     "Extension not found: ^1": (
         "Extensão não encontrada: ^1",
         "Extensión no encontrada: ^1",

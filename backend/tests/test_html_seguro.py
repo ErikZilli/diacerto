@@ -1,0 +1,126 @@
+"""Item 1 de docs/revisao/2026-12-23-seguranca-reteste.md: tempo e memória da limpeza de HTML."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+
+import pytest
+
+from nucleo.core.excecoes import NucleoError
+from nucleo.util import html_seguro
+from nucleo.util.html_seguro import ECOMERCIAL, MARCAS, SAIDA, TAMANHO, limpar_html
+from nucleo.widget.form import TField, THtmlEditor
+
+# --- 1: tempo e memória da limpeza ------------------------------------------------------------------------
+
+_MEDIR = """
+import sys, threading, time
+import psutil
+from nucleo.util.html_seguro import SAIDA, limpar_html
+n = 1600
+abertas = lambda depois="": "".join(f'<b title="{i}">{depois}' for i in range(n))
+paragrafos = "<p>x</p>" * n
+casos = {
+    "relatorio": lambda: "<p>" + abertas() + "</p>" + paragrafos,
+    "fonte": lambda: "<p>" + abertas().replace("<b title", "<font size") + "</p>" + paragrafos,
+    "atributo longo": lambda: '<p><b title="' + "y" * 50_000 + '"></p>' + paragrafos * 2,
+    "fecha em comentario": lambda: "<p>" + abertas("<!--</b>-->") + "</p>" + paragrafos,
+    "comentario curto": lambda: "<p>" + abertas("<!--></b>") + "</p>" + paragrafos,
+    "comentario que acaba antes": lambda: abertas("<!-- --!><p></b>") + paragrafos,
+    "espaco que nao e do HTML": lambda: "<p>" + abertas("</b\\v>") + "</p>" + paragrafos,
+    "comentarios sem fim": lambda: "<!--" * 240_000,
+    "fecha em outra celula": lambda: abertas("<table><td></b></table>") + paragrafos,
+    "fecha em atributo": lambda: "<p>" + "".join(f'<b title={i}"</b>">' for i in range(n)) + paragrafos,
+    "e comercial": lambda: "&" * 990_000,
+    "e comercial com letra": lambda: "&a" * 490_000,
+    "fechamentos": lambda: "</p>" * 240_000,
+    "blocos": lambda: "<div>" * 9_900,
+}
+limpar_html("<p>x</p>")
+html = casos[sys.argv[1]]()
+processo = psutil.Process()
+antes = pico = processo.memory_info().rss
+fim = threading.Event()
+def olhar():
+    global pico
+    while not fim.wait(0.002):
+        pico = max(pico, processo.memory_info().rss)
+vigia = threading.Thread(target=olhar)
+vigia.start()
+comeco = time.perf_counter()
+saida = limpar_html(html)
+tempo = time.perf_counter() - comeco
+fim.set()
+vigia.join()
+info = processo.memory_info()
+pico = max(pico, getattr(info, "peak_wset", 0))
+assert len(saida) <= SAIDA
+print(tempo, (pico - antes) / 2**20)
+"""
+
+
+@pytest.mark.parametrize(
+    "caso",
+    [
+        "relatorio",
+        "fonte",
+        "atributo longo",
+        "fecha em comentario",
+        "comentario curto",
+        "comentario que acaba antes",
+        "espaco que nao e do HTML",
+        "comentarios sem fim",
+        "fecha em outra celula",
+        "fecha em atributo",
+        "e comercial",
+        "e comercial com letra",
+        "fechamentos",
+        "blocos",
+    ],
+)
+def test_1_html_pequeno_nao_gasta_memoria_nem_tempo(caso: str) -> None:
+    """Em outro processo: o pico de memória é só dele. Antes, o caso do relatório pedia 771 MB."""
+    feito = subprocess.run(
+        [sys.executable, "-c", _MEDIR, caso], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert feito.returncode == 0, feito.stderr
+    tempo, memoria = map(float, feito.stdout.split())
+    assert memoria < 60 and tempo < 2, (tempo, memoria)
+
+
+def test_1_o_texto_fica_quando_a_formatacao_sai() -> None:
+    limpo = limpar_html(
+        "<p>" + "".join(f'<b title="{i}">' for i in range(1600)) + "</p>" + "<p>oi</p>" * 1600
+    )
+    assert limpo.count("oi") == 1600 and "<" not in limpo
+
+
+def test_1_texto_comum_grande_continua_formatado() -> None:
+    paragrafo = '<p>Um <b>dois <i>três</i></b> e <a href="/x" rel="noopener noreferrer">quatro</a></p>'
+    assert limpar_html(paragrafo * 1500) == paragrafo * 1500
+    colado = "<!--StartFragment-->" + "<p class=MsoNormal><b>oi</b> x</p>" * 200
+    assert limpar_html(colado) == "<p><b>oi</b> x</p>" * 200
+
+
+def test_1_imagem_embutida_grande_continua() -> None:
+    imagem = f'<img src="data:image/png;base64,{"A" * 900_000}">'
+    assert limpar_html(imagem) == imagem
+
+
+def test_1_tamanho_maximo_de_entrada_e_de_saida(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert len(limpar_html("<p>x</p>" + "a" * TAMANHO)) <= SAIDA
+    assert len(limpar_html("&" * (ECOMERCIAL + 1))) <= SAIDA
+    assert "<" not in limpar_html("<br>" * (MARCAS + 1))
+    monkeypatch.setattr(html_seguro, "SAIDA", 60)
+    assert limpar_html("<p>" + "'" * 100 + "</p>") == " " + "&#x27;" * 9  # nunca corta no meio de um código
+
+
+def test_1_o_editor_recusa_em_vez_de_cortar_calado(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(TField, "get_post_data", lambda campo: "a" * (TAMANHO + campo.sobra))
+    campo = THtmlEditor("texto")
+    campo.sobra = 1
+    with pytest.raises(NucleoError, match="grande demais"):
+        campo.get_post_data()
+    campo.sobra = 0
+    assert len(campo.get_post_data()) == TAMANHO

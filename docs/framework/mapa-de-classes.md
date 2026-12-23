@@ -447,7 +447,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 **Campos**
 - `TFile` e `TMultiFile` só aceitam do navegador um arquivo já guardado ou recém-enviado, com código assinado. Caminho em texto é recusado.
-- `THtmlEditor` limpa o HTML ao receber e ao mostrar.
+- `THtmlEditor` limpa o HTML ao receber e ao mostrar. O tempo e a memória da limpeza têm teto (`nucleo/util/html_seguro.py`): com formatação aberta demais, mais de 10.000 marcas ou de 100.000 `&`, fica só o texto. Acima de 1 milhão de caracteres, contando a imagem embutida, o editor recusa com aviso.
 - `TRadioButton` solto sai como `TRadioGroup` de um item.
 - `TCheckList` só devolve id que está na lista. Em campo de itens fixos (`TCombo` e parecidos), confira a chave antes de gravar, como na origem.
 - Campo travado (`set_editable(False)`) **não é lido do pedido**: `form.get_data()` deixa o campo fora do objeto e o banco mantém o valor. Registro novo leva o valor que a página pôs. A chave primária (ou `id`, em `StdClass`) é lida mesmo travada. Se outra ação preenche o campo na tela, chame `enable_post_when_locked()` e confira o valor. Dentro de um `TFieldList` o campo travado ainda é lido, porque a linha não tem ligação com o banco.
