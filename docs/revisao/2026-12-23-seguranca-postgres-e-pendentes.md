@@ -19,7 +19,7 @@
 - **Conformidade:** o README diz que, fechando a janela no X, o banco continua ligado. Acontece o contrário: ele cai, e a próxima abertura falha (item 3). A separação das unidades (`docs/framework/mapa-de-classes.md`, "A Comunicação separa as unidades") deixa de valer para documento herdado por administrador (item 1).
 - **Pior problema:** excluir uma pessoa pode mostrar os documentos dela a outra unidade (item 1).
 
-**Como foi provado:** "Reproduzido" quer dizer que executei. As telas foram atacadas em SQLite e PostgreSQL temporários. Para a demonstração, rodei o `rodar-template.ps1` inteiro na cópia, com outras portas, e encerrei só o que abri. A demonstração que já estava aberta não foi tocada. "Por leitura" quer dizer que não executei. Rodei 13 arquivos de teste das áreas mexidas nos dois bancos e todos passaram. Não rodei a suíte inteira nem testei no navegador.
+**Como foi provado:** "Reproduzido" quer dizer que executei. As telas foram atacadas em SQLite e PostgreSQL temporários. Para a demonstração, rodei o `rodar-template.ps1` inteiro na cópia, com outras portas, e encerrei só o que abri. A demonstração que já estava aberta não foi tocada. "Por leitura" quer dizer que não executei. Rodei 13 arquivos de teste das áreas mexidas, nos dois bancos quando usam banco, e todos passaram. Não rodei a suíte inteira nem testei no navegador.
 
 ## Médio
 
@@ -54,7 +54,7 @@
   3. Teste de tempo com 197.000 atributos.
 
 ### 3. Fechar a janela no X derruba o PostgreSQL, e a próxima abertura falha
-- **Onde:** `demonstracao/postgres.py:42` (`get_server`), `rodar-template.ps1:91` e `README.md:113`.
+- **Onde:** `demonstracao/postgres.py:34` (`get_server`), `rodar-template.ps1:91` e `README.md:113`.
 - **O que acontece:** o PostgreSQL está preso à mesma janela. No X ele é cortado no meio e deixa o `postmaster.pid` para trás. Na volta, ele confere todos os arquivos antes de abrir e espera até 30 segundos pelo próprio `postgres/log`, que está em uso. O `pgserver` desiste em 10 segundos.
 - **Reproduzido duas vezes:** depois do X, nenhum processo do banco ficou vivo. A abertura seguinte terminou em "Erro: Não deu certo: Preparando os bancos", aos 37 segundos. A outra, logo depois, abriu normalmente. Com `Ctrl+C` tudo desliga certo e reabre sem erro.
 - **Impacto:** quem fecha no X acha que a demonstração quebrou. O que já estava gravado continuou lá. Não sobra nada ligado, o que é bom para a segurança.
