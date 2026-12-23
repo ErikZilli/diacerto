@@ -19,7 +19,6 @@ Auditoria de 2026-12-23, por leitura do código. Compara o que a pessoa vê e us
 - **Igual**: a função existe. O visual pode ser outro.
 - **Diferente de propósito**: o motivo está no `mapa-de-classes.md` ou no próprio código.
 - **FALTA**: a origem faz e o nosso não faz.
-- **Contado em ...**: a mesma falta já está em outra área, e não conta duas vezes.
 
 Limites desta auditoria:
 
@@ -182,17 +181,17 @@ Limites desta auditoria:
 |---|---|---|---|---|
 | general | timezone, language, application, title, seed, rest_key, multiunit, public_view, public_entry, debug, strict_request, multi_lang, require_terms, concurrent_sessions, multi_database, validate_strong_pass, notification_login, welcome_message, request_log*, password_renewal_interval | app/config/application.php | Igual | `debug` desligado de fábrica. `seed` vem do ambiente |
 | general | `theme` (pasta do template) | app/config/application.php | Igual | Há um visual só, em React. O nome escolhe o CSS próprio em `frontend/public/temas/` |
-| general | `lang_options` | app/config/application.php | Contado em Layout | Faltam fr, de e it |
+| general | `lang_options` | app/config/application.php | Igual | Os seis idiomas |
 | permission | public_classes, admin_groups, user_register, reset_password, default_*, user_deletion, allowed_unit_groups | app/config/application.php | Igual | `user_register` desligado de fábrica |
 | hooks | after_user_creation, after_unit_creation, after_login, before_logout | app/config/application.php | Igual |  |
 | recaptcha | enabled, key, secret | app/config/application.php | Diferente de propósito | Recurso não portado |
 | highlight | Cores do código fonte | app/config/application.php | Igual | `number` no lugar de `html`: o `TSourceCode` não separa HTML, e separa número. Vazio usa a cor de fábrica, que muda com o modo escuro |
-| login | logo, background | app/config/application.php | Contado em Entrada |  |
+| login | logo, background | app/config/application.php | Igual | Ver LoginForm |
 | template.navbar | has_program_search, has_docs, has_contacts, has_wiki, has_news, has_support_form | app/config/application.php | Igual |  |
 | template.navbar | `has_notifications`: esconder o sino | app/config/application.php | Igual |  |
 | template.navbar | `has_messages`: esconder o envelope | app/config/application.php | Igual |  |
-| template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Contado em Layout | No toml, sem uso |
-| template.theme | login_mode, menu_mode, main_mode, box_layout, menu_dark_color | app/config/application.php | Contado em Layout e Entrada | `menu_dark_color` nem existe no toml |
+| template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Igual | Todas valem. De fábrica, `has_master_menu` fica desligado (na origem vem ligado) |
+| template.theme | login_mode, menu_mode, main_mode, box_layout, menu_dark_color | app/config/application.php | Igual | Todas valem |
 | template.dialogs | `use_swal` | app/config/application.php | Igual | Ver Janelas |
 | palettes.php | Quatro paletas prontas para os gráficos | app/config/palettes.php | Igual | As mesmas 50 cores de cada uma, em `[palettes]` |
 | Bancos | permission, communication, log | app/config/*.php | Igual |  |
@@ -211,4 +210,4 @@ Limites desta auditoria:
 | app/resources | Gráficos do Google | app/resources/google_*_chart.html | Diferente de propósito | Viraram gráficos próprios |
 | app/resources | Estilos de impressão do PDF | app/resources/styles-print*.css | Diferente de propósito | O PDF das listas é feito em Python |
 | app/resources | welcome, checkbox, list_group, info-box, page_sample, report, diff | app/resources/*.html | Não se aplica | Não achei uso nas telas do template: são modelos para quem programa |
-| app/lib/include | Círculo de percentual | app/lib/include/circle/, app/resources/system/circle.html | Contado em Entrada, perfil e administração | Usado só no uso da CPU |
+| app/lib/include | Círculo de percentual | app/lib/include/circle/, app/resources/system/circle.html | Igual | Com o `TPieChart`, no uso da CPU |

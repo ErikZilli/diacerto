@@ -505,7 +505,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 **Modelo (`THtmlRenderer`)**
 - Não existem `disable_html_conversion`, `|raw` (vira variável comum) nem `RAW:`. Quem precisa de marcação passa um componente.
-- Tag e atributo fora da lista permitida somem, inclusive `style` e `on*`. Seção desligada não sai do servidor.
+- Tag e atributo fora da lista permitida somem, inclusive `on*`. Do `style` só fica o de texto: cor, letra, tamanho, altura da linha e alinhamento (`nucleo/util/estilo_seguro.py`). Seção desligada não sai do servidor.
 - `evaluate`, `date_format`, `number_format` e `{% set %}` são calculados no servidor. `get_contents` devolve o HTML com os valores escapados; nele, tabela e campo viram só texto.
 
 **Serviços (`service`)**
@@ -551,6 +551,9 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `control/admin` | `SystemInformationView` (junta o `SystemPHPInfoView`), `SystemDataBrowser`, `SystemFilesDiff` | pronto (com teste e navegador) |
 | `service/system` | `AdiantiFileHashGeneratorService`, `SystemDatabaseInformationService` | pronto (com teste) |
 | `control`, `control/admin` | `SearchBox`, `SystemSupportForm`, `SystemPermissionController` | pronto (com teste e navegador) |
+| `control/admin`, `service/system` | `SystemThemeController`, `SystemThemeService` (novos: guardam o tema de cada pessoa) | pronto (com teste e navegador) |
+| `templates/adminbs5` | No React, em `frontend/src/casca`: `Casca`, `Menu`, `PaginasEmAbas`, `Suspenso`, `tema`. O painel Trace fica em `frontend/src/ui/dialog/Trace.tsx` | pronto (com teste e navegador) |
+| `config/translations.json` | Seis idiomas. Os textos do Núcleo ficam em `nucleo/core/_mensagens.py` e `_mensagens_fr_de_it.py`, e os do React em `frontend/src/util/traducoes.json` | pronto (com teste) |
 | `control/admin` e outros | `SystemSQLPanel`, `SystemDatabaseExplorer`, `SystemTableList`, `SystemModulesCheckView`, `SystemPHPInfoView`, `WelcomeDashboardView` | não será portado (desativado) |
 
 As oito telas que faltavam, e o que foi decidido em cada uma:
