@@ -1,0 +1,4 @@
+{
+ "secreto": "pass|senha|pwd|secret|segredo|token|jwt|api_?key|signed|csrf|two_factor|otp|recovery|credential|cvv|cookie|cartao|private|privad[ao]|webhook|hash(?!tag)|connection_?string|bearer|pfx|certificad[ao]|certificate|(?:^|[^a-z])(?:pin|card|auth|authorization|code|codigo|current|key|chave|api|salt|seed|dsn)s?(?:$|[^a-z])",
+ "colado": "(?:access|api|auth|cipher|client|encryption|license|master|public|rest|service|signing|ssh)key(?!board|word)|chave(?:acesso|api|assinatura|cripto|mestra|pix|publica|rest)|(?:auth|pin|security)code|codigo(?:acesso|seguranca)|cardnumber"
+}

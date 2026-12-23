@@ -60,7 +60,7 @@ it('Trace: mostra o último pedido e os dados, sem a senha', async () => {
   casca.layout = { trace: true };
   casca.footer = { left: 'Matriz' };
   try {
-    const t = abrir(pagina([no('TButton', { label: 'Ir', action: { class: 'X', method: 'on_ir', static: true, params: { id: 7, password: 'abc' } } })]), soComandos());
+    const t = abrir(pagina([no('TButton', { label: 'Ir', action: { class: 'X', method: 'on_ir', static: true, params: { id: 7, password: 'abc', code: '654321' } } })]), soComandos());
     await t.usuario.click(await screen.findByRole('button', { name: 'Ir' }));
     await t.usuario.click(screen.getByRole('button', { name: 'Trace' }));
     const painel = screen.getByRole('region', { name: 'Depuração' });
@@ -69,6 +69,7 @@ it('Trace: mostra o último pedido e os dados, sem a senha', async () => {
     expect(painel).toHaveTextContent('"id": 7');
     expect(painel).toHaveTextContent('•••');
     expect(painel).not.toHaveTextContent('abc');
+    expect(painel).not.toHaveTextContent('654321'); // o segundo fator
     await t.usuario.click(screen.getByRole('button', { name: 'Girar o painel' }));
     expect(painel).toHaveClass('de-lado');
     await t.usuario.click(screen.getByRole('button', { name: 'Fechar' }));

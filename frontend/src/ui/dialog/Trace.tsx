@@ -3,12 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMotor } from '../../engine/Motor.tsx';
 import { _t } from '../../util/idioma.ts';
+import { semSegredo } from '../../util/sigilo.ts';
 import { despedir } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 
-const SECRETO = /pass|senha|token|secret|segredo/i;
-/** O painel costuma ir parar em print e em chamado: senha digitada não aparece nele. */
-const escrever = (v: unknown) => JSON.stringify(v, (chave, valor: unknown) => (SECRETO.test(chave) && valor ? '•••' : valor), 4);
+/** O painel costuma ir parar em print e em chamado: segredo não aparece nele. */
+const escrever = (v: unknown) => JSON.stringify(semSegredo(v), null, 4);
 
 type Aba = 'Pedido' | 'Dados' | 'Despejos';
 

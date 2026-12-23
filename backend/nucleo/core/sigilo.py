@@ -1,4 +1,8 @@
-"""Que nomes guardam segredo. Uma lista só, para o log de SQL, o de alterações e o de requisições."""
+"""Que nomes guardam segredo. Uma lista só, para o log de SQL, o de alterações, o de requisições e o Trace.
+
+O React usa as mesmas regras, em `frontend/src/util/sigilo.json`. Mudou aqui: rode `tests/test_sigilo.py` com
+`NUCLEO_GRAVAR_EXEMPLO=1` e depois os testes do frontend.
+"""
 
 from __future__ import annotations
 
@@ -25,6 +29,9 @@ _PALAVRA = (
 _SECRETO = re.compile(f"{_EM_QUALQUER_LUGAR}|{_PALAVRA}", re.IGNORECASE)
 _COLADO = re.compile(_JUNTAS, re.IGNORECASE)
 _NOVA_PALAVRA = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+# o JavaScript lê estas expressões do mesmo jeito
+REGRAS_DO_REACT = {"secreto": _SECRETO.pattern, "colado": _COLADO.pattern}
 
 
 def nome_secreto(nome: str) -> bool:
