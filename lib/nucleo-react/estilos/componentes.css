@@ -21,12 +21,14 @@
 
 /* Formulário */
 .linhas { display: grid; gap: 11px; }
-.linha { display: grid; gap: 11px 12px; align-items: center; }
+.linha { display: grid; gap: 11px 12px; align-items: start; } /* como no Bootstrap */
 .linha.pares-1 { grid-template-columns: 172px minmax(0, 1fr); }
 .linha.pares-2 { grid-template-columns: 172px minmax(0, 1fr) 172px minmax(0, 1fr); }
 .linha.pares-2 > :nth-child(3) { padding-left: 22px; }
 .linha.pares-2 > :nth-child(3) { width: calc(100% + 22px); }
 .linha.grade { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+/* rótulo, caixa e botão de escolha ficam na altura de um campo comum */
+@media (min-width: 821px) { .linha:has(> .slot > .campo) > .slot { min-height: 38px; } }
 .slot { display: flex; align-items: center; gap: 8px; }
 .linha.grade > .slot { flex-wrap: wrap; }
 .slot > .cartao, .slot > .form-interno, .slot > .grade-rolagem, .slot > .grafico { flex: 1 1 100%; }

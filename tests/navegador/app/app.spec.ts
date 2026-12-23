@@ -356,3 +356,20 @@ test('cada gráfico do painel ocupa a coluna inteira, também ao virar tabela e 
     await expect.poll(sobras, `${classe} em tabela`).toEqual(alinhados);
   }
 });
+
+test('na grade, blocos de alturas diferentes começam na mesma linha', async ({ page }) => {
+  await entrar(page);
+  /** Diferença entre os topos dos blocos que dividem uma linha da grade. */
+  const degraus = () => page.locator('.linha.grade').evaluateAll((linhas) => linhas.map((l) => [...l.children].filter((s) => s.childElementCount))
+    .filter((slots) => slots.length > 1).map((slots) => {
+      const topos = slots.map((s) => s.firstElementChild!.getBoundingClientRect().top);
+      return Math.round(Math.max(...topos) - Math.min(...topos));
+    }));
+  for (const classe of ['SystemInformationView', 'SystemLogDashboard']) {
+    await page.goto(`/?class=${classe}`);
+    await expect(page.locator('.linha.grade').first()).toBeVisible();
+    const medidas = await degraus();
+    expect(medidas.length, classe).toBeGreaterThan(1);
+    expect(medidas, classe).toEqual(medidas.map(() => 0));
+  }
+});

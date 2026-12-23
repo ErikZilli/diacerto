@@ -90,3 +90,12 @@ test('recipientes: expansor, menu e página em quadro sem a casca', async ({ pag
   await page.getByRole('main').getByRole('link', { name: 'Assinantes' }).click();
   await expect(page.getByRole('heading', { name: 'Assinantes' })).toBeVisible();
 });
+
+test('campos altos começam na mesma linha, e o rótulo fica na altura do começo do campo', async ({ page }) => {
+  await page.goto('/?class=ExemploListas');
+  await expect(page.getByText('Escolhidos', { exact: true })).toBeVisible();
+  const linhas = await page.locator('.linha.pares-2').evaluateAll((ls) => ls.map((l) => [...l.children].map((s) => s.firstElementChild!.getBoundingClientRect())
+    .map((r, i) => (i % 2 ? r.top : r.top + r.height / 2 - 19)))); // 19: metade de um campo comum
+  expect(linhas.length).toBeGreaterThan(0);
+  for (const topos of linhas) expect(Math.max(...topos) - Math.min(...topos)).toBeLessThanOrEqual(1);
+});
