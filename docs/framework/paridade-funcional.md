@@ -35,17 +35,17 @@ Limites desta auditoria:
 | Tema | Cor do menu pela configuração | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.menu_dark_color` e `menu_light_color` | Igual | Com a cor conferida antes de ir para a tela |
 | Tema | Gráficos trocam de cor com o tema | app/templates/adminbs5/js/theme.js (`updateChartsMode`) | Igual | As cores saem dos mesmos tokens, sem redesenhar |
 | Tema | Página em caixa, com margem dos lados | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.box_layout` | Igual | 1200 px, como na origem |
-| Tema | Arquivo próprio para o cliente mudar o visual | app/templates/adminbs5/custom.css | Igual | `frontend/public/temas/custom.css`, carregado por último. Outro nome em `general.theme` |
-| Tema | Fonte Source Sans e tokens de cor, raio e tamanho | app/templates/adminbs5/theme.css, fonts/ | Igual | Source Sans 3 e tokens em `frontend/src/estilos/base.css`. O visual é próprio, pelo mockup aprovado |
+| Tema | Arquivo próprio para o cliente mudar o visual | app/templates/adminbs5/custom.css | Igual | `public/temas/custom.css`, carregado por último. Outro nome em `general.theme` |
+| Tema | Fonte Source Sans e tokens de cor, raio e tamanho | app/templates/adminbs5/theme.css, fonts/ | Igual | Source Sans 3 e tokens em `lib/nucleo-react/estilos/base.css`. O visual é próprio, pelo mockup aprovado |
 | Menu | Grupos que abrem e fecham, ícones e item atual aceso | app/templates/adminbs5/layout.html, app/templates/adminbs5/js/theme.js (`connectMenu`, `findQueryStringMenuItem`) | Igual |  |
 | Menu | Busca | app/control/SearchBox.php, app/templates/adminbs5/js/theme.js (`collapseLeftSearchPanel`) | Diferente de propósito | Uma busca no menu e outra no topo (`has_program_search`). No celular fica só a do menu |
-| Menu | Terceiro nível (menu dentro de menu) | menu.xml, app/lib/menu/AdiantiMenuBuilder.php | Igual | `caminhoNoMenu` e `Item` em `frontend/src/casca/Menu.tsx`, em quantos níveis o menu.xml tiver |
+| Menu | Terceiro nível (menu dentro de menu) | menu.xml, app/lib/menu/AdiantiMenuBuilder.php | Igual | `caminhoNoMenu` e `Item` em `lib/nucleo-react/casca/Menu.tsx`, em quantos níveis o menu.xml tiver |
 | Menu | Item solto no primeiro nível, sem grupo, e item com endereço externo | menu.xml | Igual | Outro site abre em aba nova, com o endereço conferido |
 | Menu | Recolher, e gaveta no celular, com o movimento de 0,35 s | app/templates/adminbs5/js/theme.js (`adjustMenu`), theme.css (`#sidebar`, `.main`) | Igual | A auditoria tinha marcado Igual sem ver que faltava a animação: entrou em 2026-12-23. Corte em 820 px (na origem, 767). No celular o fundo também escurece |
-| Movimento | Submenu e sanfona abrem pela altura (0,35 s), seta gira (0,2 s) | theme.css, Bootstrap (`.collapsing`) | Igual | `useRecolher` em `frontend/src/ui/base/movimento.ts` |
+| Movimento | Submenu e sanfona abrem pela altura (0,35 s), seta gira (0,2 s) | theme.css, Bootstrap (`.collapsing`) | Igual | `useRecolher` em `lib/nucleo-react/ui/base/movimento.ts` |
 | Movimento | Cortina entra e sai deslizando pela direita (0,32 s) | app/templates/adminbs5/js/theme.js | Igual | O foco volta na hora: quem se move na saída é uma cópia muda |
 | Movimento | Mensagem e pergunta descem (0,3 s), avisos sobem e somem (0,7 s), balão surge (0,15 s) | Bootstrap (`.modal.fade`, `.popover`), iziToast | Igual | |
-| Movimento | Campo, botão, aba, paginação e menu mudam de cor em 0,15 s | theme.css, Bootstrap | Igual | `frontend/src/estilos/movimento.css` |
+| Movimento | Campo, botão, aba, paginação e menu mudam de cor em 0,15 s | theme.css, Bootstrap | Igual | `lib/nucleo-react/estilos/movimento.css` |
 | Movimento | Linha do formulário some e aparece (0,2 s), página nova volta ao topo rolando | tform.js (`tform_hide_field`), application.js | Igual | |
 | Movimento | Dropdown, painel recolhível e TWindow abrem na hora | Bootstrap, tpanelgroup.js, tjquerydialog.js | Igual | A origem também não anima |
 | Movimento | Dica do atributo `title` com surgimento | hovers/tooltip.js (tippy) | Diferente de propósito | Usamos a dica do próprio navegador, que não tem animação |
@@ -61,15 +61,15 @@ Limites desta auditoria:
 | Cabeçalho | Menu da pessoa: e-mail, Perfil, Recarregar, Sair | app/templates/adminbs5/layout.html | Igual | Ganhou 2FA, Abrir chamado e voltar da conta de outra pessoa |
 | Cabeçalho | Esconder ou fixar cabeçalho e rodapé | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.header_display` e `footer_display` | Igual | Escondida, a barra ainda aparece no celular, como na origem |
 | Rodapé | Nome da unidade | app/templates/adminbs5/layout.html (`userunitname`) | Igual | Nome da unidade à esquerda |
-| Rodapé | Itens do arquivo `menu-bottom.xml` | app/templates/adminbs5/layout.html (`MENUBOTTOM`), menu-bottom.xml | Igual | Em andamento. O arquivo ainda não existe em `backend/app/config` (na origem ele é vazio), e sem ele a lista fica vazia, sem erro |
+| Rodapé | Itens do arquivo `menu-bottom.xml` | app/templates/adminbs5/layout.html (`MENUBOTTOM`), menu-bottom.xml | Igual | Em andamento. O arquivo ainda não existe em `app/config` (na origem ele é vazio), e sem ele a lista fica vazia, sem erro |
 | Rodapé | Notícias, Manuais e Abrir chamado | app/templates/adminbs5/layout.html (`has_news`, `has_wiki`, `has_support_form`) | Igual | Notícias e Manuais no rodapé (em andamento). Abrir chamado no menu da pessoa |
 | Rodapé | Atalhos DB e PHP do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Diferente de propósito | As telas não foram portadas: dariam acesso direto ao banco, ou só existem em PHP |
 | Rodapé | Atalhos Framework e System do administrador | app/templates/adminbs5/layout.html (`IFADMIN`) | Igual | Mais o de Banco de dados. Só para quem administra, e não no celular, como na origem |
-| Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | Igual | `frontend/src/ui/dialog/Trace.tsx`. Só para quem administra, como na origem. Senha e código de acesso saem como •••, porque o painel vai parar em print |
+| Rodapé | Painel Trace: endereço e corpo do último pedido, e girar o painel | app/templates/adminbs5/layout.html (`debug-panel`), app/templates/adminbs5/js/theme.js (`updateDebugPanel`) | Igual | `lib/nucleo-react/ui/dialog/Trace.tsx`. Só para quem administra, como na origem. Senha e código de acesso saem como •••, porque o painel vai parar em print |
 | Idioma | Francês, alemão e italiano | app/config/translations.json, `general.lang_options` | Igual | Os seis, no Núcleo, no template e nos textos fixos da tela. Trocar em `general.lang_options` |
-| Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | Igual | Também os dos componentes (`frontend/src/util/idioma.ts`), as datas e os números. O nome dos ícones no seletor continua em português |
+| Idioma | Textos da casca no idioma da pessoa | app/templates/adminbs5/layout.html (`_t{...}`) | Igual | Também os dos componentes (`lib/nucleo-react/util/idioma.ts`), as datas e os números. O nome dos ícones no seletor continua em português |
 | Idioma | Escolha do idioma | app/control/admin/LoginForm.php | Igual | Só na entrada, nos dois. Não há seletor no cabeçalho da origem |
-| Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | Igual | `frontend/public/manifest.json`, ícones de 180 e 512. A cor da barra acompanha o modo escuro |
+| Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | Igual | `public/manifest.json`, ícones de 180 e 512. A cor da barra acompanha o modo escuro |
 | Celular | Esconder peças no celular (`hide-mobile`) | app/templates/adminbs5/css/mobile.css | Igual | Em andamento |
 | Janelas | Cortina à direita e pilha de cortinas | app/templates/adminbs5/js/theme.js (`stackRightPanels`, `closeRightPanel`) | Igual | A de trás aparece 20px por nível. Fecham por X e Esc |
 | Janelas | Diálogos SweetAlert ou Bootstrap | app/templates/adminbs5/js/theme.js (`setDialogOptions`), `dialogs.use_swal` | Igual | Ícone grande no meio de fábrica, como na origem. `use_swal = "0"` volta à janela comum |
@@ -113,7 +113,7 @@ Limites desta auditoria:
 | SystemDataBrowser | Ver linhas, ordenar e paginar | app/control/admin/SystemDataBrowser.php | Igual | Esconde colunas secretas, de propósito |
 | SystemFilesDiff | Filtro por situação e por arquivo | app/control/admin/SystemFilesDiff.php | Igual | Mais a situação Novo |
 | SystemFilesDiff | Versão do framework no título | app/control/admin/SystemFilesDiff.php (`lib/VERSION`) | Igual | `nucleo/core/versao.py`: a versão do Adianti que o Núcleo porta |
-| SystemFilesDiff | Lista de arquivos mudados | app/control/admin/SystemFilesDiff.php | Igual | O registro é feito por `python -m app.arquivos` |
+| SystemFilesDiff | Lista de arquivos mudados | app/control/admin/SystemFilesDiff.php | Igual | O registro é feito por `python -m arquivos` |
 | SystemInformationView | Memória RAM e swap, com barra e percentual | app/control/admin/SystemInformationView.php (`getMemoryInfo`) | Igual | Medido com `psutil`, no Linux e no Windows |
 | SystemInformationView | Uso da CPU em círculo e lista de processadores | app/control/admin/SystemInformationView.php (`getCpuUsage`, `getCpuInfo`) | Igual | Rosca do `TPieChart` |
 | SystemInformationView | Discos por ponto de montagem, com barra | app/control/admin/SystemInformationView.php (`getDiskInfo`) | Igual |  |
@@ -180,7 +180,7 @@ Limites desta auditoria:
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
 | general | timezone, language, application, title, seed, rest_key, multiunit, public_view, public_entry, debug, strict_request, multi_lang, require_terms, concurrent_sessions, multi_database, validate_strong_pass, notification_login, welcome_message, request_log*, password_renewal_interval | app/config/application.php | Igual | `debug` desligado de fábrica. `seed` vem do ambiente |
-| general | `theme` (pasta do template) | app/config/application.php | Igual | Há um visual só, em React. O nome escolhe o CSS próprio em `frontend/public/temas/` |
+| general | `theme` (pasta do template) | app/config/application.php | Igual | Há um visual só, em React. O nome escolhe o CSS próprio em `public/temas/` |
 | general | `lang_options` | app/config/application.php | Igual | Os seis idiomas |
 | permission | public_classes, admin_groups, user_register, reset_password, default_*, user_deletion, allowed_unit_groups | app/config/application.php | Igual | `user_register` desligado de fábrica |
 | hooks | after_user_creation, after_unit_creation, after_login, before_logout | app/config/application.php | Igual |  |
@@ -197,14 +197,14 @@ Limites desta auditoria:
 | Bancos | permission, communication, log | app/config/*.php | Igual |  |
 | Bancos | Exemplos de um banco por unidade e de conexão | app/config/unit_a.php, unit_b.php, unit_database.php, sample.php | Igual | `sample.toml` e `unit_database.toml`. Os bancos `unit_a` e `unit_b` são o modelo copiado com outro nome |
 | ldap.ini | Entrada por LDAP | app/config/ldap.ini | Diferente de propósito | Dá para plugar outra em `permission.auth_service` |
-| framework_hashes.php | Registro dos arquivos | app/config/framework_hashes.php | Diferente de propósito | Feito por `python -m app.arquivos` |
+| framework_hashes.php | Registro dos arquivos | app/config/framework_hashes.php | Diferente de propósito | Feito por `python -m arquivos` |
 
 ## Imagens e recursos
 
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
 | app/images | Pasta das fotos (`photos/`) e foto reserva (`stub.png`) | app/images/photos/, app/images/stub.png | Igual | As fotos ficam fora da pasta pública e saem só com permissão |
-| app/images | `icon.png` e `favicon.png` | app/images/icon.png, favicon.png | Diferente de propósito | Marca própria em `frontend/public/marca.svg`. O ícone de aplicativo está em Layout |
+| app/images | `icon.png` e `favicon.png` | app/images/icon.png, favicon.png | Diferente de propósito | Marca própria em `public/marca.svg`. O ícone de aplicativo está em Layout |
 | app/resources | E-mails com visual: redefinir senha e aviso de acesso | app/resources/system/admin/reset_password.html, access_notification.html | Igual | Mais o `welcome.html`, pronto para um gancho de `after_user_creation` usar |
 | app/resources | Telas em HTML: drive, mensagens, painéis, perfil, contatos, avisos | app/resources/system/** | Diferente de propósito | Viraram peças em Python e React |
 | app/resources | Gráficos do Google | app/resources/google_*_chart.html | Diferente de propósito | Viraram gráficos próprios |

@@ -1,0 +1,17 @@
+"""Servidor da demonstração. A pasta vem em DIACERTO_DEMO_PASTA, já preparada pelo `__main__.py` daqui."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from app.lib.casca import casca
+from app.lib.util.registro_de_erros import ligar as ligar_registro
+from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
+from exemplos.demonstracao.ambiente import ligar, ligar_log_de_sql
+from nucleo.engine import criar_app
+
+ligar(Path(os.environ["DIACERTO_DEMO_PASTA"]))
+ligar_log_de_sql()
+ligar_registro()
+app = criar_app(casca, autenticar_rest=ApplicationAuthenticationService.from_token)

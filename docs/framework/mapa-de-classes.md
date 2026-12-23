@@ -516,7 +516,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 
 ## Template: classes de `app/`
 
-Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já foi feito.
+Mesmo nome e mesma pasta da origem, em `app/`. Aqui só entra o que já foi feito.
 
 | Pasta | Classes | Status |
 |---|---|---|
@@ -552,8 +552,8 @@ Mesmo nome e mesma pasta da origem, em `backend/app/`. Aqui só entra o que já 
 | `service/system` | `AdiantiFileHashGeneratorService`, `SystemDatabaseInformationService` | pronto (com teste) |
 | `control`, `control/admin` | `SearchBox`, `SystemSupportForm`, `SystemPermissionController` | pronto (com teste e navegador) |
 | `control/admin`, `service/system` | `SystemThemeController`, `SystemThemeService` (novos: guardam o tema de cada pessoa) | pronto (com teste e navegador) |
-| `templates/adminbs5` | No React, em `frontend/src/casca`: `Casca`, `Menu`, `PaginasEmAbas`, `Suspenso`, `tema`. O painel Trace fica em `frontend/src/ui/dialog/Trace.tsx` | pronto (com teste e navegador) |
-| `config/translations.json` | Seis idiomas. Os textos do Núcleo ficam em `nucleo/core/_mensagens.py` e `_mensagens_fr_de_it.py`, e os do React em `frontend/src/util/traducoes.json` | pronto (com teste) |
+| `templates/adminbs5` | No React, em `lib/nucleo-react/casca`: `Casca`, `Menu`, `PaginasEmAbas`, `Suspenso`, `tema`. O painel Trace fica em `lib/nucleo-react/ui/dialog/Trace.tsx` | pronto (com teste e navegador) |
+| `config/translations.json` | Seis idiomas. Os textos do Núcleo ficam em `lib/nucleo/core/_mensagens.py` e `_mensagens_fr_de_it.py`, e os do React em `lib/nucleo-react/util/traducoes.json` | pronto (com teste) |
 | `control/admin` e outros | `SystemSQLPanel`, `SystemDatabaseExplorer`, `SystemTableList`, `SystemModulesCheckView`, `SystemPHPInfoView`, `WelcomeDashboardView` | não será portado (desativado) |
 
 As oito telas que faltavam, e o que foi decidido em cada uma:
@@ -601,10 +601,10 @@ O que muda em relação à origem:
 
 ### Banco e configuração
 
-- `python -m app.database`, na pasta `backend`, cria ou atualiza os três bancos. Na primeira vez mostra a senha do `admin`, uma única vez. `python -m app.database nova-senha LOGIN` troca a senha de alguém.
+- `python -m app.database`, na raiz do projeto, cria ou atualiza os três bancos. Na primeira vez mostra a senha do `admin`, uma única vez. `python -m app.database nova-senha LOGIN` troca a senha de alguém.
 - Migrações em `app/database/migracoes/<banco>/NNNN_nome.sql`. O mesmo arquivo serve ao PostgreSQL e ao SQLite. Migração aplicada não muda: o executor compara o hash e recusa. Cada banco migra dentro de uma transação.
 - `python -m app.database sem-2fa LOGIN` desliga o segundo fator de quem perdeu o celular. `nova-senha` também desbloqueia o login.
-- Agenda: chamar `python -m app.cmd "class=SystemScheduleService&method=run"` a cada minuto (cron ou Agendador de Tarefas).
+- Agenda: chamar `python -m comando "class=SystemScheduleService&method=run"` a cada minuto (cron ou Agendador de Tarefas).
 - Páginas, notícias, curtidas e comentários: só do que está ativo e compartilhado com um grupo da pessoa. A origem abre e comenta qualquer uma pelo código. Quem administra a wiki vê todas.
 - `SystemPostForm` ganhou o campo Ativo: na origem a notícia nova fica sem valor e não aparece para ninguém.
 - `TCombo` corta a chave no `::`, como na origem. O cadastro de agendamento usa `Classe.metodo`, e o servidor confere a escolha: o `TCombo` não recusa opção inventada.
@@ -613,7 +613,7 @@ O que muda em relação à origem:
 - O PDF é baixado, não abre na tela. Texto, HTML e imagem abrem. A busca é uma só, e olha todas as pastas da visão aberta.
 - Restaurar algo cuja pasta também está na lixeira devolve para a raiz: na origem ele continua invisível.
 - Em produção, preencher `general.url`: é dele que sai o link de recuperação de senha e o `Host` aceito pelo servidor. Quem sobe o servidor chama `app.partida.iniciar()` antes de `criar_app`.
-- Configuração em `app/config/*.toml`, menus em `app/config/menu*.xml`, textos em `app/config/translations.json` (pt, en, es).
+- Configuração em `app/config/*.toml`, menus em `menu*.xml`, textos em `app/config/translations.json` (pt, en, es).
 
 ### Diferenças de comportamento no template (dados)
 
@@ -639,7 +639,7 @@ O que muda em relação à origem:
 **Log**
 - Senha, token e segredo aparecem como `[REDACTED]`. O código da sessão só entra nos logs como hash (sha256).
 - Permissão ou unidade retirada vale na próxima requisição: `check_session` compara, em uma consulta, um retrato das permissões com o da sessão e recarrega se mudou. Quem perde a unidade em que está sai do sistema. A sessão dura no máximo `permission.session_max_hours` (12).
-- `AdiantiCoreApplication.set_session_verification` (novo) confere a sessão antes da casca, da página, do envio e do download. O template liga em `app/partida.py`.
+- `AdiantiCoreApplication.set_session_verification` (novo) confere a sessão antes da casca, da página, do envio e do download. O template liga em `partida.py`.
 - `system_auth_log` guarda bloqueios, trocas de senha e mudanças do segundo fator, com data, endereço e a conta atingida. O que foi digitado nunca entra.
 - Os modelos de Administração usam `SystemChangeLogTrait`, desligado na origem. As telas gravam só a ligação que mudou (`app/model/ligacoes.py`), e o valor de preferência secreta vira `[REDACTED]`. Por isso `python -m app.database` migra os três bancos antes de criar os dados.
 - Todo link de senha vale até o prazo, e a troca da senha anula todos. Pedir outro não anula o anterior: um estranho cancelaria o link da pessoa.
@@ -665,7 +665,7 @@ O que muda em relação à origem:
 - `SystemPreferenceForm` nunca devolve a senha do SMTP. Ela é gravada com `cifra`, no contexto `CONTEXTO_DA_SENHA`: quem for enviar e-mail usa `decifrar`. Em branco mantém a atual. Trocar servidor, porta ou usuário sem digitar a senha apaga a guardada, para ela não ir a outro servidor. `smtp_auth` em "Não" também apaga. O envio, quando existir, precisa exigir TLS.
 - `SystemProgramForm` só aceita método que o navegador pode chamar. `SystemProgramService.get_cron_service_class_entries` lista só classes de `AdiantiJob`.
 - As listas buscam sem diferenciar maiúsculas nos dois bancos. Nenhuma lista de log exclui registro, e todas começam pelo mais novo.
-- `SystemPHPErrorLogView` mostra o arquivo de avisos e erros do servidor Python (`general.error_log`, padrão `tmp/erros.log`), ligado em `app/servidor.py`.
+- `SystemPHPErrorLogView` mostra o arquivo de avisos e erros do servidor Python (`general.error_log`, padrão `tmp/erros.log`), ligado em `servidor.py`.
 - `SystemSessionVarsView` tem lista fechada de variáveis: marcas de senha e o segredo do 2FA não aparecem.
 - `python -m app.database` não grava no log de SQL: `slog = "SystemSqlLogService"` pode ser ligado antes ou depois dele.
 
@@ -675,7 +675,7 @@ O que muda em relação à origem:
 - "Informações do servidor", "Dados do banco" e "Arquivos alterados" exigem um grupo de `admin_groups`, mesmo para quem recebeu o programa (`TelaDeAdministrador`). Nenhuma grava nada.
 - "Informações do servidor" não mostra chave, endereço de banco, usuário nem caminho de pasta.
 - "Dados do banco" esconde as colunas secretas e não busca nem ordena por elas: o resultado contaria o segredo aos poucos.
-- "Arquivos alterados" compara com o registro feito por `python -m app.arquivos`. Rode a cada publicação.
+- "Arquivos alterados" compara com o registro feito por `python -m arquivos`. Rode a cada publicação.
 - Com `user_register` ou `reset_password` desligado, a página some do menu público, mostra um aviso e recusa o envio.
 
 **E-mail e validadores**

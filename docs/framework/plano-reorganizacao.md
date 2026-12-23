@@ -1,6 +1,6 @@
 # Plano: pastas iguais às do Adianti
 
-- Data: 2026-12-23. Base: commit `608f27b`. **Nada foi movido ainda.**
+- Data: 2026-12-23. Base: commit `c57beeb`. **Feito**, no ramo `pastas-do-adianti`. O que saiu diferente do plano está no fim.
 - Objetivo: quem conhece o Adianti 8.7 abre o projeto e acha tudo no lugar de sempre: `app/`, `lib/`, menus e entradas na raiz.
 - Tamanho: 1.063 arquivos no git. O nome dos pacotes `nucleo` e `app` não muda, então as cerca de 2.100 linhas que importam `nucleo` ficam como estão.
 
@@ -227,3 +227,11 @@ test: { include: ['tests/nucleo-react/**/*.test.{ts,tsx}'], setupFiles: ['tests/
 - Mudar o nome de classe, de método ou de pacote.
 - Os apoios soltos de `app/model` (`apoio.py`, `ligacoes.py`, `administradores.py`): o pedido é só sobre `control`.
 - Os módulos do Diacerto: nascem depois, já em `app/control`, `app/model` e `app/service`.
+
+## O que saiu diferente
+- **Vite:** `exemplos/servidor-falso` não entrou em `server.fs.allow`: o navegador nunca lê essa pasta, só o próprio Vite. Entrou `optimizeDeps.entries = ['index.html']`, para ele não procurar dependências nos mockups de `design/` nem nas demonstrações.
+- **`test_sigilo.py`** grava em dois lugares, `lib/nucleo-react/util` e `tests/nucleo-react`, a partir da raiz.
+- **`mypy`** também confere `servidor`, `partida`, `comando` e `arquivos`, que saíram do pacote `app`.
+- **Arquivos alterados** acompanha `app/`, `lib/`, os `.py` e os menus da raiz, menos o `egg-info` que o `pip` gera em `lib/`.
+- **`npm run comunicacao`** é novo: era o único roteiro do navegador sem atalho.
+- **Versões:** o `.venv` da raiz foi criado com as mesmas versões do antigo.

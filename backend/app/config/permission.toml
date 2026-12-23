@@ -1,9 +1,0 @@
-# Banco "permission". O caminho do SQLite é relativo à pasta backend, de onde a aplicação roda.
-# Para PostgreSQL (os três bancos podem ser o mesmo):
-#   type = "pgsql"
-#   host = "${DIACERTO_DB_HOST}"
-#   name = "${DIACERTO_DB_NAME}"
-#   user = "${DIACERTO_DB_USER}"
-#   pass = "${DIACERTO_DB_PASS}"
-type = "sqlite"
-name = "app/database/permission.db"

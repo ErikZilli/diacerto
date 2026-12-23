@@ -1,0 +1,41 @@
+{
+  "name": "nucleo-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "prints": "node tests/navegador/nucleo/prints.mjs",
+    "vitrine": "playwright test -c playwright.vitrine.config.ts",
+    "app": "playwright test -c playwright.app.config.ts",
+    "comunicacao": "playwright test -c playwright.comunicacao.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "dompurify": "^3.5.2",
+    "jsbarcode": "^3.12.3",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "jsqr": "^1.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

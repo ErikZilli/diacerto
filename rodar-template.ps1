@@ -23,12 +23,10 @@ param(
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $raiz = $PSScriptRoot
-$backend = Join-Path $raiz 'backend'
-$frontend = Join-Path $raiz 'frontend'
 # cada banco tem a sua pasta: as duas demonstrações podem ficar abertas juntas
 $pasta = Join-Path $raiz $(if ($Postgres) { '.demo-template-postgres' } else { '.demo-template' })
-$python = Join-Path $backend '.venv\Scripts\python.exe'
-$vite = Join-Path $frontend 'node_modules\vite\bin\vite.js'
+$python = Join-Path $raiz '.venv\Scripts\python.exe'
+$vite = Join-Path $raiz 'node_modules\vite\bin\vite.js'
 
 function Test-Porta([int]$numero) {
   foreach ($endereco in [Net.IPAddress]::Loopback, [Net.IPAddress]::IPv6Loopback) {
@@ -68,8 +66,8 @@ function Get-Trava {
 }
 
 function Stop-Postgres { # só o da pasta desta demonstração
-  Push-Location $backend
-  try { & $python -m demonstracao --parar $pasta } finally { Pop-Location }
+  Push-Location $raiz
+  try { & $python -m exemplos.demonstracao --parar $pasta } finally { Pop-Location }
 }
 
 $trava = $null
@@ -79,15 +77,15 @@ try {
   $trava = Get-Trava # uma demonstração por vez na pasta, e ninguém apaga uma aberta
   if (-not (Test-Path $python)) {
     if (-not (Get-Command py -ErrorAction SilentlyContinue)) { throw 'Falta o Python 3.12: https://www.python.org/downloads/' }
-    Invoke-Passo 'Criando o ambiente do Python (só na primeira vez)' { & py -3.12 -m venv (Join-Path $backend '.venv') }
-    Invoke-Passo 'Instalando as dependências do Python' { & $python -m pip install -q -e $backend }
+    Invoke-Passo 'Criando o ambiente do Python (só na primeira vez)' { & py -3.12 -m venv (Join-Path $raiz '.venv') }
+    Invoke-Passo 'Instalando as dependências do Python' { & $python -m pip install -q -e $raiz }
   }
   $env:PYTHONUTF8 = '1'
   $env:DIACERTO_DEMO_BANCO = if ($Postgres) { 'postgres' } else { 'sqlite' }
   if ($Postgres) {
     & $python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('pgserver') is None)"
     if ($LASTEXITCODE -ne 0) {
-      Invoke-Passo 'Instalando o PostgreSQL embutido (só na primeira vez)' { & $python -m pip install -q -e "$backend[demo]" }
+      Invoke-Passo 'Instalando o PostgreSQL embutido (só na primeira vez)' { & $python -m pip install -q -e "${raiz}[demo]" }
     }
     Stop-Postgres # continua ligado se a janela da outra vez foi fechada no X
   }
@@ -98,7 +96,7 @@ try {
   }
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Falta o Node.js: https://nodejs.org/' }
   if (-not (Test-Path $vite)) {
-    Invoke-Passo 'Instalando as dependências da tela (só na primeira vez)' { & npm.cmd --prefix $frontend ci --no-fund --no-audit }
+    Invoke-Passo 'Instalando as dependências da tela (só na primeira vez)' { & npm.cmd --prefix $raiz ci --no-fund --no-audit }
   }
 
   $servidor = Get-PortaLivre $PortaDoServidor
@@ -109,20 +107,20 @@ try {
   $env:NUCLEO_CACHE_DO_VITE = Join-Path $pasta 'cache' # não disputa com um Vite de desenvolvimento aberto
   $env:NUCLEO_BACKEND = "http://127.0.0.1:$servidor"
 
-  Push-Location $frontend
+  Push-Location $raiz
   try { Invoke-Passo 'Montando a tela' { & node $vite build --outDir (Join-Path $pasta 'web') --emptyOutDir --logLevel warn } }
   finally { Pop-Location }
-  Push-Location $backend
-  try { Invoke-Passo 'Preparando os bancos' { & $python -m demonstracao $pasta } }
+  Push-Location $raiz
+  try { Invoke-Passo 'Preparando os bancos' { & $python -m exemplos.demonstracao $pasta } }
   finally { Pop-Location }
 
   $log = Join-Path $pasta 'servidor.log'
-  $processos += $api = Start-Process $python "-m uvicorn demonstracao.servidor:app --port $servidor --no-proxy-headers --log-level warning" `
-    -WorkingDirectory $backend -NoNewWindow -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $pasta 'servidor-saida.log')
+  $processos += $api = Start-Process $python "-m uvicorn exemplos.demonstracao.servidor:app --port $servidor --no-proxy-headers --log-level warning" `
+    -WorkingDirectory $raiz -NoNewWindow -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $pasta 'servidor-saida.log')
   Wait-Servidor "http://127.0.0.1:$servidor/engine/shell" $api $log
   $log = Join-Path $pasta 'tela.log'
   $processos += $web = Start-Process node "`"$vite`" preview --outDir `"$(Join-Path $pasta 'web')`" --port $tela --strictPort" `
-    -WorkingDirectory $frontend -NoNewWindow -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $pasta 'tela-saida.log')
+    -WorkingDirectory $raiz -NoNewWindow -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $pasta 'tela-saida.log')
   Wait-Servidor "http://127.0.0.1:$tela" $web $log # localhost tenta o IPv6 antes, e a recusa demora 2 segundos
 
   Write-Host ''

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+*.egg-info/
 node_modules/
 .env
 *.db
@@ -10,9 +11,9 @@ dist/
 .pytest_cache/
 test-results/
 playwright-report/
-backend/demo/demo_f1.html
-backend/tmp/
-backend/files/
-backend/app/output/
+/exemplos/base/demo_f1.html
+/tmp/
+/files/
+/app/output/
 .demo-template/
 .demo-template-postgres/

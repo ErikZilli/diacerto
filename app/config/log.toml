@@ -1,0 +1,9 @@
+# Banco "log". O caminho do SQLite é relativo à raiz do projeto, de onde a aplicação roda.
+# Para PostgreSQL (os três bancos podem ser o mesmo):
+#   type = "pgsql"
+#   host = "${DIACERTO_DB_HOST}"
+#   name = "${DIACERTO_DB_NAME}"
+#   user = "${DIACERTO_DB_USER}"
+#   pass = "${DIACERTO_DB_PASS}"
+type = "sqlite"
+name = "app/database/log.db"

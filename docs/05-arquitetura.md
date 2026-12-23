@@ -59,8 +59,8 @@ As tarefas futuras (gerar fatura, liquidar, nova tentativa, passo da régua, avi
 
 ## Pastas (planejadas)
 ```
-backend/   starter adaptado: src/apps/{empresas,planos,assinaturas,cobranca,simulador,regua,painel,portal}
-frontend/  React + Vite: src/telas/{painel,assinantes,planos,portal,simulador}
+app/       módulos do Diacerto em control/, model/ e service/: empresas, planos, assinaturas, cobranca, simulador, regua, painel, portal
+lib/       o framework: nucleo (Python) e nucleo-react (React)
 docs/      este material + adr/
 design/    mockup e prints
 ```

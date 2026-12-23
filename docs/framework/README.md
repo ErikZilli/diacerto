@@ -11,28 +11,30 @@ No PHP, a página é uma classe que monta componentes e o servidor devolve HTML.
 class SystemUserList(TPage):
     def __init__(self, param=None):
         super().__init__()
-        self.form = BootstrapFormBuilder('form_search_SystemUser')
-        self.form.set_form_title('Usuários')
-        name = TEntry('name')
-        self.form.add_fields([TLabel('Nome')], [name])
-        self.form.add_action('Buscar', TAction([self, 'on_search']), 'fa:search')
+        self.form = BootstrapFormBuilder("form_search_SystemUser")
+        self.form.set_form_title("Usuários")
+        name = TEntry("name")
+        self.form.add_fields([TLabel("Nome")], [name])
+        self.form.add_action("Buscar", TAction([self, "on_search"]), "fa:search")
 
         self.datagrid = BootstrapDatagridWrapper(TDataGrid())
-        self.datagrid.add_column(TDataGridColumn('id', 'Id', 'center', 50))
-        self.datagrid.add_column(TDataGridColumn('name', 'Nome', 'left'))
-        self.datagrid.add_action(TDataGridAction(['SystemUserForm', 'on_edit'], {'id': '{id}'}), 'Editar', 'far:edit blue')
+        self.datagrid.add_column(TDataGridColumn("id", "Id", "center", 50))
+        self.datagrid.add_column(TDataGridColumn("name", "Nome", "left"))
+        self.datagrid.add_action(
+            TDataGridAction(["SystemUserForm", "on_edit"], {"id": "{id}"}), "Editar", "far:edit blue"
+        )
         self.datagrid.create_model()
 
         self.page_navigation = TPageNavigation()
-        self.page_navigation.set_action(TAction([self, 'on_reload']))
+        self.page_navigation.set_action(TAction([self, "on_reload"]))
         self.add(self.form, self.datagrid, self.page_navigation)
 
     def on_reload(self, param=None):
-        with TTransaction.open('permission'):
+        with TTransaction.open("permission"):
             repo = TRepository(SystemUser)
             criteria = TCriteria()
             criteria.set_properties(param)
-            criteria.set_property('limit', 10)
+            criteria.set_property("limit", 10)
             for user in repo.load(criteria):
                 self.datagrid.add_item(user)
 ```

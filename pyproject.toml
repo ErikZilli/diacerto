@@ -1,0 +1,60 @@
+[project]
+name = "diacerto-backend"
+version = "0.1.0"
+description = "Backend do Diacerto. O pacote nucleo é derivado do Adianti Framework (ver LICENSE-ORIGEM)."
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography>=46",
+    "fastapi>=0.168",
+    "nh3>=0.3",
+    "openpyxl>=3.1",
+    "pillow>=11",
+    "psutil>=7",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.37",
+    "reportlab>=5.2",
+    "tzdata",
+    "uvicorn>=0.58",
+]
+
+[project.optional-dependencies]
+demo = ["pgserver>=0.1.4"] # rodar-template.ps1 -Postgres
+dev = ["httpx>=0.29", "pytest>=8", "ruff", "mypy", "pgserver>=0.1.4"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["lib"]
+include = ["nucleo", "nucleo.*"] # sem o nucleo-react
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "lib"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = [".", "lib"] # sem isto o nucleo parece biblioteca de fora, e a ordem dos imports muda
+extend-exclude = ["exemplos/base"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"lib/nucleo/core/_mensagens.py" = ["E501"]
+"tests/test_app_*.py" = ["F401", "F811"] # fixtures importadas de tests/apoio_app.py
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "lib"
+packages = ["nucleo", "app"]
+modules = ["servidor", "partida", "comando", "arquivos"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["openpyxl.*", "psutil.*", "reportlab.*"]
+ignore_missing_imports = true

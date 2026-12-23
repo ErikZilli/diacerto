@@ -1,0 +1,167 @@
+# Configuração da aplicação. ${NOME} lê a variável de ambiente, para nenhum segredo ficar no repositório.
+# Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+
+[general]
+application = "diacerto"
+title = "Diacerto"
+theme = "custom" # CSS próprio, carregado depois de todos: public/temas/custom.css. Vazio: nenhum
+timezone = "America/Sao_Paulo"
+language = "pt"
+seed = "${DIACERTO_SEED}" # 32 caracteres ou mais: python -c "import secrets; print(secrets.token_hex(32))". Não troque depois: as chaves do 2FA são cifradas com ela
+url = "" # endereço público, como https://app.exemplo.com.br. Sem ele a recuperação de senha não funciona
+# Atrás de proxy (Nginx, Traefik), rode o uvicorn com --proxy-headers --forwarded-allow-ips=<endereço do proxy>.
+# Sem isso todos chegam com o endereço do proxy, e os erros de senha de uma pessoa bloqueiam as outras.
+# Nunca use --forwarded-allow-ips='*' com o uvicorn aberto para a internet: aí cada um inventa o seu endereço.
+mail_dir = "tmp/emails" # e-mail com link de senha, por uma hora. O envio é simulado: nada sai para a internet
+debug = "0"
+secure_cookie = "1"
+strict_request = "0"
+multiunit = "1"
+multi_database = "0"
+multi_lang = "1"
+friendly_urls = "0" # "1": endereço curto, como /system-user-list, conforme app/config/routes.toml
+public_view = "0"
+public_entry = ""
+require_terms = "0"
+concurrent_sessions = "1"
+validate_strong_pass = "1"
+password_renewal_interval = 0 # dias. 0: a senha não vence
+notification_login = "0"
+welcome_message = "Tenha um ótimo dia!"
+request_log = "0"
+request_log_service = "SystemRequestLogService"
+request_log_types = "cli,web,rest"
+
+[general.lang_options]
+pt = "Português"
+en = "English"
+es = "Español"
+fr = "Français"
+de = "Deutsch"
+it = "Italiano"
+
+[permission]
+login_class = "LoginForm"
+public_classes = [
+    "SystemRequestPasswordResetForm",
+    "SystemPasswordResetForm",
+    "SystemRegistrationForm",
+    "SystemPasswordRenewalForm",
+    "SystemConcurrentAccessView",
+    "SystemInvalidAccessView",
+]
+# ids criados por app/database/dados_iniciais.py
+admin_groups = ["1"]
+# O que o gestor de unidade pode dar a alguém, por id. Ele só alcança (edita, troca a senha, entra como a pessoa)
+# quem tem todos os grupos e papéis nestas listas. De fábrica, o 2: "Usuários", o grupo comum, sem administração.
+# Quem ganhar outro grupo sai do alcance dele até o grupo entrar aqui. Papéis: nenhum, então quem tem um papel
+# também fica fora. Grupo ou papel que abre tela de administração é ignorado mesmo na lista.
+allowed_unit_groups = ["2"]
+allowed_unit_roles = []
+default_groups = "2"
+default_screen = "30" # WelcomeView
+default_units = "1"
+user_register = "0"
+reset_password = "1"
+password_reset_minutes = 60 # validade do link de senha, que só serve uma vez
+session_max_hours = 12 # depois disso entra de novo, mesmo sem ter parado de usar
+login_max_attempts = 5
+login_lock_minutes = 15
+user_deletion = "1"
+
+[communication]
+user_quota_mb = 100 # espaço de cada pessoa: documentos, lixeira e anexos que mandou. 0: sem limite
+max_recipients = 50 # pessoas por mensagem. 0: sem limite
+max_messages_per_hour = 30 # de cada pessoa. Quem administra não tem limite. 0: sem limite para ninguém
+max_tickets_per_hour = 5 # chamados de suporte de cada pessoa, também de quem administra. 0: sem limite
+
+[rest] # /rest, para outros sistemas. Cada pedido leva um código de acesso, preso a uma pessoa e ao que ela pode
+enabled = "1" # "0" fecha o /rest
+public_classes = ["ApplicationAuthenticationRestService"] # atende sem código: é quem troca login e senha por ele
+token_hours = 3 # validade do código
+max_tokens = 10 # códigos valendo por pessoa. Passou, o mais antigo cai
+requests_per_minute = 60 # de cada pessoa, somando os códigos dela. 0: sem limite
+requests_per_minute_per_address = 300 # de cada endereço, com ou sem código. 0: sem limite
+# As duas contas ficam na memória: com vários processos do servidor, cada um conta as suas
+
+[hooks] # "Classe.metodo", de uma classe em app/
+after_user_creation = []
+after_unit_creation = []
+after_login = []
+before_logout = []
+
+[login]
+logo = "" # no lugar do título da entrada. Endereço (https://...) ou arquivo de public ("/logo.png")
+background = "" # imagem de fundo das telas de quem ainda não entrou, do mesmo jeito
+
+[template.navbar]
+has_program_search = "1" # campo de busca na barra do topo. No celular, a busca é a do menu
+has_notifications = "1"
+has_messages = "1"
+has_docs = "1" # Documentos e Contatos: botões no topo. Notícias e Manuais: no rodapé. Só para quem pode abrir
+has_contacts = "1"
+has_support_form = "1" # "Abrir chamado", no menu da pessoa. "0" fecha também a tela. Só aparece com o e-mail de suporte nas Preferências
+has_wiki = "1"
+has_news = "1"
+has_menu_mode_switch = "1"
+has_main_mode_switch = "1"
+has_master_menu = "1" # uma faixa com um botão por módulo, e os itens do escolhido ao lado. "0": tudo em uma lista só
+always_collapse = "0" # "1": o menu se recolhe a cada item aberto
+allow_page_tabs = "0" # "1": cada item do menu também abre em aba, dentro da tela
+only_top_menu = "0" # "1": sem o menu da esquerda. Sobra o do topo (menu-top.xml)
+header_display = "visible" # "hidden": sem a barra do topo no computador. No celular ela fica, pelo botão do menu
+footer_display = "visible" # "hidden": sem rodapé
+
+[template.dialogs]
+use_swal = "1" # mensagens e perguntas com o ícone grande no meio. "0": janela comum
+
+[template.theme]
+# "light" ou "dark". Com o botão ligado (has_main_mode_switch, has_menu_mode_switch), cada pessoa escolhe o dela
+login_mode = "light" # telas de quem ainda não entrou
+menu_mode = "dark"
+main_mode = "light"
+menu_dark_color = "" # cor do menu em cada modo, como "rgb(29 45 83)" ou "#1d2d53". Vazio: a de fábrica
+menu_light_color = ""
+box_layout = "0" # "1": páginas com no máximo 1200 px, no meio da tela
+
+[palettes] # cores dos gráficos, para set_palette("palette2"). Sem escolher, vale a primeira, que é a de fábrica
+palette1 = [
+    "#91afec", "#fcba6d", "#78cd8b", "#f4a1c3", "#c3a643", "#c49ac6", "#e8dc66", "#f37978", "#4791cd",
+    "#f0abab", "#bfd6ed", "#ffa640", "#ffce9e", "#53b948", "#aadca4", "#ee4b4c", "#ffb6b0", "#a982d3",
+    "#d3c5de", "#a67a6d", "#d0b5aa", "#ec91d1", "#f9c4dd", "#999999", "#d9d9d9", "#d3cf45", "#e4e4a9",
+    "#46c9e0", "#afe4f1", "#fba898", "#93e3a3", "#dcd9d6", "#7edabf", "#ffd44f", "#d9ddd9", "#b4dd79",
+    "#f3bfc9", "#dbd7da", "#c199ff", "#c3d3e5", "#d6f18a", "#f2ecc1", "#dac4aa", "#ffe3cb", "#dac7c4",
+    "#f0dff0", "#f2f240", "#f0ebdd", "#f6b884", "#bebebe",
+]
+palette2 = [
+    "#33c4b7", "#5f6a6c", "#ff8582", "#f6d84d", "#818d91", "#aadff1", "#feb085", "#bc84ae", "#58a2cd",
+    "#e5d1cf", "#6cd0ca", "#818d7a", "#fca0a0", "#f8e07c", "#a1abac", "#c4e9f4", "#fdb9a8", "#c7a2bb",
+    "#4a93af", "#c2a8a6", "#46a59b", "#4d5b5b", "#cd6a6b", "#d0aa4d", "#6f6f72", "#d4d431", "#e6e6a9",
+    "#45cbe4", "#bceaf3", "#fc9c8b", "#97dd97", "#e0dad6", "#85ddc1", "#ffd84f", "#dde1dd", "#b9dd79",
+    "#f7c3d0", "#e1d7db", "#b399ff", "#c5d5e5", "#def48a", "#f6f0c1", "#dec9aa", "#ffe7cb", "#dec9c4",
+    "#f4e3f4", "#f4f464", "#f4f0ee", "#ffa64d", "#33f047",
+]
+palette3 = [
+    "#99b5d0", "#f88e7b", "#c1dc6e", "#f9df5b", "#78cbaa", "#e3c2a9", "#e69dd5", "#c2c2c2", "#b1dbe1",
+    "#b8eec9", "#349cb4", "#fdcad4", "#6bc35e", "#c9bbda", "#d34c4c", "#32cfd0", "#d9965f", "#8e75b7",
+    "#7ab5f1", "#f1b176", "#d1aea9", "#ec91d1", "#f9c4dd", "#999999", "#d9d9d9", "#d3cf45", "#e4e4a9",
+    "#45cbe4", "#bceaf3", "#fc9c8b", "#97dd97", "#e0dad6", "#85ddc1", "#ffd84f", "#dde1dd", "#b9dd79",
+    "#f7c3d0", "#e1d7db", "#b399ff", "#c5d5e5", "#def48a", "#f6f0c1", "#dec9aa", "#ffe7cb", "#dec9c4",
+    "#f4e3f4", "#f4f464", "#f4f0ee", "#f6c08f", "#bbbbbb",
+]
+palette4 = [
+    "#7a9bbc", "#efa069", "#eb8486", "#9dd3d0", "#7fc27d", "#f6da84", "#ca94bb", "#fbb3b9", "#b18c7e",
+    "#c3baba", "#bfd4ef", "#ffa64f", "#ffd29e", "#53b948", "#aadca4", "#ee4b4c", "#ffb6b0", "#a982d3",
+    "#d3c5de", "#a67a6d", "#d0b5aa", "#ec91d1", "#f9c4dd", "#999999", "#d9d9d9", "#d3cf45", "#e4e4a9",
+    "#45cbe4", "#bceaf3", "#fc9c8b", "#97dd97", "#e0dad6", "#85ddc1", "#ffd84f", "#dde1dd", "#b9dd79",
+    "#f7c3d0", "#e1d7db", "#b399ff", "#c5d5e5", "#def48a", "#f6f0c1", "#dec9aa", "#ffe7cb", "#dec9c4",
+    "#f4e3f4", "#f4f464", "#f4f0ee", "#f6c08f", "#bbbbbb",
+]
+
+[highlight] # cores do código fonte (TSourceCode), como "#808080". Vazio: as de fábrica, legíveis no claro e no escuro
+comment = ""
+default = "" # o que não é nenhum dos outros
+keyword = ""
+number = ""
+string = ""
+background = "" # as da origem pedem fundo escuro: #808080, #FFFFFF, #62d3ea, #C0C0C0, #FFC472 sobre #232323

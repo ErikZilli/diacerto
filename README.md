@@ -57,6 +57,25 @@ class ClienteList(TPage):
 
 Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato entre Python e React em [`docs/framework/contrato-json.md`](docs/framework/contrato-json.md).
 
+## Onde fica cada coisa
+As pastas são as do Adianti:
+
+| Pasta ou arquivo | O que tem | Na origem |
+|---|---|---|
+| `app/control`, `app/model`, `app/service` | telas, tabelas e serviços | iguais |
+| `app/config`, `app/database`, `app/resources` | configuração, bancos com as migrações, modelos de HTML | iguais |
+| `app/lib` | menu, tradutor, validadores e o apoio das telas (`app/lib/control`) | `app/lib` |
+| `lib/nucleo` | o Núcleo, em Python | `lib/adianti` |
+| `lib/nucleo-react` | o Núcleo, em React | `lib/adianti` e `app/templates` |
+| `menu*.xml` | menus da lateral, do topo e da parte pública | iguais |
+| `servidor.py`, `partida.py`, `comando.py` | servidor, preparação e linha de comando | `index.php`, `init.php`, `cmd.php` |
+| `arquivos.py` | registro usado pela tela Arquivos alterados | |
+| `exemplos/` | vitrine, demonstração do template, roteiro da base e servidor falso | |
+| `tests/` | testes do Python, do React (`nucleo-react`) e no navegador (`navegador`) | |
+| `public/` | ícones, manifesto e o CSS próprio (`temas/`) | raiz e `app/images` |
+
+As revisões de `docs/revisao/` são de antes desta arrumação e citam `backend/` e `frontend/`: o de-para está em [`docs/framework/plano-reorganizacao.md`](docs/framework/plano-reorganizacao.md).
+
 ## Documentação do produto
 - [Visão](docs/01-visao.md) · [Requisitos e regras](docs/02-requisitos.md) · [Modelo de dados](docs/03-modelo-de-dados.md) · [Fluxos](docs/04-fluxos.md) · [Arquitetura](docs/05-arquitetura.md)
 - Decisões técnicas em [`docs/adr/`](docs/adr/) · Pesquisa de originalidade e regras do Pix Automático em [`docs/pesquisa.md`](docs/pesquisa.md)
@@ -64,29 +83,29 @@ Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato
 
 ## Rodar
 ```sh
-# backend (Python 3.12)
-cd backend && py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
+# Python 3.12, na raiz do projeto
+py -3.12 -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 sh testar.sh                         # testes em SQLite e PostgreSQL embutido
-.venv/Scripts/python demo/demo_f1.py # gera demo/demo_f1.html
+.venv/Scripts/python exemplos/base/demo_f1.py # gera exemplos/base/demo_f1.html
 .venv/Scripts/python -m app.database # cria os bancos do template e mostra a senha do admin, uma vez
 
-# frontend
-cd frontend && npm install && npm run dev   # http://127.0.0.1:5180
+# React
+npm install && npm run dev   # http://127.0.0.1:5180, com o servidor falso
 ```
 
 ### Vitrine: o Núcleo inteiro no navegador
 Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. Dois terminais do PowerShell:
 ```powershell
 # 1. servidor Python
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
-.venv\Scripts\python -m uvicorn exemplo.servidor:app --port 8017 --no-proxy-headers
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
+.venv\Scripts\python -m uvicorn exemplos.vitrine.servidor:app --port 8017 --no-proxy-headers
 
 # 2. tela
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8017"
 npm run dev        # abra http://127.0.0.1:5180
 ```
-Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db` e, se existirem, os `exemplo.db-wal` e `exemplo.db-shm` ao lado. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
+Para voltar os dados ao começo, pare o servidor e apague `exemplos/vitrine/exemplo.db` e, se existirem, os `exemplo.db-wal` e `exemplo.db-shm` ao lado. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
 ### Demonstração do template: um comando só
 Precisa de Python 3.12 e Node.js. Na raiz do projeto, no PowerShell:
@@ -117,13 +136,13 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 ### Template: login, Administração e Logs
 ```powershell
 # 1. servidor Python (guarde o seed: as chaves do 2FA e a senha do SMTP são cifradas com ele)
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\backend
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 $env:DIACERTO_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
 .venv\Scripts\python -m app.database              # só na primeira vez: mostra a senha do admin
-.venv\Scripts\python -m uvicorn app.servidor:app --port 8019 --no-proxy-headers
+.venv\Scripts\python -m uvicorn servidor:app --port 8019 --no-proxy-headers
 
 # 2. tela
-cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
+cd C:\Users\KAUA\Documents\Projetos\assinaturas-br
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8019"
 npm run dev        # abra http://127.0.0.1:5180
 ```
@@ -134,13 +153,36 @@ curl -X POST "http://127.0.0.1:8019/rest?class=ApplicationAuthenticationRestServ
   -H "Content-Type: application/json" -d '{"login": "ana", "password": "..."}'
 curl "http://127.0.0.1:8019/rest?class=RecordServiceExample" -H "Authorization: Bearer <código>"
 ```
-- O serviço é uma classe curta: veja `backend/app/service/rest/RecordServiceExample.py`. `GET` lê, `POST` cria (o `id` recebido é ignorado), `PUT` e `PATCH` alteram e `DELETE` apaga. O exemplo só alcança as unidades da própria pessoa: no seu serviço, diga em `get_scope` o que cada um alcança. Sem isso, quem tem o programa mexe na tabela inteira.
+- O serviço é uma classe curta: veja `app/service/rest/RecordServiceExample.py`. `GET` lê, `POST` cria (o `id` recebido é ignorado), `PUT` e `PATCH` alteram e `DELETE` apaga. O exemplo só alcança as unidades da própria pessoa: no seu serviço, diga em `get_scope` o que cada um alcança. Sem isso, quem tem o programa mexe na tabela inteira.
 - O serviço só atende quem tem o programa: cadastre a classe em **Programas** e dê a um grupo.
 - O código faz só o que a pessoa pode, e cai se ela trocar a senha, for desativada, mexer no segundo fator ou sair da unidade, e não volta se a mudança for desfeita. `revoke_token` e `revoke_all_tokens` cancelam na hora.
 - Limites e prazo ficam em `[rest]`, no `application.toml`. `enabled = "0"` fecha o `/rest`.
 - Publicado, use só com `https`: a senha e o código vão no pedido.
 
 `npm run app` testa as telas no navegador, com bancos temporários, e refaz os prints de `design/prints-app/`.
+
+## Mexer na parte em React
+React, TypeScript e Vite. Desenha a árvore JSON que o servidor devolve, conforme o [contrato](docs/framework/contrato-json.md).
+```sh
+npm run dev         # com o servidor falso de exemplos/servidor-falso, sem Python
+npm test            # Vitest
+npm run typecheck
+npm run e2e         # no navegador, com o servidor falso
+npm run vitrine     # no navegador, com a vitrine em Python
+npm run app         # no navegador, com o template
+npm run comunicacao # no navegador, com a Comunicação
+npm run prints      # atualiza design/prints-nucleo, com o npm run dev ligado
+```
+
+| Em `lib/nucleo-react` | O que tem |
+|---|---|
+| `engine` | contrato em tipos, cliente do `/engine`, ações e comandos, funções registradas |
+| `ui` | um componente por classe da origem, nas mesmas pastas (`form`, `datagrid`, `container`, `dialog`, `wrapper`) |
+| `casca` | menu, barra, trilha e rodapé |
+
+Componente novo: crie o arquivo em `ui/<pacote>/`, com teste em `tests/nucleo-react`, e ligue o nome em `ui/registro.ts`.
+
+O `npm run dev` só entrega o que é da tela. Pasta nova que o navegador precise ler entra em `server.fs.allow`, no `vite.config.ts`: na raiz também ficam os bancos e os anexos.
 
 ## Créditos e licença
 - O Núcleo é **derivado do Adianti Framework** (Adianti Solutions Ltd.). Licença de origem em [`LICENSE-ORIGEM`](LICENSE-ORIGEM); cada arquivo portado traz o aviso. O Núcleo vive dentro deste projeto e não é distribuído como ferramenta separada.

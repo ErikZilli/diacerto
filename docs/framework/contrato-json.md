@@ -1,7 +1,7 @@
 # Contrato JSON entre o Núcleo (Python) e o React
 
 - Status: v1 aprovada pelo backend (Bigorna) e pelo frontend (Mosaico) em 2026-12-22. Seções 9 a 14 (F3) acrescentadas depois, sem quebrar a v1
-- Quem produz: `nucleo.control` (engine) e os `to_json()` dos componentes. Quem consome: `frontend/src`.
+- Quem produz: `nucleo.control` (engine) e os `to_json()` dos componentes. Quem consome: `lib/nucleo-react`.
 
 O servidor monta a página e devolve uma árvore de componentes. O React desenha e devolve ações. **Nenhum HTML e nenhum JavaScript cru viajam no JSON.** Texto é sempre texto.
 
