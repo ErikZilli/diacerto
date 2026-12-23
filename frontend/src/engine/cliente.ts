@@ -1,6 +1,7 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Cliente do engine: toda TAction vira POST /engine?class=X&method=Y.
 import type { Acao, Casca, Resposta } from './contrato.ts';
+import { usarRotas } from './endereco.ts';
 
 export interface DadosDoForm { name: string; data: Record<string, unknown> }
 
@@ -68,5 +69,6 @@ export async function buscarCasca(buscar: typeof fetch = fetch): Promise<Casca> 
   if (status !== 200) throw new ErroDeEngine(`Não deu para carregar o menu (código ${status}).`);
   const casca = corpo as Casca;
   codigoCsrf = casca.csrf_token;
+  usarRotas(casca.routes);
   return casca;
 }

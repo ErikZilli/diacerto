@@ -89,6 +89,8 @@ export interface GrupoDeMenu { label: string; icon?: string; items: ItemDeMenu[]
 
 export interface Avisador { count: number; items: { label: string; text?: string; icon?: string; action: Acao }[]; actions?: { label: string; icon?: string; action: Acao }[] }
 
+export type Rotas = Record<string, { class: string; method?: string }>;
+
 export interface Casca {
   app: { name: string };
   company?: { name: string; subtitle?: string };
@@ -102,5 +104,7 @@ export interface Casca {
   messages?: Avisador;
   user?: { name: string; email?: string; role?: string; menu?: { label: string; icon?: string; action: Acao }[] };
   footer?: { left?: string; right?: string; items?: No[] };
+  /** Endereço curto de cada tela. Sem ela, o endereço é /?class=X. */
+  routes?: Rotas;
   csrf_token?: string;
 }

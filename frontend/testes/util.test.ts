@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aplicarMascara, aplicarMascaraNumerica, dataParaIso, isoParaData, lerNumero, numeroDaMascara } from '../src/util/mascara.ts';
 import { lerIcone } from '../src/util/icone.ts';
 import { urlSegura } from '../src/util/url.ts';
-import { acaoDaUrl, urlDaAcao } from '../src/engine/endereco.ts';
+import { acaoDaUrl, urlDaAcao, usarRotas } from '../src/engine/endereco.ts';
 
 describe('máscara', () => {
   it('aplica dígitos com caracteres fixos', () => {
@@ -95,5 +95,20 @@ describe('endereço da tela', () => {
   });
   it('sem classe não há ação', () => {
     expect(acaoDaUrl('?id=1')).toBeNull();
+  });
+});
+
+describe('endereço curto', () => {
+  it('monta e lê as rotas da casca, e volta ao comum sem elas', () => {
+    usarRotas({ 'system-user-list': { class: 'SystemUserList', method: 'on_reload' }, 'system-user-edit': { class: 'SystemUserForm', method: 'on_edit' } });
+    expect(urlDaAcao({ class: 'SystemUserList' })).toBe('/system-user-list');
+    expect(urlDaAcao({ class: 'SystemUserForm', method: 'on_edit', params: { key: 2 } })).toBe('/system-user-edit?key=2');
+    expect(urlDaAcao({ class: 'SystemUserForm', method: 'on_clear' })).toBe('/?class=SystemUserForm&method=on_clear');
+    expect(acaoDaUrl('?key=2', '/system-user-edit')).toEqual({ class: 'SystemUserForm', method: 'on_edit', params: { key: '2' } });
+    expect(acaoDaUrl('?class=X', '/')).toEqual({ class: 'X', params: {} });
+    expect(acaoDaUrl('', '/constructor')).toBeNull();
+    usarRotas(undefined);
+    expect(urlDaAcao({ class: 'SystemUserList' })).toBe('/?class=SystemUserList');
+    expect(acaoDaUrl('?key=2', '/system-user-edit')).toBeNull();
   });
 });

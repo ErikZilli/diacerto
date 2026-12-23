@@ -236,7 +236,7 @@ export function ProvedorDoMotor({ buscar, children }: { buscar?: typeof fetch; c
   const iniciou = useRef(false);
   useEffect(() => {
     const abrirDoEndereco = (home: Acao | undefined) => {
-      const acao = acaoDaUrl(location.search);
+      const acao = acaoDaUrl(location.search, location.pathname);
       if (acao) void pedir({ acao, form: null, historico: 'nenhum', doEndereco: true });
       else if (home) void pedir({ acao: home, form: null, historico: 'nenhum' });
     };

@@ -16,11 +16,12 @@ from app.control.communication.messages.SystemMessageDropdown import SystemMessa
 from app.control.communication.SystemNotificationDropdown import SystemNotificationDropdown
 from app.control.SearchBox import SearchBox
 from app.lib.menu.AdiantiMenuBuilder import AdiantiMenuBuilder
+from app.lib.util.AdiantiRouteTranslator import AdiantiRouteTranslator
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemPermission import SystemPermission
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.log.acesso import quem_personifica
-from nucleo.core import AdiantiApplicationConfig
+from nucleo.core import AdiantiApplicationConfig, AdiantiCoreApplication
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
 from nucleo.widget.util import TActionLink
@@ -41,6 +42,17 @@ _ATALHOS = (
 
 
 def casca() -> dict[str, Any]:
+    rotas = {}
+    if AdiantiCoreApplication.get_router():
+        rotas = {
+            rota: acao
+            for rota, acao in AdiantiRouteTranslator.parse_routes().items()
+            if AdiantiCoreApplication.pode_executar(acao["class"], acao.get("method", ""))
+        }
+    return {**_casca(), **({"routes": rotas} if rotas else {})}
+
+
+def _casca() -> dict[str, Any]:
     geral = AdiantiApplicationConfig.get().get("general", {})
     nome = str(geral.get("title") or "")
     partes: dict[str, Any] = {"app": {"name": nome}, "company": {"name": nome}}
