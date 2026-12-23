@@ -14,6 +14,7 @@ from datetime import timedelta
 from urllib.parse import urlencode, urlsplit
 
 from app.lib.util.ApplicationTranslator import _t
+from app.lib.util.EmailTemplate import EmailTemplate
 from app.lib.util.MailService import MailService
 from app.lib.util.segundo_plano import depois
 from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
@@ -146,9 +147,11 @@ class SystemPasswordService:
             usuario.name,
             minutos,
         )
-        MailService.send(
-            [usuario.email], _t("Reset password"), f"{texto}\n\n{base}/?{consulta}", secret=codigo
+        assunto = _t("Reset password")
+        corpo = EmailTemplate.render(
+            "system/admin/reset_password.html", assunto, {"content": texto, "link": f"{base}/?{consulta}"}
         )
+        MailService.send([usuario.email], assunto, corpo, "html", secret=codigo)
 
     @classmethod
     def reset(cls, token: str, password1: str, password2: str) -> None:

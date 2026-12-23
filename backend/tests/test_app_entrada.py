@@ -6,6 +6,7 @@ import re
 import time
 from collections.abc import Iterator
 from datetime import timedelta
+from html import unescape
 from pathlib import Path
 from typing import Any
 
@@ -374,8 +375,8 @@ def link() -> tuple[str, str]:
     """Do último e-mail, no arquivo que faz as vezes do envio."""
     esperar()
     pasta = Path(AdiantiApplicationConfig.get()["general"]["mail_dir"])
-    texto = max(pasta.glob("*.eml")).read_text("utf-8")
-    achado = re.search(r"https://\S+token=(\S+)", texto)
+    texto = unescape(max(pasta.glob("*.eml")).read_text("utf-8"))
+    achado = re.search(r"https://\S+token=([\w-]+)", texto)
     assert achado is not None
     return achado[0], achado[1]
 

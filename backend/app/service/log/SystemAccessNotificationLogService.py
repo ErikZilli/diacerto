@@ -8,8 +8,9 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 from app.lib.util.ApplicationTranslator import _t
+from app.lib.util.EmailTemplate import EmailTemplate
 from app.lib.util.MailService import MailService
-from app.model.apoio import transacao
+from app.model.apoio import data_e_hora, transacao
 from app.model.log.SystemAccessNotificationLog import SystemAccessNotificationLog
 from app.service.log.acesso import quem
 from nucleo.core import AdiantiApplicationConfig
@@ -68,9 +69,14 @@ class SystemAccessNotificationLogService:
                         "technical support",
                         titulo,
                     )
-                    linhas = (texto, "", dados["login"], dados["login_time"], dados["ip_address"])
-                    MailService.send(
-                        dados["email"], _t("Login to your account"), "\n".join(x or "" for x in linhas)
-                    )
+                    assunto = _t("Login to your account")
+                    linhas = {
+                        "content": texto,
+                        "login": dados["login"],
+                        "login_time": data_e_hora(dados["login_time"]),
+                        "ip_address": dados["ip_address"],
+                    }
+                    corpo = EmailTemplate.render("system/admin/access_notification.html", assunto, linhas)
+                    MailService.send(dados["email"], assunto, corpo, "html")
                     enviados += 1
         return enviados

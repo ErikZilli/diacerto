@@ -156,7 +156,9 @@ def test_aviso_de_acesso() -> None:
         assert SystemAccessNotificationLog.count() == 0
     with TTransaction.open("communication"):
         [email] = SystemMailOutbox.all()
-    assert "Diacerto" in email.body and "ana\n2026-12-22 10:30:00\n10.0.0.1" in email.body
+    assert "Diacerto" in email.body and email.body_type == "html"
+    for valor in ("ana", "22/12/2026 10:30", "10.0.0.1"):
+        assert f'<td align="left">{valor}</td>' in email.body
 
 
 # --- ganchos -------------------------------------------------------------------------------------------
