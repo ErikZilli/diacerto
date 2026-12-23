@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from app.control.admin.entrada import com_fundo, por_logo
 from app.control.admin.etapas import ANTERIOR, fechar_etapa, seguir
 from app.lib.util.ApplicationTranslator import _t
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService, LoginStep
@@ -46,7 +47,9 @@ class LoginForm(TPage):
         senha.disable_toggle_visibility()
 
         self.form = TModalForm("form_login")
-        self.form.set_form_title(str(geral.get("title") or _t("Log in")))
+        titulo = str(geral.get("title") or _t("Log in"))
+        self.form.set_form_title(titulo)
+        por_logo(self.form, titulo)
         self.form.add_row_field(_t("Login name"), login, True)
         self.form.add_row_field(_t("Password"), senha, True)
         if str(geral.get("multi_lang")) == "1" and geral.get("lang_options"):
@@ -71,7 +74,7 @@ class LoginForm(TPage):
             self.form.add_footer_action_link(
                 _t("Reset password"), TAction(["SystemRequestPasswordResetForm", "on_load"]), ""
             )
-        self.add(self.form)
+        self.add(com_fundo(self.form))
 
     @abre_por_link
     def on_load(self, param: Any = None) -> None:

@@ -67,7 +67,10 @@ def test_disposicao_vem_da_configuracao(navegador: Navegador, config_do_app: dic
 def test_menu_em_tres_niveis_mantem_o_item_da_lista_aceso() -> None:
     fundo = {"label": "C", "action": {"class": "SystemUserList"}}
     fora = {"label": "D", "action": {"class": "SystemRegistrationForm"}}
-    menu = [{"label": "A", "items": [{"label": "B", "items": [fundo, fora]}]}, {"label": "E", "url": "https://x"}]
+    menu = [
+        {"label": "A", "items": [{"label": "B", "items": [fundo, fora]}]},
+        {"label": "E", "url": "https://x"},
+    ]
     arrumado = _arrumar(menu, {"SystemRegistrationForm"})
     assert [i["label"] for i in arrumado[0]["items"][0]["items"]] == ["C"]
     assert fundo["related"] == ["SystemUserForm"] and arrumado[1]["url"] == "https://x"
@@ -80,3 +83,25 @@ def test_rodape_publico_so_oferece_conta_nova_com_o_cadastro_ligado(
     assert _rodape(navegador.casca()) == []
     config_do_app["permission"]["user_register"] = "1"
     assert _rodape(navegador.casca()) == ["Criar conta"]
+
+
+def test_sino_e_envelope_se_escondem_pela_configuracao(ana: Navegador, config_do_app: dict[str, Any]) -> None:
+    config_do_app["template"]["navbar"]["has_notifications"] = "0"
+    casca = ana.casca()
+    assert "notifications" not in casca and "messages" in casca
+    config_do_app["template"]["navbar"].update(has_notifications="1", has_messages="0")
+    casca = ana.casca()
+    assert "notifications" in casca and "messages" not in casca
+
+
+def test_logo_e_fundo_da_entrada(navegador: Navegador, config_do_app: dict[str, Any]) -> None:
+    assert not nos(navegador("LoginForm"), "TImage")
+    config_do_app["login"].update({"logo": "/marca.svg", "background": "https://exemplo.com.br/fundo.jpg"})
+    tela = navegador("LoginForm")
+    assert [no["props"] for no in nos(tela, "TImage")] == [
+        {"src": "https://exemplo.com.br/fundo.jpg", "alt": ""},
+        {"src": "/marca.svg", "alt": "Diacerto"},  # o nome do sistema, para quem usa leitor de tela
+    ]
+    assert not nos(tela, "TModalForm")[0]["props"].get("title")
+    config_do_app["login"].update({"logo": "javascript:alert(1)", "background": "javascript:alert(1)"})
+    assert "javascript" not in str(navegador("LoginForm"))

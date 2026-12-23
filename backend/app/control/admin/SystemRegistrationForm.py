@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.control.admin.entrada import com_fundo
 from app.control.admin.senha_nova import pedir_senha_nova
 from app.control.public.aviso import aviso_de_acesso
 from app.lib.util.ApplicationTranslator import _t
@@ -50,7 +51,7 @@ class SystemRegistrationForm(TPage):
         pedir_senha_nova(self.form, "password", "repassword")
         self.form.add_action(_t("Save"), TAction([self, "on_save"], {"static": "1"}), "")
         self.form.add_footer_action_link(_t("Back"), TAction(["LoginForm", "on_load"]), "")
-        self.add(self.form)
+        self.add(com_fundo(self.form))
 
     @abre_por_link
     def on_load(self, param: Any = None) -> None:

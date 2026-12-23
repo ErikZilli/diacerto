@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.control.admin.entrada import com_fundo
 from app.control.admin.etapas import seguir
 from app.control.admin.senha_nova import pedir_senha_nova
 from app.lib.util.ApplicationTranslator import _t
@@ -37,7 +38,7 @@ class SystemPasswordRenewalForm(TPage):
         )
         pedir_senha_nova(self.form)
         self.form.add_action(_t("Save"), TAction([self, "on_renewal"], {"static": "1"}), "")
-        self.add(self.form)
+        self.add(com_fundo(self.form))
 
     def on_renewal(self, param: Any = None) -> None:
         """Só funciona depois da senha antiga. A origem pede para entrar de novo; aqui a entrada continua."""

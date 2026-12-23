@@ -88,8 +88,8 @@ after_login = []
 before_logout = []
 
 [login]
-logo = ""
-background = ""
+logo = "" # no lugar do título da entrada. Endereço (https://...) ou arquivo de frontend/public ("/logo.png")
+background = "" # imagem de fundo das telas de quem ainda não entrou, do mesmo jeito
 
 [template.navbar]
 has_program_search = "1" # campo de busca na barra do topo. No celular, a busca é a do menu

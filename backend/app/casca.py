@@ -93,8 +93,8 @@ def _casca() -> dict[str, Any]:
         voltar = [_item("Back to my account", "fas:user-check", "LoginForm", "on_end_impersonation", True)]
         faixa = {"notice": {"text": texto, "icon": "fas:user-secret", "action": voltar[0]}}
     avisos = {
-        "notifications": SystemNotificationDropdown.get_data(),
-        "messages": SystemMessageDropdown.get_data(),
+        "notifications": SystemNotificationDropdown.get_data() if _na_barra("has_notifications") else None,
+        "messages": SystemMessageDropdown.get_data() if _na_barra("has_messages") else None,
     }
     busca = [SearchBox().form.show()] if _na_barra("has_program_search") else []
     suporte = []
