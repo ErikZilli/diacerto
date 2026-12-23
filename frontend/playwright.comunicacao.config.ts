@@ -29,7 +29,7 @@ export default defineConfig({
       // compilado e em pasta própria: não disputa com um `npm run dev` aberto
       command: `npx vite build --outDir "${web}" --emptyOutDir --logLevel warn && npx vite preview --outDir "${web}" --port 5184 --strictPort`,
       url: 'http://localhost:5184',
-      env: { NUCLEO_BACKEND: 'http://127.0.0.1:8021' },
+      env: { NUCLEO_BACKEND: 'http://127.0.0.1:8021', NUCLEO_CACHE_DO_VITE: 'node_modules/.vite-comunicacao' },
       reuseExistingServer: false,
     },
   ],
