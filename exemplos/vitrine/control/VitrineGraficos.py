@@ -1,7 +1,7 @@
 from collections import defaultdict
 from typing import Any
 
-from exemplos.vitrine.dados_vitrine import PLANOS, VENDEDORES
+from exemplos.vitrine.dados_vitrine import PACOTES, VENDEDORES
 from exemplos.vitrine.model.Venda import Venda
 from nucleo.control import TPage
 from nucleo.database import TRepository, TTransaction
@@ -21,7 +21,11 @@ class VitrineGraficos(TPage):
         rotulos = [f"{mes[5:]}/{mes[:4]}" for mes in meses]
         soma: dict[tuple[str, str], float] = defaultdict(float)
         for venda in vendas:
-            for chave in (("mes", venda.data[:7]), ("plano", venda.plano), (venda.vendedor, venda.data[:7])):
+            for chave in (
+                ("mes", venda.data[:7]),
+                ("pacote", venda.pacote),
+                (venda.vendedor, venda.data[:7]),
+            ):
                 soma[chave] += float(venda.valor)
         total = sum(float(venda.valor) for venda in vendas)
 
@@ -49,10 +53,10 @@ class VitrineGraficos(TPage):
         linhas.set_title("Receita por mês")
         linhas.set_x_labels(rotulos)
         linhas.add_dataset("Receita", [round(soma["mes", mes], 2) for mes in meses])
-        pizza.set_title("Receita por plano")
+        pizza.set_title("Receita por pacote")
         pizza.enable_donut()
-        for plano in PLANOS:
-            pizza.add_slice(plano, round(soma["plano", plano], 2))
+        for pacote in PACOTES:
+            pizza.add_slice(pacote, round(soma["pacote", pacote], 2))
         for grafico in (barras, linhas, pizza):
             grafico.set_height(280)
             grafico.set_numeric_mask(2, ",", ".")

@@ -12,17 +12,17 @@ export const comErros = (errors: Erros): Resposta => ({ version: 1, page: null, 
 
 export const casca: Casca = {
   app: { name: 'Pylar' },
-  company: { name: 'Estúdio Fôlego', subtitle: 'Pilates' },
+  company: { name: 'Empresa Exemplo', subtitle: 'Exemplo' },
   home: { class: 'Tela' },
   menu: [
     { label: 'Visão geral', icon: 'fas:sliders', items: [{ label: 'Início', action: { class: 'Tela' } }] },
     { label: 'Cadastros', icon: 'fas:folder-open', items: [
-      { label: 'Assinantes', action: { class: 'AssinanteList' }, related: ['AssinanteForm'] },
+      { label: 'Clientes', action: { class: 'ClienteList' }, related: ['ClienteForm'] },
       { label: 'Faturas e cobrança', action: { class: 'FaturaList' } },
     ] },
   ],
   user: { name: 'Renata Sales', email: 'renata@exemplo.com.br' },
-  footer: { left: 'Estúdio Fôlego', right: 'Demonstração', items: [no('TActionLink', { value: 'Manuais', action: { class: 'WikiList' } })] },
+  footer: { left: 'Empresa Exemplo', right: 'Demonstração', items: [no('TActionLink', { value: 'Manuais', action: { class: 'WikiList' } })] },
 };
 
 export interface Pedido { class: string | null; method: string | null; static: string | null; corpo: { params: Record<string, unknown>; form: null | { name: string; data: Record<string, unknown> }; from_url?: boolean } }

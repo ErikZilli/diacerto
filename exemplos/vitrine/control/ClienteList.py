@@ -1,6 +1,6 @@
 from typing import Any
 
-from exemplos.vitrine.model.Assinante import PAGAMENTOS, PLANOS, STATUS
+from exemplos.vitrine.model.Cliente import PACOTES, PAGAMENTOS, STATUS
 from nucleo.base import TStandardList
 from nucleo.control import TAction
 from nucleo.widget.base import TElement
@@ -10,30 +10,30 @@ from nucleo.widget.form import TCombo, TDate, TEntry, TLabel
 from nucleo.wrapper import BootstrapDatagridWrapper, BootstrapFormBuilder
 
 
-class AssinanteList(TStandardList):
+class ClienteList(TStandardList):
     def __init__(self, param: Any = None) -> None:
         super().__init__(param)
-        self.set_page_title("Assinantes")
+        self.set_page_title("Clientes")
         self.set_database("exemplo")
-        self.set_active_record("Assinante")
+        self.set_active_record("Cliente")
         self.set_default_order("id", "desc")
         self.set_use_toast(True)
         self.add_filter_field("nome", "like")
         self.add_filter_field("email", "like")
-        for campo in ("plano", "status", "pagamento"):
+        for campo in ("pacote", "status", "pagamento"):
             self.add_filter_field(campo, "=")
 
-        self.form = BootstrapFormBuilder("form_busca_assinante")
-        self.form.set_form_title("Assinantes")
-        plano = _combo("plano", {chave: nome for chave, (nome, _) in PLANOS.items()})
+        self.form = BootstrapFormBuilder("form_busca_cliente")
+        self.form.set_form_title("Clientes")
+        pacote = _combo("pacote", {chave: nome for chave, (nome, _) in PACOTES.items()})
         status = _combo("status", {chave: nome for chave, (nome, _) in STATUS.items()})
         pagamento = _combo("pagamento", PAGAMENTOS)
         self.form.add_fields([TLabel("Nome")], [TEntry("nome")], [TLabel("E-mail")], [TEntry("email")])
-        self.form.add_fields([TLabel("Plano")], [plano], [TLabel("Status")], [status])
+        self.form.add_fields([TLabel("Pacote")], [pacote], [TLabel("Status")], [status])
         self.form.add_fields([TLabel("Pagamento")], [pagamento], [], [])
         buscar = self.form.add_action("Buscar", TAction([self, "on_search"]), "fas:magnifying-glass")
         buscar.add_style_class("btn-primary")
-        self.form.add_action_link("Novo", TAction(["AssinanteForm", "on_clear"]), "fas:plus green")
+        self.form.add_action_link("Novo", TAction(["ClienteForm", "on_clear"]), "fas:plus green")
         self.form.add_action_link("Limpar", TAction([self, "on_clear"]), "fas:eraser red")
         self.form.set_data(self.dados_da_busca())
 
@@ -41,9 +41,9 @@ class AssinanteList(TStandardList):
         for nome, titulo, lado, transformador in (
             ("id", "Id", "center", None),
             ("nome", "Nome", "left", None),
-            ("plano", "Plano", "left", lambda valor, objeto: f"{PLANOS[valor][0]} {objeto.ciclo}"),
+            ("pacote", "Pacote", "left", lambda valor, objeto: f"{PACOTES[valor][0]} {objeto.porte}"),
             ("pagamento", "Pagamento", "left", lambda valor: PAGAMENTOS.get(valor, "")),
-            ("proxima", "Próxima cobrança", "center", lambda valor: TDate.date2br(valor) if valor else ""),
+            ("proxima", "Próxima entrega", "center", lambda valor: TDate.date2br(valor) if valor else ""),
             ("valor", "Valor", "right", _reais),
             ("status", "Status", "center", _etiqueta),
         ):
@@ -55,7 +55,7 @@ class AssinanteList(TStandardList):
                 coluna.enable_auto_hide(820)
             self.datagrid.add_column(coluna)
         for titulo, icone, alvo in (
-            ("Editar", "fas:pen-to-square blue", ["AssinanteForm", "on_edit"]),
+            ("Editar", "fas:pen-to-square blue", ["ClienteForm", "on_edit"]),
             ("Excluir", "fas:trash-can red", [self, "on_delete"]),
         ):
             acao = TDataGridAction(alvo)

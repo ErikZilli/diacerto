@@ -22,12 +22,12 @@ describe('campos', () => {
     registrarFuncao('mudou', mudou);
     registrarFuncao('saiu', saiu);
     const t = await mostrar([no('TForm', { name: 'f' }, [
-      no('TCombo', { name: 'plano', label: 'Plano', items: [['a', 'Anual'], ['m', 'Mensal']], change_function: 'mudou' }),
+      no('TCombo', { name: 'pacote', label: 'Pacote', items: [['g', 'Grande'], ['m', 'Médio']], change_function: 'mudou' }),
       no('TEntry', { name: 'nome', label: 'Nome', exit_function: 'saiu' }),
       no('TDate', { name: 'dia', label: 'Dia', change_function: 'mudou' }),
       no('TCheckGroup', { name: 'dias', label: 'Dias', items: [['1', 'Seg'], ['2', 'Ter']], change_function: 'mudou' }),
     ])]);
-    await t.usuario.selectOptions(screen.getByLabelText('Plano'), 'm');
+    await t.usuario.selectOptions(screen.getByLabelText('Pacote'), 'm');
     expect(mudou).toHaveBeenLastCalledWith('m');
     await t.usuario.type(screen.getByLabelText('Nome'), 'Ana');
     expect(saiu).not.toHaveBeenCalled();
@@ -110,29 +110,29 @@ describe('campos', () => {
   });
 
   it('>>> abre grupo e ### trava a opção, na lista comum e na com busca', async () => {
-    const items = [['>>>1', 'Pilates'], ['a', 'Solo'], ['###b', 'Aparelho'], ['>>>2', 'Dança'], ['c', 'Balé']];
+    const items = [['>>>1', 'Loja'], ['a', 'Balcão'], ['###b', 'Caixa'], ['>>>2', 'Escritório'], ['c', 'Compras']];
     const t = await mostrar([no('TForm', { name: 'f' }, [
       no('TCombo', { name: 'x', label: 'Comum', items, default_option: false }), no('TCombo', { name: 'y', label: 'Busca', items, search: true }), no('TSelect', { name: 'z', label: 'Vários', items }),
     ])]);
     const comum = screen.getByLabelText('Comum');
     expect(comum).toHaveValue('a');
-    expect(within(comum).getByRole('group', { name: 'Dança' })).toContainElement(within(comum).getByRole('option', { name: 'Balé' }));
-    expect(within(comum).getByRole('option', { name: 'Aparelho' })).toBeDisabled();
+    expect(within(comum).getByRole('group', { name: 'Escritório' })).toContainElement(within(comum).getByRole('option', { name: 'Compras' }));
+    expect(within(comum).getByRole('option', { name: 'Caixa' })).toBeDisabled();
     expect(within(screen.getByLabelText('Vários')).getAllByRole('group')).toHaveLength(2);
 
     const busca = screen.getByLabelText('Busca');
     await t.usuario.click(busca);
     const lista = screen.getByRole('listbox', { name: '' });
-    expect(within(lista).getAllByRole('option').map((o) => o.textContent)).toEqual(['Solo', 'Aparelho', 'Balé']);
-    await t.usuario.click(within(lista).getByRole('option', { name: 'Aparelho' }));
+    expect(within(lista).getAllByRole('option').map((o) => o.textContent)).toEqual(['Balcão', 'Caixa', 'Compras']);
+    await t.usuario.click(within(lista).getByRole('option', { name: 'Caixa' }));
     expect(busca).toHaveValue('');
     // As setas pulam o título e a opção travada.
     await t.usuario.keyboard('{ArrowDown}{Enter}');
-    expect(busca).toHaveValue('Balé');
+    expect(busca).toHaveValue('Compras');
     await t.usuario.clear(busca);
-    await t.usuario.type(busca, 'bal');
-    expect(screen.getByText('Dança', { selector: 'li' })).toBeInTheDocument();
-    expect(screen.queryByText('Pilates', { selector: 'li' })).toBeNull();
+    await t.usuario.type(busca, 'comp');
+    expect(screen.getByText('Escritório', { selector: 'li' })).toBeInTheDocument();
+    expect(screen.queryByText('Loja', { selector: 'li' })).toBeNull();
   });
 
   it('TFieldList: field_list inclui e limpa linhas', async () => {
@@ -202,14 +202,14 @@ describe('peças da página', () => {
   });
 
   it('TNotebook em pílulas, ao lado, troca com as setas para cima e para baixo', async () => {
-    const t = await mostrar([no('TNotebook', { pills: true, direction: 'left', divisions: [3, 9], pages: [{ title: 'Dados', children: ['um'] }, { title: 'Plano', children: ['dois'] }] })]);
+    const t = await mostrar([no('TNotebook', { pills: true, direction: 'left', divisions: [3, 9], pages: [{ title: 'Dados', children: ['um'] }, { title: 'Pacote', children: ['dois'] }] })]);
     const abas = screen.getByRole('tablist');
     expect(abas).toHaveAttribute('aria-orientation', 'vertical');
     expect(abas).toHaveClass('em-pilulas');
     expect(abas.parentElement!.style.getPropertyValue('--colunas')).toBe('minmax(0, 3fr) minmax(0, 9fr)');
     await t.usuario.click(screen.getByRole('tab', { name: 'Dados' }));
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Dados' }), { key: 'ArrowDown' });
-    expect(screen.getByRole('tab', { name: 'Plano' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Pacote' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('dois')).toBeVisible();
   });
 

@@ -58,7 +58,7 @@ test('gantt: move e estica a barra', async ({ page }) => {
 
 test('gráficos: dica no mouse e tabela', async ({ page }) => {
   await page.goto('/?class=ExemploGraficos');
-  const figura = page.getByRole('figure', { name: 'Receita por plano' });
+  const figura = page.getByRole('figure', { name: 'Receita por pacote' });
   const area = figura.getByRole('group');
   const caixa = (await area.boundingBox())!;
   await area.hover({ position: { x: caixa.width * 0.42, y: 120 } });

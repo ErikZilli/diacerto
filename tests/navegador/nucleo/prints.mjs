@@ -22,9 +22,9 @@ async function abrir(viewport, deviceScaleFactor, sufixo) {
 // Computador e celular ao mesmo tempo.
 await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, height: 844 }, 2, '-celular']].map(async ([viewport, escala, sufixo]) => {
   const { page, foto, ir } = await abrir(viewport, escala, sufixo);
-  await ir('/', 'Assinantes');
+  await ir('/', 'Clientes');
   await foto('01-lista');
-  await ir('/?class=AssinanteForm&method=on_edit&id=327', 'Editar assinante');
+  await ir('/?class=ClienteForm&method=on_edit&id=327', 'Editar cliente');
   await foto('02-formulario');
   await page.getByRole('textbox', { name: 'E-mail' }).fill('');
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -36,7 +36,7 @@ await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, heigh
   await page.getByRole('button', { name: 'Pergunta' }).click();
   await page.getByRole('dialog').waitFor();
   await foto('05-pergunta-e-toasts', false);
-  for (const [n, classe, titulo] of [['07-campos', 'ExemploCampos', 'Todos os campos'], ['08-listas', 'ExemploListas', 'Venda'], ['09-datagrid', 'ExemploGrade', 'Vendas por plano'], ['10-recipientes', 'ExemploRecipientes', 'Recipientes']]) {
+  for (const [n, classe, titulo] of [['07-campos', 'ExemploCampos', 'Todos os campos'], ['08-listas', 'ExemploListas', 'Venda'], ['09-datagrid', 'ExemploGrade', 'Vendas por pacote'], ['10-recipientes', 'ExemploRecipientes', 'Recipientes']]) {
     await ir(`/?class=${classe}`, titulo);
     if (n === '10-recipientes') await page.frameLocator('iframe').getByText('Subtotal').first().waitFor();
     await foto(n);
@@ -72,12 +72,12 @@ await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, heigh
       await foto('15c-grupos', false);
       await page.keyboard.press('Escape');
     }
-    if (n === '14-graficos') { await page.getByRole('group', { name: /Receita por plano/ }).hover(); await foto('14b-dica', false); }
+    if (n === '14-graficos') { await page.getByRole('group', { name: /Receita por pacote/ }).hover(); await foto('14b-dica', false); }
     const largo = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (largo > 0) console.warn(`${n}: rolagem horizontal de ${largo}px${sufixo}`);
   }
   if (sufixo) {
-    await ir('/', 'Assinantes');
+    await ir('/', 'Clientes');
     await page.getByRole('button', { name: 'Abrir ou fechar o menu' }).click();
     await foto('06-menu', false);
   }

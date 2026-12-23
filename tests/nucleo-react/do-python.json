@@ -43,7 +43,7 @@
      "label": "Cadastros"
     },
     {
-     "label": "Alunos"
+     "label": "Clientes"
     }
    ]
   }
@@ -238,7 +238,7 @@
       "Joana <i>Prates</i>"
      ],
      "children": [
-      "Plano ",
+      "Pacote ",
       {
        "type": "TElement",
        "props": {
@@ -295,7 +295,7 @@
       }
      ],
      "icon": "fas:user",
-     "label": "aluno",
+     "label": "cliente",
      "drag": true
     }
    ],
@@ -336,7 +336,7 @@
        "id": 10,
        "title": "Pedro",
        "children": [
-        "Quer aula"
+        "Quer visita"
        ],
        "actions": [
         {
@@ -381,7 +381,7 @@
    "events": [
     {
      "id": 1,
-     "title": "Ioga",
+     "title": "Entrevista",
      "start": "2026-12-22T08:00:00",
      "end": "2026-12-22T09:00:00",
      "color": "#1d7f50"
@@ -562,7 +562,7 @@
       "attributes": {}
      },
      "children": [
-      "Olá, {{aluno.nome}}"
+      "Olá, {{cliente.nome}}"
      ]
     },
     {
@@ -575,7 +575,7 @@
       {
        "type": "TSection",
        "props": {
-        "name": "aulas"
+        "name": "visitas"
        },
        "children": [
         {
@@ -595,10 +595,10 @@
     }
    ],
    "data": {
-    "aluno": {
+    "cliente": {
      "nome": "Joana <i>Prates</i>"
     },
-    "aulas": [
+    "visitas": [
      {
       "dia": "Terça"
      },
@@ -608,7 +608,7 @@
     ]
    },
    "components": {
-    "aulas.0.acao": {
+    "visitas.0.acao": {
      "type": "TActionLink",
      "props": {
       "value": "Remarcar",

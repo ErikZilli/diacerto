@@ -9,12 +9,12 @@ describe('cliente do engine', () => {
   it('manda classe e método na query e o resto no corpo', async () => {
     const buscar = vi.fn(async (_url: string, _op?: RequestInit) => json(vazio));
     await chamarEngine(
-      { class: 'AssinanteForm', method: 'on_save', params: { id: 1 }, static: true },
+      { class: 'ClienteForm', method: 'on_save', params: { id: 1 }, static: true },
       { name: 'f', data: { nome: 'Ana' } },
       { buscar: buscar as unknown as typeof fetch },
     );
     const [url, op] = buscar.mock.calls[0]!;
-    expect(url).toBe('/engine?class=AssinanteForm&method=on_save&static=1');
+    expect(url).toBe('/engine?class=ClienteForm&method=on_save&static=1');
     expect(op).toMatchObject({ method: 'POST', credentials: 'same-origin' });
     expect(op!.headers).toMatchObject({ 'X-Requested-With': 'nucleo', 'Content-Type': 'application/json' });
     expect(JSON.parse(op!.body as string)).toEqual({ params: { id: 1 }, form: { name: 'f', data: { nome: 'Ana' } } });

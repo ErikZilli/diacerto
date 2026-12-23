@@ -38,7 +38,7 @@ class VitrineDialogos(TPage):
         expansor.add(TLabel("Só aparece quando a pessoa abre"))
         sanfona = TAccordion()
         sanfona.append_page("Quando a cobrança sai?", TLabel("No dia do vencimento, às 8 horas."))
-        sanfona.append_page("Posso trocar de plano?", TLabel("Pode, a qualquer momento."))
+        sanfona.append_page("Posso trocar de pacote?", TLabel("Pode, a qualquer momento."))
         self.add(
             TPanelGroup.pack("Diálogos", THBox.pack(*links)),
             TPanelGroup.pack(

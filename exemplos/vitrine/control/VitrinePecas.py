@@ -38,7 +38,7 @@ class VitrinePecas(TPage):
         linha.set_use_both_sides()
         for i, venda in enumerate(ultimas):
             lado = ("left", "right")[i % 2]
-            conteudo = "Plano <b>{plano}</b> em {cidade}, com {vendedor}."
+            conteudo = "Pacote <b>{pacote}</b> em {cidade}, com {vendedor}."
             linha.add_item(
                 venda.id, "{cliente}", conteudo, venda.data, "fas:cart-shopping bg-green", lado, venda
             )
@@ -54,7 +54,7 @@ class VitrinePecas(TPage):
 
         cartoes = TCardView()
         cartoes.set_title_attribute("cliente")
-        cartoes.set_item_template("<b>{plano}</b><br>{cidade}/{uf}")
+        cartoes.set_item_template("<b>{pacote}</b><br>{cidade}/{uf}")
         abrir = TAction(["VitrineJanela", "on_ver"], {"key": "{id}"})
         cartoes.add_action(abrir, "Abrir", "far:window-restore blue")
         for venda in ultimas:
@@ -73,9 +73,9 @@ class VitrinePecas(TPage):
             icones.add_item(StdClass(id=id_, nome=nome, icone=icone))
 
         etapas = TPageStep()
-        for nome in ("Cadastro", "Plano", "Pagamento"):
+        for nome in ("Cadastro", "Pacote", "Pagamento"):
             etapas.add_item(nome)
-        etapas.select("Plano")
+        etapas.select("Pacote")
         barra = TProgressBar()
         barra.set_mask("{value}% da meta")
         barra.set_value(72)

@@ -1,7 +1,7 @@
 from typing import Any
 
-from exemplos.vitrine.model.Assinante import Assinante
 from exemplos.vitrine.model.Cidade import Cidade
+from exemplos.vitrine.model.Cliente import Cliente
 from exemplos.vitrine.model.Etapa import Etapa
 from nucleo.control import TAction, TPage
 from nucleo.core import AdiantiCoreApplication
@@ -38,9 +38,9 @@ class VitrineBanco(TPage):
         etapa = ("exemplo", Etapa, "id", "nome", "ordem")
         combo, combo_sc = TDBCombo("cidade", *cidade), TDBCombo("cidade_sc", *cidade, de_sc)
         combo.enable_search()
-        assinante = TDBUniqueSearch("assinante", "exemplo", Assinante, "id", "nome", "nome")
-        assinantes = TDBMultiSearch("assinantes", "exemplo", Assinante, "id", "nome", "nome")
-        assinantes.set_mask("{nome} ({plano})")
+        cliente = TDBUniqueSearch("cliente", "exemplo", Cliente, "id", "nome", "nome")
+        clientes = TDBMultiSearch("clientes", "exemplo", Cliente, "id", "nome", "nome")
+        clientes.set_mask("{nome} ({pacote})")
         lista = TDBSelect("lista", *cidade)
         lista.set_size("100%", 130)
         ordem = TDBSortList("ordem", *etapa)
@@ -58,8 +58,8 @@ class VitrineBanco(TPage):
         self.form.set_form_title("Campos que leem do banco")
         for linha in (
             (("Cidade", combo), ("Só de SC", combo_sc)),
-            (("Assinante (busca)", assinante), ("Assinantes (vários)", assinantes)),
-            (("Nome com sugestões", TDBEntry("sugestao", "exemplo", Assinante, "nome")),),
+            (("Cliente (busca)", cliente), ("Clientes (vários)", clientes)),
+            (("Nome com sugestões", TDBEntry("sugestao", "exemplo", Cliente, "nome")),),
             (("Procurar cidade", procurar),),
             (("Lista", lista), ("Lista fechada", TDBMultiCombo("fechada", *cidade))),
             (("Etapa", TDBRadioGroup("radio", *etapa)), ("Etapas", TDBCheckGroup("marcar", *etapa))),

@@ -17,23 +17,23 @@ test('formulário: sugestões, máscara, linha escondida, linhas da lista e reco
   await expect(page.getByLabel('Responsável')).toBeHidden();
   await clicar('Mostrar responsável');
   await expect(page.getByLabel('Responsável')).toBeVisible();
-  const linhas = page.getByRole('group', { name: 'Aulas' }).getByRole('button', { name: 'Tirar linha' });
-  await clicar('Mais duas aulas');
+  const linhas = page.getByRole('group', { name: 'Visitas' }).getByRole('button', { name: 'Tirar linha' });
+  await clicar('Mais duas visitas');
   await expect(linhas).toHaveCount(3);
-  await clicar('Limpar aulas');
+  await clicar('Limpar visitas');
   await expect(linhas).toHaveCount(1);
   await clicar('Mostrar campos');
   await expect(page.getByLabel('Cidade')).toBeHidden();
 });
 
 test('janela fecha pelo botão e manda os dados', async ({ page }) => {
-  await page.getByRole('button', { name: 'Cancelar matrícula' }).click();
+  await page.getByRole('button', { name: 'Cancelar pedido' }).click();
   await page.getByRole('dialog').getByLabel('Motivo').fill('Mudou de cidade');
   const pedido = page.waitForRequest((r) => r.url().includes('on_motivo'));
   await page.getByRole('button', { name: 'Confirmar' }).click();
   expect((await pedido).postDataJSON().form).toEqual({ name: 'form_motivo', data: { motivo: 'Mudou de cidade' } });
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByText('Matrícula cancelada')).toBeVisible();
+  await expect(page.getByText('Pedido cancelado')).toBeVisible();
 });
 
 test('grade: linhas pelo servidor e título fixo na rolagem', async ({ page }) => {

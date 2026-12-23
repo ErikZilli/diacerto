@@ -53,10 +53,10 @@ class ExemploF4(TPage):
 
 def _pecas() -> list[Any]:
     ver, mover = TAction([ExemploF4, "on_ver"]), TAction([ExemploF4, "on_mover"])
-    aluno = StdClass(id=1, nome="Joana <i>Prates</i>", tipo="aluno", icone="fas:user", cor="#2b6cd0")
+    cliente = StdClass(id=1, nome="Joana <i>Prates</i>", tipo="cliente", icone="fas:user", cor="#2b6cd0")
 
     migalhas, etapas, pilulas = TBreadCrumb.create(["Cadastros"]), TPageStep(), TPillBar()
-    migalhas.add_item("Alunos", True)
+    migalhas.add_item("Clientes", True)
     for peca in (etapas, pilulas):
         peca.add_item("Primeira", ver)
         peca.add_item("Segunda")
@@ -75,32 +75,32 @@ def _pecas() -> list[Any]:
 
     linha = TTimeline()
     linha.add_item(
-        1, "Aviso de {nome}", "Texto <b>forte</b>", "2026-12-22 14:20:00", "fas:check", None, aluno
+        1, "Aviso de {nome}", "Texto <b>forte</b>", "2026-12-22 14:20:00", "fas:check", None, cliente
     )
     linha.add_action(ver, "Ver aviso", "fas:eye")
     arvore = TTreeView()
     arvore.from_array({"Contratos": {"c1": "Contrato.pdf"}})
     cartoes = TCardView()
     cartoes.set_title_attribute("nome")
-    cartoes.set_item_template("Plano <b>Completo</b>")
+    cartoes.set_item_template("Pacote <b>Completo</b>")
     cartoes.set_color_attribute("cor")
     cartoes.add_action(ver, "Editar cartão", "far:edit")
-    cartoes.add_item(aluno)
+    cartoes.add_item(cliente)
     icones = TIconView()
     icones.set_icon_attribute("icone")
     icones.set_label_attribute("tipo")
     icones.set_info_attributes(["id"])
     icones.add_context_menu_option("Abrir", ver)
     icones.enable_move_action(mover, {}, {"id": 2})
-    icones.add_item(aluno)
+    icones.add_item(cliente)
     quadro = TKanban()
     quadro.add_stage(1, "Contato")
-    quadro.add_item(10, 1, "Pedro", "Quer aula")
+    quadro.add_item(10, 1, "Pedro", "Quer visita")
     quadro.add_item_action("Editar item", ver, "far:edit")
     quadro.add_stage_shortcut("Novo contato", ver, "fas:plus")
     quadro.set_item_drop_action(mover)
     agenda = TFullCalendar("2026-12-22")
-    agenda.add_event(1, "Ioga", "2026-12-22T08:00:00", "2026-12-22T09:00:00", None, "#1d7f50")
+    agenda.add_event(1, "Entrevista", "2026-12-22T08:00:00", "2026-12-22T09:00:00", None, "#1d7f50")
     agenda.set_event_update_action(mover)
     gantt = TGantt(TGantt.MODE_DAYS, "sm")
     gantt.set_title("Salas")
@@ -125,10 +125,10 @@ def _pecas() -> list[Any]:
     numero.set_value("48230.5")
 
     modelo = THtmlRenderer.create_from_string(
-        "<h3>Olá, {$aluno->nome}</h3><ul><!--[aulas]--><li>{$dia}: {$acao}</li><!--[/aulas]--></ul>"
+        "<h3>Olá, {$cliente->nome}</h3><ul><!--[visitas]--><li>{$dia}: {$acao}</li><!--[/visitas]--></ul>"
     )
-    aulas = [{"dia": "Terça", "acao": TActionLink("Remarcar", ver)}, {"dia": "Quinta"}]
-    modelo.enable_section("main", {"aluno": aluno, "aulas": aulas})
+    visitas = [{"dia": "Terça", "acao": TActionLink("Remarcar", ver)}, {"dia": "Quinta"}]
+    modelo.enable_section("main", {"cliente": cliente, "visitas": visitas})
 
     return [
         TTextDisplay("Texto solto", "#2b6cd0", 14, "b"),

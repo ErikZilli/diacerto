@@ -14,7 +14,7 @@ describe('formulário', () => {
     const { pedidos, usuario } = abrir(pagina([form([
       linha('Nome', no('TEntry', { name: 'nome', value: 'Ana', required: true })),
       linha('Senha', no('TPassword', { name: 'senha' })),
-      linha('Plano', no('TCombo', { name: 'plano', items: [['2', 'Completo'], ['1', 'Essencial']], value: '1' })),
+      linha('Pacote', no('TCombo', { name: 'pacote', items: [['2', 'Completo'], ['1', 'Essencial']], value: '1' })),
       linha('Início', no('TDate', { name: 'inicio', value: '2026-12-22' })),
       { kind: 'fields', slots: [[no('THidden', { name: 'id', value: '7' })]] },
     ])]), soComandos());
@@ -22,7 +22,7 @@ describe('formulário', () => {
     expect(screen.getByRole('heading', { name: 'Cadastro' })).toBeVisible();
     await usuario.type(nome, ' Lima');
     await usuario.type(screen.getByLabelText('Senha'), 's3');
-    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Plano' }), 'Completo');
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Pacote' }), 'Completo');
     expect(screen.getByRole('textbox', { name: 'Início' })).toHaveValue('22/12/2026');
     await usuario.clear(screen.getByRole('textbox', { name: 'Início' }));
     await usuario.type(screen.getByRole('textbox', { name: 'Início' }), '01022027');
@@ -30,19 +30,19 @@ describe('formulário', () => {
     await waitFor(() => expect(pedidos).toHaveLength(2));
     expect(pedidos[1]).toMatchObject({ class: 'F', method: 'on_save', corpo: {
       params: { origem: 'x' },
-      form: { name: 'form_x', data: { nome: 'Ana Lima', senha: 's3', plano: '2', inicio: '01/02/2027', id: '7' } },
+      form: { name: 'form_x', data: { nome: 'Ana Lima', senha: 's3', pacote: '2', inicio: '01/02/2027', id: '7' } },
     } });
   });
 
   it('mantém a ordem dos itens do combo e a opção vazia', async () => {
-    abrir(pagina([form([linha('Plano', no('TCombo', { name: 'p', items: [[10, 'Dez'], [2, 'Dois']], default_option: 'Todos' }))])]));
-    const combo = await screen.findByRole('combobox', { name: 'Plano' });
+    abrir(pagina([form([linha('Pacote', no('TCombo', { name: 'p', items: [[10, 'Dez'], [2, 'Dois']], default_option: 'Todos' }))])]));
+    const combo = await screen.findByRole('combobox', { name: 'Pacote' });
     expect(within(combo).getAllByRole('option').map((o) => o.textContent)).toEqual(['Todos', 'Dez', 'Dois']);
     expect(combo).toHaveValue('');
   });
 
   it('combo sem opção vazia manda o primeiro item, que é o que aparece na tela', async () => {
-    const { pedidos, usuario } = abrir(pagina([form([linha('Plano', no('TCombo', { name: 'p', items: [['a', 'A'], ['b', 'B']], default_option: false }))])]), soComandos());
+    const { pedidos, usuario } = abrir(pagina([form([linha('Pacote', no('TCombo', { name: 'p', items: [['a', 'A'], ['b', 'B']], default_option: false }))])]), soComandos());
     await usuario.click(await screen.findByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(pedidos[1]?.corpo.form?.data).toEqual({ p: 'a' }));
   });

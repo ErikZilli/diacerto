@@ -87,11 +87,11 @@ describe('gráficos', () => {
 
   it('TPieChart mostra parte e total; TNumericIndicator formata', async () => {
     const { container } = await mostrar(no('TVBox', {}, [
-      no('TPieChart', { title: 'Planos', donut: true, slices: [{ name: 'A', value: 3 }, { name: 'B', value: 1 }, { name: 'C', value: 0 }] }),
+      no('TPieChart', { title: 'Pacotes', donut: true, slices: [{ name: 'A', value: 3 }, { name: 'B', value: 1 }, { name: 'C', value: 0 }] }),
       no('TPieChart', { title: 'Um só', slices: [{ name: 'A', value: 3 }] }),
       no('TNumericIndicator', { ...comum, value: '1234.5', icon: 'fas:coins' }),
     ]));
-    expect(screen.getByRole('figure', { name: 'Planos' })).toHaveTextContent('75%');
+    expect(screen.getByRole('figure', { name: 'Pacotes' })).toHaveTextContent('75%');
     expect(container.querySelectorAll('.fatia')).toHaveLength(3);
     expect(screen.getByText('R$ 1.234,50')).toBeInTheDocument();
   });
@@ -150,26 +150,26 @@ describe('TKanban', () => {
 describe('TFullCalendar', () => {
   const agenda = (extra = {}) => no('TFullCalendar', {
     current_date: '2026-12-22', event_click_action: x('on_evento'), day_click_action: x('on_dia'), event_update_action: x('on_mudar'),
-    events: [{ id: 1, title: 'Aula', start: '2026-12-22T14:00:00', end: '2026-12-22T15:00:00', color: '#1d7f50' }, { id: 2, title: 'Recesso', start: '2026-12-24', end: '2026-12-26' }], ...extra,
+    events: [{ id: 1, title: 'Visita', start: '2026-12-22T14:00:00', end: '2026-12-22T15:00:00', color: '#1d7f50' }, { id: 2, title: 'Recesso', start: '2026-12-24', end: '2026-12-26' }], ...extra,
   });
 
   it('mês: clica no evento e no dia, e arrasta mantendo a hora', async () => {
     const t = await mostrar(agenda());
     expect(screen.getByRole('heading', { name: 'Dezembro 2026' })).toBeInTheDocument();
-    await t.usuario.click(screen.getByRole('button', { name: /^Aula/ }));
+    await t.usuario.click(screen.getByRole('button', { name: /^Visita/ }));
     await waitFor(() => expect(ultimo(t).corpo.params).toEqual({ id: 1, key: 1, view: 'month' }));
     await t.usuario.click(screen.getByRole('button', { name: '10 de dezembro de 2026' }));
     await waitFor(() => expect(ultimo(t).corpo.params).toEqual({ date: '2026-12-10', view: 'month' }));
-    arrastar(screen.getByRole('button', { name: /^Aula/ }), screen.getByRole('button', { name: '29 de dezembro de 2026' }).closest('.dia-do-mes')!);
+    arrastar(screen.getByRole('button', { name: /^Visita/ }), screen.getByRole('button', { name: '29 de dezembro de 2026' }).closest('.dia-do-mes')!);
     await waitFor(() => expect(ultimo(t).corpo.params).toEqual({ id: 1, key: 1, start_time: '2026-12-29T14:00:00', end_time: '2026-12-29T15:00:00' }));
   });
 
   it('semana: teclado move e estica; clique no horário manda data e hora', async () => {
     const t = await mostrar(agenda({ default_view: 'agendaWeek', min_time: '08:00:00', max_time: '20:00:00' }));
-    const aula = screen.getByRole('button', { name: /^Aula/ });
-    fireEvent.keyDown(aula, { key: 'ArrowDown', altKey: true });
+    const visita = screen.getByRole('button', { name: /^Visita/ });
+    fireEvent.keyDown(visita, { key: 'ArrowDown', altKey: true });
     await waitFor(() => expect(ultimo(t).corpo.params).toMatchObject({ start_time: '2026-12-22T14:30:00', end_time: '2026-12-22T15:30:00' }));
-    fireEvent.keyDown(screen.getByRole('button', { name: /^Aula/ }), { key: 'ArrowDown', altKey: true, shiftKey: true });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Visita/ }), { key: 'ArrowDown', altKey: true, shiftKey: true });
     await waitFor(() => expect(ultimo(t).corpo.params).toMatchObject({ start_time: '2026-12-22T14:30:00', end_time: '2026-12-22T16:00:00' }));
     await t.usuario.click(screen.getByRole('button', { name: '23 de dezembro de 2026, 09:00' }));
     await waitFor(() => expect(ultimo(t).corpo.params).toEqual({ date: '2026-12-23T09:00:00', view: 'agendaWeek' }));
@@ -180,7 +180,7 @@ describe('TFullCalendar', () => {
     const t = await mostrar(agenda({ reload_action: { class: 'X', method: 'on_eventos' }, enabled_days: [1, 2, 3, 4, 5] }), lista('Do servidor'), soComandos());
     await screen.findByRole('button', { name: /^Do servidor/ });
     expect(ultimo(t).corpo.params).toEqual({ start: '2026-11-29', end: '2027-01-03' });
-    expect(screen.queryByText('Aula')).toBeNull();
+    expect(screen.queryByText('Visita')).toBeNull();
     expect(screen.getAllByRole('columnheader')).toHaveLength(5);
     await t.usuario.click(screen.getByRole('button', { name: 'Próximo' }));
     await waitFor(() => expect(ultimo(t).corpo.params).toMatchObject({ start: '2026-12-27' }));
@@ -190,7 +190,7 @@ describe('TFullCalendar', () => {
   it('lista da semana e recusa de mover', async () => {
     const t = await mostrar(agenda({ default_view: 'listWeek', event_update_action: null }));
     expect(screen.getByText('14:00 às 15:00')).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByRole('button', { name: /^Aula/ }), { key: 'ArrowRight', altKey: true });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Visita/ }), { key: 'ArrowRight', altKey: true });
     expect(t.pedidos).toHaveLength(1);
   });
 });

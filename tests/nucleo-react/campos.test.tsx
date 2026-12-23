@@ -243,15 +243,15 @@ describe('janela e seek', () => {
   });
 
   it('TSeekButton abre a janela, recebe o valor e fecha', async () => {
-    const seek = no('TSeekButton', { name: 'plano', action: { class: 'PlanoSeek', params: { _field_name: 'plano' } }, auxiliar: no('TEntry', { name: 'plano_nome', label: 'Nome do plano', editable: false }) });
-    const janela = pagina([no('TButton', { label: 'Escolher', action: { class: 'PlanoSeek', method: 'on_select', static: true } })], { class: 'PlanoSeek', title: 'Escolher plano', target: 'window' });
-    expect(await enviar([['Plano', seek]], async ({ usuario }) => {
+    const seek = no('TSeekButton', { name: 'pacote', action: { class: 'PacoteSeek', params: { _field_name: 'pacote' } }, auxiliar: no('TEntry', { name: 'pacote_nome', label: 'Nome do pacote', editable: false }) });
+    const janela = pagina([no('TButton', { label: 'Escolher', action: { class: 'PacoteSeek', method: 'on_select', static: true } })], { class: 'PacoteSeek', title: 'Escolher pacote', target: 'window' });
+    expect(await enviar([['Pacote', seek]], async ({ usuario }) => {
       await usuario.click(screen.getByRole('button', { name: 'Procurar' }));
-      const caixa = await screen.findByRole('dialog', { name: 'Escolher plano' });
+      const caixa = await screen.findByRole('dialog', { name: 'Escolher pacote' });
       expect(location.search).toBe('');
       await usuario.click(within(caixa).getByRole('button', { name: 'Escolher' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-      expect(screen.getByRole('textbox', { name: 'Plano' })).toHaveValue('2');
-    }, janela, soComandos({ command: 'send_data', form: 'f', data: { plano: '2', plano_nome: 'Completo' } }, { command: 'close_window' }))).toEqual({ plano: '2', plano_nome: 'Completo' });
+      expect(screen.getByRole('textbox', { name: 'Pacote' })).toHaveValue('2');
+    }, janela, soComandos({ command: 'send_data', form: 'f', data: { pacote: '2', pacote_nome: 'Completo' } }, { command: 'close_window' }))).toEqual({ pacote: '2', pacote_nome: 'Completo' });
   });
 });

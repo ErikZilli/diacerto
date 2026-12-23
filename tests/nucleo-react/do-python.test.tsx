@@ -10,7 +10,7 @@ const nos = JSON.parse(readFileSync('tests/nucleo-react/do-python.json', 'utf-8'
 it('desenha todas as peças da F4 com o JSON que o Python gera', async () => {
   const t = abrir(pagina(nos), soComandos());
   await screen.findByText('Texto solto');
-  const textos = ['Ver extrato', 'Site', 'Cadastros', 'Primeira', 'Exportar', /Falha de exemplo/, 'Ver aviso', 'Contratos', 'Contrato.pdf', 'aluno', 'Contato', 'Pedro', 'Novo contato', 'Sala 1',
+  const textos = ['Ver extrato', 'Site', 'Cadastros', 'Primeira', 'Exportar', /Falha de exemplo/, 'Ver aviso', 'Contratos', 'Contrato.pdf', 'cliente', 'Contato', 'Pedro', 'Novo contato', 'Sala 1',
     '21/12 a 04/01', 'Gráfico de barras', 'Gráfico de linhas', 'Gráfico de pizza', 'Receita', /48\.230,50/, 'Aviso de Joana <i>Prates</i>', 'Joana <i>Prates</i>', 'Olá, Joana <i>Prates</i>', /Quinta/];
   for (const texto of textos) expect(screen.getAllByText(texto).length, String(texto)).toBeGreaterThan(0);
   expect(document.querySelector('i')?.textContent).not.toBe('Prates');

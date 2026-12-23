@@ -82,12 +82,12 @@ describe('o que faltava da F3', () => {
 
   it('TFile amplia a imagem do próprio sistema, e nunca a de fora', async () => {
     const t = await mostrar(no('TForm', { name: 'f' }, [
-      no('TFile', { name: 'foto', popover: { title: 'Foto do aluno' }, value: { file_id: '1', file_name: 'a.png', url: '/arquivo/1' } }),
+      no('TFile', { name: 'foto', popover: { title: 'Foto do cliente' }, value: { file_id: '1', file_name: 'a.png', url: '/arquivo/1' } }),
       no('TFile', { name: 'fora', popover: {}, value: { file_id: '2', file_name: 'b.png', url: 'https://fora.com/b.png' } }),
     ]));
     await t.usuario.hover(screen.getByText('a.png'));
     const balao = await screen.findByRole('tooltip');
-    expect(balao).toHaveTextContent('Foto do aluno');
+    expect(balao).toHaveTextContent('Foto do cliente');
     expect(within(balao).getByRole('img', { name: 'a.png' })).toHaveAttribute('src', '/arquivo/1');
     await t.usuario.hover(screen.getByText('b.png'));
     expect(screen.queryByRole('tooltip')).toBeNull();
@@ -104,11 +104,11 @@ describe('THtmlRenderer', () => {
       no('TSection', { name: 'itens' }, [el('p', ['{{id}}: {{descricao}}']), '{{botao}}']),
       no('TSection', { name: 'vazia' }, [el('p', ['escondido'])]),
       no('TSection', { name: 'aviso' }, [el('p', ['aparece'])]),
-    ], { id: 7, pessoa: { nome: 'Joana' }, itens: [{ descricao: 'Aula' }, { id: 8, descricao: 'Tapete' }], vazia: [], aviso: true },
+    ], { id: 7, pessoa: { nome: 'Joana' }, itens: [{ descricao: 'Visita' }, { id: 8, descricao: 'Tapete' }], vazia: [], aviso: true },
     { 'itens.1.botao': no('TButton', { label: 'Tirar' }) }));
     expect(screen.getByRole('heading', { name: 'Olá, Joana!' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Abrir' })).toHaveAttribute('href', '/ver?id=7');
-    expect(screen.getByText('7: Aula')).toBeInTheDocument();
+    expect(screen.getByText('7: Visita')).toBeInTheDocument();
     expect(screen.getByText('8: Tapete')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Tirar' })).toHaveLength(1);
     expect(screen.queryByText('escondido')).toBeNull();
@@ -233,8 +233,8 @@ describe('TCardView e TIconView', () => {
     const t = await mostrar(no('TForm', { name: 'f' }, [no('TEntry', { name: 'busca', label: 'Buscar' })]), no('TCardView', {
       search: 'busca', actions: [{ label: 'Editar', icon: 'far:edit' }, { label: 'Excluir', icon: 'fas:trash' }], action_groups: [{ title: 'Mais', actions: [1] }], default_click: { head: true, body: false },
       items: [
-        { id: 1, title: ['Joana'], children: ['Plano A'], search_text: 'joana', actions: [x('on_edit', { id: 1 }), x('on_delete', { id: 1 })] },
-        { id: 2, title: ['Élcio'], children: ['Plano B'], search_text: 'Élcio', actions: [x('on_edit', { id: 2 }), null] },
+        { id: 1, title: ['Joana'], children: ['Pacote A'], search_text: 'joana', actions: [x('on_edit', { id: 1 }), x('on_delete', { id: 1 })] },
+        { id: 2, title: ['Élcio'], children: ['Pacote B'], search_text: 'Élcio', actions: [x('on_edit', { id: 2 }), null] },
       ],
     }));
     expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2);

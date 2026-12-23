@@ -15,7 +15,7 @@ describe('datagrid', () => {
     ],
     actions: [{ label: 'Editar', icon: 'far:edit blue' }, { label: 'Excluir', icon: 'far:trash-alt red' }],
     rows: [
-      { id: '2', cells: { id: 2, nome: '<b>Bia</b>', status: no('TElement', { tag: 'span', attributes: { class: 'label label-success' } }, ['Ativa']) },
+      { id: '2', cells: { id: 2, nome: '<b>Bia</b>', status: no('TElement', { tag: 'span', attributes: { class: 'label label-success' } }, ['Ativo']) },
         actions: [{ class: 'Form', method: 'on_edit', params: { id: 2 } }, null] },
     ],
   });
@@ -23,7 +23,7 @@ describe('datagrid', () => {
     const { pedidos, usuario } = abrir(pagina([grade]));
     const linha = await screen.findByRole('row', { name: /Bia/ });
     expect(within(linha).getByText('<b>Bia</b>')).toBeVisible();
-    expect(within(linha).getByText('Ativa')).toHaveClass('label-success');
+    expect(within(linha).getByText('Ativo')).toHaveClass('label-success');
     expect(within(linha).queryByRole('button', { name: 'Excluir' })).toBeNull();
     expect(screen.queryByText('Oculta')).toBeNull();
     expect(screen.getByRole('columnheader', { name: 'Id' })).toHaveAttribute('aria-sort', 'descending');
@@ -194,11 +194,11 @@ describe('motor', () => {
 
 describe('casca', () => {
   it('dois itens com o mesmo nome em grupos diferentes não acendem juntos', async () => {
-    casca.menu.push({ label: 'Logs', icon: 'fas:list', items: [{ label: 'Assinantes', action: { class: 'LogList' } }] });
+    casca.menu.push({ label: 'Logs', icon: 'fas:list', items: [{ label: 'Clientes', action: { class: 'LogList' } }] });
     try {
       abrir(pagina(['a'], { class: 'LogList' }));
       const menu = await screen.findByRole('navigation', { name: 'Principal' });
-      await waitFor(() => expect(within(menu).getAllByRole('link', { name: 'Assinantes' }).map((i) => i.getAttribute('aria-current'))).toEqual([null, 'page']));
+      await waitFor(() => expect(within(menu).getAllByRole('link', { name: 'Clientes' }).map((i) => i.getAttribute('aria-current'))).toEqual([null, 'page']));
     } finally {
       casca.menu.pop();
     }
@@ -234,7 +234,7 @@ describe('casca', () => {
       await waitFor(() => expect(within(modulos).getByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true'));
       expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Início']);
       await usuario.click(within(modulos).getByRole('button', { name: 'Cadastros' }));
-      expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Assinantes', 'Faturas e cobrança']);
+      expect(within(menu).getAllByRole('link').map((l) => l.textContent)).toEqual(['Clientes', 'Faturas e cobrança']);
       await usuario.type(screen.getByRole('searchbox', { name: 'Buscar no menu' }), 'inicio');
       expect(within(menu).getByRole('link', { name: 'Início' })).toBeVisible();
       expect(screen.queryByRole('contentinfo')).toBeNull();
@@ -246,31 +246,31 @@ describe('casca', () => {
     localStorage.clear();
     try {
       const { usuario, unmount, container } = abrir(pagina(['conteúdo normal']));
-      await usuario.click(await screen.findByRole('button', { name: 'Abrir Assinantes em aba' }));
+      await usuario.click(await screen.findByRole('button', { name: 'Abrir Clientes em aba' }));
       await usuario.click(screen.getByRole('button', { name: 'Abrir Faturas e cobrança em aba' }));
       const abas = screen.getByRole('navigation', { name: 'Páginas abertas' });
       expect(within(abas).getByRole('button', { name: 'Faturas e cobrança' })).toHaveAttribute('aria-current', 'page');
       expect(screen.getByText('conteúdo normal')).not.toBeVisible();
       expect(container.querySelectorAll('iframe')).toHaveLength(2);
       await usuario.click(screen.getByRole('button', { name: 'Fechar Faturas e cobrança' }));
-      expect(within(abas).getByRole('button', { name: 'Assinantes' })).toHaveAttribute('aria-current', 'page');
+      expect(within(abas).getByRole('button', { name: 'Clientes' })).toHaveAttribute('aria-current', 'page');
       await usuario.click(within(abas).getByRole('button', { name: 'Tela' }));
       expect(screen.getByText('conteúdo normal')).toBeVisible();
       unmount();
       abrir(pagina(['conteúdo normal']));
-      expect(await screen.findByRole('button', { name: 'Fechar Assinantes' })).toBeVisible();
+      expect(await screen.findByRole('button', { name: 'Fechar Clientes' })).toBeVisible();
     } finally { delete casca.layout; localStorage.clear(); }
   });
 
   it('menu em grupos com busca sem acento, item ativo e migalha', async () => {
-    const { pedidos, usuario } = abrir(pagina(['a'], { class: 'AssinanteForm', title: 'Editar' }));
+    const { pedidos, usuario } = abrir(pagina(['a'], { class: 'ClienteForm', title: 'Editar' }));
     const menu = await screen.findByRole('navigation', { name: 'Principal' });
-    await waitFor(() => expect(within(menu).getByRole('link', { name: 'Assinantes' })).toHaveAttribute('aria-current', 'page'));
+    await waitFor(() => expect(within(menu).getByRole('link', { name: 'Clientes' })).toHaveAttribute('aria-current', 'page'));
     const migalha = screen.getByRole('navigation', { name: 'Você está em' });
-    expect(migalha).toHaveTextContent('CadastrosAssinantesEditar');
+    expect(migalha).toHaveTextContent('CadastrosClientesEditar');
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Demonstração');
     await usuario.click(within(menu).getByRole('button', { name: 'Cadastros' }));
-    expect(within(menu).queryByRole('link', { name: 'Assinantes' })).toBeNull();
+    expect(within(menu).queryByRole('link', { name: 'Clientes' })).toBeNull();
     await usuario.type(screen.getByRole('searchbox', { name: 'Buscar no menu' }), 'cobranca');
     expect(within(menu).getAllByRole('link')).toHaveLength(1);
     await usuario.click(within(menu).getByRole('link', { name: 'Faturas e cobrança' }));

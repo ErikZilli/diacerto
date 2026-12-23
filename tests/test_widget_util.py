@@ -175,13 +175,13 @@ def test_xml_bread_crumb(tmp_path: Path) -> None:
 
 
 def test_page_step_e_pill_bar() -> None:
-    itens = [{"label": "Dados", "action": pronta()}, {"label": "Plano"}]
+    itens = [{"label": "Dados", "action": pronta()}, {"label": "Pacote"}]
     for classe in (TPageStep, TPillBar):
         peca = classe()
         peca.add_item("Dados", acao())
-        peca.add_item("Plano")
-        peca.select("Plano")
-        assert props(peca) == {"items": itens, "selected": "Plano"}
+        peca.add_item("Pacote")
+        peca.select("Pacote")
+        assert props(peca) == {"items": itens, "selected": "Pacote"}
     peca.select_index(0)  # type: ignore[attr-defined]
     assert props(peca) == {"items": itens, "selected_index": 0}
 
@@ -395,11 +395,11 @@ def test_card_view() -> None:
     cartoes.set_color_attribute("cor")
     cartoes.set_item_width(270)
     cartoes.set_content_height(80)
-    cartoes.set_item_class("plano")
+    cartoes.set_item_class("pacote")
     cartoes.set_use_button()
     cartoes.enable_default_click(True, False)
     cartoes.enable_search(TEntry("busca"), "nome")
-    cartoes.add_action(acao(id="{id}"), "Editar", "far:edit", title="Mudar o plano")
+    cartoes.add_action(acao(id="{id}"), "Editar", "far:edit", title="Mudar o pacote")
     cartoes.add_action(acao("on_proibido"), "Excluir", "far:trash-can", lambda objeto: objeto.id != 1)
     cartoes.add_action_group("Mais", [["Copiar", acao(), "far:copy"]], "fas:bars")
     cartoes.add_item(StdClass(id=1, nome="Essencial", valor="R$ 59,90", cor="#6b737c"))
@@ -423,7 +423,7 @@ def test_card_view() -> None:
             },
         ],
         "actions": [
-            {"label": "Editar", "icon": "far:edit", "title": "Mudar o plano"},
+            {"label": "Editar", "icon": "far:edit", "title": "Mudar o pacote"},
             {"label": "Excluir", "icon": "far:trash-can"},
             {"label": "Copiar", "icon": "far:copy"},
         ],
@@ -433,7 +433,7 @@ def test_card_view() -> None:
         "search": "busca",
         "item_width": 270,
         "content_height": 80,
-        "item_class": "plano",
+        "item_class": "pacote",
     }
     assert props(cartoes) == esperado
     cartoes.prepare_for_printing()
@@ -560,7 +560,7 @@ def test_kanban() -> None:
     quadro = TKanban()
     quadro.add_stage(1, "Contato", color="#eee")
     quadro.add_stage("2", "Fechado")
-    quadro.add_item(10, 1, "Joana", "Quer <b>aula</b>", "#2b6cd0")
+    quadro.add_item(10, 1, "Joana", "Quer <b>visita</b>", "#2b6cd0")
     quadro.add_item(11, "1", "{nome}", "{nome}", None, StdClass(nome="<b>Pedro</b>"))
     quadro.add_item_action("Editar", acao(), "far:edit", use_button=True).button_class = "btn-primary"
     quadro.add_item_action("Excluir", acao(), "far:trash-can", lambda objeto: objeto.id == 10)
@@ -589,7 +589,7 @@ def test_kanban() -> None:
                         "id": 10,
                         "title": "Joana",
                         "color": "#2b6cd0",
-                        "children": ["Quer ", negrito("aula")],
+                        "children": ["Quer ", negrito("visita")],
                         "actions": [pronta(id=10, key=10), pronta(id=10, key=10)],
                     },
                     {
@@ -622,7 +622,7 @@ def test_kanban_regras() -> None:
         quadro.set_stage_drop_action(acao("on_mover"))
     quadro.set_metadata("stage_field", "etapa")
     quadro.set_metadata("color_field", "cor")
-    quadro.add_stage(3, "Aula")
+    quadro.add_stage(3, "Visita")
     quadro.add_object(StdClass(id=9, etapa=3, cor="red"))
     assert props(quadro)["stages"][0]["items"] == [{"id": 9, "color": "red"}]
     quadro.clear()
@@ -640,8 +640,10 @@ def test_full_calendar(relogio: Any) -> None:
     agenda.set_event_click_action(acao())
     agenda.set_day_click_action(acao())
     agenda.set_event_update_action(acao("on_mover"))
-    aula = StdClass(nome="Ioga", sala=2)
-    agenda.add_event(1, "Ioga", "2026-12-22 14:30", datetime(2026, 12, 22, 15, 30), "/aula", "#fff", aula)
+    visita = StdClass(nome="Entrevista", sala=2)
+    agenda.add_event(
+        1, "Entrevista", "2026-12-22 14:30", datetime(2026, 12, 22, 15, 30), "/visita", "#fff", visita
+    )
     agenda.add_event(2, TFullCalendar.render_popover("Recesso", "Aviso", "Fechado"), "2026-12-24")
     assert props(agenda) == {
         "current_date": "2026-12-22",
@@ -656,11 +658,11 @@ def test_full_calendar(relogio: Any) -> None:
         "events": [
             {
                 "id": 1,
-                "title": "Ioga",
-                "popover": {"title": "Ioga", "content": ["Sala ", negrito("2")]},
+                "title": "Entrevista",
+                "popover": {"title": "Entrevista", "content": ["Sala ", negrito("2")]},
                 "start": "2026-12-22T14:30:00",
                 "end": "2026-12-22T15:30:00",
-                "url": "/aula",
+                "url": "/visita",
                 "color": "#fff",
             },
             {
@@ -746,10 +748,10 @@ def test_gantt(relogio: Any) -> None:
 def test_gantt_por_mes_cabecalho_e_objeto(relogio: Any) -> None:
     gantt = TGantt(TGantt.MODE_MONTHS)
     assert (gantt.get_start_date(), gantt.get_end_date()) == ("2026-12-01", "2027-02-28")
-    for nome, campo in {"group": "sala", "title": "[aula->nome]", "start": "ini", "end": "fim"}.items():
+    for nome, campo in {"group": "sala", "title": "[visita->nome]", "start": "ini", "end": "fim"}.items():
         gantt.set_metadata(f"{nome}_field", campo)
     gantt.set_metadata("attributes", {"popover": "Com {nome}"})
-    gantt.add_object(StdClass(id=5, sala=2, nome="Ioga", ini="2026-12-01", fim="2026-12-02"))
+    gantt.add_object(StdClass(id=5, sala=2, nome="Entrevista", ini="2026-12-01", fim="2026-12-02"))
     gantt.set_reload_action(acao())
     gantt.enable_size_mode_button(with_icon=False)
     gantt.add_header_action(acao(), "Novo", "fas:plus")
@@ -758,8 +760,8 @@ def test_gantt_por_mes_cabecalho_e_objeto(relogio: Any) -> None:
         {
             "id": 5,
             "row_id": 2,
-            "title": "Ioga",
-            "popover": {"content": ["Com Ioga"]},
+            "title": "Entrevista",
+            "popover": {"content": ["Com Entrevista"]},
             "start_time": "2026-12-01",
             "end_time": "2026-12-02",
         }

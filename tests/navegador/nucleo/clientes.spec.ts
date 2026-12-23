@@ -6,7 +6,7 @@ test('lista, busca, edita com validação, salva e exclui', async ({ page }) => 
   page.on('console', (m) => { if (m.type() === 'error') falhas.push(m.text()); });
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Assinantes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clientes' })).toBeVisible();
   await expect(page.getByText('1 a 10 de 603 registros')).toBeVisible();
 
   // Página 2 e ordenação
@@ -22,11 +22,11 @@ test('lista, busca, edita com validação, salva e exclui', async ({ page }) => 
 
   // Edita: o erro aparece no campo e nada se perde
   await page.getByRole('row', { name: /Marina Couto/ }).getByRole('button', { name: 'Editar' }).click();
-  await expect(page.getByRole('heading', { name: 'Editar assinante' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Editar cliente' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Cadastro' })).toHaveValue('23/05/2026');
   await page.getByRole('textbox', { name: 'Nome' }).fill('Marina Couto Lima');
   await page.getByRole('textbox', { name: 'E-mail' }).fill('');
-  await page.getByRole('tab', { name: 'Assinatura' }).click();
+  await page.getByRole('tab', { name: 'Comercial' }).click();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('textbox', { name: 'E-mail' })).toBeFocused();
   await expect(page.getByText(/O campo E-mail é obrigatório/)).toBeVisible();

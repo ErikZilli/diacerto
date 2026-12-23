@@ -75,13 +75,13 @@ def test_pizza() -> None:
 
 def test_indicador() -> None:
     indicador = TNumericIndicator()
-    indicador.set_title("Alunos")
+    indicador.set_title("Clientes")
     indicador.set_value(Decimal("603"))
     indicador.set_icon("fas:users")
     indicador.set_color("url(x)")
     assert para_json(indicador.show()) == {
         "type": "TNumericIndicator",
-        "props": {"title": "Alunos", "numeric_mask": MASCARA, "value": "603", "icon": "fas:users"},
+        "props": {"title": "Clientes", "numeric_mask": MASCARA, "value": "603", "icon": "fas:users"},
     }
     indicador.set_color("#1d7f50")
     assert indicador.show()["props"]["color"] == "#1d7f50"  # type: ignore[index]

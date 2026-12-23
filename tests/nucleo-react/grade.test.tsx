@@ -24,11 +24,11 @@ describe('datagrid completo', () => {
 
   it('grupos, subtotais e popover', async () => {
     const { usuario } = abrir(pagina([no('TDataGrid', { columns: colunas, rows: [
-      { kind: 'group', level: 0, label: 'Plano: Completo' },
+      { kind: 'group', level: 0, label: 'Pacote: Completo' },
       { id: 1, cells: { nome: 'Ana', valor: '5' }, popover: { title: 'Detalhe', content: ['Desde 2024'] } },
       { kind: 'subtotal', level: 0, cells: { valor: 'R$ 5,00' } },
     ] })]));
-    expect(await screen.findByRole('rowheader', { name: 'Plano: Completo' })).toHaveAttribute('colspan', '2');
+    expect(await screen.findByRole('rowheader', { name: 'Pacote: Completo' })).toHaveAttribute('colspan', '2');
     expect(screen.getByRole('row', { name: /R\$ 5,00/ })).toHaveClass('subtotal');
     await usuario.hover(screen.getByRole('row', { name: /Ana/ }));
     expect(await screen.findByRole('tooltip')).toHaveTextContent('DetalheDesde 2024');

@@ -13,10 +13,10 @@ test('campos: busca, seek, editor e envio', async ({ page }) => {
   await page.getByRole('option', { name: 'Marcos Vieira' }).click();
 
   await page.getByRole('button', { name: 'Procurar' }).click();
-  const janela = page.getByRole('dialog', { name: 'Escolher plano' });
+  const janela = page.getByRole('dialog', { name: 'Escolher pacote' });
   await janela.getByRole('row', { name: /Completo/ }).getByRole('button', { name: 'Escolher' }).click();
   await expect(janela).toBeHidden();
-  await expect(page.getByRole('textbox', { name: 'Nome do plano' })).toHaveValue('Completo');
+  await expect(page.getByRole('textbox', { name: 'Nome do pacote' })).toHaveValue('Completo');
 
   await page.getByRole('tab', { name: 'Texto e número' }).click();
   const editor = page.getByRole('textbox', { name: 'Página' });
@@ -34,7 +34,7 @@ test('campos: busca, seek, editor e envio', async ({ page }) => {
   const envio = page.waitForRequest(/on_save/);
   await page.getByRole('button', { name: 'Salvar' }).click();
   const { data } = (await envio).postDataJSON().form;
-  expect(data).toMatchObject({ cidade: '7', cliente: '2', dias: ['seg', 'qua'], plano: '2', valor: '1.234,50', inicio: '22/12/2026 14:30', aceite: '' });
+  expect(data).toMatchObject({ cidade: '7', cliente: '2', dias: ['seg', 'qua'], pacote: '2', valor: '1.234,50', inicio: '22/12/2026 14:30', aceite: '' });
   expect(data.pagina).toMatch(/<b>forte/);
   expect(data.pagina).not.toContain('style');
 });
@@ -58,7 +58,7 @@ test('listas: linhas, arrastar, arquivo e erro na linha certa', async ({ page })
   const envio = page.waitForRequest(/on_save/);
   await page.getByRole('button', { name: 'Salvar' }).click();
   const { data } = (await envio).postDataJSON().form;
-  expect(data.itens.map((i: { produto: string }) => i.produto)).toEqual(['Bola', 'Tapete de ioga', 'Faixa elástica']);
+  expect(data.itens.map((i: { produto: string }) => i.produto)).toEqual(['Bola', 'Caderno grande', 'Caneta azul']);
   expect(data).toMatchObject({ contrato: { file_id: 'f1', file_name: 'contrato-assinado.pdf' }, fotos: [{ file_name: 'foto.png' }], livres: ['ter', 'qua'], escolhidos: ['seg', 'qui', 'sex'], permissoes: ['1'] });
 });
 
@@ -84,11 +84,11 @@ test('recipientes: expansor, menu e página em quadro sem a casca', async ({ pag
   await page.keyboard.press('Escape');
   await expect(page.getByPlaceholder('Nome')).toBeHidden();
   const quadro = page.frameLocator('iframe');
-  await expect(quadro.getByRole('heading', { name: 'Vendas por plano' })).toBeVisible();
+  await expect(quadro.getByRole('heading', { name: 'Vendas por pacote' })).toBeVisible();
   await expect(quadro.getByRole('navigation')).toHaveCount(0);
   await page.getByRole('main').getByRole('button', { name: 'Cadastros' }).first().click();
-  await page.getByRole('main').getByRole('link', { name: 'Assinantes' }).click();
-  await expect(page.getByRole('heading', { name: 'Assinantes' })).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: 'Clientes' }).click();
+  await expect(page.getByRole('heading', { name: 'Clientes' })).toBeVisible();
 });
 
 test('campos altos começam na mesma linha, e o rótulo fica na altura do começo do campo', async ({ page }) => {

@@ -1,6 +1,6 @@
 from typing import Any
 
-from exemplos.vitrine.control.AssinanteList import _reais
+from exemplos.vitrine.control.ClienteList import _reais
 from exemplos.vitrine.model.Venda import Venda
 from nucleo.control import TAction, TWindow
 from nucleo.core.excecoes import NucleoError
@@ -22,7 +22,7 @@ def ficha(param: Any) -> list[Any]:
         raise NucleoError("Venda não encontrada.")
     return [
         TTextDisplay(f"{venda.cliente}, {venda.cidade}/{venda.uf}", None, 18, "b"),
-        TTextDisplay(f"Plano {venda.plano}, vendido por {venda.vendedor}"),
+        TTextDisplay(f"Pacote {venda.pacote}, vendido por {venda.vendedor}"),
         TTextDisplay(f"{TDate.date2br(venda.data)}, {_reais(round(venda.valor * 100))}"),
     ]
 

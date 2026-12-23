@@ -25,18 +25,18 @@ def casca() -> dict[str, Any]:
     return {
         "app": {"name": "Pylar"},
         "public": ["user", "notifications", "toolbar"],  # o exemplo não tem login
-        "company": {"name": "Estúdio Fôlego", "subtitle": "Pilates e ioga online"},
-        "home": {"class": "AssinanteList"},
+        "company": {"name": "Empresa Exemplo", "subtitle": "Dados fictícios"},
+        "home": {"class": "ClienteList"},
         "menu": [
             {
                 "label": "Cadastros",
                 "icon": "fas:folder-open",
                 "items": [
                     {
-                        "label": "Assinantes",
+                        "label": "Clientes",
                         "icon": "fas:users",
-                        "action": {"class": "AssinanteList"},
-                        "related": ["AssinanteForm"],
+                        "action": {"class": "ClienteList"},
+                        "related": ["ClienteForm"],
                     }
                 ],
             },
@@ -53,5 +53,5 @@ def casca() -> dict[str, Any]:
         "toolbar": [TElement.tag("span", [relogio, " ", dia]).show()],
         "notifications": {"count": 0, "items": []},
         "user": {"name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora"},
-        "footer": {"left": "Estúdio Fôlego", "right": "Pylar, demonstração. Nenhum dinheiro real."},
+        "footer": {"left": "Empresa Exemplo", "right": "Pylar, demonstração. Nenhum dinheiro real."},
     }

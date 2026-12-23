@@ -109,26 +109,26 @@ class VitrineCampos(TPage):
         valor = TNumeric("valor", 2, ",", ".", True)
         valor.add_validation("Valor", TMaxValueValidator(), [5000])
         valor.set_tip("Até 5.000,00")
-        alunos, desconto = TSpinner("alunos"), TSlider("desconto")
-        alunos.set_range(1, 20, 1)
+        clientes, desconto = TSpinner("clientes"), TSlider("desconto")
+        clientes.set_range(1, 20, 1)
         desconto.set_range(0, 100, 5)
-        nascimento, aula = TDate("nascimento"), TDateTime("aula")
+        nascimento, visita = TDate("nascimento"), TDateTime("visita")
         nascimento.set_mask("dd/mm/yyyy")
         nascimento.set_database_mask("yyyy-mm-dd")
-        aula.set_mask("dd/mm/yyyy hh:ii")
-        aula.set_database_mask("yyyy-mm-dd hh:ii")
-        self._linha(("Valor", valor), ("Alunos", alunos))
+        visita.set_mask("dd/mm/yyyy hh:ii")
+        visita.set_database_mask("yyyy-mm-dd hh:ii")
+        self._linha(("Valor", valor), ("Clientes", clientes))
         self._linha(("Desconto", desconto), ("Nascimento", nascimento))
-        self._linha(("Aula", aula), ("Horário", TTime("horario")))
+        self._linha(("Visita", visita), ("Horário", TTime("horario")))
 
     def _escolha(self) -> None:
         self.form.append_page("Escolha")
         estado, cidade = TCombo("estado"), TCombo("cidade")
         estado.add_items({"sc": "Santa Catarina", "pr": "Paraná"})
         estado.set_change_action(TAction([VitrineCampos, "on_estado"]))
-        plano, dias = TRadioGroup("plano"), TCheckGroup("dias")
-        plano.add_items({"e": "Essencial", "c": "Completo", "s": "Estúdio"})
-        plano.set_layout("horizontal")
+        pacote, dias = TRadioGroup("pacote"), TCheckGroup("dias")
+        pacote.add_items({"e": "Essencial", "c": "Completo", "s": "Exclusivo"})
+        pacote.set_layout("horizontal")
         dias.add_items(DIAS)
         dias.set_layout("horizontal")
         aceito, avisos = TCheckButton("aceito"), TCheckButton("avisos")
@@ -139,7 +139,7 @@ class VitrineCampos(TPage):
         nota.add_items({str(n): str(n) for n in range(1, 6)})
         etapa.add_items({"1": "Contato", "2": "Proposta", "3": "Fechado"})
         self._linha(("Estado", estado), ("Cidade (muda com o estado)", cidade))
-        self._linha(("Plano", plano))
+        self._linha(("Pacote", pacote))
         self._linha(("Dias", dias))
         self._linha(("Aceito os termos", aceito), ("Receber avisos", avisos))
         self._linha(("Nota", nota))
@@ -187,13 +187,13 @@ class VitrineCampos(TPage):
         self.itens.set_value([StdClass(produto="Tapete", preco=120.5), StdClass(produto="Faixa", preco=35)])
         self.form.add_content([TFormSeparator("Produtos, com soma e ordem")])
         self.form.add_fields([self.itens])
-        alunos = TCheckList("lista_alunos")
-        alunos.add_column("id", "Código", "center", "20%")
-        alunos.add_column("nome", "Aluno", "left", "80%")
+        clientes = TCheckList("lista_clientes")
+        clientes.add_column("id", "Código", "center", "20%")
+        clientes.add_column("nome", "Cliente", "left", "80%")
         nomes = ("Ana Prado", "Bruno Reis", "Carla Dias")
-        alunos.add_items([StdClass(id=i, nome=nome) for i, nome in enumerate(nomes, 1)])
-        self.form.add_content([TFormSeparator("Alunos")])
-        self.form.add_fields([alunos])
+        clientes.add_items([StdClass(id=i, nome=nome) for i, nome in enumerate(nomes, 1)])
+        self.form.add_content([TFormSeparator("Clientes")])
+        self.form.add_fields([clientes])
 
     @staticmethod
     def on_estado(param: Any) -> None:
@@ -221,11 +221,11 @@ class VitrineCampos(TPage):
                 cnpj="11.222.333/0001-81",
                 fone="(48) 90000-0327",
                 valor=1234.5,
-                alunos=4,
+                clientes=4,
                 desconto=15,
                 nascimento="1994-03-08",
-                aula="2027-01-11 18:30",
-                plano="c",
+                visita="2027-01-11 18:30",
+                pacote="c",
                 dias=["seg", "qua"],
                 nota="4",
                 etapa="2",

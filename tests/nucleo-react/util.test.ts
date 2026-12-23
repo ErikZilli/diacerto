@@ -89,9 +89,9 @@ describe('url segura', () => {
 
 describe('endereço da tela', () => {
   it('vai e volta', () => {
-    const url = urlDaAcao({ class: 'AssinanteForm', method: 'on_edit', params: { id: 603 } });
-    expect(url).toBe('/?class=AssinanteForm&method=on_edit&id=603');
-    expect(acaoDaUrl(url.slice(1))).toEqual({ class: 'AssinanteForm', method: 'on_edit', params: { id: '603' } });
+    const url = urlDaAcao({ class: 'ClienteForm', method: 'on_edit', params: { id: 603 } });
+    expect(url).toBe('/?class=ClienteForm&method=on_edit&id=603');
+    expect(acaoDaUrl(url.slice(1))).toEqual({ class: 'ClienteForm', method: 'on_edit', params: { id: '603' } });
   });
   it('sem classe não há ação', () => {
     expect(acaoDaUrl('?id=1')).toBeNull();

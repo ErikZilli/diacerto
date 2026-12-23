@@ -82,7 +82,7 @@ def cliente(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestCli
         monkeypatch.setitem(AdiantiApplicationLoader._carregadas, classe.__name__, classe)
     config = {
         "general": {"application": "teste", "seed": "s" * 32},
-        "permission": {"public_classes": ["AssinanteList", "AssinanteForm", "ApoioPage"]},
+        "permission": {"public_classes": ["ClienteList", "ClienteForm", "ApoioPage"]},
         "files": {
             "output_dir": str(tmp_path / "out"),
             "upload_dir": str(tmp_path / "up"),
@@ -105,7 +105,7 @@ def pedir(cliente: TestClient, query: str, corpo: Any = None, **extra: Any) -> A
 
 
 def test_lista_e_cabecalhos(cliente: TestClient) -> None:
-    resposta = pedir(cliente, "class=AssinanteList")
+    resposta = pedir(cliente, "class=ClienteList")
     envelope = resposta.json()
     assert resposta.status_code == 200
     assert set(envelope) == {"version", "request_id", "page", "commands", "errors"}
@@ -136,7 +136,7 @@ def test_login_troca_o_id_e_libera_so_o_programa(cliente: TestClient) -> None:
 
 
 def test_sem_cabecalho_e_recusado(cliente: TestClient) -> None:
-    assert cliente.post("/engine?class=AssinanteList", json={}).status_code == 403
+    assert cliente.post("/engine?class=ClienteList", json={}).status_code == 403
     assert cliente.post("/engine/upload?class=ApoioPage", files={"file": b"x"}).status_code == 403
 
 
@@ -144,14 +144,14 @@ def test_sem_cabecalho_e_recusado(cliente: TestClient) -> None:
     "corpo", ["{", "[]", '"x"', '{"params": [1]}', '{"form": 3}', '{"form": {"data": [1]}}', "[" * 9999]
 )
 def test_corpo_invalido(cliente: TestClient, corpo: str) -> None:
-    resposta = cliente.post("/engine?class=AssinanteList", content=corpo, headers=H)
+    resposta = cliente.post("/engine?class=ClienteList", content=corpo, headers=H)
     assert resposta.status_code == 400 and resposta.json()["commands"][0]["kind"] == "error"
 
 
 def test_corpo_grande_e_sem_tamanho(cliente: TestClient) -> None:
-    grande = cliente.post("/engine?class=AssinanteList", content=b" " * (2 * 1024 * 1024 + 1), headers=H)
+    grande = cliente.post("/engine?class=ClienteList", content=b" " * (2 * 1024 * 1024 + 1), headers=H)
     assert grande.status_code == 413
-    pedacos = cliente.post("/engine?class=AssinanteList", content=iter([b"{}"]), headers=H)
+    pedacos = cliente.post("/engine?class=ClienteList", content=iter([b"{}"]), headers=H)
     assert pedacos.status_code == 411
 
 
@@ -165,11 +165,11 @@ def test_classe_e_metodo_so_da_query(cliente: TestClient) -> None:
 
 
 def test_get_e_link_so_leem(cliente: TestClient) -> None:
-    assert cliente.get("/engine?class=AssinanteList&method=on_reload").status_code == 200
-    for query in ("class=AssinanteList&method=delete&key=327", "class=AssinanteForm&method=on_save&nome=x"):
+    assert cliente.get("/engine?class=ClienteList&method=on_reload").status_code == 200
+    for query in ("class=ClienteList&method=delete&key=327", "class=ClienteForm&method=on_save&nome=x"):
         assert cliente.get(f"/engine?{query}").status_code == 403
         assert pedir(cliente, query, {"from_url": True}).status_code == 403
-    edicao = pedir(cliente, "class=AssinanteForm&method=on_edit", {"params": {"key": 327}, "from_url": True})
+    edicao = pedir(cliente, "class=ClienteForm&method=on_edit", {"params": {"key": 327}, "from_url": True})
     assert edicao.json()["page"]["title"] == "Editar"
 
 
@@ -184,7 +184,7 @@ def test_rotas_que_nao_existem(cliente: TestClient) -> None:
 
 
 def test_casca_mostra_so_o_permitido(cliente: TestClient) -> None:
-    assert cliente.get("/engine/shell").json()["menu"][0]["items"][0]["action"] == {"class": "AssinanteList"}
+    assert cliente.get("/engine/shell").json()["menu"][0]["items"][0]["action"] == {"class": "ClienteList"}
     AdiantiApplicationConfig.load({"general": {"application": "teste"}})
     fechada = cliente.get("/engine/shell")
     assert fechada.status_code == 200
@@ -195,7 +195,7 @@ def test_menu_filtrado_em_qualquer_nivel(cliente: TestClient) -> None:
     from nucleo.core.contexto import escopo_requisicao
     from nucleo.engine.app import _so_o_permitido
 
-    pode, nega = {"class": "AssinanteList"}, {"class": "OutraPage"}
+    pode, nega = {"class": "ClienteList"}, {"class": "OutraPage"}
     permitido = {"label": "y", "action": pode}
     menu = [
         {"label": "Direto", "action": pode},
@@ -320,24 +320,22 @@ def test_exemplo_de_ponta_a_ponta(cliente: TestClient) -> None:
         "id": "",
         "nome": "Zé",
         "email": "ze@x.com",
-        "plano": "completo",
+        "pacote": "completo",
         "pagamento": "pix",
         "cadastro": "01/01/2000",
     }
     resposta = pedir(
-        cliente, "class=AssinanteForm&method=on_save", {"form": {"name": "form_assinante", "data": novo}}
+        cliente, "class=ClienteForm&method=on_save", {"form": {"name": "form_cliente", "data": novo}}
     ).json()
     assert [c["command"] for c in resposta["commands"]] == ["toast", "send_data", "load_page"]
-    texto = pedir(cliente, "class=AssinanteForm&method=on_edit", {"params": {"key": 604}}).text
+    texto = pedir(cliente, "class=ClienteForm&method=on_edit", {"params": {"key": 604}}).text
     assert "Zé" in texto and "01/01/2000" not in texto, "campo só de leitura não é gravado"
-    resposta = pedir(
-        cliente, "class=AssinanteForm&method=on_save", {"form": {"name": "f", "data": {}}}
-    ).json()
+    resposta = pedir(cliente, "class=ClienteForm&method=on_save", {"form": {"name": "f", "data": {}}}).json()
     assert resposta["page"] is None and resposta["commands"] == [], "erro de campo não mexe no título da tela"
-    assert set(resposta["errors"]["fields"]) == {"nome", "email", "plano", "pagamento"}
-    ruim = {**novo, "plano": "gratis"}
+    assert set(resposta["errors"]["fields"]) == {"nome", "email", "pacote", "pagamento"}
+    ruim = {**novo, "pacote": "gratis"}
     resposta = pedir(
-        cliente, "class=AssinanteForm&method=on_save", {"form": {"name": "f", "data": ruim}}
+        cliente, "class=ClienteForm&method=on_save", {"form": {"name": "f", "data": ruim}}
     ).json()
     assert "inválidos" in resposta["commands"][0]["text"]
 

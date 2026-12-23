@@ -1,7 +1,7 @@
 from typing import Any
 
-from exemplos.vitrine.control.AssinanteList import _reais
-from exemplos.vitrine.dados_vitrine import PLANOS
+from exemplos.vitrine.control.ClienteList import _reais
+from exemplos.vitrine.dados_vitrine import PACOTES
 from nucleo.base import TStandardList
 from nucleo.control import TAction
 from nucleo.widget.container import TPanelGroup
@@ -29,25 +29,25 @@ class VitrineVendas(TStandardList):
         self.set_limit(15)
         self.set_use_toast(True)
         self.add_filter_field("cliente", "like")
-        self.add_filter_field("plano", "=")
+        self.add_filter_field("pacote", "=")
 
-        plano = TCombo("plano")
-        plano.add_items({nome: nome for nome in PLANOS})
-        plano.set_default_option("Todos")
+        pacote = TCombo("pacote")
+        pacote.add_items({nome: nome for nome in PACOTES})
+        pacote.set_default_option("Todos")
         self.form = BootstrapFormBuilder("form_vitrine_vendas")
         self.form.set_form_title("Vendas por estado")
-        self.form.add_fields([TLabel("Cliente")], [TEntry("cliente")], [TLabel("Plano")], [plano])
+        self.form.add_fields([TLabel("Cliente")], [TEntry("cliente")], [TLabel("Pacote")], [pacote])
         self.form.add_action("Buscar", TAction([self, "on_search"]), "fas:magnifying-glass blue")
         self.form.set_data(self.dados_da_busca())
 
         self.datagrid = BootstrapDatagridWrapper(TDataGrid())
         self.datagrid.add_group("uf", "Estado: ")
-        self.datagrid.enable_popover("Venda {id}", "Vendedor: <b>{vendedor}</b><br>Plano: {plano}")
+        self.datagrid.enable_popover("Venda {id}", "Vendedor: <b>{vendedor}</b><br>Pacote: {pacote}")
         colunas = [
             ("id", "Id", "center"),
             ("cliente", "Cliente", "left"),
             ("cidade", "Cidade", "left"),
-            ("plano", "Plano", "left"),
+            ("pacote", "Pacote", "left"),
             ("data", "Data", "center"),
             ("valor", "Valor", "right"),
         ]
@@ -62,7 +62,7 @@ class VitrineVendas(TStandardList):
             if nome == "valor":
                 coluna.set_transformer(lambda valor: _reais(round(float(valor or 0) * 100)))
                 coluna.enable_total("sum")
-            if nome in ("id", "cidade", "plano", "data"):
+            if nome in ("id", "cidade", "pacote", "data"):
                 coluna.enable_auto_hide(820)
 
         abrir = TDataGridAction(["VitrineJanela", "on_ver"])

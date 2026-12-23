@@ -14,7 +14,7 @@ from nucleo.widget.util import TFullCalendar, TGantt
 
 
 class VitrineAgenda(TPage):
-    """Agenda das aulas e Gantt das obras. Mover ou esticar grava no banco."""
+    """Agenda das visitas e Gantt das obras. Mover ou esticar grava no banco."""
 
     def __init__(self, param: Any = None) -> None:
         super().__init__()
@@ -41,28 +41,30 @@ class VitrineAgenda(TPage):
                 gantt.add_event(
                     obra.id, obra.sala_id, obra.titulo, obra.inicio, obra.fim, obra.cor, obra.andamento
                 )
-        self.add(TPanelGroup.pack("Agenda das aulas", agenda), TPanelGroup.pack("Gantt", gantt))
+        self.add(TPanelGroup.pack("Agenda das visitas", agenda), TPanelGroup.pack("Gantt", gantt))
 
     @staticmethod
     def on_eventos(param: Any) -> None:
         """Só o período que está na tela."""
         inicio, fim = TFullCalendar.get_interval(param)
         criterio = TCriteria()
-        criterio.add(TFilter("tipo", "=", "aula"))
+        criterio.add(TFilter("tipo", "=", "visita"))
         criterio.add(TFilter("inicio", ">=", f"{inicio:%Y-%m-%d %H:%M:%S}"))
         criterio.add(TFilter("inicio", "<", f"{fim:%Y-%m-%d %H:%M:%S}"))
         agenda = TFullCalendar()
-        agenda.enable_popover("{titulo}", "Com {professor}")
+        agenda.enable_popover("{titulo}", "Com {vendedor}")
         with TTransaction.open("exemplo"):
-            for aula in TRepository(Reserva).load(criterio):
-                agenda.add_event(aula.id, aula.titulo, aula.inicio, aula.fim, None, aula.cor, aula)
+            for visita in TRepository(Reserva).load(criterio):
+                agenda.add_event(
+                    visita.id, visita.titulo, visita.inicio, visita.fim, None, visita.cor, visita
+                )
         devolver_dados(agenda.get_events())
 
     @staticmethod
     def on_ver(param: Any) -> None:
         with TTransaction.open("exemplo"):
             reserva = _reserva(param)
-        TToast.show("info", f"{reserva.titulo}, com {reserva.professor}")
+        TToast.show("info", f"{reserva.titulo}, com {reserva.vendedor}")
 
     @staticmethod
     def on_mover(param: Any) -> None:

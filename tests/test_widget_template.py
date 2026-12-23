@@ -45,14 +45,14 @@ def test_json_do_contrato() -> None:
     <!--[/main]-->
     """
     pessoa = StdClass(nome="Joana", senha="segredo")
-    itens = [{"descricao": "Aula", "valor": "R$ 59,90", "custo": 10}]
+    itens = [{"descricao": "Visita", "valor": "R$ 59,90", "custo": 10}]
     assert props(html, {"pessoa": pessoa, "itens": itens, "grade": TElement.tag("b", "x"), "outro": 1}) == {
         "template": [
             el("h3", "Olá, {{pessoa.nome}}"),
             secao("itens", el("p", "{{descricao}}: {{valor}}")),
             "{{grade}}",
         ],
-        "data": {"pessoa": {"nome": "Joana"}, "itens": [{"descricao": "Aula", "valor": "R$ 59,90"}]},
+        "data": {"pessoa": {"nome": "Joana"}, "itens": [{"descricao": "Visita", "valor": "R$ 59,90"}]},
         "components": {"grade": el("b", "x")},
     }
 
@@ -135,11 +135,11 @@ def test_contas_e_formatos_sao_feitos_no_servidor() -> None:
     html = """<!--[itens]--><p>{$n}: number_format(evaluate({$q} * {$v}), 2, ',', '.')</p>
     {% set total += {$q} * {$v} %}<!--[/itens]--><b>number_format({$total}, 2, ',', '.')</b>
     <i>date_format({$dia}, 'd/m/Y')</i>"""
-    itens = [{"n": "Aula", "q": 2, "v": Decimal("10.50")}, {"n": "Taxa", "q": 1, "v": 3}]
+    itens = [{"n": "Visita", "q": 2, "v": Decimal("10.50")}, {"n": "Taxa", "q": 1, "v": 3}]
     modelo = THtmlRenderer.create_from_string(html)
     modelo.enable_section("main", {"dia": "2026-12-22"})
     modelo.enable_section("itens", itens, True)
-    assert modelo.get_contents() == "<p>Aula: 21,00</p><p>Taxa: 3,00</p><b>24,00</b> <i>22/12/2026</i>"
+    assert modelo.get_contents() == "<p>Visita: 21,00</p><p>Taxa: 3,00</p><b>24,00</b> <i>22/12/2026</i>"
 
 
 def test_conteudo_em_html_escapa_os_valores() -> None:
