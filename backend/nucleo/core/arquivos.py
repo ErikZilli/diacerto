@@ -266,13 +266,16 @@ def nome_do_anexo(caminho: str | Path) -> str | None:
     return str(ficha["nome"]) if ficha and ficha["arquivo"] == achado[1] else None
 
 
-def url_do_anexo(caminho: str) -> str | None:
-    """Endereço do anexo, ou None (com aviso no log) se o arquivo não é um anexo registrado."""
+def url_do_anexo(caminho: str, conferir: tuple[str, str, Any] | None = None) -> str | None:
+    """Endereço do anexo, ou None (com aviso no log) se o arquivo não é um anexo registrado.
+
+    `conferir` está em `url_de_download`.
+    """
     nome = nome_do_anexo(caminho)
     if nome is None:
         _log.warning("Caminho que não é de um anexo em um campo de arquivo: %.200r", caminho)
         return None
-    return url_de_download(caminho, nome)
+    return url_de_download(caminho, nome, conferir)
 
 
 # --- saída -------------------------------------------------------------------------------------------
@@ -303,10 +306,15 @@ def novo_arquivo_de_saida(extensao: str) -> Path:
     return pasta / f"{secrets.token_hex(16)}.{extensao}"
 
 
-def url_de_download(caminho: str | Path, nome: str | None = None) -> str:
+def url_de_download(
+    caminho: str | Path, nome: str | None = None, conferir: tuple[str, str, Any] | None = None
+) -> str:
     """Endereço que baixa o arquivo, só para o usuário atual e por uma hora.
 
     Só sai arquivo das pastas de anexos, de `files.output_dir` e de `files.download_dirs`.
+
+    `conferir` é `(classe, método, id)`: a cada download, `classe.método({"id": id})` roda de novo e recusa
+    com um erro. Sem ele, quem perdeu o acesso ainda baixa até o link vencer.
     """
     achado = _pode_baixar(Path(caminho))
     if achado is None:
@@ -315,13 +323,27 @@ def url_de_download(caminho: str | Path, nome: str | None = None) -> str:
     pasta, arquivo = achado
     if pasta in _pastas_de_anexos():
         arquivo = _codigo_do_anexo(arquivo)
-    dados = {"dir": pasta, "file": arquivo, "name": nome_seguro(nome or Path(caminho).name)}
+    dados: dict[str, Any] = {"dir": pasta, "file": arquivo, "name": nome_seguro(nome or Path(caminho).name)}
+    if conferir is not None:
+        dados["check"] = list(conferir)
     return f"/engine/download?signed={assinar(dados, _DOWNLOAD, validade=UMA_HORA)}"
+
+
+def _conferir_acesso(classe: str, metodo: str, id: Any) -> None:
+    """Classe e método vêm do endereço assinado: quem escreveu foi o servidor."""
+    from nucleo.core.adianti_core_loader import AdiantiCoreLoader
+
+    tela = AdiantiCoreLoader.autoload(classe)
+    if tela is None:
+        raise NaoEncontradoError(_t("File not found"))
+    getattr(tela, metodo)({"id": id})
 
 
 def arquivo_para_baixar(assinado: Any) -> tuple[Path, str]:
     """O endereço leva o nome da pasta e um código, ou o caminho a partir dela. Confere tudo de novo."""
     dados = abrir(assinado, _DOWNLOAD)
+    if "check" in dados:
+        _conferir_acesso(*dados["check"])
     pasta, arquivo = _pastas_de_download().get(str(dados.get("dir"))), str(dados.get("file") or "")
     if pasta is not None and dados["dir"] in _pastas_de_anexos():
         arquivo = str((_ler_ficha(pasta, arquivo) or {}).get("arquivo") or "")

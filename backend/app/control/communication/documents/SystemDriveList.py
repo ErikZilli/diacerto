@@ -317,11 +317,18 @@ class SystemDriveList(TPage):
 
     @staticmethod
     def _endereco(documento: SystemDocument) -> str:
-        """Só para quem pediu, e por uma hora."""
-        endereco = url_do_anexo(str(documento.filename))
+        """Só para quem pediu, por uma hora e enquanto tiver acesso."""
+        conferir = ("SystemDriveList", "conferir_download", documento.id)
+        endereco = url_do_anexo(str(documento.filename), conferir)
         if endereco is None or documento.get_file() is None:
             raise NaoEncontradoError(_t("File not found"))
         return endereco
+
+    @staticmethod
+    def conferir_download(param: Any) -> None:
+        """Roda a cada download: parar de compartilhar derruba o link que a pessoa já tinha."""
+        with TTransaction.open("communication"):
+            que_vejo("file", codigo_do_pedido(param))
 
     def on_view(self, param: Any) -> None:
         """O conteúdo ao lado: texto ou imagem. O resto é baixado."""

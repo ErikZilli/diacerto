@@ -451,7 +451,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - `TRadioButton` solto sai como `TRadioGroup` de um item.
 - `TCheckList` só devolve id que está na lista. Em campo de itens fixos (`TCombo` e parecidos), confira a chave antes de gravar, como na origem.
 - Campo travado (`set_editable(False)`) **não é lido do pedido**: `form.get_data()` deixa o campo fora do objeto e o banco mantém o valor. Registro novo leva o valor que a página pôs. A chave primária (ou `id`, em `StdClass`) é lida mesmo travada. Se outra ação preenche o campo na tela, chame `enable_post_when_locked()` e confira o valor. Dentro de um `TFieldList` o campo travado ainda é lido, porque a linha não tem ligação com o banco.
-- `TFile` e `TMultiFile` só dão endereço de download para arquivo registrado pelo próprio envio, dentro de `files.attachments_dir`. Arquivo antigo entra com `registrar_anexo`. O endereço assinado leva um código, não o caminho.
+- `TFile` e `TMultiFile` só dão endereço de download para arquivo registrado pelo próprio envio, dentro de `files.attachments_dir`. Arquivo antigo entra com `registrar_anexo`. O endereço assinado leva um código, não o caminho. `url_do_anexo(caminho, (classe, método, id))` confere o acesso a cada download.
 - `define_current` (`TArrowStep`), `reload_completion` e `change_mask` (`TEntry`) recebem o nome do formulário primeiro. Na troca de itens de grupo, só `value` vale em `options`.
 - `disable_field` e as outras funções de estado viram o comando `field_state`.
 
@@ -587,6 +587,7 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - `has_permission` de pasta e de documento funciona na raiz e olha os grupos em todos os níveis.
 - Apagar notícia, página e mensagem apaga junto curtidas, comentários e marcadores.
 - A Comunicação separa as unidades (`app/model/communication/alcance.py`): a pessoa só vê nos Contatos, manda mensagem e compartilha com quem divide uma unidade com ela. Quem é de `admin_groups` alcança todos, e o que compartilha chega a todos. Vale na leitura: compartilhar com um grupo só atinge quem o dono alcança, e sair da unidade corta o que já estava compartilhado. A mensagem recebida continua na caixa, mas não se responde a quem é de fora. Com `multiunit` desligado, todos se alcançam. Os Contatos não mostram o endereço. Wiki e notícias seguem por grupo. Na origem todos veem todos.
+- O link de um documento só vale enquanto a pessoa tem acesso: parar de compartilhar, mandar para a lixeira ou sair da unidade derruba na hora.
 - `SystemPostComment.get_html_content` ainda não mostra a foto: ela entra com a tela de perfil.
 
 **Log**
