@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import transacao, usuario_da_sessao
 from nucleo.control import TAction
 from nucleo.core.relogio import agora_texto
@@ -41,6 +42,12 @@ class SystemNotification(TRecord):
         for antigo, novo in (("fa fa-", "fa:"), ("far fa-", "far:"), ("fas fa-", "fas:")):
             icone = icone.replace(antigo, novo)
         return icone
+
+    def get_action_name(self) -> str:
+        return self.action_label or _t("Open" if self.action_url else "Mark as read")
+
+    def get_action_icon(self) -> str:
+        return self.get_icon_ok() or ("fas:arrow-right" if self.action_url else "fas:check")
 
     def get_check_style(self) -> str:
         riscado = "text-decoration:line-through;color: var(--bs-secondary);"

@@ -133,6 +133,7 @@ def test_abrir_o_aviso_marca_e_leva_a_tela(ana: Navegador) -> None:
 
 
 def test_lista_de_avisos(ana: Navegador) -> None:
+    aviso(subject="Com nome", action_url="class=WelcomeView", action_label="Ver fatura", icon="far fa-bell")
     aviso(subject="Com tela", action_url="class=WelcomeView")
     aviso(subject="Sem tela", message="<b>não é marcação</b>")
     aviso(subject="Lido", checked="Y")
@@ -140,8 +141,13 @@ def test_lista_de_avisos(ana: Navegador) -> None:
     pagina = ana("SystemNotificationList", "on_reload")
     [cartoes] = nos(pagina["page"], "TCardView")
     assert pagina["page"]["container"] == "adianti_right_panel" and "da Bia" not in texto_da(pagina)
-    quais = [[bool(acao) for acao in item["actions"]] for item in cartoes["props"]["items"]]
-    assert quais == [[False, False], [False, True], [True, False]]  # do mais novo para o mais antigo
+    itens = cartoes["props"]["items"]  # do mais novo para o mais antigo
+    assert [bool(item["actions"][0]) for item in itens] == [False, True, True, True]
+    assert [item["action_labels"][0] for item in itens[1:]] == [
+        {"label": "Marcar como lido", "icon": "fas:check"},
+        {"label": "Abrir", "icon": "fas:arrow-right"},
+        {"label": "Ver fatura", "icon": "far:bell"},
+    ]
     assert "<b>não é marcação</b>" in texto_da(pagina)
 
 

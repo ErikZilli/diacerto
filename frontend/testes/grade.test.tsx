@@ -36,6 +36,21 @@ describe('datagrid completo', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('clicar no grupo recolhe as linhas dele e deixa o subtotal', async () => {
+    const grupo = (level: number, label: string) => ({ kind: 'group', level, label });
+    const { usuario } = abrir(pagina([no('TDataGrid', { columns: colunas, rows: [
+      grupo(0, 'Um'), grupo(1, 'Um.A'), { id: 1, cells: { nome: 'Ana', valor: '5' } }, { kind: 'subtotal', level: 1, cells: { valor: 'sub A' } }, { kind: 'subtotal', level: 0, cells: { valor: 'sub Um' } },
+      grupo(0, 'Dois'), { id: 2, cells: { nome: 'Bia', valor: '7' } },
+    ] })]));
+    const um = await screen.findByRole('button', { name: 'Um' });
+    await usuario.click(um);
+    expect(um).toHaveAttribute('aria-expanded', 'false');
+    for (const some of ['Um.A', 'Ana', 'sub A']) expect(screen.queryByText(some)).toBeNull();
+    for (const fica of ['sub Um', 'Dois', 'Bia']) expect(screen.getByText(fica)).toBeVisible();
+    await usuario.click(um);
+    expect(screen.getByText('Ana')).toBeVisible();
+  });
+
   it('busca na coluna e busca rápida filtram na tela', async () => {
     const rows = [{ id: 1, cells: { nome: no('TElement', { tag: 'b' }, ['Ána']), valor: 1 }, search_text: 'ana vip' }, { id: 2, cells: { nome: 'Bia', valor: 2 }, search_text: 'bia' }];
     const { pedidos, usuario } = abrir(pagina([no('TEntry', { name: 'busca', label: 'Busca' }), no('TDataGrid', { columns: colunas, rows, search_input: 'busca' })]));

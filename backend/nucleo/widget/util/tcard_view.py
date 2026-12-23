@@ -20,6 +20,7 @@ from nucleo.widget.util.comum import (
     compacto,
     conteudo,
     icone,
+    texto,
     visivel,
 )
 from nucleo.widget.util.item_com_modelo import ComFormularios, ComModelo
@@ -97,7 +98,7 @@ class TCardView(ComModelo, ComFormularios):
         display_condition: Condicao = None,
         title: str | None = None,
     ) -> StdClass:
-        """Rótulo e ícone são os mesmos em todos os cartões."""
+        """Rótulo e ícone podem levar `{campo}`: aí cada cartão mostra os seus."""
         acao = StdClass(action=action, label=label, icon=icon, condition=display_condition, title=title)
         self._actions.append(acao)
         return acao
@@ -160,7 +161,18 @@ class TCardView(ComModelo, ComFormularios):
             )
         buscados = (to_text(ler_propriedade(objeto, nome)) for nome in self._search_attributes)
         item["search_text"] = " ".join(filter(None, buscados))
+        if any(self._varia(a) for a in acoes):
+            item["action_labels"] = [
+                {"label": texto(a.label, objeto), "icon": icone(texto(a.icon, objeto))}
+                if self._varia(a)
+                else None
+                for a in acoes
+            ]
         return {**compacto(item), **({"actions": [self._acao(a, objeto) for a in acoes]} if acoes else {})}
+
+    @staticmethod
+    def _varia(acao: StdClass) -> bool:
+        return any(isinstance(valor, str) and "{" in valor for valor in (acao.label, acao.icon))
 
     @staticmethod
     def _acao(acao: StdClass, objeto: Any) -> dict[str, Any] | None:

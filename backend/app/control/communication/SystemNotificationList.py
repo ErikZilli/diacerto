@@ -37,21 +37,13 @@ class SystemNotificationList(AdiantiStandardCollectionTrait, TPage):
         cartoes.set_use_button()
         cartoes.set_title_attribute("subject")
         cartoes.set_item_template_callback(self._aviso)
-        for rotulo, icone, tem_tela in (
-            (_t("Open"), "fas:arrow-right", True),
-            (_t("Mark as read"), "fas:check", False),
-        ):
-            acao = TAction(
-                ["SystemNotificationFormView", "on_execute_action"],
-                {"id": "{id}", "static": "1", "na_lista": "1"},
-            )
-            acao.set_post()
-            cartoes.add_action(
-                acao,
-                rotulo,
-                icone,
-                _com_tela if tem_tela else _sem_tela,
-            )
+        acao = TAction(
+            ["SystemNotificationFormView", "on_execute_action"],
+            {"id": "{id}", "static": "1", "na_lista": "1"},
+        )
+        acao.set_post()
+        # o nome e o ícone que quem mandou o aviso deu à ação
+        cartoes.add_action(acao, "{action_name}", "{action_icon}", _novo)
         self.set_collection_object(cartoes)
         self.page_navigation = TPageNavigation()
         self.page_navigation.set_action(TAction([self, "on_reload"]))
@@ -66,9 +58,5 @@ class SystemNotificationList(AdiantiStandardCollectionTrait, TPage):
         return caixa
 
 
-def _com_tela(aviso: Any) -> bool:
-    return aviso.checked != "Y" and bool(aviso.action_url)
-
-
-def _sem_tela(aviso: Any) -> bool:
-    return aviso.checked != "Y" and not aviso.action_url
+def _novo(aviso: Any) -> bool:
+    return bool(aviso.checked != "Y")

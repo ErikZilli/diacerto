@@ -427,7 +427,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 | `TTreeView` | `items: [{key, label, icon?, items?}]` ou `{children: [nós]}`; `collapsed`, `width`, `item_icon`, `item_action` | `key`, `value` |
 
 ### `TCardView`
-`items: [{id, title: [nós], children: [nós], color, search_text, actions: [ação ou null]}]`, `actions: [{label, icon, title}]` (mesma ordem de `items[].actions`), `action_groups: [{title, icon, actions: [índices de actions]}]`, `use_button`, `item_width`, `item_height`, `content_height`, `item_class`, `default_click: {head, body}` (clique chama a primeira ação), `search` (nome do campo da página, como no datagrid), `navigation` (nó `TPageNavigation`), `empty_message`.
+`items: [{id, title: [nós], children: [nós], color, search_text, actions: [ação ou null]}]`, `actions: [{label, icon, title}]` (mesma ordem de `items[].actions`), `action_groups: [{title, icon, actions: [índices de actions]}]`, `use_button`, `item_width`, `item_height`, `content_height`, `item_class`, `items[].action_labels: [{label, icon} ou null]` (só quando o rótulo da ação leva `{campo}`: vale no lugar do comum), `default_click: {head, body}` (clique chama a primeira ação), `search` (nome do campo da página, como no datagrid), `navigation` (nó `TPageNavigation`), `empty_message`.
 
 ### `TIconView`
 `items: [{id, icon, label, children, info: {}, popover, menu: [itens de menu], drag, drop}]`, `double_click` (chama a primeira ação do menu), `move_action`. Ao soltar um item `drag` sobre um `drop`, soma `source_<campo>` e `target_<campo>` para cada campo de `info`. `info` só leva o que pode ser visto pela pessoa.

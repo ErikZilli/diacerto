@@ -13,7 +13,7 @@ import { medida } from '../form/TField.tsx';
 import { ItensDeMenu } from './TDropDown.tsx';
 import { _t } from '../../util/idioma.ts';
 
-interface Cartao { id: string | number; title?: Filho[]; children?: Filho[]; color?: string; search_text?: string; actions?: (Acao | null)[] }
+interface Cartao { id: string | number; title?: Filho[]; children?: Filho[]; color?: string; search_text?: string; actions?: (Acao | null)[]; action_labels?: ({ label: string; icon?: string } | null)[] }
 interface Props {
   items?: Cartao[]; actions?: { label: string; icon?: string; title?: string }[]; action_groups?: { title: string; icon?: string; actions: number[] }[]; use_button?: boolean;
   item_width?: string | number; item_height?: string | number; content_height?: string | number; item_class?: string;
@@ -28,7 +28,6 @@ export function TCardView({ no }: { no: No }) {
   const form = useForm()?.form;
   const p = (no.props ?? {}) as Props;
   const serve = useBuscaRapida(p.search);
-  const acoes = p.actions ?? [];
   const agrupadas = new Set(p.action_groups?.flatMap((g) => g.actions));
   const itens = (p.items ?? []).filter((c) => serve(c.search_text ?? [...(c.title ?? []), ...(c.children ?? [])].map(textoDe).join(' ')));
   return (
@@ -37,6 +36,7 @@ export function TCardView({ no }: { no: No }) {
         {itens.map((c) => {
           const primeira = c.actions?.find(Boolean);
           const clique = (parte: boolean | undefined) => (parte && primeira ? { className: 'clicavel', onClick: foraDeControle(() => void executar(primeira, form)) } : {});
+          const acoes = (p.actions ?? []).map((a, i) => ({ ...a, ...c.action_labels?.[i] })); // com {campo}, cada cartão tem o seu nome
           const botoes = acoes.map((a, i) => {
             const acao = c.actions?.[i];
             return acao && !agrupadas.has(i) && (

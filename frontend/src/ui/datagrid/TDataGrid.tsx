@@ -49,6 +49,16 @@ function filtrar(linhas: Linha[], serve: (r: Registro) => boolean): Linha[] {
   return saida.reverse();
 }
 
+/** Grupo recolhido esconde o que vem dentro dele. O subtotal dele continua. */
+function semFechados(linhas: Linha[], fechados: ReadonlySet<Linha>): Linha[] {
+  if (!fechados.size) return linhas;
+  let nivel = Infinity; // nível do grupo recolhido em que estamos
+  return linhas.filter((l) => {
+    if (l.kind === 'group' && l.level <= nivel) { nivel = fechados.has(l) ? l.level : Infinity; return true; }
+    return nivel === Infinity || (l.kind === 'subtotal' && l.level <= nivel);
+  });
+}
+
 function aplicarNaGrade(linhas: Linha[], { op, id, row }: ComandoDeGrade): Linha[] {
   const ehEla = (l: Linha) => !l.kind && String(l.id) === String(id);
   if (op === 'remove') return linhas.filter((l) => !ehEla(l));
@@ -67,6 +77,8 @@ export function TDataGrid({ no }: { no: No }) {
   useEffect(() => (no.id ? registrarGrade(no.id, (c) => setRegistros((r) => aplicarNaGrade(r, c))) : undefined), [no.id, registrarGrade]);
   const largura = useSyncExternalStore(ouvirJanela, () => window.innerWidth);
   const [buscas, setBuscas] = useState<Record<string, string>>({});
+  const [fechados, setFechados] = useState<ReadonlySet<Linha>>(new Set());
+  const alternar = (g: Linha) => { const novos = new Set(fechados); if (!novos.delete(g)) novos.add(g); setFechados(novos); };
   const [editando, setEditando] = useState<string | null>(null);
   const { prender, esconder, balao } = useBalao();
   const buscaRapida = useBuscaRapida(p.search_input);
@@ -78,7 +90,7 @@ export function TDataGrid({ no }: { no: No }) {
   const filtros = colunas.filter((c) => c.searchable && buscas[c.name]?.trim()).map((c) => [c.name, filtroDe(buscas[c.name]!)] as const);
   const serve = (r: Registro) => buscaRapida(r.search_text ?? '') && filtros.every(([n, f]) => f(textoDe(r.cells[n])));
   const filtrando = filtros.length > 0 || !buscaRapida('');
-  const linhas = filtrando ? filtrar(registros, serve) : registros;
+  const linhas = semFechados(filtrando ? filtrar(registros, serve) : registros, fechados);
 
   const comAcoes = (celulas: ReactNode, doLado: ReactNode) => <>{!aDireita && doLado}{celulas}{aDireita && doLado}</>;
   const vaziaDasAcoes = acoes.length > 0 && <td />;
@@ -111,7 +123,7 @@ export function TDataGrid({ no }: { no: No }) {
   });
 
   const desenharLinha = (l: Linha, i: number) => {
-    if (l.kind === 'group') return <tr key={`g${i}`} className={`grupo nivel-${l.level}`}><th scope="rowgroup" role="rowheader" colSpan={total}>{l.label}</th></tr>;
+    if (l.kind === 'group') return <tr key={`g${i}`} className={`grupo nivel-${l.level}`}><th scope="rowgroup" role="rowheader" colSpan={total}><button type="button" aria-expanded={!fechados.has(l)} onClick={() => alternar(l)}><TIcon icone="fas:chevron-down" className="seta" />{l.label}</button></th></tr>;
     if (l.kind === 'subtotal') return <tr key={`s${i}`} className="subtotal">{comAcoes(celulas(l.cells), vaziaDasAcoes)}</tr>;
     const chave = String(l.id ?? i);
     return (
