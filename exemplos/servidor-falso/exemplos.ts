@@ -102,7 +102,7 @@ export function criarExemplos({ resposta, comandos, erros, linha }: Ajuda): Reco
         no('THBox', {}, [no('TExpander', { label: 'Filtros', icon: 'fas:filter' }, [no('TEntry', { name: 'filtro', label: 'Nome', placeholder: 'Nome' })]), no('TExpander', { label: 'Mais opções', class: 'btn-primary' }, ['Conteúdo livre.'])]),
         no('TFrame', { legend: 'Endereço' }, [no('TElement', { tag: 'p' }, ['Rua das Palmeiras, 100']), no('TElement', { tag: 'p' }, ['Içara, SC'])]),
         no('TTable', { border: 1, width: '100%' }, [
-          no('TTableRow', { section: 'thead' }, [no('TTableCell', { tag: 'th' }, ['Turma']), no('TTableCell', { tag: 'th', align: 'right' }, ['Vagas'])]),
+          no('TTableRow', { section: 'thead' }, [no('TTableCell', { tag: 'th' }, ['Setor']), no('TTableCell', { tag: 'th', align: 'right' }, ['Vagas'])]),
           no('TTableRow', {}, [no('TTableCell', {}, ['Manhã']), no('TTableCell', { align: 'right' }, ['8'])]), no('TTableRow', {}, [no('TTableCell', {}, ['Noite']), no('TTableCell', { align: 'right' }, ['3'])]),
         ]),
         no('TScroll', { height: 90, margin: 12 }, Array.from({ length: 8 }, (_, i) => no('TElement', { tag: 'p' }, [`Linha ${i + 1} da área com rolagem.`]))),

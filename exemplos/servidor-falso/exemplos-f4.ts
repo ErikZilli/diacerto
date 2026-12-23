@@ -76,7 +76,7 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
       search: 'busca_cartao', item_width: 270, actions: [{ label: 'Editar', icon: 'far:edit blue' }, { label: 'Copiar', icon: 'far:copy' }, { label: 'Excluir', icon: 'far:trash-can red' }], action_groups: [{ title: 'Mais', actions: [1, 2] }],
       default_click: { head: true, body: false },
       items: [['Essencial', 'R$ 59,90', '2 visitas por semana', '#6b737c'], ['Completo', 'R$ 99,90', '4 visitas por semana', '#2b6cd0'], ['Exclusivo', 'R$ 179,90', 'Visitas livres e avaliação', '#1d7f50']].map(([nome, valor, texto, color], i) => ({
-        id: i + 1, color, title: [nome!], search_text: `${nome} ${texto}`, children: [el('p', [el('b', [valor!]), ' por mês']), el('p', [texto!])], actions: [editar(i + 1), editar(i + 1), estatica('ExemploQuadro', 'on_excluir', { id: i + 1 })],
+        id: i + 1, color, title: [nome!], search_text: `${nome} ${texto}`, children: [el('p', [el('b', [valor!])]), el('p', [texto!])], actions: [editar(i + 1), editar(i + 1), estatica('ExemploQuadro', 'on_excluir', { id: i + 1 })],
       })),
     }),
     painel('Arquivos', no('TIconView', {
@@ -100,11 +100,11 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
       event_click_action: estatica('ExemploAgenda', 'on_evento'), day_click_action: estatica('ExemploAgenda', 'on_dia'), event_update_action: estatica('ExemploAgenda', 'on_mudar'),
     }),
     no('TGantt', {
-      title: 'Salas do estúdio', view_mode: 'MODE_DAYS', size: 'sm', start_date: '2026-12-21', end_date: '2027-01-10', striped_rows: true, minutes_step: 1440, drag_scroll: true,
+      title: 'Salas', view_mode: 'MODE_DAYS', size: 'sm', start_date: '2026-12-21', end_date: '2027-01-10', striped_rows: true, minutes_step: 1440, drag_scroll: true,
       rows: [{ id: 1, title: 'Sala 1' }, { id: 2, title: 'Sala 2' }, { id: 3, title: 'Sala de reunião' }],
       events: [
         { id: 1, row_id: 1, title: 'Pintura', start_time: '2026-12-22T00:00:00', end_time: '2026-12-27T00:00:00', percent: 60 }, { id: 2, row_id: 1, title: 'Piso', start_time: '2026-12-25T00:00:00', end_time: '2026-12-31T00:00:00', color: '#b86e00', percent: 10 },
-        { id: 3, row_id: 2, title: 'Curso de férias', start_time: '2027-01-02T00:00:00', end_time: '2027-01-09T00:00:00', color: '#1d7f50' }, { id: 4, row_id: 3, title: 'Manutenção', start_time: '2026-12-28T00:00:00', end_time: '2026-12-30T00:00:00', color: '#bb303b', percent: 100 },
+        { id: 3, row_id: 2, title: 'Treinamento', start_time: '2027-01-02T00:00:00', end_time: '2027-01-09T00:00:00', color: '#1d7f50' }, { id: 4, row_id: 3, title: 'Manutenção', start_time: '2026-12-28T00:00:00', end_time: '2026-12-30T00:00:00', color: '#bb303b', percent: 100 },
       ],
       navigation: { previous: ir('Período anterior'), today: ir('Hoje'), next: ir('Próximo período') },
       day_click_action: estatica('ExemploAgenda', 'on_vazio'), event_click_action: estatica('ExemploAgenda', 'on_evento'), event_update_action: estatica('ExemploAgenda', 'on_mudar'),
@@ -129,7 +129,7 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
   // Seção 19 do contrato: acréscimos da F3.
   const linhaDaGrade = (id: number, nome: string) => ({ id, cells: { id: String(id), nome, pacote: ['Essencial', 'Completo', 'Exclusivo'][id % 3]! } });
   const NOMES = ['Ana Prado', 'Bruno Reis', 'Carla Nunes', 'Daniel Rosa', 'Elisa Moura', 'Fábio Dutra', 'Gisele Luz', 'Hugo Paes'];
-  const TURMAS = [['>>>1', 'Loja'], ['balcao', 'Balcão'], ['###caixa', 'Caixa (sem vaga)'], ['>>>2', 'Escritório'], ['compras', 'Compras'], ['vendas', 'Vendas']];
+  const SETORES = [['>>>1', 'Loja'], ['balcao', 'Balcão'], ['###caixa', 'Caixa (sem vaga)'], ['>>>2', 'Escritório'], ['compras', 'Compras'], ['vendas', 'Vendas']];
   const rotulo = (value: string, extra = {}) => [no('TLabel', { value, ...extra })];
   const rodar = (label: string, metodo: string, extra = {}) => no('TButton', { label, action: estatica('ExemploExtras', metodo), ...extra });
   const paginasDoCaderno = ['Dados', 'Pacote', 'Pagamento'].map((title) => ({ title, children: [`Conteúdo de ${title.toLowerCase()}.`] }));
@@ -140,7 +140,7 @@ export function criarExemplosDaF4({ resposta, comandos }: Ajuda): Record<string,
       name: 'form_extras', title: 'Matrícula', expandable: { label: 'Mostrar campos', icon: 'fas:sliders', start_hidden: false },
       pages: [{ title: null, rows: [
         { slots: [rotulo('Cidade'), [no('TEntry', { name: 'cidade', completion_service: estatica('ExemploExtras', 'on_cidade'), delimiter: ',', placeholder: 'Uma ou mais, com vírgula' })], rotulo('Vendedor'), [no('TEntry', { name: 'vendedor', completion: NOMES })]] },
-        { slots: [rotulo('Turma'), [no('TCombo', { name: 'turma', items: TURMAS })], rotulo('Outra turma'), [no('TCombo', { name: 'turma_2', items: TURMAS, search: true })]] },
+        { slots: [rotulo('Setor'), [no('TCombo', { name: 'setor', items: SETORES })], rotulo('Outra turma'), [no('TCombo', { name: 'setor_2', items: SETORES, search: true })]] },
         { slots: [rotulo('Documento'), [no('TEntry', { name: 'documento', mask: '999.999.999-99', value: '123.456.789-01' })], rotulo('Saldo'), rotulo('R$ 1.840,00', { toggle_visibility: true, decoration: 'b' })] },
         { slots: [rotulo('Responsável'), [no('TEntry', { name: 'responsavel' })]], hidden: true },
         { slots: [rotulo('Visitas'), [no('TFieldList', { name: 'visitas', label: 'Visitas', fields: [{ label: 'Dia', field: no('TEntry', { name: 'dia' }) }, { label: 'Hora', field: no('TTime', { name: 'hora' }) }], rows: [{ dia: 'Terça', hora: '08:00' }] })]] },
