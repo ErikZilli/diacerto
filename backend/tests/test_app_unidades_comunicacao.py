@@ -24,7 +24,7 @@ from nucleo.database import TTransaction
 from tests.apoio_app import bancos, bancos_vazios
 from tests.apoio_telas import Navegador, config_do_app, erros, navegador, nos
 from tests.test_app_telas_admin import SENHA, admin, criar
-from tests.test_app_telas_comunicacao import mensagem, texto_da
+from tests.test_app_telas_comunicacao import texto_da
 from tests.test_app_telas_documentos import LISTA, ana, documento, ler, pasta, ver
 
 
@@ -102,13 +102,6 @@ def test_mensagem_nao_vai_para_quem_foi_desativado(duas: Navegador) -> None:
     with TTransaction.open("permission") as conn:
         conn.query("UPDATE system_users SET active = 'N' WHERE id = 3")
     assert erros(mandar(duas, "3")) and mandadas() == 0
-
-
-def test_responder_a_outra_unidade_avisa(duas: Navegador) -> None:
-    de_fora, de_dentro = mensagem(system_user_id=4), mensagem()
-    assert erros(duas("SystemMessageForm", "on_reply", id=de_fora))
-    assert not erros(duas("SystemMessageFormView", "on_view", id=de_fora))
-    assert not erros(duas("SystemMessageForm", "on_reply", id=de_dentro))
 
 
 @pytest.mark.parametrize("tipo", ["file", "folder"])

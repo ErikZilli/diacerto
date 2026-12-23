@@ -11,7 +11,7 @@ from typing import Any
 
 from app.control.communication.pecas import lista_de_links
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import codigo_do_pedido, onde, usuario_da_sessao
+from app.model.apoio import codigo_do_pedido, eh_o_usuario_da_sessao, onde, usuario_da_sessao
 from app.model.communication.messages.SystemMessage import SystemMessage
 from app.model.communication.messages.SystemMessageTag import SystemMessageTag
 from nucleo.control import TAction
@@ -99,3 +99,11 @@ def minha_mensagem(param: Any, so_recebida: bool = False) -> SystemMessage:
         if eu in map(str, meus):
             return mensagem
     raise NaoEncontradoError(_t("Record not found"))
+
+
+def da_conversa(mensagem: SystemMessage) -> set[int]:
+    """Quem mandou e quem recebeu junto, menos a pessoa da sessão. Só vale para mensagem que ela recebeu."""
+    if not eh_o_usuario_da_sessao(mensagem.system_user_to_id):
+        return set()
+    eu = int(usuario_da_sessao())
+    return {mensagem.system_user_id, *mensagem.get_recipient_ids()} - {None, eu}

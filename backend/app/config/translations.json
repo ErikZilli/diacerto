@@ -94,6 +94,7 @@
   { "en": "There is an invalid recipient", "pt": "Há um destinatário inválido", "es": "Hay un destinatario inválido" },
   { "en": "Message sent successfully", "pt": "Mensagem enviada", "es": "Mensaje enviado" },
   { "en": "Reply", "pt": "Responder", "es": "Responder" },
+  { "en": "Reply all", "pt": "Responder a todos", "es": "Responder a todos" },
   { "en": "Forward", "pt": "Encaminhar", "es": "Reenviar" },
   { "en": "Undelete", "pt": "Restaurar", "es": "Restaurar" },
   { "en": "Move to inbox", "pt": "Mover para a entrada", "es": "Mover a la entrada" },

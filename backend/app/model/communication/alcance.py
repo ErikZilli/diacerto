@@ -5,6 +5,7 @@ Escrito por Erik Zilli em 2026: na origem todos veem todos.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
@@ -27,23 +28,37 @@ def _alcanca_todos(id: int) -> bool:
     return onde("SystemUserGroup", system_user_id=id, system_group_id=ids_de("admin_groups")).count() > 0
 
 
-def quem_alcanco() -> TCriteria:
-    """Filtro de `SystemUser`: pessoas ativas que a da sessão pode ver, chamar e pôr em um documento."""
+def quem_alcanco(tambem: Iterable[int] = ()) -> TCriteria:
+    """Filtro de `SystemUser`: pessoas ativas que a da sessão pode ver, chamar e pôr em um documento.
+
+    `tambem`: os de uma conversa, a quem se pode responder mesmo sem dividir unidade.
+    """
     criterio, eu = TCriteria(), int(usuario_da_sessao())
     criterio.add(TFilter("active", "=", "Y"))
     with transacao("permission"):
         if not _alcanca_todos(eu):
-            criterio.add(TFilter("id", "IN", _DA_MESMA_UNIDADE.format(eu)))
+            alcance = TCriteria()
+            alcance.add(TFilter("id", "IN", _DA_MESMA_UNIDADE.format(eu)))
+            if conversa := sorted(tambem):
+                alcance.add(TFilter("id", "IN", conversa, literal=True), TCriteria.OR_OPERATOR)
+            criterio.add(alcance)
     return criterio
 
 
-def conferir_alcance(ids: set[int]) -> None:
-    """O código veio do navegador: a lista da tela não basta."""
-    criterio = quem_alcanco()
-    criterio.add(TFilter("id", "IN", sorted(ids), literal=True))
+def quem_recebe(ids: Iterable[int | None], tambem: Iterable[int] = ()) -> list[int]:
+    """Dos `ids`, os que podem receber agora. Com nenhum, avisa."""
+    criterio = quem_alcanco(tambem)
+    criterio.add(TFilter("id", "IN", sorted(id for id in ids if id is not None), literal=True))
     with transacao("permission"):
-        achados = {pessoa.id for pessoa in SystemUser.get_objects(criterio)}
-    if not ids or achados != ids:
+        achados = sorted(pessoa.id for pessoa in SystemUser.get_objects(criterio))
+    if not achados:
+        raise NucleoError(_t("You can only write to active people who share a unit with you"))
+    return achados
+
+
+def conferir_alcance(ids: set[int], tambem: Iterable[int] = ()) -> None:
+    """O código veio do navegador: a lista da tela não basta."""
+    if set(quem_recebe(ids, tambem)) != ids:
         raise NucleoError(_t("You can only write to active people who share a unit with you"))
 
 

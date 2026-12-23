@@ -34,6 +34,7 @@ class SystemMessage(TRecord):
             "removed",
             "viewed",
             "attachments",
+            "sending_id",
         ):
             self.add_attribute(coluna)
 
@@ -52,6 +53,11 @@ class SystemMessage(TRecord):
         """A outra pessoa da conversa."""
         fui_eu = eh_o_usuario_da_sessao(self.system_user_id)
         return self.get_user_to() if fui_eu else self.get_user_from()
+
+    def get_recipient_ids(self) -> list[int]:
+        """Todos os que receberam esta mensagem no mesmo envio."""
+        copias = onde(SystemMessage, sending_id=self.sending_id).load() if self.sending_id else [self]
+        return sorted({copia.system_user_to_id for copia in copias} - {None})
 
     def get_date(self) -> str:
         return data_e_hora(self.dt_message)

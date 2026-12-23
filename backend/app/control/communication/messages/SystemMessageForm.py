@@ -10,11 +10,11 @@ from __future__ import annotations
 from html import escape
 from typing import Any
 
-from app.control.communication.messages.pastas import minha_mensagem
+from app.control.communication.messages.pastas import da_conversa, minha_mensagem
 from app.control.communication.pecas import empilhar
 from app.lib.util.ApplicationTranslator import _t
-from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
-from app.model.communication.alcance import conferir_alcance, quem_alcanco
+from app.model.apoio import codigo_do_pedido, data_e_hora, eh_o_usuario_da_sessao, onde, usuario_da_sessao
+from app.model.communication.alcance import conferir_alcance, quem_alcanco, quem_recebe
 from app.model.communication.cota import conferir_cota, dos_envios, maximo_de_destinatarios
 from app.model.communication.messages.SystemMessage import SystemMessage
 from nucleo.base import AdiantiFileSaveTrait
@@ -26,7 +26,7 @@ from nucleo.util.std_class import StdClass
 from nucleo.validator import TMaxLengthValidator, TRequiredValidator
 from nucleo.widget.base import TScript
 from nucleo.widget.dialog import TToast
-from nucleo.widget.form import TEntry, THtmlEditor, TMultiFile
+from nucleo.widget.form import TEntry, THidden, THtmlEditor, TMultiFile
 from nucleo.widget.wrapper import TDBMultiSearch
 from nucleo.wrapper import BootstrapFormBuilder
 
@@ -38,8 +38,15 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         super().__init__(param)
         self.set_page_title(_t("Send message"))
         self.set_target_container("adianti_right_panel")
+        self._conversa = _conversa(param)
         para = TDBMultiSearch(
-            "system_user_to_id", "permission", "SystemUser", "id", "name", "name", quem_alcanco()
+            "system_user_to_id",
+            "permission",
+            "SystemUser",
+            "id",
+            "name",
+            "name",
+            quem_alcanco(self._conversa),
         )
         para.set_min_length(0)
         para.set_max_size(maximo_de_destinatarios())
@@ -55,6 +62,7 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         mensagem.add_validation(_t("Message"), TRequiredValidator())
         anexos = TMultiFile("attachments")
         self.form = BootstrapFormBuilder("form_SystemMessage")
+        self.form.add_fields([THidden("reply_to_id")])
         for rotulo, campo in (
             (_t("To"), para),
             (_t("Subject"), assunto),
@@ -78,14 +86,21 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
         self.form.set_data(StdClass(system_user_to_id=[para] if para else None))
 
     def on_reply(self, param: Any) -> None:
+        self._responder(param, a_todos=False)
+
+    def on_reply_all(self, param: Any) -> None:
+        self._responder(param, a_todos=True)
+
+    def _responder(self, param: Any, a_todos: bool) -> None:
         with TTransaction.open("communication"):
             mensagem = minha_mensagem(param)
             minha = eh_o_usuario_da_sessao(mensagem.system_user_id)
-            para = mensagem.system_user_to_id if minha else mensagem.system_user_id
-            conferir_alcance({para})
+            de = mensagem.system_user_to_id if minha else mensagem.system_user_id
+            para = quem_recebe(self._conversa if a_todos else {de}, self._conversa)
             self.form.set_data(
                 StdClass(
-                    system_user_to_id=[para],
+                    reply_to_id=mensagem.id,
+                    system_user_to_id=para,
                     subject=_com_prefixo("RE: ", mensagem.subject),
                     message=f"<p></p>{_citada(mensagem, _t('Replied message'))}",
                 )
@@ -104,10 +119,10 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
     def on_send(self, param: Any = None) -> None:
         self.form.validate()
         dados = self.form.get_data()
-        destinos = _destinos(dados.system_user_to_id)
+        destinos = self._destinos(dados.system_user_to_id)
         with TTransaction.open("communication"):
             conferir_cota(dos_envios(dados.attachments))
-            anexos = None
+            anexos = envio = None
             for posicao, destino in enumerate(destinos):
                 mensagem = SystemMessage.create(
                     {
@@ -120,24 +135,38 @@ class SystemMessageForm(AdiantiFileSaveTrait, TPage):
                         "removed": "N",
                         "viewed": "N",
                         "attachments": anexos,
+                        "sending_id": envio,
                     }
                 )
                 if posicao == 0:  # cada arquivo enviado só entra uma vez: as outras apontam para ele
                     self.save_files_by_comma(mensagem, dados, "attachments", _PASTA)
-                    anexos = mensagem.attachments
+                    anexos, envio = mensagem.attachments, mensagem.id
+                    onde(SystemMessage, id=envio).update({"sending_id": envio})
         TToast.show("success", _t("Message sent successfully"))
         TScript.create("reload_shell")
         TWindow.close_window()
 
+    def _destinos(self, escolhidos: Any) -> list[int]:
+        """Cada pessoa uma vez, e só quem se pode alcançar ou está na conversa."""
+        ids = {codigo_do_pedido({"id": id}) for id in escolhidos or ()}
+        maximo = maximo_de_destinatarios()
+        if maximo and len(ids) > maximo:
+            raise NucleoError(_t("A message goes to at most ^1 people", maximo))
+        conferir_alcance(ids, self._conversa)
+        return sorted(ids)
 
-def _destinos(escolhidos: Any) -> list[int]:
-    """Cada pessoa uma vez, e só quem se pode alcançar."""
-    ids = {codigo_do_pedido({"id": id}) for id in escolhidos or ()}
-    maximo = maximo_de_destinatarios()
-    if maximo and len(ids) > maximo:
-        raise NucleoError(_t("A message goes to at most ^1 people", maximo))
-    conferir_alcance(ids)
-    return sorted(ids)
+
+def _conversa(param: Any) -> set[int]:
+    """A quem a resposta pode ir. O código vem do link de responder ou, ao enviar, do formulário."""
+    pedido = param or {}
+    if pedido.get("method") in ("on_reply", "on_reply_all"):
+        chave = "id"
+    elif pedido.get("reply_to_id"):
+        chave = "reply_to_id"
+    else:
+        return set()
+    with TTransaction.open("communication"):
+        return da_conversa(minha_mensagem({"id": codigo_do_pedido(pedido, chave)}))
 
 
 def _com_prefixo(prefixo: str, assunto: Any) -> str:
