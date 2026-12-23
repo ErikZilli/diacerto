@@ -11,10 +11,13 @@ from typing import Any
 
 from app.control.admin.cadastro import CadastroDoTemplate, codigo, texto
 from app.lib.util.ApplicationTranslator import _t
+from app.service.system.SystemDatabaseInformationService import SystemDatabaseInformationService
 from app.service.system.SystemHookService import SystemHookService
 from nucleo.core import AdiantiApplicationConfig
+from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.contexto import requisicao_atual
-from nucleo.widget.form import TLabel
+from nucleo.core.excecoes import NucleoError
+from nucleo.widget.form import TCombo, TLabel
 
 
 class SystemUnitForm(CadastroDoTemplate):
@@ -25,9 +28,26 @@ class SystemUnitForm(CadastroDoTemplate):
         self.form.add_fields([TLabel("Id")], [codigo()])
         self.form.add_fields([TLabel(_t("Name"))], [texto("name", _t("Name"), True)])
         if str(AdiantiApplicationConfig.get().get("general", {}).get("multi_database")) == "1":
-            self.form.add_fields([TLabel(_t("Database"))], [texto("connection_name", _t("Database"))])
+            self._banco = TCombo("connection_name")
+            self._banco.set_size("100%")
+            self._banco.add_items({nome: nome for nome in SystemDatabaseInformationService.get_databases()})
+            self.form.add_fields([TLabel(_t("Database"))], [self._banco])
         self.form.add_fields([TLabel(_t("Custom code"))], [texto("custom_code", _t("Custom code"))])
         self._botoes()
+
+    def on_save(self, param: Any = None) -> Any:
+        """O banco tem de existir em app/config: um nome errado só apareceria quando alguém entrasse."""
+        banco = str((param or {}).get("connection_name") or "")
+        if (
+            hasattr(self, "_banco")
+            and banco
+            and banco not in SystemDatabaseInformationService.get_databases()
+        ):
+            AdiantiCoreApplication.mostrar_erro(
+                NucleoError(_t("Invalid parameter (^1) in ^2", banco, _t("Database")))
+            )
+            return None
+        return super().on_save(param)
 
     @staticmethod
     def _depois_de_gravar(unidade: Any, dados: Any) -> None:

@@ -161,7 +161,14 @@ class ListaDeUsuarios(ListaDoTemplate):
 def _aceite(valor: Any, usuario: Any) -> TElement:
     selo = sim_ou_nao(valor)
     if valor == "Y":
-        selo.set_property("title", f"{data_e_hora(usuario.accepted_term_policy_at)}")
+        linhas = [f"{_t('Date')}: {data_e_hora(usuario.accepted_term_policy_at)}"]
+        ip, _, programa = str(usuario.accepted_term_policy_data or "").partition(" user_agent=")
+        if ip:
+            linhas.append(f"IP: {ip.removeprefix('ip=')}")
+        if programa:
+            linhas.append(f"{_t('Browser')}: {programa}")
+        conteudo = [TElement.tag("div", linha) for linha in linhas]
+        selo.set_popover(_t("Terms of use and privacy policy"), conteudo, "left")
     return selo
 
 

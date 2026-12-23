@@ -103,7 +103,7 @@ Texto no formato da origem: `fa:search`, `far:edit blue`, `fas:plus #1d8a55`. Pr
 | Tipo | `props` |
 |---|---|
 | `TPage`, `TVBox`, `THBox` | nenhuma; usa `children` |
-| `TElement` | `tag`, `attributes` (`class`, `title`, `href`, `src`, `alt`, `role`, `colspan`, `rowspan`, `aria-*`, `data-*`), `action?`. `children` aceita texto e nós. Tags fora da lista permitida viram `span`; atributos `on*` e `style` são descartados; `href` só http, https, mailto, tel ou relativo |
+| `TElement` | `tag`, `attributes` (`class`, `title`, `href`, `src`, `alt`, `role`, `colspan`, `rowspan`, `aria-*`, `data-*`), `action?`, `popover?` (`{title, content: [nós], side?}`, abre com o mouse, o toque ou o teclado). `children` aceita texto e nós. Tags fora da lista permitida viram `span`; atributos `on*` e `style` são descartados; `href` só http, https, mailto, tel ou relativo |
 | `TPanelGroup` | `title`, `header_actions: [nó]`, `footer: [nó]`, `collapsible`, `collapsed`; corpo em `children` |
 | `TNotebook` | `pages: [{title, children}]`, `current_page` (0 é a primeira), `tabs_visible`, `tabs_sensitive`, `tab_action` (recebe `current_page` em `params`) |
 

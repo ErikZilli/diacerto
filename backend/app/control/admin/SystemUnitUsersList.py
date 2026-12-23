@@ -7,6 +7,7 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from app.control.admin.usuarios import ListaDeUsuarios
@@ -16,6 +17,10 @@ from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from nucleo.database import TCriteria, TFilter
+from nucleo.registry import TSession
+from nucleo.widget.template import THtmlRenderer
+
+_CARTAO = Path(__file__).resolve().parents[2] / "resources/system/admin/unit_users.html"
 
 
 class SystemUnitUsersList(ListaDeUsuarios):
@@ -25,6 +30,10 @@ class SystemUnitUsersList(ListaDeUsuarios):
         criterio.add(TFilter("id", "IN", SystemUnitManagerService.get_reachable_user_ids()))
         self.set_criteria(criterio)
         self._montar_usuarios("SystemUnitUserForm")
+        cartao = THtmlRenderer(_CARTAO)
+        cartao.enable_translation()
+        cartao.enable_section("main", {"unit_name": TSession.get_value("userunitname")})
+        self.insert(0, cartao)
 
     def _exigir_alcance(self, usuario: SystemUser) -> None:
         SystemUnitManagerService.check(usuario)

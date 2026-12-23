@@ -26,6 +26,7 @@ class TElement:
         self._hidden = False
         self._before: Any = None
         self._after: Any = None
+        self._balao_proprio: tuple[str, Any, str | None] | None = None
 
     @classmethod
     def tag(cls, tagname: str, value: Any = None, attributes: Mapping[str, Any] | None = None) -> TElement:
@@ -77,6 +78,10 @@ class TElement:
     def get_properties(self) -> dict[str, Any]:
         return self._properties
 
+    def set_popover(self, title: str, content: Any, side: str | None = None) -> None:
+        """Balão ao passar o mouse, tocar ou chegar com o teclado. Na origem, `popover`, `poptitle`..."""
+        self._balao_proprio = (title, content, side)
+
     def add(self, *children: Any) -> None:
         self._children.extend(children)
 
@@ -118,8 +123,15 @@ class TElement:
     def _props(self) -> dict[str, Any]:
         if type(self) is TElement:
             atributos = {k: to_text(v) for k, v in self._properties.items() if is_scalar(v)}
-            return {"tag": self._tag, "attributes": atributos}
+            return {"tag": self._tag, "attributes": atributos, "popover": self._desenhar_balao()}
         return {}
+
+    def _desenhar_balao(self) -> dict[str, Any] | None:
+        if self._balao_proprio is None:
+            return None
+        titulo, corpo, lado = self._balao_proprio
+        balao = {"title": titulo, "content": desenhar(corpo if isinstance(corpo, list) else [corpo])}
+        return {**balao, "side": lado} if lado else balao
 
     def show(self, param: Any = None) -> dict[str, Any] | None:
         if self._hidden:

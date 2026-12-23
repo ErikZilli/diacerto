@@ -11,6 +11,7 @@ from app.database.migracoes import migrar
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
 from app.model.admin.SystemRole import SystemRole
+from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import onde
 from app.model.communication.documents.SystemDocument import SystemDocument
@@ -22,7 +23,7 @@ from app.service.auth.SystemUnitManagerService import SystemUnitManagerService
 from app.service.log.SystemSqlLogService import SystemSqlLogService
 from nucleo.database import TConnection, TTransaction
 from tests.apoio_app import bancos, bancos_vazios
-from tests.apoio_telas import Navegador, config_do_app, erros, navegador
+from tests.apoio_telas import Navegador, config_do_app, erros, navegador, nos
 from tests.test_app_revisao_telas import entrar, exigir_fora_do_alcance, gestora, programa, usuario_por_login
 from tests.test_app_telas_admin import admin, criar, gerir, linhas
 from tests.test_app_telas_servidor import texto
@@ -237,3 +238,9 @@ def test_4_grupo_novo_derruba_quem_esta_na_conta(na_conta_da_bia: tuple[Navegado
         SystemUser(bia).add_system_user_group(SystemGroup(3))
     tela("WelcomeView")
     assert tela.status == 401
+
+
+def test_lista_da_unidade_diz_de_qual_unidade_e(gestora: Navegador) -> None:
+    [cartao] = nos(gestora("SystemUnitUsersList")["page"], "THtmlRenderer")
+    with TTransaction.open("permission"):
+        assert cartao["props"]["data"]["unit_name"] == SystemUnit(1).name
