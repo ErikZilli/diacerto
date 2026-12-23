@@ -163,7 +163,11 @@ class ApplicationAuthenticationService:
     @classmethod
     def _avancar(cls, pendente: dict[str, Any]) -> LoginStep:
         TSession.set_value(_PENDENTE, pendente)
-        with TTransaction.open("permission"):
+        with TTransaction.open("permission") as conn:
+            # grava antes de ler: no SQLite, quem lê primeiro perde a vez se outra pessoa estiver entrando
+            conn.prepare("UPDATE system_users SET session_hash = session_hash WHERE id = ?").execute(
+                [pendente["userid"]]
+            )
             _, usuario = cls._pendente()
             falta = cls._falta(usuario, pendente)
             if falta is not LoginStep.DONE:
