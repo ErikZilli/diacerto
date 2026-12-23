@@ -172,8 +172,9 @@ class TFieldList(TField):
         self._rows = []
         itens = list(value or ())
         for nome, campo in self._fields.items():
-            if hasattr(campo, "ler_rotulos"):  # uma consulta para a coluna inteira, não uma por linha
-                campo.ler_rotulos([self._valor_da_linha(item, nome) for item in itens])
+            ler_rotulos = getattr(campo, "ler_rotulos", None)
+            if ler_rotulos:  # uma consulta para a coluna inteira, não uma por linha
+                ler_rotulos([self._valor_da_linha(item, nome) for item in itens])
         for item in itens:
             self.add_detail(item)
         super().set_value(value)

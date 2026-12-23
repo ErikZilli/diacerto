@@ -62,7 +62,7 @@ class TChartBase(TElement):
         self._colors = [cor for cor in map(cor_segura, colors) if cor]
 
     def get_colors(self) -> list[str]:
-        return self._colors or self.COLORS
+        return self._colors or list(self.COLORS)
 
     def set_numeric_mask(self, decimals: int, decimals_separator: str, thousand_separator: str) -> None:
         self._numeric_mask = (decimals, decimals_separator, thousand_separator)

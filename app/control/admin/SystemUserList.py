@@ -5,9 +5,6 @@ Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
 Modificado em 2026: portado de PHP para Python por Erik Zilli.
 """
 
-from app.todos import *
-from nucleo.todos import *
-
 
 class SystemUserList(SystemStandardList):
     _cadastro = "SystemUserForm"

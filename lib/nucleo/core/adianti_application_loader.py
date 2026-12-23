@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib
 import sys
 import threading
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -78,14 +78,18 @@ class AdiantiApplicationLoader:
     @staticmethod
     def _mapear(raiz: Path, pacote: str, pastas: Iterable[str]) -> dict[str, str]:
         indice: dict[str, str] = {}
-        for pasta in pastas:
-            for arquivo in sorted((raiz / pasta).rglob("*.py")):
-                partes = (pacote, *arquivo.relative_to(raiz).with_suffix("").parts)
-                indice.setdefault(arquivo.stem, ".".join(partes))
+        for nome, modulo in _arquivos(raiz, pacote, pastas):
+            indice.setdefault(nome, modulo)
         return indice
 
-    @classmethod
-    def map_classes(cls, path: Path, package: str, folders: Iterable[str] = PASTAS) -> dict[str, str]:
-        """`{classe: módulo}` dos arquivos com nome de classe, ou seja, que começam com maiúscula."""
-        mapa = cls._mapear(path.resolve(), package, folders)
-        return {classe: modulo for classe, modulo in mapa.items() if classe[0].isupper()}
+    @staticmethod
+    def list_classes(path: Path, package: str) -> list[tuple[str, str]]:
+        """`(classe, módulo)` dos arquivos com nome de classe, ou seja, que começam com maiúscula."""
+        return [par for par in _arquivos(path.resolve(), package, PASTAS) if par[0][0].isupper()]
+
+
+def _arquivos(raiz: Path, pacote: str, pastas: Iterable[str]) -> Iterator[tuple[str, str]]:
+    for pasta in pastas:
+        for arquivo in sorted((raiz / pasta).rglob("*.py")):
+            partes = (pacote, *arquivo.relative_to(raiz).with_suffix("").parts)
+            yield arquivo.stem, ".".join(partes)

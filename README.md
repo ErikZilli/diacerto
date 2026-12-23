@@ -27,7 +27,7 @@ As classes têm o mesmo nome. Os métodos trocam `onReload` por `on_reload`.
 | `$this->form->addFields(...)` | `self.form.add_fields(...)` |
 | `new TAction([$this, 'onSearch'])` | `TAction([self, "on_search"])` |
 | `TTransaction::open('demo')` … `close()` | `with TTransaction.open("demo"):`, que grava no fim ou desfaz se der erro |
-| telas sem `use`, pelo `AdiantiCoreLoader` | `from app.todos import *` e `from nucleo.todos import *` |
+| telas sem `use`, pelo `AdiantiCoreLoader` | telas sem `import` |
 | `app/config/application.php` e os bancos em `app/config` | `app/config/application.toml` e um `.toml` por banco |
 | `engine.php?class=X&method=onY` | `/engine?class=X&method=on_y` |
 | `cmd.php`, `rest.php` | `python -m comando`, `/rest` |
@@ -102,21 +102,34 @@ class ClienteList(TPage):
                 self.datagrid.add_item(cliente)
 ```
 
-### Imports de uma tela: duas linhas
-No Adianti as telas não têm `use`, porque o `AdiantiCoreLoader` dá um apelido global a cada classe. Aqui o padrão das telas é:
+### Telas sem nenhum import
+Como no Adianti, uma tela não importa nada. Este é o padrão das telas:
 
 ```python
-from app.todos import *  # modelos, serviços, _t e a lista base do template
-from nucleo.todos import *  # TPage, TAction, TEntry, TTransaction... e Any
-
-
-class SystemUserList(SystemStandardList): ...
+class ClienteList(SystemStandardList):
+    def __init__(self, param: Any = None) -> None:
+        super().__init__(param)
+        self._preparar("demo", "Cliente", _t("Customers"))
 ```
 
-- São imports de verdade: o editor completa os nomes e o `mypy` acusa o que não existe. Nada vai para `builtins`.
-- **Só em telas** (`app/control`). Modelo, serviço e o próprio Núcleo usam o import de cada classe: o `import *` de `app.todos` carrega todos os modelos e serviços, então um deles dependeria de si mesmo. A mensagem do erro explica isso.
-- O import de cada classe continua valendo em qualquer lugar, e é como estão as outras telas. Exemplo convertido: [`SystemUserList`](app/control/admin/SystemUserList.py).
-- Modelo ou serviço novo: `python -m app.todos` refaz o `app/todos.pyi`, que o editor lê. Um teste avisa se faltar.
+- **Classe nova entra sozinha:** basta o arquivo ter o nome dela (`app/control/ClienteList.py`). Vale para telas, modelos e serviços, e também para `_t` e `Any`.
+- **Nome repetido é erro na partida**, assim como nome igual a um do Python. Nunca uma classe esconde a outra.
+- **O editor conhece os nomes.** O Pylance lê o `__builtins__.pyi`, na raiz: completa, mostra os tipos e acusa o que não existe. Abra a pasta no VS Code e aceite as extensões recomendadas.
+- **Esse arquivo se atualiza sozinho** com o servidor em desenvolvimento, a cada classe criada ou renomeada:
+  ```powershell
+  .venv\Scripts\python -m uvicorn servidor:app --port 8019 --reload --no-proxy-headers
+  ```
+  À mão: `python -m comando gerar-tipos`. Um teste falha se ele ficar para trás. Vai para o Git, junto com a lista de nomes do `ruff` no `pyproject.toml`.
+- **Import explícito continua valendo** em qualquer lugar, e é como estão as outras telas, os modelos e os serviços. O Núcleo (`lib/nucleo`) sempre importa o que usa. Exemplo convertido: [`SystemUserList`](app/control/admin/SystemUserList.py).
+- Duas telas podem citar uma à outra dentro das funções. Só não podem herdar uma da outra, e o erro diz isso.
+
+Como funciona: [`lib/nucleo/core/globais.py`](lib/nucleo/core/globais.py).
+
+### Conferir o código
+```powershell
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m basedpyright
+```
 
 Detalhes em [`docs/framework/README.md`](docs/framework/README.md) e no contrato entre Python e React em [`docs/framework/contrato-json.md`](docs/framework/contrato-json.md).
 
@@ -126,7 +139,7 @@ As pastas são as do Adianti:
 | Pasta ou arquivo | O que tem | Na origem |
 |---|---|---|
 | `app/control`, `app/model`, `app/service` | telas, tabelas e serviços | iguais |
-| `app/todos.py`, `lib/nucleo/todos.py` | os imports das telas em duas linhas | `AdiantiCoreLoader` |
+| `app/__init__.py`, `lib/nucleo/core/globais.py` | as classes em todo lugar, sem import | `AdiantiCoreLoader` |
 | `app/config`, `app/database`, `app/resources` | configuração, bancos com as migrações, modelos de HTML | iguais |
 | `app/lib` | menu, tradutor, validadores e o apoio das telas (`app/lib/control`) | `app/lib` |
 | `lib/nucleo` | o Núcleo, em Python | `lib/adianti` |

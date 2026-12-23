@@ -186,8 +186,8 @@ class TStandardSeek(TWindow):
         valores = {configuracao["receive_key"]: "", configuracao["receive_field"]: ""}
         # do TSeekButton vem o formulário, e o código está no próprio campo
         chave = param.get("key", param.get(param.get("_field_name", "")))
+        objeto = None
         try:
-            objeto = None
             if chave not in (None, ""):
                 with TTransaction.open(configuracao["database"]):
                     modelo = resolver_classe(configuracao["model"])

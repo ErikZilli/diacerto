@@ -136,7 +136,7 @@ class TDataGrid(TElement):
         self._rows += self._subtotais(mudou)
         for nivel in range(mudou, len(self._groups)):
             grupo = self._groups[nivel]
-            rotulo = AdiantiTemplateHandler.replace(grupo.mask, objeto) if grupo.mask else atuais[nivel]
+            rotulo: Any = AdiantiTemplateHandler.replace(grupo.mask, objeto) if grupo.mask else atuais[nivel]
             if grupo.transformer is not None:
                 rotulo = chamar(grupo.transformer, rotulo, objeto, self)
             grupo.aberto, grupo.current, grupo.soma = True, atuais[nivel], Acumulado()

@@ -46,7 +46,7 @@ def _maior(valores: Iterable[Any]) -> int:
 
 def _maiores() -> dict[str, int]:
     """O maior código de cada tabela que os outros dois bancos ainda citam."""
-    maiores = dict.fromkeys(TABELAS, 0)
+    maiores: dict[str, int] = dict.fromkeys(TABELAS, 0)
     for banco, tabelas in _USOS.items():
         with TTransaction.open(banco) as conn:
             TTransaction.set_logger(None)

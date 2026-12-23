@@ -69,7 +69,9 @@ def celulas_de_total(
             continue
         if not celulas and rotulo and anterior is not None:
             celulas[anterior] = rotulo
-        valor = chamar(total, soma.valores.get(coluna.get_name(), []), soma.objetos) if soma.objetos else 0
+        valor: Any = (
+            chamar(total, soma.valores.get(coluna.get_name(), []), soma.objetos) if soma.objetos else 0
+        )
         transformador = coluna.get_transformer()
         if transformador is not None and coluna.total_transformed() and soma.objetos:
             valor = chamar(transformador, valor, None, {}, None, None, None)

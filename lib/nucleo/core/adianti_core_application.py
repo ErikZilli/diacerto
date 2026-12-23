@@ -63,7 +63,7 @@ def _recebe_o_pedido(classe: type[Any], metodo: str) -> bool:
 class AdiantiCoreApplication:
     _router: Callable[[str, bool], str] | None = None
     _action_verification: Callable[..., bool] | None = None
-    _session_verification: Callable[[], Any] | None = None
+    _session_verification: Callable[..., Any] | None = None
 
     # --- execução ------------------------------------------------------------------------------------
 

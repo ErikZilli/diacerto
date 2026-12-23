@@ -37,8 +37,8 @@ class TElement:
             elemento.add(*value if isinstance(value, list | tuple) else (value,))
         return elemento
 
-    def set_name(self, tagname: str) -> None:
-        self._tag = tagname
+    def set_name(self, name: str) -> None:
+        self._tag = name
 
     def get_name(self) -> str:
         return self._tag

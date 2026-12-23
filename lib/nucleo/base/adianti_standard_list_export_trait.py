@@ -106,7 +106,7 @@ class AdiantiStandardListExportTrait:
 
         def celula(valor: Any) -> Any:
             if isinstance(valor, int | float | Decimal) and not isinstance(valor, bool):
-                return WriteOnlyCell(folha, valor)
+                return WriteOnlyCell(folha, valor)  # pyright: ignore[reportArgumentType]  # aceita Decimal
             nova = WriteOnlyCell(folha, _INVALIDOS_NO_XML.sub("", to_text(valor)))
             nova.data_type = "s"  # texto que começa com = não vira fórmula
             return nova
@@ -155,7 +155,9 @@ class AdiantiStandardListExportTrait:
         )
         larguras = [_largura(coluna.get_width()) for coluna in colunas]
         escala = documento.width / sum(larguras)
-        dados = [[Paragraph(f"<b>{escape(titulo)}</b>", estilo) for titulo in self._titulos()]]
+        dados: list[list[Any]] = [
+            [Paragraph(f"<b>{escape(titulo)}</b>", estilo) for titulo in self._titulos()]
+        ]
         linhas = self.datagrid.get_rows()
         rodape = self.datagrid.get_footer()
         faixas = []

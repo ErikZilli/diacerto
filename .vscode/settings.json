@@ -1,0 +1,12 @@
+{
+  // As regras de tipo ficam em [tool.pyright], no pyproject.toml: o Pylance lê de lá.
+  // Os nomes que as telas usam sem import vêm de __builtins__.pyi, que o servidor refaz sozinho.
+  "python.languageServer": "Pylance",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.analysis.autoImportCompletions": false,
+  "python.testing.pytestEnabled": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true
+  }
+}

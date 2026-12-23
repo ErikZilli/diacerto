@@ -157,6 +157,7 @@ class TForm(TElement):
         Com `with_options`, campo de escolha devolve os textos no lugar das chaves.
         """
         objeto = _criar(class_name)
+        campo: Any  # `get_items` só existe nos campos de escolha
         for campo in self._campos():
             valor = campo.get_value()
             if with_options and hasattr(campo, "get_items"):

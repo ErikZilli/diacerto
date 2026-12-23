@@ -44,7 +44,8 @@ class SystemMessageList(SemExclusao, ListaDoTemplate):
         self.clear_children()
         self._lateral = TElement("div")
         self.add(duas_colunas(self._lateral, painel))
-        self._abrir(*(TSession.get_value(_PASTA) or ("inbox", None)))
+        pasta, marcador = TSession.get_value(_PASTA) or ("inbox", None)
+        self._abrir(pasta, marcador)
 
     def _abrir(self, pasta: str, marcador: str | None = None) -> None:
         TSession.set_value(_PASTA, [pasta, marcador])

@@ -1,0 +1,3 @@
+# O Núcleo importa tudo o que usa: aqui nome sem import é erro, mesmo o que existe sem import em app/.
+extend = "../../pyproject.toml"
+builtins = []

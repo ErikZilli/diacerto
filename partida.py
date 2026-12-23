@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 from pathlib import Path
 
 from app.lib.util.AdiantiRouteTranslator import AdiantiRouteTranslator
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
-from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader
+from nucleo.core import AdiantiApplicationConfig, AdiantiApplicationLoader, globais
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 
 _AQUI = Path(__file__).resolve().parent
@@ -30,12 +31,20 @@ def aceitar_nomes_antigos() -> None:
             _log.warning("%s mudou de nome: use %s, com o mesmo valor", antigo, novo)
 
 
+def em_desenvolvimento() -> bool:
+    """`uvicorn --reload`, que repassa os argumentos ao processo que atende, ou `general.debug` ligado."""
+    return "--reload" in sys.argv or AdiantiApplicationConfig.is_debug()
+
+
 def iniciar() -> None:
     """Sem isto o engine não derruba sessão de quem foi desativado ou trocou a senha."""
     aceitar_nomes_antigos()
     AdiantiApplicationConfig.start(_AQUI / "app" / "config" / "application.toml")
     AdiantiApplicationLoader.set_root(_AQUI / "app")
     ligar_rotas()
+    globais.registrar_tudo()
+    if em_desenvolvimento() and (mudaram := globais.gerar_tipos(_AQUI)):
+        _log.info("Tipos do editor em dia: %s", ", ".join(mudaram))
     AdiantiCoreApplication.set_action_verification(ApplicationAuthenticationService.check_action)
     AdiantiCoreApplication.set_session_verification(ApplicationAuthenticationService.check_session)
 
