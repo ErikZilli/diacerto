@@ -33,7 +33,9 @@ for (const [tamanho, sufixo] of [[{ width: 1440, height: 900 }, ''], [{ width: 3
     for (const [arquivo, rotulo] of PAGINAS) {
       if (sufixo) await page.getByRole('button', { name: 'Abrir ou fechar o menu' }).click();
       const link = page.getByRole('link', { name: rotulo, exact: true });
-      if (!(await link.isVisible())) await page.getByRole('button', { name: 'Vitrine' }).click();
+      const grupo = page.getByRole('button', { name: 'Vitrine' });
+      await expect(grupo).toBeVisible(); // antes de o menu chegar, o link também falta, e o clique fecharia o grupo
+      if (!(await link.isVisible())) await grupo.click();
       const resposta = page.waitForResponse((r) => r.url().includes('class=Vitrine'));
       await link.click();
       await resposta;
