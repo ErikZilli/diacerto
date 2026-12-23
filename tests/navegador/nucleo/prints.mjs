@@ -56,7 +56,7 @@ await Promise.all([[{ width: 1440, height: 900 }, 1.5, ''], [{ width: 390, heigh
       await foto('09b-acoes', false);
     }
   }
-  for (const [n, classe, texto] of [['11-pecas', 'ExemploPecas', 'Peças simples'], ['12-quadro', 'ExemploQuadro', 'Contato'], ['13-agenda', 'ExemploAgenda', 'Dezembro 2026'], ['14-graficos', 'ExemploGraficos', null], ['15-extras', 'ExemploExtras', 'Matrícula']]) {
+  for (const [n, classe, texto] of [['11-pecas', 'ExemploPecas', 'Peças simples'], ['12-quadro', 'ExemploQuadro', 'Contato'], ['13-agenda', 'ExemploAgenda', 'Dezembro 2026'], ['14-graficos', 'ExemploGraficos', null], ['15-extras', 'ExemploExtras', 'Dados do cadastro']]) {
     if (texto) await ir(`/?class=${classe}`, texto);
     else { await page.goto(`${base}/?class=${classe}`); await page.getByRole('figure').first().waitFor(); }
     if (n === '11-pecas') await page.getByRole('img', { name: /Código de barras/ }).waitFor();

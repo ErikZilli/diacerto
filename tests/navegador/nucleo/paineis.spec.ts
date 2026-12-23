@@ -28,7 +28,7 @@ test('kanban: arrasta cartão com o mouse', async ({ page }) => {
 
 test('agenda: arrasta no mês, move e estica na semana, sem clique fantasma', async ({ page }) => {
   await page.goto('/?class=ExemploAgenda');
-  const doMes = await params(page, 'on_mudar', () => page.getByRole('button', { name: /^Avaliação/ }).dragTo(page.getByRole('cell').filter({ has: page.getByRole('button', { name: '30 de dezembro de 2026' }) })));
+  const doMes = await params(page, 'on_mudar', () => page.getByRole('button', { name: /^Conversa/ }).dragTo(page.getByRole('cell').filter({ has: page.getByRole('button', { name: '30 de dezembro de 2026' }) })));
   expect(doMes).toMatchObject({ id: 2, start_time: '2026-12-30T14:00:00', end_time: '2026-12-30T15:30:00' });
 
   await page.getByRole('button', { name: 'Semana', exact: true }).click();
@@ -47,7 +47,7 @@ test('agenda: arrasta no mês, move e estica na semana, sem clique fantasma', as
 
 test('gantt: move e estica a barra', async ({ page }) => {
   await page.goto('/?class=ExemploAgenda');
-  const barra = page.getByRole('button', { name: /^Pintura/ });
+  const barra = page.getByRole('button', { name: /^Tarefa A/ });
   await barra.scrollIntoViewIfNeeded();
   const caixa = (await barra.boundingBox())!;
   expect(await params(page, 'on_mudar', () => puxar(page, caixa.x + 100, caixa.y + 10, 118, 0))).toMatchObject({ start_time: '2026-12-24T00:00:00', end_time: '2026-12-29T00:00:00' });

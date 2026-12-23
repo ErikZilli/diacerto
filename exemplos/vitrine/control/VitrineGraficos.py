@@ -46,7 +46,7 @@ class VitrineGraficos(TPage):
             numeros.append(numero)
 
         barras, linhas, pizza = TBarChart(), TLineChart(), TPieChart()
-        barras.set_title("Vendas por vendedor")
+        barras.set_title("Vendas por responsável")
         barras.set_x_labels(rotulos)
         for vendedor in VENDEDORES:
             barras.add_dataset(vendedor, [round(soma[vendedor, mes], 2) for mes in meses])

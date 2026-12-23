@@ -22,7 +22,7 @@ def ficha(param: Any) -> list[Any]:
         raise NucleoError("Venda não encontrada.")
     return [
         TTextDisplay(f"{venda.cliente}, {venda.cidade}/{venda.uf}", None, 18, "b"),
-        TTextDisplay(f"Pacote {venda.pacote}, vendido por {venda.vendedor}"),
+        TTextDisplay(f"Pacote {venda.pacote}, com {venda.vendedor}"),
         TTextDisplay(f"{TDate.date2br(venda.data)}, {_reais(round(venda.valor * 100))}"),
     ]
 

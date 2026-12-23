@@ -25,10 +25,10 @@ export function criarExemplos({ resposta, comandos, erros, linha }: Ajuda): Reco
     pages: [
       { title: 'Escolha', rows: [
         linha(['Cidade', no('TCombo', { name: 'cidade', items: CIDADES, search: true, value: '7' })], ['Cliente', no('TUniqueSearch', { name: 'cliente', service: acao('ExemploBusca', 'on_search', { params: { signed: 'demo' } }), min_length: 2, placeholder: 'Digite o nome' })]),
-        linha(['Dias', no('TMultiCombo', { name: 'dias', items: DIAS, value: ['seg', 'qua'] })], ['Etiquetas', no('TMultiEntry', { name: 'etiquetas', value: ['vip', 'atacado'], max_size: 5 })]),
-        linha(['Atende', no('TCheckGroup', { name: 'atende', items: DIAS, layout: 'horizontal', check_all: true, value: ['ter'] })], ['Turno', no('TRadioGroup', { name: 'turno', items: [['m', 'Manhã'], ['t', 'Tarde'], ['n', 'Noite']], use_button: true, value: 'm' })]),
+        linha(['Dias', no('TMultiCombo', { name: 'dias', items: DIAS, value: ['seg', 'qua'] })], ['Etiquetas', no('TMultiEntry', { name: 'etiquetas', value: ['vip', 'novo'], max_size: 5 })]),
+        linha(['Atende', no('TCheckGroup', { name: 'atende', items: DIAS, layout: 'horizontal', check_all: true, value: ['ter'] })], ['Período', no('TRadioGroup', { name: 'turno', items: [['m', 'Manhã'], ['t', 'Tarde'], ['n', 'Noite']], use_button: true, value: 'm' })]),
         linha(['Ativo', no('TCheckButton', { name: 'ativo', index_value: '1', value: '1', use_switch: true, caption: 'Pode receber cobrança' })], ['Aceite', no('TCheckButton', { name: 'aceite', index_value: 'S', caption: 'Li e aceito os termos' })]),
-        linha(['Vendedores', no('TSelect', { name: 'vendedores', items: [['1', 'Ana'], ['2', 'Bruno'], ['3', 'Carla'], ['4', 'Daniel']], value: ['2'], height: 112 })], ['Ícone', no('TIcon', { name: 'icone', value: 'fas:dumbbell' })]),
+        linha(['Responsáveis', no('TSelect', { name: 'vendedores', items: [['1', 'Ana'], ['2', 'Bruno'], ['3', 'Carla'], ['4', 'Daniel']], value: ['2'], height: 112 })], ['Ícone', no('TIcon', { name: 'icone', value: 'fas:star' })]),
         linha(['Pacote', no('TSeekButton', { name: 'pacote', size: 130, action: acao('PacoteSeek', ''), exit_action: acao('PacoteSeek', 'on_exit', { static: true, post: true }), auxiliar: no('TEntry', { name: 'pacote_nome', label: 'Nome do pacote', editable: false }) })]),
       ] },
       { title: 'Texto e número', rows: [
@@ -36,8 +36,8 @@ export function criarExemplos({ resposta, comandos, erros, linha }: Ajuda): Reco
         linha(['Desconto', no('TSlider', { name: 'desconto', min: 0, max: 50, step: 5, value: 15 })], ['Cor', no('TColor', { name: 'cor', value: '#2b6cd0' })]),
         linha(['Início', no('TDateTime', { name: 'inicio', value: '2026-12-22T14:30:00' })], ['Horário', no('TTime', { name: 'horario', value: '08:00' })]),
         { kind: 'content', slots: [[no('TFormSeparator', { text: 'Descrição' })]] },
-        larga('Resumo', no('TText', { name: 'resumo', height: 76, max_length: 200, value: 'Visita em grupo, com até oito pessoas.' })),
-        larga('Página', no('THtmlEditor', { name: 'pagina', height: 150, max_length: 2000, value: '<h3>Visita à loja</h3><p>Traga <b>documento</b> e <i>caneta</i>.</p><ul><li>Grupo da manhã</li><li>Grupo da noite</li></ul>' })),
+        larga('Resumo', no('TText', { name: 'resumo', height: 76, max_length: 200, value: 'Texto de exemplo, com mais de uma linha.' })),
+        larga('Página', no('THtmlEditor', { name: 'pagina', height: 150, max_length: 2000, value: '<h3>Título de exemplo</h3><p>Texto com <b>negrito</b> e <i>itálico</i>.</p><ul><li>Primeiro item</li><li>Segundo item</li></ul>' })),
       ] },
     ],
     actions: [salvar('ExemploCampos'), no('TButton', { name: 'btn_inserir', label: 'Inserir texto', icon: 'fas:i-cursor', action: acao('ExemploCampos', 'on_inserir', { static: true }) })],
@@ -55,7 +55,7 @@ export function criarExemplos({ resposta, comandos, erros, linha }: Ajuda): Reco
           { label: 'Valor', sum: true, field: no('TNumeric', { name: 'valor', numeric_mask: NUMERO }) },
           { uniqid: true, field: no('THidden', { name: 'codigo' }) },
         ],
-        rows: [{ produto: 'Caderno grande', qtd: 1, valor: '99.90', codigo: 'a1' }, { produto: 'Caneta azul', qtd: 2, valor: '35.00', codigo: 'a2' }],
+        rows: [{ produto: 'Produto A', qtd: 1, valor: '99.90', codigo: 'a1' }, { produto: 'Produto B', qtd: 2, valor: '35.00', codigo: 'a2' }],
       })]] },
       linha(['Contrato', no('TFile', { name: 'contrato', extensions: ['pdf', 'docx'], limit_size: 5, service: acao('ExemploListas', ''), value: { file_id: 'f1', file_name: 'contrato-assinado.pdf', url: '/engine/shell' } })], ['Fotos', no('TMultiFile', { name: 'fotos', extensions: ['png', 'jpg'], gallery: { width: 96, height: 72 }, service: acao('ExemploListas', '') })]),
       linha(['Disponíveis', no('TSortList', { name: 'livres', items: DIAS.slice(0, 3), connected_to: ['escolhidos'] })], ['Escolhidos', no('TSortList', { name: 'escolhidos', items: DIAS.slice(3), connected_to: ['livres'], limit: 4 })]),

@@ -178,7 +178,7 @@ Páginas Python de verdade, com SQLite e dados fictícios, no menu **Vitrine**. 
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8017"
 npm run dev        # abra http://127.0.0.1:5180
 ```
-Para voltar os dados ao começo, pare o servidor e apague `exemplos/vitrine/exemplo.db` e, se existirem, os `exemplo.db-wal` e `exemplo.db-shm` ao lado. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
+Para voltar os dados ao começo, pare o servidor e apague `exemplos/vitrine/vitrine.db` e, se existirem, os `vitrine.db-wal` e `vitrine.db-shm` ao lado. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
 ### Demonstração do template: um comando só
 Precisa de Python 3.12 e Node.js. Na raiz do projeto, no PowerShell:
@@ -190,23 +190,23 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra as c
 
 Entre com **admin / admin**. Em todas as contas a senha é igual ao login.
 
-| Conta | Quem é | Loja |
+| Conta | Quem é | Unidade |
 |---|---|---|
 | `admin` | administra tudo | as duas |
 | `user` | conta comum, como na origem | as duas |
-| `ana` | gestora | Papelaria Centro |
-| `bruno` | vendedor | Papelaria Centro |
-| `carla` | compras | as duas |
-| `davi` | vendedor | Papelaria Praia |
-| `elisa` | caixa | Papelaria Praia |
-| `fabio` | estoque, conta desativada: não entra | Papelaria Centro |
+| `ana` | gestora | Unidade 1 |
+| `bruno` | assistente | Unidade 1 |
+| `carla` | analista | as duas |
+| `davi` | assistente | Unidade 2 |
+| `elisa` | assistente | Unidade 2 |
+| `fabio` | assistente, conta desativada: não entra | Unidade 1 |
 
 - A demonstração não obriga a trocar a senha: uma faixa no alto lembra que ela é a padrão. Quem trocar fica com a sua nas próximas vezes. Esqueceu? Use `-Novo`.
 - `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga aquela demonstração e começa outra.
 - Cada banco tem a sua pasta, fora do git: `.demo-template` e `.demo-template-postgres`. As duas podem ficar abertas juntas.
 - No SQLite só uma gravação acontece por vez: a outra espera até 5 segundos, e só depois disso dá erro. Para muita gente gravando junta, use `-Postgres`.
 - O PostgreSQL vem do pacote `pgserver`: não precisa instalar nada, e ele só atende este computador. `Ctrl+C` desliga tudo. Se a janela for fechada no X, a tela e o servidor param, e o banco continua ligado até a próxima vez que o comando rodar com `-Postgres`: ele é desligado, e a demonstração abre com o que já estava gravado. Se o banco for cortado no meio (o computador desligou), ele se recupera sozinho ao abrir.
-- A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
+- A gestora já cuida dos usuários comuns da unidade dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
 - Nenhum e-mail sai para a internet: eles ficam por uma hora na pasta `emails` da demonstração.
 
 ### Primeiro acesso: admin / admin

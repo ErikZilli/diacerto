@@ -54,11 +54,11 @@ test('listas: linhas, arrastar, arquivo e erro na linha certa', async ({ page })
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('textbox', { name: 'Produto' }).nth(0)).toBeFocused();
   await expect(page.getByText('Informe o produto.')).toBeVisible();
-  await page.keyboard.type('Bola');
+  await page.keyboard.type('Produto C');
   const envio = page.waitForRequest(/on_save/);
   await page.getByRole('button', { name: 'Salvar' }).click();
   const { data } = (await envio).postDataJSON().form;
-  expect(data.itens.map((i: { produto: string }) => i.produto)).toEqual(['Bola', 'Caderno grande', 'Caneta azul']);
+  expect(data.itens.map((i: { produto: string }) => i.produto)).toEqual(['Produto C', 'Produto A', 'Produto B']);
   expect(data).toMatchObject({ contrato: { file_id: 'f1', file_name: 'contrato-assinado.pdf' }, fotos: [{ file_name: 'foto.png' }], livres: ['ter', 'qua'], escolhidos: ['seg', 'qui', 'sex'], permissoes: ['1'] });
 });
 

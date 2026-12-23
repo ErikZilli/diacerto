@@ -119,7 +119,7 @@ class VitrineCampos(TPage):
         visita.set_database_mask("yyyy-mm-dd hh:ii")
         self._linha(("Valor", valor), ("Clientes", clientes))
         self._linha(("Desconto", desconto), ("Nascimento", nascimento))
-        self._linha(("Visita", visita), ("Horário", TTime("horario")))
+        self._linha(("Compromisso", visita), ("Horário", TTime("horario")))
 
     def _escolha(self) -> None:
         self.form.append_page("Escolha")
@@ -184,7 +184,9 @@ class VitrineCampos(TPage):
         self.itens.add_header()
         self.itens.enable_sorting()
         self.itens.add_clone_action()
-        self.itens.set_value([StdClass(produto="Tapete", preco=120.5), StdClass(produto="Faixa", preco=35)])
+        self.itens.set_value(
+            [StdClass(produto="Produto A", preco=120.5), StdClass(produto="Produto B", preco=35)]
+        )
         self.form.add_content([TFormSeparator("Produtos, com soma e ordem")])
         self.form.add_fields([self.itens])
         clientes = TCheckList("lista_clientes")
@@ -230,7 +232,7 @@ class VitrineCampos(TPage):
                 nota="4",
                 etapa="2",
                 cor="#2b6cb0",
-                texto="<p>Aluna <b>desde 2024</b>.</p>",
+                texto="<p>Cliente <b>desde 2024</b>.</p>",
             )
         )
         TToast.show("success", "Formulário preenchido")

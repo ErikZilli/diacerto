@@ -1,4 +1,4 @@
-"""Os dados fictícios: uma rede de papelaria inventada, com duas unidades. Ninguém aqui existe."""
+"""Os dados fictícios: uma empresa inventada, com duas unidades. Ninguém aqui existe."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from exemplos.demonstracao.comunicacao import USUARIOS, em_texto, semear_comunic
 from nucleo.core.relogio import agora
 from nucleo.database import TTransaction
 
-UNIDADES = ("Papelaria Centro", "Papelaria Praia")
+UNIDADES = ("Unidade 1", "Unidade 2")
 GESTORA = "ana"
 
 
@@ -32,12 +32,12 @@ class Pessoa:
 
 
 PESSOAS = (
-    Pessoa("Ana Prado", "Gerente da loja Centro", (1,)),
-    Pessoa("Bruno Reis", "Vendedor", (1,)),
-    Pessoa("Carla Dias", "Compras", (1, 2)),
-    Pessoa("Davi Lopes", "Vendedor", (2,)),
-    Pessoa("Elisa Moura", "Caixa", (2,)),
-    Pessoa("Fábio Nunes", "Estoque", (1,), ativa=False),
+    Pessoa("Ana Prado", "Gerente da Unidade 1", (1,)),
+    Pessoa("Bruno Reis", "Assistente", (1,)),
+    Pessoa("Carla Dias", "Analista", (1, 2)),
+    Pessoa("Davi Lopes", "Assistente", (2,)),
+    Pessoa("Elisa Moura", "Assistente", (2,)),
+    Pessoa("Fábio Nunes", "Assistente", (1,), ativa=False),
 )
 
 

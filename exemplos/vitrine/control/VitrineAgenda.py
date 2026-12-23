@@ -14,7 +14,7 @@ from nucleo.widget.util import TFullCalendar, TGantt
 
 
 class VitrineAgenda(TPage):
-    """Agenda das visitas e Gantt das obras. Mover ou esticar grava no banco."""
+    """Agenda dos compromissos e Gantt das tarefas. Mover ou esticar grava no banco."""
 
     def __init__(self, param: Any = None) -> None:
         super().__init__()
@@ -28,7 +28,7 @@ class VitrineAgenda(TPage):
         agenda.set_event_update_action(_acao("on_mover"))
 
         gantt = TGantt(TGantt.MODE_DAYS, "sm")
-        gantt.set_title("Obras nas salas")
+        gantt.set_title("Tarefas por equipe")
         gantt.set_start_date(f"{hoje:%Y-%m-%d}")
         gantt.set_event_click_action(_acao("on_ver"))
         gantt.enable_drag_event(_acao("on_mover"))
@@ -41,7 +41,7 @@ class VitrineAgenda(TPage):
                 gantt.add_event(
                     obra.id, obra.sala_id, obra.titulo, obra.inicio, obra.fim, obra.cor, obra.andamento
                 )
-        self.add(TPanelGroup.pack("Agenda das visitas", agenda), TPanelGroup.pack("Gantt", gantt))
+        self.add(TPanelGroup.pack("Agenda dos compromissos", agenda), TPanelGroup.pack("Gantt", gantt))
 
     @staticmethod
     def on_eventos(param: Any) -> None:

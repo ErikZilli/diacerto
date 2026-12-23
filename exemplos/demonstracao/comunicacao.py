@@ -36,11 +36,7 @@ from nucleo.database import TTransaction
 
 ADMINISTRADORES, USUARIOS = 1, 2
 _HORA, _DIA = 60, 24 * 60
-_COTACAO = (
-    "Fornecedor;Item;Quantidade;Preço;Prazo em dias\n"
-    "Fornecedor A;Caderno 96 folhas;400;7,90;12\n"
-    "Fornecedor B;Caderno 96 folhas;400;8,20;5\n"
-)
+_PLANILHA = "Item;Quantidade;Situação\nItem A;10;Concluído\nItem B;5;Pendente\n"
 
 
 @dataclass(frozen=True)
@@ -58,72 +54,64 @@ class Envio:
     pasta: str = "inbox"
 
 
-# Admin tem duas não lidas. O inventário junta as duas lojas: a Ana pode responder ao Davi, que é da outra.
+# Admin tem duas não lidas. A reunião junta as duas unidades: a Ana pode responder ao Davi, que é da outra.
 _ENVIOS = (
     Envio(
         "ana",
         (ADMIN,),
-        "Contrato do aluguel",
-        "<p>O contrato novo já está em <b>Contratos</b>. Você confere as datas?</p>",
+        "Documento para conferir",
+        "<p>O documento novo já está na pasta <b>Geral</b>. Você confere as datas?</p>",
         12,
         novas=(ADMIN,),
-        marcador="contratos",
+        marcador="documentos",
     ),
     Envio(
         "carla",
         (ADMIN,),
-        "Pedido de cadernos",
-        "<p>Chegaram duas cotações, na planilha:</p><ul><li>Fornecedor A: 12 dias</li>"
-        "<li>Fornecedor B: 5 dias</li></ul><p>Posso fechar com o B?</p>",
+        "Planilha de exemplo",
+        "<p>Segue a planilha:</p><ul><li>Item A: concluído</li><li>Item B: pendente</li></ul>"
+        "<p>Posso seguir com o item B?</p>",
         95,
         novas=(ADMIN,),
-        marcador="compras",
-        anexo=("cotacao-cadernos.csv", _COTACAO),
+        marcador="relatórios",
+        anexo=("planilha-exemplo.csv", _PLANILHA),
     ),
     Envio(
         ADMIN,
         ("ana", "carla", "davi"),
-        "Inventário de janeiro",
-        "<p>Vamos contar o estoque das duas lojas no <b>dia 10</b>, antes de abrir.</p>"
-        "<p>Quem pode ajudar?</p>",
+        "Reunião de janeiro",
+        "<p>A reunião das duas unidades será no <b>dia 10</b>, às 9h.</p><p>Quem pode participar?</p>",
         _DIA + 5 * _HORA,
-        marcador="estoque",
+        marcador="reuniões",
     ),
     Envio(
         "davi",
         (ADMIN, "ana", "carla"),
-        "RE: Inventário de janeiro",
-        "<p>Eu e a Elisa cuidamos da loja Praia. Ana, você manda a planilha do ano passado?</p>",
+        "RE: Reunião de janeiro",
+        "<p>Eu e a Elisa vamos pela Unidade 2. Ana, você manda a pauta?</p>",
         _DIA + 3 * _HORA,
         novas=("ana",),
-        marcador="estoque",
+        marcador="reuniões",
     ),
-    Envio("davi", (ADMIN,), "Troca de turno", "<p>Posso trocar o sábado com a Elisa?</p>", 1500),
-    Envio(ADMIN, ("davi",), "RE: Troca de turno", "<p>Pode, se a Elisa concordar.</p>", 1440, ("davi",)),
+    Envio("davi", (ADMIN,), "Troca de horário", "<p>Posso trocar a sexta com a Elisa?</p>", 1500),
+    Envio(ADMIN, ("davi",), "RE: Troca de horário", "<p>Pode, se a Elisa concordar.</p>", 1440, ("davi",)),
     Envio(
         "elisa",
         (ADMIN,),
-        "Fechamento do caixa",
-        "<p>O caixa de ontem fechou certo.</p>",
+        "Relatório semanal",
+        "<p>O relatório da semana está pronto.</p>",
         2 * _DIA,
-        marcador="financeiro",
+        marcador="relatórios",
     ),
-    Envio(ADMIN, ("ana",), "Reunião de quinta", "<p>Confirmada às 14h, na loja Centro.</p>", 300),
-    Envio(
-        "bruno",
-        ("ana",),
-        "Vitrine de volta às aulas",
-        "<p>Separei as mochilas para a vitrine.</p>",
-        40,
-        ("ana",),
-    ),
+    Envio(ADMIN, ("ana",), "Reunião de quinta", "<p>Confirmada às 14h, na Unidade 1.</p>", 300),
+    Envio("bruno", ("ana",), "Dúvida no cadastro", "<p>Qual grupo eu escolho?</p>", 40, ("ana",)),
     Envio(
         "carla",
         (ADMIN,),
-        "Entrega de novembro conferida",
-        "<p>Veio tudo certo, nada faltou.</p>",
+        "Relatório de novembro",
+        "<p>Conferido, sem pendências.</p>",
         20 * _DIA,
-        marcador="compras",
+        marcador="relatórios",
         pasta="archived",
     ),
     Envio("bruno", (ADMIN,), "Teste", "<p>Só testando.</p>", 25 * _DIA, pasta="trash"),
@@ -133,7 +121,7 @@ _AVISOS = (
     (
         ADMIN,
         "Mensagem nova",
-        "Ana Prado mandou o contrato do aluguel.",
+        "Ana Prado mandou uma mensagem.",
         "fas:envelope",
         10,
         False,
@@ -163,7 +151,7 @@ _AVISOS = (
     (
         "ana",
         "Documento compartilhado",
-        "O administrador compartilhou a tabela de preços.",
+        "O administrador compartilhou a planilha de exemplo.",
         "fas:share-nodes",
         400,
         False,
@@ -174,61 +162,61 @@ _AVISOS = (
 # (título, autora, marcadores, texto)
 _PAGINAS = (
     (
-        "Como pedir férias",
+        "Primeiros passos",
         "ana",
-        ("rh",),
-        "<h3>Antes de pedir</h3><p>Combine a data com a equipe.</p>"
-        "<ol><li>Fale com a gerente da loja</li><li>Mande o pedido por mensagem</li><li>Espere</li></ol>",
+        ("ajuda",),
+        "<h3>Para começar</h3><ol><li>Confira o seu perfil</li><li>Troque a sua senha</li>"
+        "<li>Conheça o menu</li></ol>",
     ),
     (
-        "Manual de atendimento",
+        "Perguntas frequentes",
         "ana",
-        ("atendimento",),
-        "<p>Responda em até <b>um dia útil</b>.</p>"
-        "<h3>Troca de produto</h3><p>Com a nota, em até 30 dias.</p>",
+        ("ajuda",),
+        "<h3>Como troco a senha?</h3><p>No menu da pessoa, em <b>Perfil</b>.</p>"
+        "<h3>Como mudo de unidade?</h3><p>Saia e entre de novo, escolhendo a outra.</p>",
     ),
     (
-        "Abertura da loja",
+        "Como enviar uma mensagem",
         "ana",
-        ("rotina", "atendimento"),
-        "<ol><li>Ligar o caixa</li><li>Conferir o troco</li><li>Abrir a porta às 8h</li></ol>",
+        ("ajuda", "rotina"),
+        "<ol><li>Abra Mensagens</li><li>Escolha quem recebe</li><li>Escreva e envie</li></ol>",
     ),
     (
-        "Como receber mercadoria",
+        "Como organizar os documentos",
         "carla",
-        ("estoque", "rotina"),
-        "<p>Confira a nota <b>antes</b> de assinar o recebimento.</p>"
-        "<table><thead><tr><th>Situação</th><th>O que fazer</th></tr></thead><tbody>"
-        "<tr><td>Caixa amassada</td><td>Abrir na frente do entregador</td></tr>"
-        "<tr><td>Faltou item</td><td>Anotar na nota e avisar Compras</td></tr></tbody></table>",
+        ("documentos", "rotina"),
+        "<p>Use um nome <b>claro</b> e a pasta certa.</p>"
+        "<table><thead><tr><th>Pasta</th><th>O que guardar</th></tr></thead><tbody>"
+        "<tr><td>Geral</td><td>Documentos de todos</td></tr>"
+        "<tr><td>Modelos</td><td>Textos prontos para copiar</td></tr></tbody></table>",
     ),
 )
 # (título, autora, marcador, texto, há quantos dias, quem curtiu, comentários)
 _NOTICIAS = (
     (
-        "Loja Praia de cara nova",
+        "Boas-vindas ao sistema",
         "ana",
         "novidades",
-        "<p>A reforma terminou. Obrigado a todos que ajudaram.</p>",
+        "<p>As notícias das duas unidades aparecem aqui.</p>",
         9,
         ("bruno", "carla", "davi", "elisa"),
-        (("carla", "Ficou ótima!"), ("elisa", "O caixa novo ajudou muito.")),
+        (("carla", "Ficou ótimo!"), ("elisa", "Obrigada pelo aviso.")),
     ),
     (
-        "Chegou o material de volta às aulas",
+        "Novas páginas de ajuda",
         "carla",
-        "estoque",
-        "<p>Mochilas, cadernos e estojos já estão nas duas lojas.</p>"
-        "<blockquote>Os kits prontos ficam perto do caixa.</blockquote>",
+        "ajuda",
+        "<p>A wiki tem páginas novas para quem está começando.</p>"
+        "<blockquote>Comece por Primeiros passos.</blockquote>",
         3,
         ("ana", "bruno"),
-        (("bruno", "Já montei os primeiros kits."),),
+        (("bruno", "Já li, ajudou bastante."),),
     ),
     (
         "Horário de fim de ano",
         "ana",
         "avisos",
-        "<p>As duas lojas fecham nos dias <b>25 e 1º</b>.</p>"
+        "<p>A Unidade 1 e a Unidade 2 fecham nos dias <b>25 e 1º</b>.</p>"
         "<ul><li>Dias 24 e 31: até as 14h</li><li>Volta normal no dia 2</li></ul>",
         1,
         ("bruno", "carla"),
@@ -237,47 +225,41 @@ _NOTICIAS = (
 )
 # (nome, dona, pasta de cima)
 _PASTAS = (
-    ("Contratos", ADMIN, None),
-    ("2026", ADMIN, "Contratos"),
+    ("Geral", ADMIN, None),
+    ("2026", ADMIN, "Geral"),
     ("Modelos", ADMIN, None),
-    ("Escalas", "ana", None),
-    ("Compras", "carla", None),
+    ("Equipe", "ana", None),
+    ("Relatórios", "carla", None),
 )
 # (título, dona, pasta, formato, texto, na lixeira)
 _DOCUMENTOS = (
     (
-        "Roteiro de abertura",
+        "Roteiro de reunião",
         ADMIN,
         None,
         "html",
-        "<h3>Antes das 8h</h3><ul><li>Ligar o caixa</li></ul>",
+        "<h3>Pauta</h3><ul><li>Assuntos da semana</li><li>Próximos passos</li></ul>",
         False,
     ),
-    ("Lista de compras", ADMIN, None, "text", "Papel A4\nCaneta azul\nFita adesiva", False),
-    ("Resposta de orçamento", ADMIN, "Modelos", "text", "Olá! Segue o orçamento pedido.", False),
+    ("Lista de tarefas", ADMIN, None, "text", "Tarefa 1\nTarefa 2\nTarefa 3", False),
+    ("Modelo de resposta", ADMIN, "Modelos", "text", "Olá! Recebemos a sua mensagem.", False),
     ("Rascunho antigo", ADMIN, None, "text", "Nada por aqui.", True),
-    ("Escala de janeiro", "ana", "Escalas", "text", "Ana: manhã\nBruno: tarde", False),
-    ("Metas da equipe", "ana", None, "text", "Vender 200 kits escolares até o dia 31.", False),
+    ("Escala de janeiro", "ana", "Equipe", "text", "Ana: manhã\nBruno: tarde", False),
+    ("Metas da equipe", "ana", None, "text", "Concluir as tarefas do mês até o dia 31.", False),
 )
 # (título, dona, pasta, nome do arquivo, conteúdo). PDF: um parágrafo por linha
 _ARQUIVOS = (
     (
-        "Aluguel da loja Centro",
+        "Documento de exemplo",
         ADMIN,
         "2026",
-        "aluguel-loja-centro.pdf",
-        "Contrato fictício, só para demonstração\nPrazo: 30 meses\nReajuste: uma vez por ano",
+        "documento-exemplo.pdf",
+        "Documento fictício, só para demonstração\nPrimeira linha de exemplo\nSegunda linha de exemplo",
     ),
-    (
-        "Tabela de preços",
-        ADMIN,
-        None,
-        "tabela-de-precos.csv",
-        "Produto;Preço\nCaderno 96 folhas;14,90\nCaneta azul;2,50\nMochila;129,00\n",
-    ),
-    ("Cotação de cadernos", "carla", "Compras", "cotacao-cadernos.csv", _COTACAO),
+    ("Planilha de exemplo", ADMIN, None, "planilha-exemplo.csv", _PLANILHA),
+    ("Relatório de exemplo", "carla", "Relatórios", "relatorio-exemplo.csv", _PLANILHA),
 )
-_COMPARTILHADOS = (("Metas da equipe", ADMIN), ("Tabela de preços", "ana"))
+_COMPARTILHADOS = (("Metas da equipe", ADMIN), ("Planilha de exemplo", "ana"))
 _AGENDAMENTOS = (
     ("Avisar acessos", "SystemAccessNotificationJob", "D", None, "Y"),
     ("Contar usuários", "MyExampleJob", "W", "2", "Y"),
@@ -385,8 +367,8 @@ def _documentos(ids: dict[str, int]) -> None:
     for nome, dona, mae in _PASTAS:
         dados = {"system_user_id": ids[dona], "name": nome, "in_trash": "N"}
         pastas[nome] = SystemFolder.create({**dados, "system_folder_parent_id": pastas[mae]}).id
-    SystemFolderBookmark.create({"system_folder_id": pastas["Contratos"], "system_user_id": ids[ADMIN]})
-    for nome in ("Escalas", "Compras"):
+    SystemFolderBookmark.create({"system_folder_id": pastas["Geral"], "system_user_id": ids[ADMIN]})
+    for nome in ("Equipe", "Relatórios"):
         SystemFolderGroup.create({"system_folder_id": pastas[nome], "system_group_id": USUARIOS})
     criados: dict[str, int] = {}
     for titulo, dona, pasta, formato, texto, lixo in _DOCUMENTOS:
@@ -417,7 +399,7 @@ def _documentos(ids: dict[str, int]) -> None:
     for titulo, login in _COMPARTILHADOS:
         SystemDocumentUser.create({"document_id": criados[titulo], "system_user_id": ids[login]})
     SystemDocumentBookmark.create(
-        {"system_document_id": criados["Tabela de preços"], "system_user_id": ids[ADMIN]}
+        {"system_document_id": criados["Planilha de exemplo"], "system_user_id": ids[ADMIN]}
     )
 
 

@@ -30,13 +30,13 @@ def _ha(minutos: int) -> str:
 
 
 _MENSAGENS = (
-    (7, "Troca de turno", "<p>Posso trocar o sábado com o Bruno?</p>", 4500),
+    (7, "Troca de horário", "<p>Posso trocar a sexta com o Bruno?</p>", 4500),
     (5, "Planilha de dezembro", "<p>Segue a planilha conferida.</p>", 1500),
     (4, "Reunião de quinta", "<p>Confirma às 14h?</p><ul><li>Metas</li><li>Agenda de janeiro</li></ul>", 95),
     (
         3,
-        "Contrato da Unidade B",
-        "<p>O contrato novo já está na pasta. <b>Falta a sua assinatura.</b></p>",
+        "Documento da Unidade 2",
+        "<p>O documento novo já está na pasta. <b>Falta a sua conferência.</b></p>",
         12,
     ),
 )
@@ -103,13 +103,13 @@ with TTransaction.open("communication"):
     for _titulo, _html, _tag in (
         (
             "Feriado de fim de ano",
-            "<p>A Unidade A fecha nos dias <b>24 e 31</b>.</p>"
-            "<ul><li>Plantão com o Bruno</li><li>Volta no dia 2</li></ul>",
+            "<p>A Unidade 1 fecha nos dias <b>24 e 31</b>.</p>"
+            "<ul><li>Dúvidas com o Bruno</li><li>Volta no dia 2</li></ul>",
             "avisos",
         ),
         (
             "Nova unidade",
-            "<p>A Unidade B já está atendendo. Obrigado a todos que ajudaram na mudança.</p>",
+            "<p>A Unidade 2 já está no sistema.</p>",
             "novidades",
         ),
     ):

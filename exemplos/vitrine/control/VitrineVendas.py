@@ -42,7 +42,7 @@ class VitrineVendas(TStandardList):
 
         self.datagrid = BootstrapDatagridWrapper(TDataGrid())
         self.datagrid.add_group("uf", "Estado: ")
-        self.datagrid.enable_popover("Venda {id}", "Vendedor: <b>{vendedor}</b><br>Pacote: {pacote}")
+        self.datagrid.enable_popover("Venda {id}", "Responsável: <b>{vendedor}</b><br>Pacote: {pacote}")
         colunas = [
             ("id", "Id", "center"),
             ("cliente", "Cliente", "left"),

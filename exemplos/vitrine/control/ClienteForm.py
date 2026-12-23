@@ -43,7 +43,7 @@ class ClienteForm(TStandardForm):
         self.form.append_page("Comercial")
         self.form.add_fields([TLabel("Pacote")], [pacote])
         self.form.add_fields([TLabel("Pagamento")], [pagamento])
-        self.form.add_fields([TLabel("Próxima entrega")], [proxima])
+        self.form.add_fields([TLabel("Próxima cobrança")], [proxima])
         self.form.append_page("Observações")
         self.form.add_fields([TLabel("Observação")], [obs])
         self.form.silent_field("cadastro")  # só mostra: o que voltar do navegador não é gravado

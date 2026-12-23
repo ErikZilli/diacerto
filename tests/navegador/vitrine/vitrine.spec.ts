@@ -68,7 +68,7 @@ test('formulário, banco, datagrid, diálogos e kanban de ponta a ponta', async 
   }
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(dialogo).toContainText('Marina Couto');
-  await expect(dialogo).toContainText('Tapete');
+  await expect(dialogo).toContainText('Produto A');
   await foto(page, '01h-o-python-recebeu', false);
 
   await page.goto('/?class=VitrineBanco');
@@ -86,7 +86,7 @@ test('formulário, banco, datagrid, diálogos e kanban de ponta a ponta', async 
   await page.getByRole('row', { name: /^.*\b7\b.*Helena Vieira/ }).getByRole('button', { name: 'Mais' }).click();
   await foto(page, '03b-acoes', false);
   await page.getByRole('button', { name: 'Abrir ao lado' }).click();
-  await expect(dialogo).toContainText('Pacote Essencial, vendido por');
+  await expect(dialogo).toContainText('Pacote Essencial, com');
   await foto(page, '03c-painel-ao-lado', false);
   await page.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
@@ -121,9 +121,9 @@ test('formulário, banco, datagrid, diálogos e kanban de ponta a ponta', async 
 
   await page.goto('/?class=VitrineKanban');
   const gravou = page.waitForResponse((r) => r.url().includes('on_mover'));
-  await page.getByRole('listitem').filter({ hasText: 'Quer visita à noite' }).first().dragTo(page.getByRole('listitem').filter({ hasText: 'Helena Vieira' }));
+  await page.getByRole('listitem').filter({ hasText: 'Pediu retorno' }).first().dragTo(page.getByRole('listitem').filter({ hasText: 'Helena Vieira' }));
   await gravou;
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Fechado' })).toContainText('Quer visita à noite');
+  await expect(page.getByRole('region', { name: 'Fechado' })).toContainText('Pediu retorno');
   expect(falhas).toEqual([]);
 });

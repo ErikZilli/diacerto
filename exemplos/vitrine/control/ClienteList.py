@@ -43,7 +43,7 @@ class ClienteList(TStandardList):
             ("nome", "Nome", "left", None),
             ("pacote", "Pacote", "left", lambda valor, objeto: f"{PACOTES[valor][0]} {objeto.porte}"),
             ("pagamento", "Pagamento", "left", lambda valor: PAGAMENTOS.get(valor, "")),
-            ("proxima", "Próxima entrega", "center", lambda valor: TDate.date2br(valor) if valor else ""),
+            ("proxima", "Próxima cobrança", "center", lambda valor: TDate.date2br(valor) if valor else ""),
             ("valor", "Valor", "right", _reais),
             ("status", "Status", "center", _etiqueta),
         ):

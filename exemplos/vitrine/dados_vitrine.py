@@ -35,8 +35,8 @@ CIDADES = (
 _CLIENTES = "Ana Prado,Bruno Reis,Carla Dias,Daniel Klein,Elisa Ramos,Fábio Lopes,Helena Vieira".split(",")
 PACOTES = {"Essencial": 59.9, "Completo": 99.9, "Exclusivo": 179.9}
 VENDEDORES = ("Marina", "Otávio", "Renata")
-_AULAS = (
-    ("Visita ao depósito", "Marina", "#2b6cb0"),
+_COMPROMISSOS = (
+    ("Reunião semanal", "Marina", "#2b6cb0"),
     ("Entrevista", "Otávio", "#1d7f50"),
     ("Reunião de equipe", "Renata", "#b7600b"),
     ("Treinamento", "Otávio", "#7b3fa0"),
@@ -68,35 +68,35 @@ def criar_tabelas_e_dados() -> None:
         )
     etapas = (
         ("Contato", "#2b6cb0"),
-        ("Visita técnica", "#b7600b"),
+        ("Análise", "#b7600b"),
         ("Proposta", "#7b3fa0"),
         ("Fechado", "#1d7f50"),
     )
     for ordem, (nome, cor) in enumerate(etapas, 1):
         Etapa.create({"nome": nome, "cor": cor, "ordem": ordem})
     interesses = (
-        "Quer visita à noite",
-        "Pediu preço para revenda",
+        "Pediu retorno",
+        "Pediu a proposta",
         "Indicação de cliente",
-        "Voltou depois de um ano",
+        "Cadastro antigo",
     )
     for i in range(11):
         etapa = (1, 1, 2, 1, 2, 3, 4, 2, 3, 1, 4)[i]
         dados = {"etapa_id": etapa, "ordem": i, "nome": f"{_CLIENTES[i % 7]}", "cor": etapas[etapa - 1][1]}
         Negocio.create({**dados, "interesse": interesses[i % 4]})
-    for nome in ("Sala Mar", "Sala Serra", "Sala Dunas"):
+    for nome in ("Equipe 1", "Equipe 2", "Equipe 3"):
         Sala.create({"nome": nome})
     for dia in range(-28, 57):
         data = hoje + timedelta(days=dia)
         if data.weekday() > 4:
             continue
-        titulo, vendedor, cor = _AULAS[(dia + 28) % 4]
+        titulo, vendedor, cor = _COMPROMISSOS[(dia + 28) % 4]
         inicio = data + timedelta(hours=8 + (dia + 28) % 9)
         _reservar(1 + dia % 3, titulo, vendedor, inicio, inicio + timedelta(hours=1), cor, "visita", 0)
-    obras = (("Pintura", 1, 0, 3, 60), ("Troca do piso", 2, 2, 7, 20), ("Espelhos novos", 3, 5, 9, 0))
+    obras = (("Tarefa A", 1, 0, 3, 60), ("Tarefa B", 2, 2, 7, 20), ("Tarefa C", 3, 5, 9, 0))
     for titulo, sala, comeco, fim, feito in obras:
         dias = (hoje + timedelta(days=comeco), hoje + timedelta(days=fim))
-        _reservar(sala, titulo, "Manutenção", *dias, "#2b6cb0", "obra", feito)
+        _reservar(sala, titulo, "Equipe", *dias, "#2b6cb0", "obra", feito)
 
 
 def _reservar(

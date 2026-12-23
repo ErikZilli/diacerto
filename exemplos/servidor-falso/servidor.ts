@@ -78,7 +78,7 @@ const casca: Casca = {
     no('TElement', { tag: 'i', attributes: { class: 'fas fa-clock ico so-grande' } }), ' ', no('TElement', { tag: 'b' }, ['22/12/2026']),
   ])],
   notifications: { count: 2, items: [
-    { label: 'Marina Couto', text: 'Entrega amanhã, R$ 99,90', action: acao('ClienteForm', 'on_edit', { params: { id: 327 } }) },
+    { label: 'Marina Couto', text: 'Cobrança amanhã, R$ 99,90', action: acao('ClienteForm', 'on_edit', { params: { id: 327 } }) },
     { label: 'Tatiana Esteves', text: 'Cadastro novo', action: acao('ClienteForm', 'on_edit', { params: { id: 603 } }) },
   ] },
   user: { name: 'Renata Sales', email: 'renata@exemplo.com.br', role: 'Administradora' },
@@ -136,7 +136,7 @@ export function criarServidorFalso() {
     });
     const grade = no('BootstrapDatagridWrapper', {
       columns: [coluna('id', 'Id', 'center', 820), coluna('nome', 'Nome', 'left'), coluna('pacote', 'Pacote', 'left', 820), coluna('pagamento', 'Pagamento', 'left', 820),
-        coluna('proxima', 'Próxima entrega', 'center', 820), coluna('valor', 'Valor', 'right', 820), coluna('status', 'Status', 'center')],
+        coluna('proxima', 'Próxima cobrança', 'center', 820), coluna('valor', 'Valor', 'right', 820), coluna('status', 'Status', 'center')],
       actions: [{ label: 'Editar', icon: 'fas:pen-to-square blue' }, { label: 'Excluir', icon: 'fas:trash-can red' }],
       rows: achados.slice((pagina - 1) * limite, pagina * limite).map((a) => ({
         id: a.id,
@@ -168,7 +168,7 @@ export function criarServidorFalso() {
           { title: 'Comercial', rows: [
             linha(['Pacote', campo('TCombo', 'pacote', { required: true, items: opcoes(NOMES_PACOTES), size: 230 })]),
             linha(['Pagamento', campo('TCombo', 'pagamento', { required: true, items: opcoes(PAGAMENTOS), size: 230 })]),
-            linha(['Próxima entrega', campo('TDate', 'proxima', { size: 170 })]),
+            linha(['Próxima cobrança', campo('TDate', 'proxima', { size: 170 })]),
           ] },
           { title: 'Observações', rows: [linha(['Observação', campo('TEntry', 'obs')])] },
         ],

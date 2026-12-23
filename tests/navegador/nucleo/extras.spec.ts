@@ -17,10 +17,10 @@ test('formulário: sugestões, máscara, linha escondida, linhas da lista e reco
   await expect(page.getByLabel('Responsável')).toBeHidden();
   await clicar('Mostrar responsável');
   await expect(page.getByLabel('Responsável')).toBeVisible();
-  const linhas = page.getByRole('group', { name: 'Visitas' }).getByRole('button', { name: 'Tirar linha' });
-  await clicar('Mais duas visitas');
+  const linhas = page.getByRole('group', { name: 'Horários' }).getByRole('button', { name: 'Tirar linha' });
+  await clicar('Mais dois horários');
   await expect(linhas).toHaveCount(3);
-  await clicar('Limpar visitas');
+  await clicar('Limpar horários');
   await expect(linhas).toHaveCount(1);
   await clicar('Mostrar campos');
   await expect(page.getByLabel('Cidade')).toBeHidden();

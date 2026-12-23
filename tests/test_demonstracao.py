@@ -26,16 +26,16 @@ def entrar(login):
 entrar("user")
 casca = entrar("admin")
 assert "senha padrão" in casca["notice"]["text"] and casca["notice"]["always"]
-assert casca["company"]["name"] == "Papelaria Centro" and casca["messages"]["count"] == 2, casca["messages"]
+assert casca["company"]["name"] == "Unidade 1" and casca["messages"]["count"] == 2, casca["messages"]
 # depois de todos entrarem juntos, as 10 entradas mais novas podem não ter a carla
 tela("SystemAccessLogList", "on_change_limit", static="1", limit="100")
 for classe, metodo, esperado in (
     ("SystemUserList", "", "Elisa Moura"),
-    ("SystemUnitList", "", "Papelaria Praia"),
-    ("SystemMessageList", "filter_inbox", "Pedido de cadernos"),
+    ("SystemUnitList", "", "Unidade 2"),
+    ("SystemMessageList", "filter_inbox", "Planilha de exemplo"),
     ("SystemNotificationList", "", "Mensagem nova"),
-    ("SystemDriveList", "", "Lista de compras"),
-    ("SystemWikiSearchList", "on_reload", "Como pedir férias"),
+    ("SystemDriveList", "", "Lista de tarefas"),
+    ("SystemWikiSearchList", "on_reload", "Primeiros passos"),
     ("SystemPostFeedView", "", "Horário de fim de ano"),
     ("SystemScheduleList", "", "Avisar acessos"),
     ("SystemAccessLogList", "", "carla"),
@@ -60,19 +60,20 @@ from tests.apoio_telas import Navegador, erros
 tela = Navegador(TestClient(app, base_url="https://localhost"), "")
 assert not erros(tela.entrar("admin", "admin"))
 casca = tela.casca()
-assert "aluguel-loja-centro" not in str(tela("SystemDriveList"))  # está dentro de Contratos
+assert "documento-exemplo" not in str(tela("SystemDriveList"))  # está dentro de Geral
 mensagem = casca["messages"]["items"][1]["action"]["params"]["id"]
 aberta = str(tela("SystemMessageFormView", "on_view", id=mensagem))
 [anexo] = set(re.findall(r"/engine/download[?]signed=[^'&]+", aberta))
 baixado = tela.cliente.get(anexo)
-assert baixado.status_code == 200 and "Fornecedor B" in baixado.text, baixado.status_code
-for pasta, esperado in (("archived", "Entrega de novembro"), ("trash", "Teste"), ("sent", "Inventário")):
+assert baixado.status_code == 200 and "Item B" in baixado.text, baixado.status_code
+pastas = {"archived": "Relatório de novembro", "trash": "Teste", "sent": "Reunião de janeiro"}
+for pasta, esperado in pastas.items():
     assert esperado in str(tela("SystemMessageList", f"filter_{pasta}")), pasta
 tela("LoginForm", "on_logout", static="1")
 assert not erros(tela.entrar("ana", "ana"))
 [aviso] = [m for m in tela.casca()["messages"]["items"] if "Davi" in m["label"]]
 todos = tela("SystemMessageForm", "on_reply_all", id=aviso["action"]["params"]["id"])
-assert not erros(todos) and "Davi Lopes" in str(todos)  # é da outra loja: só por estar na conversa
+assert not erros(todos) and "Davi Lopes" in str(todos)  # é da outra unidade: só por estar na conversa
 """
 
 # todos os logins da demonstração entram ao mesmo tempo, várias vezes: o SQLite só deixa um gravar por vez

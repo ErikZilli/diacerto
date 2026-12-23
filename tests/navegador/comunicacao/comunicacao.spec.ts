@@ -71,7 +71,7 @@ test('escreve, abre, marca, arquiva e acha na pasta', async ({ page }) => {
   await janela.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('link', { name: 'agenda', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Arquivar' }).or(page.getByRole('link', { name: 'Arquivar' })).first().click();
-  await expect(page.getByRole('cell', { name: /Contrato da Unidade B/ })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /Documento da Unidade 2/ })).toBeVisible();
   await expect(page.getByText('Reunião de quinta')).toHaveCount(0);
   await page.getByRole('link', { name: 'Arquivadas' }).click();
   await expect(page.getByText('Reunião de quinta')).toBeVisible();
