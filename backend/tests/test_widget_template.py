@@ -58,14 +58,17 @@ def test_json_do_contrato() -> None:
 
 
 def test_marcacao_perigosa_cai_no_servidor() -> None:
-    html = """<div class="a" style="color:red" onclick="x()" data-id="7" id="caixa">
+    html = """<div class="a" style="color:red;position:fixed" onclick="x()" data-id="7" id="caixa">
       <script>roubar()</script><style>p{}</style><iframe src="/x">y</iframe><font>oi</font>
       <a href="java&#09;script:x()">a</a><a href="/ok">b</a>
       <img src="data:image/svg+xml;base64,AAAA"><img src="data:image/png;base64,AAAA" alt="f">
     </div>"""
     caixa = props(html)["template"][0]
     assert caixa["id"] == "caixa"
-    assert caixa["props"] == {"tag": "div", "attributes": {"class": "a", "data-id": "7"}}
+    assert caixa["props"] == {
+        "tag": "div",
+        "attributes": {"class": "a", "style": "color: red", "data-id": "7"},
+    }
     assert [f for f in caixa["children"] if f != " "] == [
         "oi ",
         el("a", "a"),
@@ -73,6 +76,12 @@ def test_marcacao_perigosa_cai_no_servidor() -> None:
         el("img"),
         el("img", src="data:image/png;base64,AAAA", alt="f"),
     ]
+
+
+def test_variavel_no_estilo_nao_passa() -> None:
+    for estilo in ("color:{$x}", "color:{{x}}", "{$x}", "position:{$x};color:red"):
+        saida = props(f'<p style="{estilo}">a</p>', {"x": "red;position:fixed"})
+        assert saida["template"][0]["props"].get("attributes") in (None, {}, {"style": "color: red"})
 
 
 def test_valor_nunca_vira_modelo_nem_marcacao() -> None:
