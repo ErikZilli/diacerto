@@ -144,7 +144,15 @@ Limites desta auditoria:
 | Menu | Busca | app/control/SearchBox.php, app/templates/adminbs5/js/theme.js (`collapseLeftSearchPanel`) | Diferente de propósito | Uma busca no menu e outra no topo (`has_program_search`). No celular fica só a do menu |
 | Menu | Terceiro nível (menu dentro de menu) | menu.xml, app/lib/menu/AdiantiMenuBuilder.php | **FALTA** | O Python devolve os níveis, mas `Casca.tsx` só desenha grupo e item. Pela leitura, também quebra a casca. O arquivo atual não usa |
 | Menu | Item solto no primeiro nível, sem grupo, e item com endereço externo | menu.xml | **FALTA** | `Casca.tsx` lê `g.items.length` e `i.action.class`: pela leitura, um item solto quebra a casca. Não testei rodando |
-| Menu | Recolher, e gaveta no celular | app/templates/adminbs5/js/theme.js (`adjustMenu`) | Igual | Corte em 820 px (na origem, 767) |
+| Menu | Recolher, e gaveta no celular, com o movimento de 0,35 s | app/templates/adminbs5/js/theme.js (`adjustMenu`), theme.css (`#sidebar`, `.main`) | Igual | A auditoria tinha marcado Igual sem ver que faltava a animação: entrou em 2026-12-23. Corte em 820 px (na origem, 767). No celular o fundo também escurece |
+| Movimento | Submenu e sanfona abrem pela altura (0,35 s), seta gira (0,2 s) | theme.css, Bootstrap (`.collapsing`) | Igual | `useRecolher` em `frontend/src/ui/base/movimento.ts` |
+| Movimento | Cortina entra e sai deslizando pela direita (0,32 s) | app/templates/adminbs5/js/theme.js | Igual | O foco volta na hora: quem se move na saída é uma cópia muda |
+| Movimento | Mensagem e pergunta descem (0,3 s), avisos sobem e somem (0,7 s), balão surge (0,15 s) | Bootstrap (`.modal.fade`, `.popover`), iziToast | Igual | |
+| Movimento | Campo, botão, aba, paginação e menu mudam de cor em 0,15 s | theme.css, Bootstrap | Igual | `frontend/src/estilos/movimento.css` |
+| Movimento | Linha do formulário some e aparece (0,2 s), página nova volta ao topo rolando | tform.js (`tform_hide_field`), application.js | Igual | |
+| Movimento | Dropdown, painel recolhível e TWindow abrem na hora | Bootstrap, tpanelgroup.js, tjquerydialog.js | Igual | A origem também não anima |
+| Movimento | Dica do atributo `title` com surgimento | hovers/tooltip.js (tippy) | Diferente de propósito | Usamos a dica do próprio navegador, que não tem animação |
+| Movimento | Quem pede menos movimento no sistema | (não há) | Diferente de propósito | `prefers-reduced-motion` desliga tudo |
 | Menu | Começar sempre recolhido | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.always_collapse` | **FALTA** | Chave no toml, sem uso |
 | Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | **FALTA** | Na origem vem ligado de fábrica. Aqui a chave está em 1, sem uso |
 | Menu | Só o menu do topo, sem a lateral | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.only_top_menu` | **FALTA** | Chave no toml. Só o leitor de template conhece, a casca não |

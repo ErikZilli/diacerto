@@ -17,7 +17,7 @@ export default defineConfig({
   outputDir: 'test-results/app', // o de outra configuração, rodando junto, não apaga
   workers: 1,
   timeout: 90_000,
-  use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:5183', trace: 'retain-on-failure' },
+  use: { ...devices['Desktop Chrome'], contextOptions: { reducedMotion: 'reduce' }, baseURL: 'http://localhost:5183', trace: 'retain-on-failure' },
   webServer: [
     {
       command: `${python} -m uvicorn tests.servidor_app:app --port 8020 --log-level warning`,

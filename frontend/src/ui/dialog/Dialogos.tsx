@@ -1,7 +1,8 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // TMessage e TQuestion: um diálogo por vez, na ordem em que o servidor mandou.
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Dialogo } from '../../engine/Motor.tsx';
+import { despedir } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 
 const TITULOS = { info: 'Informação', warning: 'Aviso', error: 'Erro', question: 'Pergunta' };
@@ -15,6 +16,10 @@ export function Dialogos() {
 function Caixa({ dialogo: { comando, fechar } }: { dialogo: Dialogo }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => despedir(el, { opacity: 0, transform: 'translateY(-50px)' }, 300);
+  }, []);
   const tipo = comando.command === 'question' ? 'question' : comando.kind;
   useEffect(() => {
     const el = ref.current!;

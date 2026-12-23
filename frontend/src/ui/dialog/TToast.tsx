@@ -1,6 +1,7 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Aviso } from '../../engine/Motor.tsx';
+import { despedir } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 
 const ICONES: Record<string, string> = { success: 'fas:circle-check', info: 'fas:circle-info', warning: 'fas:triangle-exclamation', error: 'fas:circle-xmark' };
@@ -18,12 +19,17 @@ export function Avisos() {
 
 function TToast({ aviso }: { aviso: Aviso }) {
   const { tirarAviso } = useMotor();
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => despedir(el, { opacity: 0 }, 700);
+  }, []);
   useEffect(() => {
     const t = setTimeout(() => tirarAviso(aviso.chave), aviso.kind === 'error' ? 8000 : 4000);
     return () => clearTimeout(t);
   }, [aviso, tirarAviso]);
   return (
-    <div className={`aviso ${aviso.kind}`}>
+    <div ref={ref} className={`aviso ${aviso.kind}`}>
       <TIcon icone={aviso.icon || ICONES[aviso.kind]} />
       <span className="multilinha">{aviso.text}</span>
       <button type="button" aria-label="Fechar aviso" onClick={() => tirarAviso(aviso.chave)}><TIcon icone="fas:xmark" /></button>

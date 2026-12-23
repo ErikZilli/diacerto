@@ -1,6 +1,7 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 import { useId, useState } from 'react';
 import type { Filho, No } from '../../engine/contrato.ts';
+import { useRecolher } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Filhos } from '../Desenho.tsx';
 
@@ -18,9 +19,14 @@ export function TAccordion({ no }: { no: No }) {
               {p.title}<TIcon icone="fas:chevron-down" className="seta" />
             </button>
           </h2>
-          <div className="cartao-corpo" role="region" id={`${base}_painel_${i}`} aria-labelledby={`${base}_titulo_${i}`} hidden={!abertos[i]}><Filhos nos={p.children} /></div>
+          <Painel aberto={!!abertos[i]} id={`${base}_painel_${i}`} titulo={`${base}_titulo_${i}`} filhos={p.children} />
         </section>
       ))}
     </div>
   );
+}
+
+function Painel({ aberto, id, titulo, filhos }: { aberto: boolean; id: string; titulo: string; filhos?: Filho[] }) {
+  const recolher = useRecolher<HTMLDivElement>(aberto);
+  return <div {...recolher} className="cartao-corpo" role="region" id={id} aria-labelledby={titulo}><Filhos nos={filhos} /></div>;
 }

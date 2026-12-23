@@ -1,10 +1,20 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Popover da origem: balão com título e conteúdo ao passar o mouse ou focar.
-import { useState, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from 'react';
 import type { Filho } from '../../engine/contrato.ts';
 import { Filhos } from '../Desenho.tsx';
+import { despedir } from './movimento.ts';
 
 export interface Popover { title?: string; content?: Filho[]; side?: 'top' | 'bottom' | 'left' | 'right' }
+
+function Balao({ acima, x, y, children }: { acima: boolean; x: number; y: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => despedir(el, { opacity: 0 }, 150);
+  }, []);
+  return <div ref={ref} role="tooltip" className={`balao ${acima ? 'acima' : ''}`} style={{ left: x, top: y }}>{children}</div>;
+}
 
 export function useBalao() {
   const [dica, setDica] = useState<{ popover: Popover; extra?: ReactNode; x: number; y: number; acima: boolean } | null>(null);
@@ -23,11 +33,11 @@ export function useBalao() {
       onFocus: (e: FocusEvent<HTMLElement>) => mostrar(e.currentTarget, popover, extra), onBlur: esconder,
     } : {}),
     balao: dica && (
-      <div role="tooltip" className={`balao ${dica.acima ? 'acima' : ''}`} style={{ left: dica.x, top: dica.y }}>
+      <Balao acima={dica.acima} x={dica.x} y={dica.y}>
         {dica.popover.title && <strong>{dica.popover.title}</strong>}
         {dica.extra}
         {!!dica.popover.content?.length && <div><Filhos nos={dica.popover.content} /></div>}
-      </div>
+      </Balao>
     ),
   };
 }

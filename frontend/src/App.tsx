@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Casca, Trilha } from './casca/Casca.tsx';
 import { registrarFuncao } from './engine/funcoes.ts';
 import { ProvedorDoMotor, useMotor } from './engine/Motor.tsx';
+import { rolagemAoTopo } from './ui/base/movimento.ts';
 import { Desenho } from './ui/Desenho.tsx';
 import { Despejos } from './ui/dialog/Despejos.tsx';
 import { Dialogos } from './ui/dialog/Dialogos.tsx';
@@ -24,7 +25,7 @@ function Conteudo() {
     if (!classe) return;
     const antes = anterior.current;
     if (antes?.classe === classe) { if (antes.foco) document.getElementById(antes.foco)?.focus(); }
-    else if (antes) { window.scrollTo(0, 0); main.current?.focus(); }
+    else if (antes) { window.scrollTo(rolagemAoTopo()); main.current?.focus({ preventScroll: true }); }
     anterior.current = { classe, foco: '' };
   }, [pagina?.chave, classe]);
 

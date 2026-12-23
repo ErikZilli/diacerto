@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Acao, Filho, No } from '../../engine/contrato.ts';
 import { useMotor } from '../../engine/Motor.tsx';
+import { useRecolher } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Abas, painelDaAba } from '../container/Abas.tsx';
 import { Desenho, Filhos } from '../Desenho.tsx';
@@ -104,6 +105,8 @@ function LinhaDoForm({ linha, nomeDoForm, tamanho }: { linha: Linha; nomeDoForm:
   const soOculto = slots.every((s) => s.every((f) => ehNo(f) && f.type === 'THidden'));
   const pares = !layout && linha.kind !== 'content' && (slots.length === 2 || slots.length === 4);
 
+  const recolher = useRecolher<HTMLDivElement>(!escondida && !soOculto, 200);
+
   // Liga cada rótulo sozinho ao campo do slot seguinte.
   const prontos = slots.map((slot) => [...slot]);
   prontos.forEach((slot, i) => {
@@ -125,7 +128,7 @@ function LinhaDoForm({ linha, nomeDoForm, tamanho }: { linha: Linha; nomeDoForm:
   };
 
   return (
-    <div id={linha.id} hidden={escondida || soOculto} className={`linha ${pares ? `pares-${slots.length / 2}` : 'grade'} ${linha.class ?? ''}`}>
+    <div {...recolher} id={linha.id} className={`linha ${pares ? `pares-${slots.length / 2}` : 'grade'} ${linha.class ?? ''}`}>
       {prontos.map((slot, i) => (
         <div key={i} className="slot" style={pares ? undefined : { gridColumn: `span ${layout ? colunas(layout[i]) : Math.max(1, Math.floor(12 / slots.length))}` }}>
           {nomear(slot, i).map((f, j) => (ehNo(f) ? <Desenho key={f.id ?? j} no={f} /> : <span key={j}>{f}</span>))}

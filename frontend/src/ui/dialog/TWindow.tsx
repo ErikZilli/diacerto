@@ -1,7 +1,8 @@
 // Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM.
 // Janela sobre a tela (page.target = "window"). A de trás continua viva: é nela que o TSeekButton escreve.
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMotor, type Janela } from '../../engine/Motor.tsx';
+import { despedir } from '../base/movimento.ts';
 import { TIcon } from '../base/TIcon.tsx';
 import { Desenho } from '../Desenho.tsx';
 import { Protecao } from '../Protecao.tsx';
@@ -23,6 +24,11 @@ function TWindow({ janela, deCima }: { janela: Janela; deCima: boolean }) {
     return () => { el.close(); if (anterior?.isConnected) anterior.focus(); };
   }, []);
   const cortina = !!janela.container;
+  // Como na origem: a cortina desliza para fora, a janela some na hora.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => { if (cortina) despedir(el, { transform: 'translateX(100%)' }, 320); };
+  }, [cortina]);
   const fechar = () => fecharJanela(janela.class);
   return (
     <dialog ref={ref} className={`dialogo janela ${cortina ? 'cortina' : ''}`} aria-label={janela.title ?? janela.class} style={{ width: medida(cortina ? janela.container_width : janela.window?.width) }} onCancel={(e) => { e.preventDefault(); fechar(); }}>

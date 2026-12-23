@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Avisador as DadosDoAvisador, Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
 import { useMotor } from '../engine/Motor.tsx';
 import { LinkDeAcao } from '../ui/base/LinkDeAcao.tsx';
+import { useRecolher } from '../ui/base/movimento.ts';
 import { TIcon } from '../ui/base/TIcon.tsx';
 import { Filhos } from '../ui/Desenho.tsx';
 import { semAcento } from '../util/texto.ts';
@@ -15,6 +16,10 @@ function achar(casca: DadosDaCasca, classe: string) {
     if (item) return { grupo, item };
   }
   return null;
+}
+
+function Submenu({ aberto, children }: { aberto: boolean; children: ReactNode }) {
+  return <ul {...useRecolher<HTMLUListElement>(aberto)}>{children}</ul>;
 }
 
 function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
@@ -40,13 +45,11 @@ function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
               <button type="button" aria-expanded={aberto} onClick={() => setFechados({ ...fechados, [g.label]: aberto })}>
                 <TIcon icone={g.icon} />{g.label}<TIcon icone="fas:chevron-down" className="seta" />
               </button>
-              {aberto && (
-                <ul>{g.items.map((i) => (
-                  <li key={i.label}>
-                    <LinkDeAcao acao={i.action} aria-current={i === ativo ? 'page' : undefined}><TIcon icone={i.icon} />{i.label}</LinkDeAcao>
-                  </li>
-                ))}</ul>
-              )}
+              <Submenu aberto={aberto}>{g.items.map((i) => (
+                <li key={i.label}>
+                  <LinkDeAcao acao={i.action} aria-current={i === ativo ? 'page' : undefined}><TIcon icone={i.icon} />{i.label}</LinkDeAcao>
+                </li>
+              ))}</Submenu>
             </div>
           );
         })}

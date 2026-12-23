@@ -207,3 +207,72 @@ test('manda a foto do perfil, vê no perfil e nos contatos, e tira', async ({ pa
   await expect(retrato).toHaveAttribute('src', '/stub.png');
   expect(falhas).toEqual([]);
 });
+
+test('o menu, os submenus, a cortina e os diálogos se movem como na origem', async ({ page }) => {
+  await entrar(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const menu = page.locator('.lateral');
+  const area = page.locator('.area');
+  const botao = page.getByRole('button', { name: 'Abrir ou fechar o menu' });
+  const x = async () => Math.round((await area.boundingBox())!.x);
+  /** Aperta e anota por onde a medida passa, quadro a quadro, até parar. */
+  const caminho = (alvo: string, medida: 'x' | 'height', apertar: string) => page.evaluate(async ([a, m, b]) => {
+    const passos: number[] = [];
+    (document.querySelector(b!) as HTMLElement).click();
+    const comeco = performance.now();
+    while (performance.now() - comeco < 700) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const el = document.querySelector(a!);
+      if (el) passos.push(Math.round(el.getBoundingClientRect()[m as 'x' | 'height']));
+    }
+    return passos;
+  }, [alvo, medida, apertar]);
+  const noMeio = (passos: number[], a: number, b: number) => passos.filter((p) => p > Math.min(a, b) + 5 && p < Math.max(a, b) - 5).length;
+
+  // computador: a área acompanha o menu, e o menu escondido sai do Tab
+  const aberta = await x();
+  const recolhendo = await caminho('.area', 'x', '.barra > .barra-botao');
+  expect(noMeio(recolhendo, 0, aberta)).toBeGreaterThan(3);
+  expect(await x()).toBeLessThanOrEqual(0);
+  await expect(menu).toBeHidden();
+  expect(noMeio(await caminho('.area', 'x', '.barra > .barra-botao'), 0, aberta)).toBeGreaterThan(3);
+  await expect(menu).toBeVisible();
+  expect(await x()).toBe(aberta);
+
+  // submenu pela altura
+  const grupo = page.locator('.menu-grupo > button').first();
+  const cheio = (await page.locator('.menu-grupo ul').first().boundingBox())!.height;
+  expect(noMeio(await caminho('.menu-grupo ul', 'height', '.menu-grupo > button'), 0, cheio)).toBeGreaterThan(3);
+  await expect(page.locator('.menu-grupo ul').first()).toBeHidden();
+  await grupo.click();
+  await expect(page.locator('.menu-grupo ul').first()).toBeVisible();
+
+  // celular: gaveta por cima, com o fundo escurecendo
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toBeHidden();
+  expect(noMeio(await caminho('.lateral', 'x', '.barra > .barra-botao'), -276, 0)).toBeGreaterThan(3);
+  await expect(menu).toBeInViewport();
+  await page.locator('.veu').click({ position: { x: 370, y: 400 } });
+  await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // cortina: entra e sai pela direita, e o foco volta sem esperar
+  await page.goto('/?class=SystemGroupList');
+  const abrir = page.getByRole('link', { name: /Novo|Cadastrar/ }).or(page.getByRole('button', { name: /Novo|Cadastrar/ })).first();
+  await abrir.click();
+  const cortina = page.locator('dialog.cortina');
+  await expect(cortina).toBeVisible();
+  expect(await cortina.evaluate((el) => getComputedStyle(el).animationName)).toBe('da-direita');
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Fechar janela' }).click();
+  await expect(cortina).toHaveCount(0);
+  await expect(page.locator('.cortina.de-saida')).toHaveCount(1);
+  await expect(page.locator('.de-saida')).toHaveCount(0);
+
+  // menos movimento: tudo na hora
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await botao.click();
+  expect(await x()).toBeLessThanOrEqual(0);
+  await expect(menu).toBeHidden();
+});

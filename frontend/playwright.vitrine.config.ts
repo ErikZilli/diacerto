@@ -11,7 +11,7 @@ export default defineConfig({
   outputDir: 'test-results/e2e-vitrine',
   workers: 2,
   timeout: 40_000,
-  use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:5182', trace: 'retain-on-failure' },
+  use: { ...devices['Desktop Chrome'], contextOptions: { reducedMotion: 'reduce' }, baseURL: 'http://127.0.0.1:5182', trace: 'retain-on-failure' },
   webServer: [
     {
       command: `${python} -m uvicorn exemplo.servidor:app --port 8018 --log-level warning`,

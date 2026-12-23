@@ -1,0 +1,23 @@
+/* Transições da origem: Bootstrap 5 (campo, botão, aba, diálogo), jQuery UI (cortina) e iziToast (aviso).
+   A saída das peças que somem está em ui/base/movimento.ts. Menos movimento: base.css desliga tudo. */
+.entrada, .menu-busca, .botao-interno { transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out, background-color .15s ease-in-out; }
+.botao, .botao-icone, .barra-botao, .abas button, .paginacao nav button, .menu-grupo > button, .menu-grupo a, .etapas button {
+  transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.flutua > label { transition: opacity .1s ease-in-out, transform .1s ease-in-out; }
+
+.dialogo:not(.janela)[open] { animation: descer .3s ease-out; }
+.dialogo:not(.janela, .de-saida)::backdrop, .cortina:not(.de-saida)::backdrop { animation: surgir .15s linear; }
+.cortina[open] { animation: da-direita .32s cubic-bezier(.37, 0, .63, 1); }
+.aviso:not(.de-saida) { animation: subir .7s ease; }
+.balao:not(.de-saida) { animation: surgir .15s linear; }
+.de-saida { pointer-events: none; }
+.de-saida.dialogo { background: var(--cartao); overflow: hidden; }
+.de-saida.dialogo::backdrop { animation: sumir .3s linear forwards; }
+.cortina.de-saida { display: flex; flex-direction: column; max-height: none; }
+
+@keyframes surgir { from { opacity: 0; } }
+@keyframes sumir { to { opacity: 0; } }
+@keyframes descer { from { opacity: 0; transform: translateY(-50px); } }
+@keyframes subir { from { opacity: 0; transform: translateY(100%); } }
+@keyframes da-direita { from { transform: translateX(100%); } }
