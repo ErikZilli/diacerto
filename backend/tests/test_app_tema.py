@@ -68,11 +68,11 @@ def test_cores_caixa_e_css_proprio(navegador: Navegador, config_do_app: dict[str
         menu_dark_color="rgb(29 45 83)", menu_light_color="red; } body { display: none", box_layout="1"
     )
     config_do_app["general"]["theme"] = "cliente"
-    assert "centered_dialogs" not in navegador.casca()["theme"]
-    config_do_app["template"]["dialogs"]["use_swal"] = "1"
+    assert navegador.casca()["theme"]["centered_dialogs"] is True  # de fábrica, como na origem
+    config_do_app["template"]["dialogs"]["use_swal"] = "0"
     tema = navegador.casca()["theme"]
     assert tema["menu_dark_color"] == "rgb(29 45 83)" and "menu_light_color" not in tema
-    assert tema["box_layout"] is True and tema["centered_dialogs"] is True
+    assert tema["box_layout"] is True and "centered_dialogs" not in tema
     assert tema["stylesheet"] == "/temas/cliente.css"
     config_do_app["general"]["theme"] = "../segredo"
     assert "stylesheet" not in navegador.casca()["theme"]

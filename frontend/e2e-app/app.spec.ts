@@ -208,49 +208,65 @@ test('manda a foto do perfil, vê no perfil e nos contatos, e tira', async ({ pa
   expect(falhas).toEqual([]);
 });
 
-test('o menu, os submenus, a cortina e os diálogos se movem como na origem', async ({ page }) => {
+/** Aperta e anota por onde a medida passa, quadro a quadro, até parar. */
+const caminho = (page: Page, alvo: string, medida: 'x' | 'height', apertar: string) => page.evaluate(async ([a, m, b]) => {
+  const passos: number[] = [];
+  (document.querySelector(b!) as HTMLElement).click();
+  const comeco = performance.now();
+  while (performance.now() - comeco < 700) {
+    await new Promise((r) => requestAnimationFrame(r));
+    const el = document.querySelector(a!);
+    if (el) passos.push(Math.round(el.getBoundingClientRect()[m as 'x' | 'height']));
+  }
+  return passos;
+}, [alvo, medida, apertar]);
+const noMeio = (passos: number[], a: number, b: number) => passos.filter((p) => p > Math.min(a, b) + 5 && p < Math.max(a, b) - 5).length;
+
+test('com o menu em lista, o submenu abre e fecha pela altura', async ({ page }) => {
+  await page.route('**/engine/shell*', async (rota) => { // como has_master_menu = "0"
+    const resposta = await rota.fetch();
+    const casca = await resposta.json();
+    delete casca.layout?.master_menu;
+    await rota.fulfill({ response: resposta, json: casca });
+  });
+  await entrar(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const itens = page.locator('.menu-grupo ul').first();
+  const cheio = (await itens.boundingBox())!.height;
+  expect(noMeio(await caminho(page, '.menu-grupo ul', 'height', '.menu-grupo > button'), 0, cheio)).toBeGreaterThan(3);
+  await expect(itens).toBeHidden();
+  await page.locator('.menu-grupo > button').first().click();
+  await expect(itens).toBeVisible();
+});
+
+test('o menu, a cortina e os diálogos se movem como na origem', async ({ page }) => {
   await entrar(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const menu = page.locator('.lateral');
   const area = page.locator('.area');
   const botao = page.getByRole('button', { name: 'Abrir ou fechar o menu' });
   const x = async () => Math.round((await area.boundingBox())!.x);
-  /** Aperta e anota por onde a medida passa, quadro a quadro, até parar. */
-  const caminho = (alvo: string, medida: 'x' | 'height', apertar: string) => page.evaluate(async ([a, m, b]) => {
-    const passos: number[] = [];
-    (document.querySelector(b!) as HTMLElement).click();
-    const comeco = performance.now();
-    while (performance.now() - comeco < 700) {
-      await new Promise((r) => requestAnimationFrame(r));
-      const el = document.querySelector(a!);
-      if (el) passos.push(Math.round(el.getBoundingClientRect()[m as 'x' | 'height']));
-    }
-    return passos;
-  }, [alvo, medida, apertar]);
-  const noMeio = (passos: number[], a: number, b: number) => passos.filter((p) => p > Math.min(a, b) + 5 && p < Math.max(a, b) - 5).length;
 
   // computador: a área acompanha o menu, e o menu escondido sai do Tab
   const aberta = await x();
-  const recolhendo = await caminho('.area', 'x', '.barra > .barra-botao');
+  const recolhendo = await caminho(page, '.area', 'x', '.barra > .barra-botao');
   expect(noMeio(recolhendo, 0, aberta)).toBeGreaterThan(3);
   expect(await x()).toBeLessThanOrEqual(0);
   await expect(menu).toBeHidden();
-  expect(noMeio(await caminho('.area', 'x', '.barra > .barra-botao'), 0, aberta)).toBeGreaterThan(3);
+  expect(noMeio(await caminho(page, '.area', 'x', '.barra > .barra-botao'), 0, aberta)).toBeGreaterThan(3);
   await expect(menu).toBeVisible();
   expect(await x()).toBe(aberta);
 
-  // submenu pela altura
-  const grupo = page.locator('.menu-grupo > button').first();
-  const cheio = (await page.locator('.menu-grupo ul').first().boundingBox())!.height;
-  expect(noMeio(await caminho('.menu-grupo ul', 'height', '.menu-grupo > button'), 0, cheio)).toBeGreaterThan(3);
-  await expect(page.locator('.menu-grupo ul').first()).toBeHidden();
-  await grupo.click();
-  await expect(page.locator('.menu-grupo ul').first()).toBeVisible();
+  // de fábrica, o menu mestre: o módulo escolhido troca os itens ao lado
+  await page.getByRole('navigation', { name: 'Módulos' }).getByRole('button', { name: 'Logs' }).click();
+  await expect(page.locator('.menu-titulo')).toContainText('Logs');
+  await expect(menu.getByRole('link', { name: 'Log de acesso' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Programas' })).toHaveCount(0);
 
   // celular: gaveta por cima, com o fundo escurecendo
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(menu).toBeHidden();
-  expect(noMeio(await caminho('.lateral', 'x', '.barra > .barra-botao'), -276, 0)).toBeGreaterThan(3);
+  expect(noMeio(await caminho(page, '.lateral', 'x', '.barra > .barra-botao'), -276, 0)).toBeGreaterThan(3);
   await expect(menu).toBeInViewport();
   await page.locator('.veu').click({ position: { x: 370, y: 400 } });
   await expect(menu).toBeHidden();

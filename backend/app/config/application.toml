@@ -105,7 +105,7 @@ has_wiki = "1"
 has_news = "1"
 has_menu_mode_switch = "1"
 has_main_mode_switch = "1"
-has_master_menu = "0" # "1": uma faixa com um botão por módulo, e os itens do escolhido ao lado (de fábrica na origem)
+has_master_menu = "1" # uma faixa com um botão por módulo, e os itens do escolhido ao lado. "0": tudo em uma lista só
 always_collapse = "0" # "1": o menu se recolhe a cada item aberto
 allow_page_tabs = "0" # "1": cada item do menu também abre em aba, dentro da tela
 only_top_menu = "0" # "1": sem o menu da esquerda. Sobra o do topo (menu-top.xml)
@@ -113,7 +113,7 @@ header_display = "visible" # "hidden": sem a barra do topo no computador. No cel
 footer_display = "visible" # "hidden": sem rodapé
 
 [template.dialogs]
-use_swal = "0" # "1": mensagens e perguntas com o ícone grande no meio (de fábrica na origem)
+use_swal = "1" # mensagens e perguntas com o ícone grande no meio. "0": janela comum
 
 [template.theme]
 # "light" ou "dark". Com o botão ligado (has_main_mode_switch, has_menu_mode_switch), cada pessoa escolhe o dela

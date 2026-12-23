@@ -51,7 +51,7 @@ Limites desta auditoria:
 | Movimento | Dica do atributo `title` com surgimento | hovers/tooltip.js (tippy) | Diferente de propósito | Usamos a dica do próprio navegador, que não tem animação |
 | Movimento | Quem pede menos movimento no sistema | (não há) | Diferente de propósito | `prefers-reduced-motion` desliga tudo |
 | Menu | Começar sempre recolhido | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.always_collapse` | Igual | Na origem a chave recolhe o menu a cada item aberto, e é o que fazemos |
-| Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | Igual | Pronto e desligado de fábrica (`has_master_menu = "0"`), para manter o menu do mockup aprovado. Na origem vem ligado |
+| Menu | Menu mestre: uma faixa com os módulos e os itens de cada um ao lado | app/templates/adminbs5/js/theme.js (`generateMasterMenu`, `transferTopActionsToLeftSidebar`), `navbar.has_master_menu` | Igual | Ligado de fábrica, como na origem (`has_master_menu`) |
 | Menu | Só o menu do topo, sem a lateral | app/templates/adminbs5/js/theme.js (`setNavbarOptions`), `navbar.only_top_menu` | Igual | `only_top_menu` |
 | Abas | Páginas em abas: abrir pelo menu, fechar, Home, e voltar com as mesmas ao recarregar | app/templates/adminbs5/js/theme.js (`createPageTab`, `openPageTab`, `closePageTab`, `restorePageTabsLocalStorage`), `navbar.allow_page_tabs` | Igual | Botão "Abrir em aba" em cada item, com `allow_page_tabs`. Desligado de fábrica, como na origem |
 | Cabeçalho | Atalhos do arquivo `menu-top.xml`, com submenu, dica e esconder no celular | menu-top.xml, app/lib/menu/AdiantiNavBarParser.php | Igual | Submenu vira título na mesma lista |
@@ -72,7 +72,7 @@ Limites desta auditoria:
 | Celular | Instalar como aplicativo: manifesto, ícone e cor da barra | manifest.json, app/templates/adminbs5/layout.html | Igual | `frontend/public/manifest.json`, ícones de 180 e 512. A cor da barra acompanha o modo escuro |
 | Celular | Esconder peças no celular (`hide-mobile`) | app/templates/adminbs5/css/mobile.css | Igual | Em andamento |
 | Janelas | Cortina à direita e pilha de cortinas | app/templates/adminbs5/js/theme.js (`stackRightPanels`, `closeRightPanel`) | Igual | A de trás aparece 20px por nível. Fecham por X e Esc |
-| Janelas | Diálogos SweetAlert ou Bootstrap | app/templates/adminbs5/js/theme.js (`setDialogOptions`), `dialogs.use_swal` | Igual | `use_swal = "1"` põe o ícone grande no meio. De fábrica fica o diálogo do mockup aprovado |
+| Janelas | Diálogos SweetAlert ou Bootstrap | app/templates/adminbs5/js/theme.js (`setDialogOptions`), `dialogs.use_swal` | Igual | Ícone grande no meio de fábrica, como na origem. `use_swal = "0"` volta à janela comum |
 | Página | Trilha, barra de carregando e título da aba | app/templates/adminbs5/js/theme.js (`onAfterLoad`), app/lib/include/application.js | Igual |  |
 | Página | Página em quadro, sem a casca | app/templates/adminbs5/iframe.html | Igual |  |
 | Página | Página pública com menu, topo e rodapé próprios | app/templates/adminbs5/public.html, menu-public.xml | Igual | Sem os exemplos repetidos |
@@ -190,7 +190,7 @@ Limites desta auditoria:
 | template.navbar | has_program_search, has_docs, has_contacts, has_wiki, has_news, has_support_form | app/config/application.php | Igual |  |
 | template.navbar | `has_notifications`: esconder o sino | app/config/application.php | Igual |  |
 | template.navbar | `has_messages`: esconder o envelope | app/config/application.php | Igual |  |
-| template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Igual | Todas valem. De fábrica, `has_master_menu` fica desligado (na origem vem ligado) |
+| template.navbar | has_menu_mode_switch, has_main_mode_switch, has_master_menu, always_collapse, allow_page_tabs, only_top_menu, header_display, footer_display | app/config/application.php | Igual | Todas valem, com os padrões da origem |
 | template.theme | login_mode, menu_mode, main_mode, box_layout, menu_dark_color | app/config/application.php | Igual | Todas valem |
 | template.dialogs | `use_swal` | app/config/application.php | Igual | Ver Janelas |
 | palettes.php | Quatro paletas prontas para os gráficos | app/config/palettes.php | Igual | As mesmas 50 cores de cada uma, em `[palettes]` |
