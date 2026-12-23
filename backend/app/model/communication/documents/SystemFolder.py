@@ -13,7 +13,7 @@ from typing import Any
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.apoio import eh_o_usuario_da_sessao, onde
-from app.model.communication.alcance import se_alcancam
+from app.model.communication.alcance import compartilhado_com
 from app.model.communication.documents.SystemDocument import SystemDocument
 from app.model.communication.documents.SystemFolderBookmark import SystemFolderBookmark
 from app.model.communication.documents.SystemFolderGroup import SystemFolderGroup
@@ -114,8 +114,11 @@ class SystemFolder(TRecord):
         return onde(SystemFolderUser, system_folder_id=self.id).get_indexed_array("system_user_id")
 
     def _compartilhada_aqui(self, userid: Any, usergroupids: list[Any]) -> bool:
-        compartilhada = self.has_user_access(userid) or self.has_group_access(usergroupids)
-        return compartilhada and se_alcancam(self.system_user_id, userid)
+        ligacoes = [
+            *onde(SystemFolderUser, system_user_id=userid, system_folder_id=self.id).load(),
+            *onde(SystemFolderGroup, system_group_id=usergroupids, system_folder_id=self.id).load(),
+        ]
+        return compartilhado_com(self.system_user_id, userid, ligacoes)
 
     def has_permission(self, userid: Any, usergroupids: list[Any]) -> bool:
         """Dono ou compartilhada, aqui ou em uma pasta de fora."""

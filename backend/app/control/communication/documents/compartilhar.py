@@ -61,7 +61,10 @@ class Compartilhar(JanelaDeDocumentos):
                 (self._grupo, "system_group_id", self._grupos, self._existem[0]),
                 (self._pessoa, "system_user_id", self._pessoas, self._existem[1]),
             ):
-                onde(ligacao, **{self._ligacao: item.id}).delete()
+                atuais = onde(ligacao, **{self._ligacao: item.id})
+                presas = atuais.get_indexed_array(coluna, "system_unit_ids")
+                atuais.delete()
                 for id in sorted(existem.intersection(marcados(campo))):
-                    ligacao.create({self._ligacao: item.id, coluna: id})
+                    # o que veio de quem foi excluído continua só para as unidades daquela pessoa
+                    ligacao.create({self._ligacao: item.id, coluna: id, "system_unit_ids": presas.get(id)})
         voltar_para_a_lista()

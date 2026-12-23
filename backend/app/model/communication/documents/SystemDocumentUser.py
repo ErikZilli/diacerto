@@ -19,5 +19,5 @@ class SystemDocumentUser(TRecord):
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)
-        for coluna in ("document_id", "system_user_id"):
+        for coluna in ("document_id", "system_user_id", "system_unit_ids"):
             self.add_attribute(coluna)

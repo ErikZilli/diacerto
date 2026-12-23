@@ -640,7 +640,7 @@ O que muda em relação à origem:
 - O log de requisição guarda uma lista fechada de cabeçalhos e corta o corpo em 20.000 caracteres. O de SQL liga com `slog = "SystemSqlLogService"` no banco desejado.
 - A agenda roda cada tarefa no máximo uma vez por minuto, mesmo com duas chamadas juntas, e só classes de job. O domingo funciona (a origem procurava o dia 8).
 - Todos os modelos numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id, e quem chega herdaria o código do último excluído. `app/database/numeracao.py` põe a numeração acima de todo código que os três bancos ainda citam.
-- Excluir uma pessoa (`app/model/communication/saida.py`): documentos e pastas passam para quem exclui, em "Arquivos de Fulano". Avisos, favoritos, comentários e compartilhamentos dela são apagados. A mensagem fica com a outra ponta e some quando as duas saem. Notícia e página ficam, sem autor. Excluir um grupo apaga os compartilhamentos com ele.
+- Excluir uma pessoa (`app/model/communication/saida.py`): documentos e pastas passam para o administrador (quem exclui, se administra; senão, o primeiro ativo), em "Arquivos de Fulano". O que ela compartilhou continua só para as unidades que ela tinha (`system_unit_ids`), mesmo que o novo dono salve o compartilhamento de novo. Avisos, favoritos, comentários e compartilhamentos dela são apagados. A mensagem fica com a outra ponta e some quando as duas saem. Notícia e página ficam, sem autor. Excluir um grupo apaga os compartilhamentos com ele.
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 
 **Telas (`control/admin` e `control/log`)**

@@ -69,6 +69,31 @@ def conferir_alcance(ids: set[int], tambem: Iterable[int] = ()) -> None:
         raise NucleoError(_t("You can only write to active people who share a unit with you"))
 
 
+def unidades_de(id: Any) -> str:
+    """Como fica em `system_unit_ids`: `"1,3"`. Sem unidade, vazio, que não abre para ninguém."""
+    with transacao("permission"):
+        unidades = onde("SystemUserUnit", system_user_id=id).get_indexed_array("system_unit_id")
+    return ",".join(map(str, sorted(unidades)))
+
+
+def compartilhado_com(dono: Any, leitor: Any, ligacoes: Iterable[Any]) -> bool:
+    """Alguma destas ligações vale para `leitor` agora?
+
+    A que veio de um dono excluído ficou presa às unidades que ele tinha: o herdeiro, que pode ser
+    administrador e alcançar todos, não abre para as outras.
+    """
+    presas = {ligacao.system_unit_ids for ligacao in ligacoes}
+    if None in presas and se_alcancam(dono, leitor):
+        return True
+    presas.discard(None)
+    if not presas or leitor is None:
+        return False
+    if _alcanca_todos(leitor):
+        return True
+    permitidas = {unidade for lista in presas for unidade in lista.split(",") if unidade}
+    return not permitidas.isdisjoint(unidades_de(leitor).split(","))
+
+
 def se_alcancam(uma: Any, outra: Any) -> bool:
     """O compartilhamento entre as duas pessoas vale? Conferido ao abrir: sair da unidade já corta."""
     if uma is None or outra is None:
