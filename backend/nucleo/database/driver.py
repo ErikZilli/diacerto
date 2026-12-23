@@ -31,6 +31,13 @@ _FICHA = re.compile(
     re.VERBOSE | re.DOTALL,
 )
 
+_ESPERA = 5  # segundos que uma gravação espera a outra terminar, no SQLite
+# Comentários e depois a primeira palavra. WITH pode ser leitura ou gravação
+_SO_LE = re.compile(
+    r"(?:--[^\n]*\n|/\*.*?\*/|\s+)*+(?:SELECT|VALUES|EXPLAIN|(WITH))\b", re.IGNORECASE | re.DOTALL
+)
+_GRAVA = re.compile(r"\b(?:INSERT|UPDATE|DELETE|REPLACE)\b", re.IGNORECASE)
+
 
 def quote(valor: Any) -> str:
     """Literal SQL de um texto. Só para log e para quem monta SQL à mão: a execução usa parâmetros."""
@@ -123,6 +130,10 @@ class Connection:
             self.em_transacao = False
             self.run("ROLLBACK")
 
+    def esperar_a_vez(self, do_que: str) -> None:
+        """Até o fim da transação, quem pedir a vez para a mesma coisa espera. Chame antes de ler."""
+        raise NotImplementedError
+
     def close(self) -> None:
         """Fecha a conexão. O que não teve commit é desfeito pelo banco."""
         self.em_transacao = False
@@ -138,10 +149,54 @@ class Connection:
             self.ao_sair(tipo is None)
 
 
+class _Lidas:
+    """Resultado de uma leitura já trazido inteiro: cursor aberto impediria a gravação seguinte."""
+
+    def __init__(self, cursor: sqlite3.Cursor) -> None:
+        self.description = cursor.description
+        self.rowcount = cursor.rowcount
+        self._linhas = iter(cursor.fetchall())
+
+    def fetchone(self) -> Any:
+        return next(self._linhas, None)
+
+
 class SqliteConnection(Connection):
+    """A transação do banco só começa no primeiro comando que grava, e já pede a vez de gravar.
+
+    No SQLite uma gravação acontece por vez. Quem lê dentro da transação e grava depois é recusado na hora,
+    sem espera, se outra pessoa gravou no meio. Começando na gravação, ela espera a outra terminar. Cada
+    leitura vê o que já foi gravado até ali, como no PostgreSQL.
+    """
+
     driver = "sqlite"
 
+    def begin_transaction(self) -> None:
+        self.em_transacao = True
+
+    def commit(self) -> None:
+        if self.nativa.in_transaction:
+            super().commit()
+        self.em_transacao = False
+
+    def rollback(self) -> None:
+        if self.nativa.in_transaction:
+            super().rollback()
+        self.em_transacao = False
+
+    def esperar_a_vez(self, do_que: str) -> None:
+        if self.em_transacao and not self.nativa.in_transaction:
+            self.run("BEGIN IMMEDIATE")
+
     def _executar(self, sql: str, params: Parametros) -> Any:
+        if not self.em_transacao or self.nativa.in_transaction or sql == "BEGIN IMMEDIATE":
+            return self._mandar(sql, params)
+        if (leitura := _SO_LE.match(sql)) and not (leitura[1] and _GRAVA.search(sql)):
+            return _Lidas(self._mandar(sql, params))
+        self.nativa.execute("BEGIN IMMEDIATE")
+        return self._mandar(sql, params)
+
+    def _mandar(self, sql: str, params: Parametros) -> Any:
         if params is None:
             return self.nativa.execute(sql)
         if isinstance(params, Mapping):
@@ -159,6 +214,9 @@ class PgsqlConnection(Connection):
             nomeados = {k.lstrip(":"): _para_pgsql(v) for k, v in params.items()}
             return self.nativa.execute(_para_psycopg(sql, nomeados), nomeados)
         return self.nativa.execute(_para_psycopg(sql, None), [_para_pgsql(v) for v in params])
+
+    def esperar_a_vez(self, do_que: str) -> None:
+        self.run("SELECT pg_advisory_xact_lock(hashtext(?))", [do_que])
 
     def commit(self) -> None:
         # Depois de um erro o PostgreSQL aceita COMMIT e faz ROLLBACK calado. Melhor avisar.
@@ -207,9 +265,13 @@ def conectar_sqlite(
 ) -> Connection:
     try:
         # isolation_level=None: quem abre e fecha a transação é o TTransaction
-        nativa = sqlite3.connect(arquivo, timeout=30, isolation_level=None, check_same_thread=False)
+        nativa = sqlite3.connect(arquivo, timeout=_ESPERA, isolation_level=None, check_same_thread=False)
     except sqlite3.Error as erro:
         raise BancoError(f"{erro}: {arquivo}") from erro
+    try:
+        nativa.execute("PRAGMA journal_mode = WAL")  # quem lê não espera quem grava, e o contrário
+    except sqlite3.OperationalError:
+        pass  # arquivo só de leitura, ou outro abrindo agora: fica no modo em que está
     conexao = SqliteConnection(nativa, caixa)
     if chaves_estrangeiras:
         conexao.query("PRAGMA foreign_keys = ON")

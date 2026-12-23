@@ -81,7 +81,7 @@ def conferir_cota(a_mais: int) -> None:
     limite = _opcao("user_quota_mb")
     if limite <= 0 or a_mais <= 0:
         return
-    _tomar_a_vez("cota", "system_document")  # envios juntos somariam todos antes de gravar
+    _tomar_a_vez("cota")  # envios juntos somariam todos antes de gravar
     if espaco_usado(usuario_da_sessao()) + a_mais > limite * _MB:
         raise NucleoError(_t("There is no room: each person has ^1 MB for documents and attachments", limite))
 
@@ -110,7 +110,7 @@ def conferir_ritmo_dos_chamados() -> None:
 
 
 def _na_ultima_hora(tabela: str, sql: str, pessoa: Any) -> int:
-    _tomar_a_vez(f"ritmo:{tabela}", tabela)
+    _tomar_a_vez(f"ritmo:{tabela}")
     conn = TTransaction.get()
     assert conn is not None
     desde = (agora() - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M:%S")
@@ -118,12 +118,8 @@ def _na_ultima_hora(tabela: str, sql: str, pessoa: Any) -> int:
     return int(linha["total"])
 
 
-def _tomar_a_vez(do_que: str, tabela: str) -> None:
+def _tomar_a_vez(do_que: str) -> None:
     """Até o fim da transação, os outros pedidos da mesma pessoa esperam: juntos, leriam o mesmo total."""
     conn = TTransaction.get()
     assert conn is not None
-    if conn.driver == "pgsql":
-        trava = conn.prepare("SELECT pg_advisory_xact_lock(hashtext(?))")
-        trava.execute([f"{do_que}:{usuario_da_sessao()}"])
-    else:
-        conn.exec(f"DELETE FROM {tabela} WHERE 1 = 0")  # não apaga nada: no SQLite, gravar é o que toma a vez
+    conn.esperar_a_vez(f"{do_que}:{usuario_da_sessao()}")

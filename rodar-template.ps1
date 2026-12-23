@@ -57,7 +57,8 @@ function Wait-Servidor([string]$url, $processo, [string]$log) {
 }
 
 # o que a demonstração cria: -Novo só apaga isto
-$criados = 'postgres-senha.txt', 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
+$criados = 'postgres-senha.txt', 'permission.db', 'communication.db', 'log.db', 'permission.db-wal', 'permission.db-shm',
+  'communication.db-wal', 'communication.db-shm', 'log.db-wal', 'log.db-shm', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
   'anexos', 'saida', 'web', 'cache', 'postgres', 'postgres.log',
   'servidor.log', 'servidor-saida.log', 'tela.log', 'tela-saida.log'
 

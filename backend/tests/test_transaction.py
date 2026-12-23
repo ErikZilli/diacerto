@@ -200,3 +200,52 @@ def test_driver_desconhecido() -> None:
 def test_chave_estrangeira_ligada_no_sqlite(tmp_path: Path) -> None:
     with TTransaction.open("x", {"type": "sqlite", "name": str(tmp_path / "x.db")}) as conn:
         assert conn.query("PRAGMA foreign_keys").fetch_column() == 1
+
+
+def test_quem_leu_antes_de_gravar_espera_a_outra(t: Any) -> None:
+    """As duas leem, e só depois gravam. No SQLite a segunda era recusada na hora, sem esperar."""
+    with TTransaction.open("teste") as conn:
+        conn.exec("INSERT INTO t VALUES (1, 'a'), (2, 'b')")
+    leram = threading.Barrier(2, timeout=10)
+    falhas: list[Exception] = []
+
+    def mudar(id: int) -> None:
+        try:
+            with escopo_requisicao(), TTransaction.open("teste") as conn:
+                conn.query("SELECT * FROM t").fetch()  # para no meio da leitura, de propósito
+                leram.wait()
+                conn.prepare("UPDATE t SET nome = ? WHERE id = ?").execute(["novo", id])
+        except Exception as erro:
+            falhas.append(erro)
+
+    linhas = [threading.Thread(target=mudar, args=(id,)) for id in (1, 2)]
+    for linha in linhas:
+        linha.start()
+    for linha in linhas:
+        linha.join()
+    assert falhas == []
+    with TTransaction.open("teste") as conn:
+        assert conn.query("SELECT count(*) FROM t WHERE nome = 'novo'").fetch_column() == 2
+
+
+@pytest.mark.parametrize(
+    "comando",
+    [
+        "-- nota\nINSERT INTO t VALUES (9, 'x')",
+        "WITH n AS (SELECT 9 AS id) INSERT INTO t SELECT id, 'x' FROM n",
+        "INSERT INTO t VALUES (9, 'x') RETURNING id",
+    ],
+    ids=["comentario", "with", "returning"],
+)
+def test_todo_comando_que_grava_e_desfeito(t: Any, comando: str) -> None:
+    with TTransaction.open("teste") as conn:
+        conn.query("SELECT 1").fetch()
+        conn.query(comando).fetch_all()
+        TTransaction.rollback()
+    assert contar() == 0
+
+
+def test_sqlite_com_wal_e_cinco_segundos_de_espera(tmp_path: Path) -> None:
+    with TTransaction.open("w", {"type": "sqlite", "name": str(tmp_path / "w.db")}) as conn:
+        assert conn.query("PRAGMA journal_mode").fetch_column() == "wal"
+        assert conn.query("PRAGMA busy_timeout").fetch_column() == 5000

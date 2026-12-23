@@ -86,12 +86,12 @@ cd C:\Users\KAUA\Documents\Projetos\assinaturas-br\frontend
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8017"
 npm run dev        # abra http://127.0.0.1:5180
 ```
-Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db`. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
+Para voltar os dados ao começo, pare o servidor e apague `backend/exemplo/exemplo.db` e, se existirem, os `exemplo.db-wal` e `exemplo.db-shm` ao lado. `npm run vitrine` testa tudo no navegador e refaz os prints de `design/prints-vitrine/`.
 
 ### Demonstração do template: um comando só
 Precisa de Python 3.12 e Node.js. Na raiz do projeto, no PowerShell:
 ```powershell
-powershell -ExecutionPolicy Bypass -File rodar-template.ps1            # SQLite: uma pessoa por vez
+powershell -ExecutionPolicy Bypass -File rodar-template.ps1            # SQLite
 powershell -ExecutionPolicy Bypass -File rodar-template.ps1 -Postgres  # PostgreSQL embutido: várias pessoas gravando juntas
 ```
 Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a senha no terminal e abre `http://localhost:5190`. Porta ocupada: usa a próxima livre e mostra qual.
@@ -109,7 +109,7 @@ Instala o que faltar, cria os bancos, preenche com dados fictícios, mostra a se
 - A senha é a mesma para todas as contas, nova a cada partida, e só aparece no terminal.
 - `Ctrl+C` encerra. Rodar de novo mantém os dados. Com `-Novo`, apaga aquela demonstração e começa outra.
 - Cada banco tem a sua pasta, fora do git: `.demo-template` e `.demo-template-postgres`. As duas podem ficar abertas juntas.
-- No SQLite só uma gravação acontece por vez: duas pessoas salvando no mesmo instante podem ver um erro. Para mostrar a mais gente, use `-Postgres`.
+- No SQLite só uma gravação acontece por vez: a outra espera até 5 segundos, e só depois disso dá erro. Para muita gente gravando junta, use `-Postgres`.
 - O PostgreSQL vem do pacote `pgserver`: não precisa instalar nada, e ele só atende este computador. `Ctrl+C` desliga tudo. Se a janela for fechada no X, a tela e o servidor param, e o banco continua ligado até a próxima vez que o comando rodar com `-Postgres`: ele é desligado, e a demonstração abre com o que já estava gravado. Se o banco for cortado no meio (o computador desligou), ele se recupera sozinho ao abrir.
 - A gestora já cuida dos usuários comuns da loja dela: é o padrão de `allowed_unit_groups`. Quem ganhar outro grupo ou um papel sai da lista dela.
 - Nenhum e-mail sai para a internet: eles ficam por uma hora na pasta `emails` da demonstração.

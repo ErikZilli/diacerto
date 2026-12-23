@@ -411,10 +411,7 @@ class TRecord(metaclass=MetaRecord):
                     _t("Unknown id policy: ^1", f"{type(self).__name__}.IDPOLICY={self.IDPOLICY!r}")
                 )
             else:
-                if conn.driver == "pgsql":
-                    # até o fim da transação: duas ao mesmo tempo leriam o mesmo maior código
-                    trava = conn.prepare("SELECT pg_advisory_xact_lock(hashtext(?))")
-                    trava.execute([f"{self.get_entity()}.{pk}"])
+                conn.esperar_a_vez(f"{self.get_entity()}.{pk}")  # juntas, duas leriam o mesmo maior código
                 self._data[pk] = int(self._extremo("max", com_prefiltros=False) or 0) + 1
         sql = TSqlInsert()
         sql.set_entity(self.get_entity())
