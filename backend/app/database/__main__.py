@@ -11,22 +11,46 @@ import sys
 
 from app.database.dados_iniciais import ADMIN, semear
 from app.database.migracoes import BANCOS, migrar
+from app.database.numeracao import continuar_numeracao
 from app.lib.util.senha import senha_aleatoria
 from app.model.admin.SystemUser import SystemUser
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
 from app.service.auth.SystemPasswordService import SystemPasswordService
 from app.service.auth.SystemTwoFactorService import SystemTwoFactorService
-from nucleo.core.excecoes import NucleoError
+from nucleo.core.excecoes import BancoError, NucleoError
 from nucleo.database import TTransaction
+
+
+def _emails() -> dict[int, tuple[str, str]]:
+    """`{código: (login, e-mail)}` de quem tem e-mail. Vazio se o banco ainda não foi criado."""
+    try:
+        with TTransaction.open("permission") as conn:
+            TTransaction.set_logger(None)
+            pessoas = conn.query("SELECT id, login, email FROM system_users ORDER BY id").fetch_all()
+    except BancoError:  # banco fora do ar também cai aqui, e o erro aparece logo depois, em `migrar`
+        return {}
+    return {p["id"]: (p["login"], p["email"].strip()) for p in pessoas if (p["email"] or "").strip()}
+
+
+def _avisar_sem_email(antes: dict[int, tuple[str, str]]) -> None:
+    """Quem perdeu o e-mail repetido na migração 0006 precisa de outro para recuperar a senha."""
+    depois = _emails()
+    donos = {email.upper(): login for login, email in depois.values()}
+    for id, (login, email) in antes.items():
+        if id not in depois:
+            print(f"permission: {login} ficou sem e-mail, porque {email} já é de {donos[email.upper()]}")
 
 
 def preparar() -> str | None:
     """Migra os três bancos e semeia o de permissão. Devolve a senha do administrador só na primeira vez."""
+    emails = _emails()
     for banco in BANCOS:
         with TTransaction.open(banco):
             TTransaction.set_logger(None)  # com `slog` ligado, a tabela do log de SQL ainda não existe
             for arquivo in migrar(banco):
                 print(f"{banco}: {arquivo}")
+    _avisar_sem_email(emails)
+    continuar_numeracao()
     # só com os três prontos: gravar um usuário escreve também no log de alterações
     with TTransaction.open("permission"):
         TTransaction.set_logger(None)

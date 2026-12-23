@@ -22,7 +22,7 @@ from nucleo.database import TRecord
 class SystemGroup(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_group"
     PRIMARYKEY = "id"
-    IDPOLICY = "max"
+    IDPOLICY = "serial"
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)
@@ -65,7 +65,11 @@ class SystemGroup(SystemChangeLogTrait, TRecord):
         apagar(SystemUserGroup, system_group_id=id)
 
     def delete(self, id: Any = None) -> int:
+        from app.model.communication.saida import tirar_grupo  # ele também precisa deste modelo
+
         id = id or self.id
         with manter_administrador():
             self._apagar_partes(id)
-            return super().delete(id)
+            apagados = super().delete(id)
+        tirar_grupo(id)
+        return apagados

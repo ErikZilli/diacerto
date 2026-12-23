@@ -16,7 +16,7 @@ from nucleo.database import TRecord
 class SystemUnit(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_unit"
     PRIMARYKEY = "id"
-    IDPOLICY = "max"
+    IDPOLICY = "serial"
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)

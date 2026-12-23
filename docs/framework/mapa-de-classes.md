@@ -600,7 +600,8 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - Os nomes que guardam segredo (`senha`, `pin`, `cvv`, `codigo` e outros) estão em `nucleo/core/sigilo.py`, uma lista só para os logs de SQL, de alterações e de requisições. Em página pública o log de requisição guarda só os nomes dos campos.
 - O log de requisição guarda uma lista fechada de cabeçalhos e corta o corpo em 20.000 caracteres. O de SQL liga com `slog = "SystemSqlLogService"` no banco desejado.
 - A agenda roda cada tarefa no máximo uma vez por minuto, mesmo com duas chamadas juntas, e só classes de job. O domingo funciona (a origem procurava o dia 8).
-- `communication` e `log` numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id.
+- Todos os modelos numeram pelo banco (`serial`). Com `max`, duas gravações juntas pegariam o mesmo id, e quem chega herdaria o código do último excluído. `app/database/numeracao.py` põe a numeração acima de todo código que os três bancos ainda citam.
+- Excluir uma pessoa (`app/model/communication/saida.py`): documentos e pastas passam para quem exclui, em "Arquivos de Fulano". Avisos, favoritos, comentários e compartilhamentos dela são apagados. A mensagem fica com a outra ponta e some quando as duas saem. Notícia e página ficam, sem autor. Excluir um grupo apaga os compartilhamentos com ele.
 - `system_sql_changes` virou a tabela `migracao`, em cada banco.
 
 **Telas (`control/admin` e `control/log`)**
@@ -609,8 +610,9 @@ Ficaram de fora do template: autenticação por LDAP (dá para plugar outra em `
 - O gestor só dá os grupos e papéis de `permission.allowed_unit_groups` e `allowed_unit_roles`, vazios de fábrica, e nunca muda os próprios. O que a tela não mostra fica como está. A cópia que ele faz leva só a unidade atual e o que ele pode dar.
 - A unidade principal precisa ser uma das unidades da pessoa. Tirar a unidade tira o acesso na hora.
 - O sistema recusa a mudança que o deixaria sem um administrador ativo que grave usuários e grupos (`app/model/administradores.py`).
-- Ninguém exclui, desativa ou entra como o próprio usuário. Entrar como outra pessoa começa uma sessão nova, com o prazo da anterior, e não encadeia. O topo mostra quem abriu a conta, o menu do usuário tem a volta, e os logs guardam essa pessoa em `impersonated_by`. A sessão cai se ela for desativada ou trocar a senha. "Desbloquear login" é novo.
-- A própria senha e o próprio e-mail só mudam no Perfil, com a senha atual. O e-mail é único, sem diferenciar maiúsculas. A troca fica em `system_auth_log` e avisa o endereço antigo, sem mostrar o novo. A cópia de um usuário fica sem e-mail.
+- Ninguém exclui, desativa ou entra como o próprio usuário. Entrar como outra pessoa começa uma sessão nova, com o prazo da anterior, e não encadeia. O topo mostra quem abriu a conta (no celular, uma faixa com o botão de volta), o menu do usuário tem a volta, e os logs guardam essa pessoa em `impersonated_by`. A sessão cai se ela for desativada ou trocar a senha. "Desbloquear login" é novo.
+- A própria senha e o próprio e-mail só mudam no Perfil, com a senha atual. Para trocar os de outra pessoa, quem administra ou gere digita a própria senha.
+- O e-mail é único no banco, sem diferenciar maiúsculas. Em um banco antigo com repetidos, a migração 0006 deixa com quem está ativo há mais tempo, e `python -m app.database` mostra quem ficou sem. A troca fica em `system_auth_log` e avisa o endereço antigo, sem mostrar o novo. A cópia de um usuário fica sem e-mail.
 - `SystemPreferenceForm` nunca devolve a senha do SMTP. Ela é gravada com `cifra`, no contexto `CONTEXTO_DA_SENHA`: quem for enviar e-mail usa `decifrar`. Em branco mantém a atual. Trocar servidor, porta ou usuário sem digitar a senha apaga a guardada, para ela não ir a outro servidor. `smtp_auth` em "Não" também apaga. O envio, quando existir, precisa exigir TLS.
 - `SystemProgramForm` só aceita método que o navegador pode chamar. `SystemProgramService.get_cron_service_class_entries` lista só classes de `AdiantiJob`.
 - As listas buscam sem diferenciar maiúsculas nos dois bancos. Nenhuma lista de log exclui registro, e todas começam pelo mais novo.

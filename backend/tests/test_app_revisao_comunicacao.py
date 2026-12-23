@@ -3,16 +3,32 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from app.model.admin.SystemGroup import SystemGroup
+from app.model.admin.SystemUser import SystemUser
+from app.model.apoio import onde
+from app.model.communication.documents.SystemDocument import SystemDocument
+from app.model.communication.documents.SystemDocumentGroup import SystemDocumentGroup
+from app.model.communication.documents.SystemDocumentUser import SystemDocumentUser
+from app.model.communication.documents.SystemFolder import SystemFolder
+from app.model.communication.documents.SystemFolderGroup import SystemFolderGroup
+from app.model.communication.messages.SystemMessage import SystemMessage
+from app.model.communication.pages.SystemWikiPage import SystemWikiPage
+from app.model.communication.pages.SystemWikiShareGroup import SystemWikiShareGroup
+from app.model.communication.posts.SystemPost import SystemPost
+from app.model.communication.posts.SystemPostShareGroup import SystemPostShareGroup
+from app.model.communication.SystemNotification import SystemNotification
+from nucleo.database import TTransaction
 from nucleo.util.html_seguro import FUNDO, MARCAS, limpar_html
 from tests.apoio_app import bancos, bancos_vazios
-from tests.apoio_telas import Navegador, config_do_app, erros, navegador
-from tests.test_app_telas_admin import admin
-from tests.test_app_telas_comunicacao import mensagem, texto_da
-from tests.test_app_telas_documentos import LISTA, ana, documento
+from tests.apoio_telas import Navegador, config_do_app, erros, navegador, nos
+from tests.test_app_telas_admin import admin, criar, linhas
+from tests.test_app_telas_comunicacao import abrir_como, aviso, mensagem, texto_da
+from tests.test_app_telas_documentos import LISTA, ana, documento, ler, pasta, ver
 
 # --- 6: HTML muito aninhado ------------------------------------------------------------------------------
 
@@ -78,3 +94,121 @@ def test_imagem_de_fora_nao_chega_como_imagem_a_quem_le(ana: Navegador) -> None:
         texto = texto_da(aberta)
         assert not erros(aberta) and "Imagem de outro site: fora.com" in texto
         assert "<img" not in texto and '"tag": "img"' not in texto
+
+
+# --- 1: código que se repete e o que fica de quem sai ------------------------------------------------------
+
+
+def _excluir(classe: Any, id: int) -> None:
+    with TTransaction.open("permission"):
+        classe(id).delete()
+
+
+def _entrar_como_admin(tela: Navegador) -> None:
+    tela("LoginForm", "on_logout", static="1")
+    tela.entrar()
+    tela.casca()
+
+
+def _ligar(classe: Any, **dados: Any) -> None:
+    with TTransaction.open("communication"):
+        classe.create(dados)
+
+
+def test_quem_chega_nao_herda_o_que_era_de_quem_saiu(ana: Navegador) -> None:
+    documento("Holerite", dono=3)
+    da_bia, do_admin = pasta("Notas", dono=3), documento("Plano", dono=1)
+    dentro = documento("Dentro", dono=3, mae=da_bia)
+    lixo = documento("Lixo", dono=3, in_trash="Y")
+    _ligar(SystemDocumentUser, document_id=do_admin, system_user_id=3)
+    _ligar(SystemDocumentUser, document_id=dentro, system_user_id=2)
+    recebida, mandada = mensagem(system_user_to_id=3, system_user_id=2), mensagem()
+    aviso(3)
+    _entrar_como_admin(ana)
+    assert not erros(ana("SystemUserList", "delete", id=3, key=3, static="1"))
+    assert criar("caio") > 3
+    abrir_como(ana, "caio")
+    for visao in ("my", "shared", "trash"):
+        assert ver(ana, visao) == []
+    assert linhas(ana("SystemMessageList", "filter_inbox")) == []
+    assert erros(ana("SystemMessageFormView", "on_view", id=recebida))
+    with TTransaction.open("communication"):
+        assert SystemNotification.count() == 0 and SystemDocumentUser.count() == 1
+        assert (SystemMessage(recebida).system_user_id, SystemMessage(recebida).system_user_to_id) == (
+            2,
+            None,
+        )
+        assert (SystemMessage(mandada).system_user_id, SystemMessage(mandada).system_user_to_id) == (None, 2)
+    # os documentos passaram para quem excluiu, em uma pasta com o nome dela
+    _entrar_como_admin(ana)
+    assert ver(ana) == ["Arquivos de Bia", "Plano"] and ver(ana, "trash") == ["Lixo"]
+    [nova] = [p for p in _todas(SystemFolder) if p.name == "Arquivos de Bia"]
+    assert ver(ana, path=nova.id) == ["Voltar", "Notas", "Holerite"]
+    assert ler(SystemDocument, lixo).system_user_id == 1
+    # a Ana continua com o que era dela: as mensagens e o que a Bia compartilhou
+    abrir_como(ana, "ana")
+    assert ver(ana, "shared") == ["Dentro"]
+    for id in (recebida, mandada):
+        assert not erros(ana("SystemMessageFormView", "on_view", id=id))
+    assert len(linhas(ana("SystemMessageList", "filter_sent"))) == 1
+
+
+def _todas(modelo: Any) -> list[Any]:
+    with TTransaction.open("communication"):
+        return list(modelo.order_by("id").load())
+
+
+def test_a_mensagem_e_o_anexo_saem_quando_os_dois_saem(ana: Navegador) -> None:
+    [campo] = nos(ana("SystemMessageForm", "on_clear")["page"], "TMultiFile")
+    envio = ana.cliente.post(
+        f"/engine/upload?class={campo['props']['service']['class']}",
+        files={"file": ("nota.txt", b"x")},
+        data={"name": "attachments", "params": json.dumps(campo["props"]["service"]["params"])},
+        headers={"X-Requested-With": "nucleo", "X-CSRF-Token": ana.csrf},
+    ).json()["data"]
+    dados = {"system_user_to_id": ["1", "3"], "subject": "A", "message": "B", "attachments": [envio]}
+    assert not erros(ana("SystemMessageForm", "on_send", static="1", **dados))
+    arquivo = Path(_todas(SystemMessage)[0].attachments)
+    _excluir(SystemUser, 2)
+    assert len(_todas(SystemMessage)) == 2 and arquivo.is_file()
+    _excluir(SystemUser, 3)
+    [resta] = _todas(SystemMessage)
+    assert resta.system_user_to_id == 1 and arquivo.is_file()
+
+
+def test_grupo_novo_nao_ve_o_que_era_do_excluido(ana: Navegador) -> None:
+    with TTransaction.open("permission"):
+        diretoria = SystemGroup.create({"name": "Diretoria"}).id
+    contratos, plano = pasta("Contratos", dono=1), documento("Plano", dono=1)
+    _ligar(SystemFolderGroup, system_folder_id=contratos, system_group_id=diretoria)
+    _ligar(SystemDocumentGroup, document_id=plano, system_group_id=diretoria)
+    _excluir(SystemGroup, diretoria)
+    assert _todas(SystemFolderGroup) == _todas(SystemDocumentGroup) == []
+    with TTransaction.open("permission"):
+        novo = SystemGroup.create({"name": "Estagiários"})
+        assert novo.id > diretoria
+        novo.add_system_user(SystemUser(2))
+    abrir_como(ana, "ana")
+    assert ver(ana, "shared") == []
+
+
+def test_noticia_e_wiki_de_quem_saiu_continuam_abrindo(ana: Navegador) -> None:
+    with TTransaction.open("communication"):
+        for modelo, parte, coluna in (
+            (SystemPost, SystemPostShareGroup, "system_post_id"),
+            (SystemWikiPage, SystemWikiShareGroup, "system_wiki_page_id"),
+        ):
+            item = modelo.create({"title": "Aviso", "content": "<p>Oi</p>", "active": "Y", "searchable": "Y"})
+            onde(modelo, id=item.id).update({"system_user_id": 3, "updated_by": 3})
+            parte.create({coluna: item.id, "system_group_id": 1})
+    _excluir(SystemUser, 3)
+    _entrar_como_admin(ana)
+    for tela, metodo in (
+        ("SystemPostList", "on_reload"),
+        ("SystemWikiList", "on_reload"),
+        ("SystemPostFeedView", ""),
+        ("SystemWikiSearchList", "on_reload"),
+    ):
+        aberta = ana(tela, metodo)
+        assert not erros(aberta) and "Aviso" in texto_da(aberta), tela
+    assert not erros(ana("SystemWikiView", "on_load", key=1))

@@ -469,7 +469,7 @@ def test_documento(
 
 class Vigiado(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_users"
-    IDPOLICY = "max"
+    IDPOLICY = "serial"
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)

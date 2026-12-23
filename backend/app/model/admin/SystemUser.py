@@ -39,7 +39,7 @@ _LIGACOES = (SystemUserGroup, SystemUserUnit, SystemUserProgram, SystemUserRole)
 class SystemUser(SystemChangeLogTrait, TRecord):
     TABLENAME = "system_users"
     PRIMARYKEY = "id"
-    IDPOLICY = "max"
+    IDPOLICY = "serial"
 
     def __init__(self, id: Any = None, call_object_load: bool = True) -> None:
         super().__init__(id, call_object_load)
@@ -122,13 +122,20 @@ class SystemUser(SystemChangeLogTrait, TRecord):
             apagar(ligacao, system_user_id=self.id)
 
     def delete(self, id: Any = None) -> int:
+        """Os documentos passam para quem exclui. O resto está em `communication/saida.py`."""
+        from app.model.communication.saida import tirar_pessoa  # ele também precisa deste modelo
+
         id = id or self.id
+        pessoa = SystemUser.find(id)
         with manter_administrador():
             for ligacao in _LIGACOES:
                 apagar(ligacao, system_user_id=id)
             for tabela in (SystemUserOldPassword, SystemPasswordReset):
                 onde(tabela, system_user_id=id).delete()
-            return super().delete(id)
+            apagados = super().delete(id)
+        if pessoa is not None:
+            tirar_pessoa(pessoa.id, pessoa.name)
+        return apagados
 
     # --- grupos, unidades, papéis e programas --------------------------------------------------------
 

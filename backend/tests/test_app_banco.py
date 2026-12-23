@@ -16,6 +16,8 @@ from app.database.migracoes import BANCOS, PASTA, migrar
 from app.lib.validator.TStrongPasswordValidator import TStrongPasswordValidator
 from app.model.admin.SystemGroup import SystemGroup
 from app.model.admin.SystemProgram import SystemProgram
+from app.model.admin.SystemRole import SystemRole
+from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from nucleo.core import AdiantiApplicationLoader, BancoError, NucleoError
 from nucleo.database import TConnection, TRecord, TTransaction
@@ -206,3 +208,122 @@ def test_comando_de_verdade_em_outro_processo(tmp_path: Path) -> None:
         "log.db",
         "permission.db",
     ]
+
+
+# --- código que não se repete ----------------------------------------------------------------------------
+
+
+def _ate(tmp_path: Path, ultima: int) -> Path:
+    """As migrações de permissão até este número."""
+    for arquivo in (PASTA / "permission").glob("*.sql"):
+        if int(arquivo.name[:4]) <= ultima:
+            (tmp_path / "permission").mkdir(exist_ok=True)
+            (tmp_path / "permission" / arquivo.name).write_bytes(arquivo.read_bytes())
+    return tmp_path
+
+
+def test_a_numeracao_continua_acima_de_todo_codigo_ja_usado(bancos_vazios: Any, tmp_path: Path) -> None:
+    """Um sistema que já rodava com o maior mais 1: a tabela fica igual e a numeração não volta."""
+    for banco in ("communication", "log"):
+        with TTransaction.open(banco):
+            migrar(banco)
+    with TTransaction.open("permission") as conn:
+        migrar("permission", _ate(tmp_path, 4))
+        conn.query("INSERT INTO system_unit (id, name) VALUES (1, 'A')")
+        conn.query("INSERT INTO system_group (id, name) VALUES (4, 'G')")
+        for id, login in ((1, "ana"), (5, "bia")):
+            conn.query(
+                "INSERT INTO system_users (id, name, login, system_unit_id, otp_last_step) "
+                f"VALUES ({id}, '{login}', '{login}', 1, 7)"
+            )
+        conn.query("INSERT INTO system_user_unit VALUES (1, 1, 1, 'Y')")
+        antes = conn.query("SELECT * FROM system_users ORDER BY id").fetch_all()
+    with TTransaction.open("communication") as conn:
+        conn.query("INSERT INTO system_message (system_user_id, system_user_to_id) VALUES (1, 8)")
+        conn.query("INSERT INTO system_folder_group (system_group_id) VALUES (6)")
+    with TTransaction.open("log") as conn:
+        conn.query("INSERT INTO system_change_log (tablename, pkvalue) VALUES ('system_users', '12')")
+        conn.query("INSERT INTO system_change_log (tablename, pkvalue) VALUES ('system_unit', '3')")
+    for _ in range(2):  # repetir não anda
+        comando.preparar()
+    with TTransaction.open("permission") as conn:
+        assert conn.query("SELECT * FROM system_users ORDER BY id").fetch_all()[:2] == antes
+        assert conn.query("SELECT manager FROM system_user_unit WHERE id = 1").fetch_all() == [
+            {"manager": "Y"}
+        ]
+        assert SystemUser.create({"name": "C", "login": "c", "active": "Y"}).id == 13
+        assert SystemGroup.create({"name": "H"}).id == 7
+        assert SystemUnit.create({"name": "B"}).id == 4
+        assert SystemRole.create({"name": "P"}).id == 1
+        if conn.driver == "sqlite":
+            assert conn.query("PRAGMA foreign_key_check").fetch_all() == []
+            nomes = conn.query("SELECT name FROM sqlite_master WHERE tbl_name = 'system_users'").fetch_all()
+            assert {"sys_users_login_idx", "sys_users_name_idx", "sys_user_program_idx"} <= {
+                linha["name"] for linha in nomes
+            }
+    with pytest.raises(BancoError), TTransaction.open("permission") as conn:
+        conn.query("INSERT INTO system_user_unit (id, system_user_id) VALUES (99, 99)")
+
+
+def test_o_codigo_do_ultimo_excluido_nao_volta(bancos: Any) -> None:
+    comando.preparar()
+    with TTransaction.open("permission"):
+        for modelo in (SystemUser, SystemGroup, SystemUnit, SystemRole):
+            ultimo = modelo.create({"name": "Um", "login": "um"} if modelo is SystemUser else {"name": "Um"})
+            codigo = ultimo.id
+            ultimo.delete()
+            novo = modelo.create(
+                {"name": "Dois", "login": "dois"} if modelo is SystemUser else {"name": "Dois"}
+            )
+            assert novo.id > codigo
+
+
+# --- e-mail de uma pessoa só -----------------------------------------------------------------------------
+
+
+def test_email_repetido_fica_com_o_mais_antigo_ativo(
+    bancos_vazios: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with TTransaction.open("permission") as conn:
+        migrar("permission", _ate(tmp_path, 5))
+        for id, login, email, ativo in (
+            (1, "saiu", "Ana@exemplo.com.br", "N"),
+            (2, "ana", "ana@exemplo.com.br", "Y"),
+            (3, "ana2", " ANA@exemplo.com.br ", "Y"),
+            (4, "bia", "bia@exemplo.com.br", "N"),
+            (5, "caio", "", "Y"),
+            (6, "davi", "  ", "Y"),
+            (7, "elisa", None, "Y"),
+        ):
+            conn.prepare(
+                "INSERT INTO system_users (id, name, login, email, active) VALUES (?, ?, ?, ?, ?)"
+            ).execute([id, login, login, email, ativo])
+    comando.preparar()
+    saida = capsys.readouterr().out
+    with TTransaction.open("permission"):
+        emails = {pessoa.login: pessoa.email for pessoa in SystemUser.order_by("id").load()}
+    assert emails == {
+        "saiu": None,
+        "ana": "ana@exemplo.com.br",
+        "ana2": None,
+        "bia": "bia@exemplo.com.br",
+        "caio": None,
+        "davi": None,
+        "elisa": None,
+    }
+    # quem ficou sem é avisado na tela do comando, com o dono: nada some calado
+    avisos = [linha for linha in saida.splitlines() if "sem e-mail" in linha]
+    assert len(avisos) == 2 and "saiu" in avisos[0] and "ana2" in avisos[1]
+    assert all("já é de ana" in aviso for aviso in avisos)
+    comando.preparar()
+    assert "sem e-mail" not in capsys.readouterr().out
+
+
+def test_o_banco_recusa_email_repetido(bancos: Any) -> None:
+    """Dois cadastros ao mesmo tempo passam os dois pela conferência da tela: quem segura é o índice."""
+    with TTransaction.open("permission"):
+        SystemUser.create({"name": "Ana", "login": "ana", "email": "ana@exemplo.com.br"})
+        for login in ("sem1", "sem2"):  # sem e-mail pode repetir
+            SystemUser.create({"name": login, "login": login})
+    with pytest.raises(BancoError), TTransaction.open("permission"):
+        SystemUser.create({"name": "Outra", "login": "outra", "email": "ANA@exemplo.com.br"})
