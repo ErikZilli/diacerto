@@ -88,4 +88,5 @@ def _imagem(marca: str, atributos: str, em_link: bool) -> str:
     rotulo = AdiantiCoreTranslator.translate("Image from another site: ^1", dados.get("alt") or site)
     if em_link:
         return escape(rotulo)
-    return f'<a href="{escape(endereco)}">{escape(rotulo)}</a>'
+    # o mesmo `rel` que a limpeza põe nos outros links: o outro site não sabe de onde a pessoa veio
+    return f'<a href="{escape(endereco)}" rel="noopener noreferrer">{escape(rotulo)}</a>'
