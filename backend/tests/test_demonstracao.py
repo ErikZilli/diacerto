@@ -26,6 +26,8 @@ def entrar(login):
     return tela.casca()
 casca = entrar("admin")
 assert casca["company"]["name"] == "Papelaria Centro" and casca["messages"]["count"] == 2, casca["messages"]
+# depois de todos entrarem juntos, as 10 entradas mais novas podem não ter a carla
+tela("SystemAccessLogList", "on_change_limit", static="1", limit="100")
 for classe, metodo, esperado in (
     ("SystemUserList", "", "Elisa Moura"),
     ("SystemUnitList", "", "Papelaria Praia"),
