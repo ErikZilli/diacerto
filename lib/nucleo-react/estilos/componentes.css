@@ -29,7 +29,8 @@
 .linha.grade { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .slot { display: flex; align-items: center; gap: 8px; }
 .linha.grade > .slot { flex-wrap: wrap; }
-.slot > .cartao, .slot > .form-interno, .slot > .grade-rolagem { flex: 1 1 100%; }
+.slot > .cartao, .slot > .form-interno, .slot > .grade-rolagem, .slot > .grafico { flex: 1 1 100%; }
+.slot > .grafico { min-width: 0; }
 .rotulo { font-size: 15.5px; }
 .slot > .campo ~ .rotulo { flex: none; }
 .rotulo.obrigatorio::after { content: " *"; color: light-dark(#c0353f, #f08a92); }

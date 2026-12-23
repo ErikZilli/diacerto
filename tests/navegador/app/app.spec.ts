@@ -338,3 +338,21 @@ test('filtra os dados do banco por coluna e os arquivos, e vê o servidor', asyn
   }
   expect(falhas).toEqual([]);
 });
+
+test('cada gráfico do painel ocupa a coluna inteira, também ao virar tabela e ao estreitar', async ({ page }) => {
+  await entrar(page);
+  const sobras = () => page.locator('.slot > .grafico').evaluateAll((els) => els.map((el) => {
+    const [g, s] = [el.getBoundingClientRect(), el.parentElement!.getBoundingClientRect()];
+    return Math.round(Math.abs(g.left - s.left) + Math.abs(g.right - s.right));
+  }));
+  for (const [classe, quantos] of [['SystemAdministrationDashboard', 2], ['SystemLogDashboard', 4]] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?class=${classe}`);
+    const alinhados = Array<number>(quantos).fill(0);
+    await expect.poll(sobras, classe).toEqual(alinhados);
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await expect.poll(sobras, `${classe} estreito`).toEqual(alinhados);
+    await page.getByRole('button', { name: 'Ver tabela' }).last().click();
+    await expect.poll(sobras, `${classe} em tabela`).toEqual(alinhados);
+  }
+});
