@@ -10,9 +10,10 @@ from app.model.admin.SystemUser import SystemUser
 from nucleo.database import TTransaction
 from tests.apoio_app import bancos, bancos_vazios
 from tests.apoio_telas import Navegador, config_do_app, erros, navegador, nos
-from tests.test_app_telas_admin import admin, linhas
+from tests.test_app_revisao_telas import gestora
+from tests.test_app_telas_admin import admin, criar, linhas
 
-__all__ = ["admin", "bancos", "bancos_vazios", "config_do_app", "navegador"]
+__all__ = ["admin", "bancos", "bancos_vazios", "config_do_app", "gestora", "navegador"]
 
 
 def test_unidade_escolhe_o_banco_de_uma_lista(admin: Navegador, config_do_app: dict[str, Any]) -> None:
@@ -68,3 +69,20 @@ def test_cartao_diz_qual_e_a_unidade(admin: Navegador, config_do_app: dict[str, 
     cartao.enable_section("main", {"unit_name": "Matriz <1>"})
     html = cartao.get_contents()
     assert "Administração da unidade" in html and "Matriz &lt;1&gt;" in html
+
+
+def test_gestora_da_unidade_ve_so_a_data_do_aceite(gestora: Navegador, config_do_app: dict[str, Any]) -> None:
+    """O endereço e o navegador nem saem do servidor: não basta esconder na tela."""
+    config_do_app["general"].update(require_terms="1")
+    bia = criar("bia")
+    with TTransaction.open("permission"):
+        for codigo in (bia, SystemUser.where("login", "=", "gestora").load()[0].id):
+            pessoa = SystemUser(codigo)
+            pessoa.accepted_term_policy, pessoa.accepted_term_policy_at = "Y", "2026-12-22 10:30:00"
+            pessoa.accepted_term_policy_data = "ip=10.0.0.1 user_agent=Firefox"
+            pessoa.store()
+    resposta = gestora("SystemUnitUsersList")
+    [celulas] = [linha["cells"] for linha in linhas(resposta) if linha["cells"]["login"] == "bia"]
+    balao = celulas["accepted_term_policy"]["props"]["popover"]["content"]
+    assert [n["children"][0] for n in balao] == ["Data: 22/12/2026 10:30"]
+    assert "10.0.0.1" not in str(resposta) and "Firefox" not in str(resposta)

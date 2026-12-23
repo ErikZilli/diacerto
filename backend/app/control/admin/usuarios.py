@@ -15,7 +15,8 @@ from app.control.lista import ListaDoTemplate, sim_ou_nao
 from app.lib.util.ApplicationTranslator import _t
 from app.model.admin.SystemUser import SystemUser
 from app.model.administradores import manter_administrador
-from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao
+from app.model.apoio import data_e_hora, eh_o_usuario_da_sessao, usuario_da_sessao
+from app.model.communication.alcance import administra
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.auth.SystemEmailService import SystemEmailService
 from app.service.auth.SystemLoginAttemptService import SystemLoginAttemptService
@@ -61,7 +62,7 @@ class ListaDeUsuarios(ListaDoTemplate):
         ).disable_printing()
         if str(AdiantiApplicationConfig.get().get("general", {}).get("require_terms")) == "1":
             self._coluna(
-                "accepted_term_policy", _t("Terms of use"), "center", 150, False, 820, transformador=_aceite
+                "accepted_term_policy", _t("Terms of use"), "center", 150, False, 820, transformador=_aceite()
             )
         self._coluna("active", _t("Active"), "center", 90, False, 500, transformador=sim_ou_nao)
         self._editar_e_excluir(cadastro, _permissao("user_deletion"))
@@ -158,11 +159,17 @@ class ListaDeUsuarios(ListaDoTemplate):
         raise NucleoError(_t("Permission denied"))
 
 
-def _aceite(valor: Any, usuario: Any) -> TElement:
+def _aceite() -> Callable[[Any, Any], TElement]:
+    """O endereço e o navegador guardados como prova são dado pessoal: só quem administra o sistema recebe."""
+    tudo = administra(usuario_da_sessao())
+    return lambda valor, usuario: _selo_do_aceite(valor, usuario, tudo)
+
+
+def _selo_do_aceite(valor: Any, usuario: Any, tudo: bool) -> TElement:
     selo = sim_ou_nao(valor)
     if valor == "Y":
         linhas = [f"{_t('Date')}: {data_e_hora(usuario.accepted_term_policy_at)}"]
-        ip, _, programa = str(usuario.accepted_term_policy_data or "").partition(" user_agent=")
+        ip, _, programa = str((tudo and usuario.accepted_term_policy_data) or "").partition(" user_agent=")
         if ip:
             linhas.append(f"IP: {ip.removeprefix('ip=')}")
         if programa:
