@@ -12,7 +12,6 @@ from functools import partial
 from typing import Any
 
 from app.control.communication.documents.acesso import (
-    IMAGENS,
     eh_html,
     eh_texto,
     extensao,
@@ -35,6 +34,7 @@ from app.model.communication.documents.SystemFolder import SystemFolder
 from app.model.communication.documents.SystemFolderBookmark import SystemFolderBookmark
 from app.model.communication.documents.SystemFolderGroup import SystemFolderGroup
 from app.model.communication.documents.SystemFolderUser import SystemFolderUser
+from app.service.system.SystemDocumentUploaderService import IMAGES
 from nucleo.control import TAction, TPage
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.arquivos import url_do_anexo
@@ -304,7 +304,7 @@ class SystemDriveList(TPage):
                 AdiantiCoreApplication.load_page("SystemDriveList", "on_load", {"path": self._de_fora(item)})
             elif tipo == "folder":
                 AdiantiCoreApplication.load_page("SystemDriveList", "on_load", {"path": id})
-            elif eh_texto(item) or extensao(item) in IMAGENS:
+            elif eh_texto(item) or extensao(item) in IMAGES:
                 AdiantiCoreApplication.load_page("SystemDriveList", "on_view", {"id": id})
             else:
                 TPage.open_page(self._endereco(item))
@@ -343,7 +343,7 @@ class SystemDriveList(TPage):
         if documento.filename:
             baixar = TElement.tag("a", _t("Download"), {"href": self._endereco(documento), "class": "link"})
             painel.add_header_widget(baixar)
-        if extensao(documento) in IMAGENS:
+        if extensao(documento) in IMAGES:
             atributos = {"src": self._endereco(documento), "alt": str(documento.title or "")}
             painel.add(TElement.tag("img", None, {**atributos, "class": "imagem-aberta"}))
         elif eh_texto(documento):

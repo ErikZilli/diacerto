@@ -14,36 +14,15 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import eh_o_usuario_da_sessao, onde, usuario_da_sessao
 from app.model.communication.documents.SystemDocument import SystemDocument
 from app.model.communication.documents.SystemFolder import SystemFolder
+from app.service.system.SystemDocumentUploaderService import SystemDocumentUploaderService
 from nucleo.control import TWindow
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.excecoes import NaoEncontradoError, NucleoError, PermissaoNegadaError
 from nucleo.registry import TSession
 from nucleo.widget.dialog import TToast
 
-IMAGENS = frozenset({"jpg", "jpeg", "png", "gif", "webp"})
 TEXTOS = frozenset({"txt", "sql", "html", "csv", "md"})
 _MAIOR_TEXTO = 1024 * 1024
-_ICONES = {
-    "pdf": "far:file-pdf red",
-    "doc": "far:file-word blue",
-    "docx": "far:file-word blue",
-    "odt": "far:file-word blue",
-    "xls": "far:file-excel green",
-    "xlsx": "far:file-excel green",
-    "ods": "far:file-excel green",
-    "csv": "far:file-excel green",
-    "ppt": "far:file-powerpoint orange",
-    "pptx": "far:file-powerpoint orange",
-    "zip": "far:file-zipper gray",
-    "rar": "far:file-zipper gray",
-    "7z": "far:file-zipper gray",
-    "txt": "far:file-lines blue",
-    "md": "far:file-lines blue",
-    "sql": "far:file-code blue",
-    "html": "far:file-code blue",
-    "mp3": "far:file-audio blue",
-    "mp4": "far:file-video blue",
-}
 
 
 def quem_sou() -> tuple[int, list[int]]:
@@ -109,8 +88,7 @@ def extensao(documento: SystemDocument) -> str:
 def icone_do(documento: SystemDocument) -> str:
     if not documento.filename:
         return "far:file-code blue" if documento.content_type == "html" else "far:file-lines blue"
-    tipo = extensao(documento)
-    return "far:file-image blue" if tipo in IMAGENS else _ICONES.get(tipo, "far:file gray")
+    return SystemDocumentUploaderService.get_font_awesome_icon(str(documento.filename))
 
 
 def eh_texto(documento: SystemDocument) -> bool:

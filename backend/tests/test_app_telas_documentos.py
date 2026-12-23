@@ -13,6 +13,7 @@ from app.model.communication.documents.SystemDocumentUser import SystemDocumentU
 from app.model.communication.documents.SystemFolder import SystemFolder
 from app.model.communication.documents.SystemFolderBookmark import SystemFolderBookmark
 from app.model.communication.documents.SystemFolderGroup import SystemFolderGroup
+from app.service.system.SystemDocumentUploaderService import SystemDocumentUploaderService
 from nucleo.core.arquivos import nome_do_anexo
 from nucleo.database import TTransaction
 from tests.apoio_app import bancos, bancos_vazios
@@ -72,6 +73,31 @@ def enviar(tela: Navegador, nome: str, dados: bytes, **param: Any) -> dict[str, 
 
 
 # --- criar -----------------------------------------------------------------------------------------------
+
+
+def test_envio_so_aceita_tipo_de_documento(ana: Navegador) -> None:
+    [campo] = nos(ana("SystemDriveDocumentUploadForm", "on_new")["page"], "TFile")
+    for nome, aceito in (
+        ("a.pdf", True),
+        ("A.DOCX", True),
+        ("a.bin", False),
+        ("sem-tipo", False),
+        ("a.jsp.pdf", False),
+    ):
+        resposta = ana.cliente.post(
+            f"/engine/upload?class={campo['props']['service']['class']}",
+            files={"file": (nome, b"x")},
+            data={"name": "filename", "params": json.dumps(campo["props"]["service"]["params"])},
+            headers={"X-Requested-With": "nucleo", "X-CSRF-Token": ana.csrf},
+        ).json()
+        assert bool(resposta.get("data")) == aceito, nome
+
+
+def test_icone_de_cada_tipo() -> None:
+    icone = SystemDocumentUploaderService.get_font_awesome_icon
+    assert icone("x/Contrato.PDF") == "far:file-pdf red"
+    assert icone("foto.webp") == "far:file-image blue" and icone("notas.rtf") == "far:file-word blue"
+    assert icone("sem-tipo") == icone("a.xyz") == "far:file gray"
 
 
 def test_pasta_nova_e_nome_repetido(ana: Navegador) -> None:

@@ -26,8 +26,8 @@ _DOWNLOAD = "AdiantiDownload"
 _REGISTRO = ".registro"
 # Recusadas mesmo que a tela não limite extensões
 _PERIGOSAS = frozenset(
-    "php php3 php4 php5 phtml phar pl cgi py sh bash exe bat cmd com msi scr ps1 vbs js jar dll "
-    "htaccess".split()
+    "php php3 php4 php5 phtml phar asp aspx jsp shtml pl cgi py sh bash exe bat cmd com msi scr ps1 "
+    "vbs js jar dll htaccess".split()
 )
 _RESERVADOS = re.compile(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?")
 _log = logging.getLogger("nucleo.engine")

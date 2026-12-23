@@ -63,20 +63,20 @@ def test_padrao_de_fabrica(config_do_app: dict[str, Any]) -> None:
 
 
 def test_envio_que_passa_da_cota_e_recusado_e_nao_sobra_no_disco(um_mega: Navegador) -> None:
-    assert not erros(enviar(um_mega, "a.bin", b"x" * 600_000))
+    assert not erros(enviar(um_mega, "a.zip", b"x" * 600_000))
     assert usado() == 600_000
-    recusa = enviar(um_mega, "b.bin", b"x" * 600_000)
+    recusa = enviar(um_mega, "b.zip", b"x" * 600_000)
     assert erros(recusa) and "1 MB" in json.dumps(recusa, ensure_ascii=False)
     assert quantos(SystemDocument) == 1 and len(no_disco()) == 1
-    assert not erros(enviar(abrir_como(um_mega, "bia"), "b.bin", b"x" * 600_000))  # cada pessoa tem a sua
+    assert not erros(enviar(abrir_como(um_mega, "bia"), "b.zip", b"x" * 600_000))  # cada pessoa tem a sua
 
 
 def test_excluir_de_vez_devolve_o_espaco_e_a_lixeira_nao(um_mega: Navegador) -> None:
-    enviar(um_mega, "a.bin", b"x" * 900_000)
+    enviar(um_mega, "a.zip", b"x" * 900_000)
     um_mega(LISTA, "on_trash", type="file", id=1, static="1")
     assert usado() == 900_000
     um_mega(LISTA, "permanently_delete", type="file", id=1, static="1")
-    assert usado() == 0 and not erros(enviar(um_mega, "b.bin", b"x" * 900_000))
+    assert usado() == 0 and not erros(enviar(um_mega, "b.zip", b"x" * 900_000))
 
 
 def test_texto_escrito_na_tela_tambem_conta(um_mega: Navegador) -> None:
@@ -117,7 +117,7 @@ def test_anexo_conta_uma_vez_para_quem_mandou(um_mega: Navegador) -> None:
 
 
 def test_o_texto_da_mensagem_nao_conta(um_mega: Navegador) -> None:
-    enviar(um_mega, "a.bin", b"x" * (MB - 10))
+    enviar(um_mega, "a.zip", b"x" * (MB - 10))
     assert not erros(mandar(um_mega, ["1", "3"], texto="x" * 600_000))  # espaço cheio não cala ninguém
     assert usado() == MB - 10
     assert erros(mandar(um_mega, ["3"], b"x" * 11)) and quantos(SystemMessage) == 2
@@ -125,7 +125,7 @@ def test_o_texto_da_mensagem_nao_conta(um_mega: Navegador) -> None:
 
 def test_cota_zero_nao_limita(um_mega: Navegador, config_do_app: dict[str, Any]) -> None:
     config_do_app["communication"]["user_quota_mb"] = 0
-    assert not erros(enviar(um_mega, "a.bin", b"x" * (MB + 1)))
+    assert not erros(enviar(um_mega, "a.zip", b"x" * (MB + 1)))
 
 
 def test_destinatario_repetido_recebe_uma_vez(ana: Navegador) -> None:

@@ -17,6 +17,7 @@ from app.lib.util.ApplicationTranslator import _t
 from app.model.apoio import usuario_da_sessao
 from app.model.communication.cota import conferir_cota, dos_envios, tamanho
 from app.model.communication.documents.SystemDocument import PASTA, SystemDocument
+from app.service.system.SystemDocumentUploaderService import SystemDocumentUploaderService
 from nucleo.base import AdiantiFileSaveTrait
 from nucleo.core.permissao import abre_por_link
 from nucleo.core.relogio import agora_texto
@@ -31,6 +32,7 @@ class SystemDriveDocumentUploadForm(AdiantiFileSaveTrait, JanelaDeDocumentos):
         super().__init__(param)
         self._preparar(_t("Upload file"))
         arquivo = TFile("filename")
+        arquivo.set_allowed_extensions(SystemDocumentUploaderService.EXTENSIONS)
         arquivo.add_validation(_t("File"), TRequiredValidator())
         descricao = TText("description")
         descricao.set_size("100%", 90)
