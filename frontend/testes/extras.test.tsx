@@ -174,7 +174,7 @@ describe('formulário e janela', () => {
     await t.usuario.click(screen.getByRole('button', { name: 'Buscar' }));
     await waitFor(() => expect(campo).toBeVisible());
     expect(ultimo(t).corpo.form!.data).toEqual({ nome: 'Ana' });
-    expect(campo).toHaveFocus();
+    await waitFor(() => expect(campo).toHaveFocus()); // o foco vem logo depois de aparecer
     await t.usuario.click(alternar);
     expect(campo).not.toBeVisible();
   });
