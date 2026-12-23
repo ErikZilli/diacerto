@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Abre o template do Diacerto no navegador, com dados fictícios. Um comando só.
+  Abre o template do Pylar no navegador, com dados fictícios. Um comando só.
 .DESCRIPTION
   Na primeira vez instala o que faltar, cria os bancos e os dados de exemplo.
   Os bancos são SQLite, na pasta .demo-template. Com -Postgres, PostgreSQL, na .demo-template-postgres.
@@ -81,7 +81,7 @@ try {
     Invoke-Passo 'Instalando as dependências do Python' { & $python -m pip install -q -e $raiz }
   }
   $env:PYTHONUTF8 = '1'
-  $env:DIACERTO_DEMO_BANCO = if ($Postgres) { 'postgres' } else { 'sqlite' }
+  $env:PYLAR_DEMO_BANCO = if ($Postgres) { 'postgres' } else { 'sqlite' }
   if ($Postgres) {
     & $python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('pgserver') is None)"
     if ($LASTEXITCODE -ne 0) {
@@ -102,8 +102,8 @@ try {
   $servidor = Get-PortaLivre $PortaDoServidor
   $tela = Get-PortaLivre $Porta
   $url = "http://localhost:$tela"
-  $env:DIACERTO_DEMO_PASTA = $pasta
-  $env:DIACERTO_DEMO_URL = $url
+  $env:PYLAR_DEMO_PASTA = $pasta
+  $env:PYLAR_DEMO_URL = $url
   $env:NUCLEO_CACHE_DO_VITE = Join-Path $pasta 'cache' # não disputa com um Vite de desenvolvimento aberto
   $env:NUCLEO_BACKEND = "http://127.0.0.1:$servidor"
 

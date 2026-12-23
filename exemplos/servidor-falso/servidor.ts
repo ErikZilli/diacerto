@@ -58,7 +58,7 @@ function semear(): Assinante[] {
 }
 
 const casca: Casca = {
-  app: { name: 'Diacerto' },
+  app: { name: 'Pylar' },
   company: { name: 'Estúdio Fôlego', subtitle: 'Pilates e ioga online' },
   home: { class: 'AssinanteList' },
   menu: [
@@ -82,7 +82,7 @@ const casca: Casca = {
     { label: 'Tatiana Esteves', text: 'Assinatura nova', action: acao('AssinanteForm', 'on_edit', { params: { id: 603 } }) },
   ] },
   user: { name: 'Renata Sales', email: 'renata@exemplo.com.br', role: 'Administradora' },
-  footer: { left: 'Estúdio Fôlego', right: 'Diacerto, demonstração. Nenhum dinheiro real.' },
+  footer: { left: 'Estúdio Fôlego', right: 'Pylar, demonstração. Nenhum dinheiro real.' },
 };
 
 const COLUNAS: Record<string, (a: Assinante) => string | number> = {

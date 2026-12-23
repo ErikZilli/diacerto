@@ -9,7 +9,7 @@ import os
 import secrets
 from pathlib import Path
 
-os.environ.setdefault("DIACERTO_SEED", secrets.token_hex(32))
+os.environ.setdefault("PYLAR_SEED", secrets.token_hex(32))
 
 from app.database.__main__ import preparar
 from app.database.migracoes import BANCOS

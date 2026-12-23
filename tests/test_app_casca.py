@@ -102,7 +102,7 @@ def test_logo_e_fundo_da_entrada(navegador: Navegador, config_do_app: dict[str, 
     tela = navegador("LoginForm")
     assert [no["props"] for no in nos(tela, "TImage")] == [
         {"src": "https://exemplo.com.br/fundo.jpg", "alt": ""},
-        {"src": "/marca.svg", "alt": "Diacerto"},  # o nome do sistema, para quem usa leitor de tela
+        {"src": "/marca.svg", "alt": "Pylar"},  # o nome do sistema, para quem usa leitor de tela
     ]
     assert not nos(tela, "TModalForm")[0]["props"].get("title")
     config_do_app["login"].update({"logo": "javascript:alert(1)", "background": "javascript:alert(1)"})

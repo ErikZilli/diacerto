@@ -28,7 +28,7 @@ def _aes() -> AESGCM:
     """Sempre exige o seed: com a chave provisória do modo debug, nada abriria depois de reiniciar."""
     seed = str(AdiantiApplicationConfig.get().get("general", {}).get("seed") or "")
     if len(seed) < 32:
-        raise NucleoError("Defina general.seed (DIACERTO_SEED) com pelo menos 32 caracteres")
+        raise NucleoError("Defina general.seed (PYLAR_SEED) com pelo menos 32 caracteres")
     return AESGCM(HKDF(SHA256(), 32, salt=None, info=b"app.lib.util.cifra v1").derive(seed.encode()))
 
 

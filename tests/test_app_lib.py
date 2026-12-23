@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 from pathlib import Path
 from typing import Any
@@ -275,7 +276,7 @@ def test_mail_service_grava_na_caixa_de_saida(
         MailService.send("a@x.com", "Oi", "Texto")
     with TTransaction.open("permission"):
         SystemPreference.set_preference("mail_from", " sistema@x.com ")
-    AdiantiApplicationConfig.get()["general"]["title"] = "Diacerto"
+    AdiantiApplicationConfig.get()["general"]["title"] = "Pylar"
     anexo = tmp_path / "nota.txt"
     anexo.write_text("1234")
     MailService.send(
@@ -283,7 +284,7 @@ def test_mail_service_grava_na_caixa_de_saida(
     )
     with TTransaction.open("communication"):
         [email] = SystemMailOutbox.all()
-        assert (email.sender, email.body, email.body_type) == ("Diacerto <sistema@x.com>", "<b>T</b>", "html")
+        assert (email.sender, email.body, email.body_type) == ("Pylar <sistema@x.com>", "<b>T</b>", "html")
         assert json.loads(email.recipients) == ["a@x.com", "Bia <b@x.com>"]
         assert email.subject == "Oi  Bcc: c@x.com"
         assert json.loads(email.attachments) == [{"name": "n.txt", "size": 4}]
@@ -321,11 +322,28 @@ def test_tmail(bancos: Any) -> None:
 # --- configuração --------------------------------------------------------------------------------------
 
 
+def test_o_nome_antigo_do_seed_ainda_vale_com_aviso(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """As chaves do 2FA são cifradas com ele: quem só atualizou o código não pode perder o acesso."""
+    from partida import aceitar_nome_antigo
+
+    monkeypatch.delenv("PYLAR_SEED", raising=False)
+    monkeypatch.setenv("DIACERTO_SEED", "a" * 32)
+    aceitar_nome_antigo()
+    assert os.environ["PYLAR_SEED"] == "a" * 32
+    assert "PYLAR_SEED" in caplog.text and "a" * 32 not in caplog.text
+    caplog.clear()
+    monkeypatch.setenv("PYLAR_SEED", "n" * 32)  # com os dois, vale o novo, sem aviso
+    aceitar_nome_antigo()
+    assert os.environ["PYLAR_SEED"] == "n" * 32 and not caplog.text
+
+
 def test_application_toml(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("DIACERTO_SEED", raising=False)
-    with pytest.raises(KeyError, match="DIACERTO_SEED"):
+    monkeypatch.delenv("PYLAR_SEED", raising=False)
+    with pytest.raises(KeyError, match="PYLAR_SEED"):
         AdiantiApplicationConfig.start(CONFIG / "application.toml")
-    monkeypatch.setenv("DIACERTO_SEED", "s" * 32)
+    monkeypatch.setenv("PYLAR_SEED", "s" * 32)
     AdiantiApplicationConfig.start(CONFIG / "application.toml")
     config = AdiantiApplicationConfig.get()
     assert config["general"]["seed"] == "s" * 32

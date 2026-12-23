@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Os prints vão para design/prints-comunicacao.
 const python = process.platform === 'win32' ? '.venv\\Scripts\\python' : '.venv/bin/python';
 // cada processo do Playwright lê este arquivo: o primeiro cria, os outros herdam
-process.env.APP_E2E_PASTA ??= mkdtempSync(join(tmpdir(), 'diacerto-comunicacao-'));
+process.env.APP_E2E_PASTA ??= mkdtempSync(join(tmpdir(), 'pylar-comunicacao-'));
 process.env.APP_E2E_SENHA ??= `Aa#${randomBytes(12).toString('hex')}`;
 const web = join(process.env.APP_E2E_PASTA, 'web');
 

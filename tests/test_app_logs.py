@@ -137,7 +137,7 @@ def test_aviso_de_acesso() -> None:
     TSession.set_value("login", "ana")
     TSession.set_value("usermail", "ana@x.com")
     Avisos.register_login()
-    config("general", notification_login="1", title="Diacerto")
+    config("general", notification_login="1", title="Pylar")
     assert Avisos.send_notification_login() == 0
     requisicao_atual().ip = "10.0.0.1"
     Avisos.register_login()
@@ -156,7 +156,7 @@ def test_aviso_de_acesso() -> None:
         assert SystemAccessNotificationLog.count() == 0
     with TTransaction.open("communication"):
         [email] = SystemMailOutbox.all()
-    assert "Diacerto" in email.body and email.body_type == "html"
+    assert "Pylar" in email.body and email.body_type == "html"
     for valor in ("ana", "22/12/2026 10:30", "10.0.0.1"):
         assert f'<td align="left">{valor}</td>' in email.body
 
@@ -299,7 +299,7 @@ def test_linha_de_comando(monkeypatch: pytest.MonkeyPatch, capsys: pytest.Captur
     from nucleo.core.adianti_core_application import AdiantiCoreApplication
 
     assert comando.main([]) == 2
-    monkeypatch.setenv("DIACERTO_SEED", "s" * 32)
+    monkeypatch.setenv("PYLAR_SEED", "s" * 32)
     partida.iniciar()
     try:
         regra = AdiantiCoreApplication.get_action_verification()

@@ -1,8 +1,8 @@
 # Núcleo: o framework em Python + React
 
-O Núcleo é a camada base do Diacerto. Ele traz para Python + React as classes, os métodos e o jeito de programar do Adianti Framework 8.7 (PHP). Depois, o template padrão (administração, logs, comunicação) é refeito em cima dele. O Diacerto vem por último, como módulo de negócio.
+O Núcleo é o framework do Pylar. Ele traz para Python + React as classes, os métodos e o jeito de programar do Adianti Framework 8.7 (PHP). Depois, o template padrão (administração, logs, comunicação) é refeito em cima dele. Os dois juntos são o molde: cada sistema novo nasce de uma cópia do Pylar e acrescenta as próprias telas.
 
-> Derivado do Adianti Framework (Adianti Solutions Ltd.), conforme a licença dele: crédito mantido, nome próprio (não usa "Adianti"), e o Núcleo vive dentro deste projeto, não é distribuído como ferramenta separada.
+> Derivado do Adianti Framework (Adianti Solutions Ltd.), e distribuído nos mesmos termos da licença dele (cláusula 7): crédito mantido em cada arquivo e nome próprio, sem "Adianti". Texto em [`LICENSE`](../../LICENSE).
 
 ## Como funciona (UI dirigida pelo servidor)
 No PHP, a página é uma classe que monta componentes e o servidor devolve HTML. No Núcleo, a página continua sendo uma classe Python, com os mesmos nomes, e o servidor devolve a árvore de componentes em JSON. O React só desenha.
@@ -64,6 +64,5 @@ class SystemUserList(TPage):
 3. **F3 · componentes (95):** form, datagrid, container, dialog, menu, wrapper. Python + React, com o visual do template adminbs5 refeito em CSS próprio.
 4. **F4 · utilitários (35):** calendário, kanban, timeline, gráficos, árvore, serviços.
 5. **Template:** Administração, Logs, Comunicação, conta do usuário e ferramentas de admin (~80 telas).
-6. **Diacerto:** planos, assinantes, faturas, Pix Automático, régua, painel e simulador.
 
 Status classe por classe em [`mapa-de-classes.md`](mapa-de-classes.md). Regra de pronto: a classe tem os métodos públicos da origem e um teste para cada comportamento.

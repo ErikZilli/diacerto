@@ -1,4 +1,4 @@
-"""Servidor da demonstração. A pasta vem em DIACERTO_DEMO_PASTA, já preparada pelo `__main__.py` daqui."""
+"""Servidor da demonstração. A pasta vem em PYLAR_DEMO_PASTA, já preparada pelo `__main__.py` daqui."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.service.auth.ApplicationAuthenticationService import ApplicationAuthent
 from exemplos.demonstracao.ambiente import ligar, ligar_log_de_sql
 from nucleo.engine import criar_app
 
-ligar(Path(os.environ["DIACERTO_DEMO_PASTA"]))
+ligar(Path(os.environ["PYLAR_DEMO_PASTA"]))
 ligar_log_de_sql()
 ligar_registro()
 app = criar_app(casca, autenticar_rest=ApplicationAuthenticationService.from_token)

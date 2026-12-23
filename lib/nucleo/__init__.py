@@ -1,4 +1,4 @@
-"""Núcleo: camada base do Diacerto em Python.
+"""Núcleo: o framework do Pylar, em Python.
 
 Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
 Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)

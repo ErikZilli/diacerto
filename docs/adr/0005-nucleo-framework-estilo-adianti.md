@@ -2,6 +2,7 @@
 
 - Status: aceita
 - Data: 2026-12-22
+- Nota (2026-12-23): o molde ganhou repositório próprio, o Pylar. Muda o item 5: ele é publicado à parte, nos mesmos termos da licença de origem, como pede a cláusula 7. O Diacerto, o primeiro sistema feito com ele, fica em outro repositório.
 - Decisão do Erik: usar o Template do Adianti 100% como molde e transformar o framework inteiro em Python + React antes do Diacerto.
 
 ## Decisão

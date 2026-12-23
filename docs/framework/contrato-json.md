@@ -214,7 +214,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 
 ```json
 {
-  "app": { "name": "Diacerto" },
+  "app": { "name": "Pylar" },
   "company": { "name": "Estúdio Fôlego", "subtitle": "Pilates e ioga online" },
   "home": { "class": "AssinanteList" },
   "menu": [
@@ -227,7 +227,7 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
   "notifications": { "count": 20, "items": [ { "label": "Joana Prates", "text": "Suspensa", "action": {} } ] },
   "messages": { "count": 1, "items": [], "actions": [ { "label": "Ver todas", "icon": "fas:inbox", "action": {} } ] },
   "user": { "name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora", "photo": "/stub.png", "menu": [] },
-  "footer": { "left": "Estúdio Fôlego", "right": "Diacerto, demonstração." }
+  "footer": { "left": "Estúdio Fôlego", "right": "Pylar, demonstração." }
 }
 ```
 `notice`, opcional, é `{text, icon, action: {label, icon, action}}`: a faixa embaixo da barra, só no celular, onde o nome no topo não aparece. O template usa para quem está na conta de outra pessoa.

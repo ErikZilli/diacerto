@@ -11,7 +11,7 @@ export const soComandos = (...commands: Comando[]): Resposta => ({ version: 1, p
 export const comErros = (errors: Erros): Resposta => ({ version: 1, page: null, commands: [], errors });
 
 export const casca: Casca = {
-  app: { name: 'Diacerto' },
+  app: { name: 'Pylar' },
   company: { name: 'Estúdio Fôlego', subtitle: 'Pilates' },
   home: { class: 'Tela' },
   menu: [

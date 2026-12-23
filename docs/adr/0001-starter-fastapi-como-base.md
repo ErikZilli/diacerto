@@ -2,6 +2,7 @@
 
 - Status: aceita
 - Data: 2026-12-22
+- Nota (2026-12-23): escrita quando o molde e o Diacerto, o primeiro sistema feito com ele, eram um repositório só. A camada de dados e de páginas é a do ADR 0005.
 
 ## Contexto
 O Diacerto precisa de API async, PostgreSQL com migrações, tarefas agendadas e login seguro. Escrever isso do zero gasta dias e não é o diferencial do projeto.

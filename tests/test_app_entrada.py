@@ -49,7 +49,7 @@ def ambiente(bancos: Any, relogio: Any, tmp_path: Path) -> Iterator[None]:
     config = AdiantiApplicationConfig.get()
     config["general"].update(
         url="https://app.exemplo.com.br/",
-        title="Diacerto",
+        title="Pylar",
         validate_strong_pass="1",
         seed="s" * 32,
         mail_dir=str(tmp_path / "emails"),
@@ -265,7 +265,7 @@ def test_ligar_e_desligar_o_segundo_fator(relogio: Any, capsys: pytest.CaptureFi
         DoisFatores.begin(SENHA)
     Entrada.login("ana", SENHA)
     dados = DoisFatores.begin(SENHA)
-    assert dados["uri"].startswith("otpauth://totp/Diacerto:ana?secret=" + dados["secret"])
+    assert dados["uri"].startswith("otpauth://totp/Pylar:ana?secret=" + dados["secret"])
     with pytest.raises(NucleoError, match="inválido"):
         DoisFatores.enable("000000x")
     assert ana().otp_secret is None
@@ -314,7 +314,7 @@ def test_cifra() -> None:
     with pytest.raises(NucleoError, match="dado protegido"):
         cifra.decifrar(um, "a:1")
     geral(seed="", debug="1")
-    with pytest.raises(NucleoError, match="DIACERTO_SEED"):
+    with pytest.raises(NucleoError, match="PYLAR_SEED"):
         cifra.cifrar(SEGREDO, "a:1")
 
 

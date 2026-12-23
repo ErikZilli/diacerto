@@ -90,7 +90,7 @@ class VitrinePecas(TPage):
                 etapas,
                 barra,
             ),
-            ("Códigos", TQRCodeDisplay("https://exemplo.com.br"), TBarcodeDisplay("DIACERTO-2026")),
+            ("Códigos", TQRCodeDisplay("https://exemplo.com.br"), TBarcodeDisplay("PYLAR-2026")),
         ):
             painel = TPanelGroup(titulo)
             painel.add(*pecas)

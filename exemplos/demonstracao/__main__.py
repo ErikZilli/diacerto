@@ -3,7 +3,7 @@
 python -m exemplos.demonstracao PASTA
 
 Na primeira vez cria os bancos e os dados fictícios. Nas outras mantém tudo e só troca a senha, que não fica
-guardada em lugar nenhum além do hash. Com DIACERTO_DEMO_BANCO=postgres usa o PostgreSQL embutido, que fica
+guardada em lugar nenhum além do hash. Com PYLAR_DEMO_BANCO=postgres usa o PostgreSQL embutido, que fica
 ligado para o servidor da demonstração: python -m exemplos.demonstracao --parar PASTA desliga.
 """
 

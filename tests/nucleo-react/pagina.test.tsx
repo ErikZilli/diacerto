@@ -299,7 +299,7 @@ describe('casca', () => {
     const botao = await screen.findByRole('button', { name: 'Ir' });
     await usuario.click(botao);
     expect(await screen.findByText('Gerando relatório')).toBeVisible();
-    expect(document.title).toBe('Relatório | Diacerto');
+    expect(document.title).toBe('Relatório | Pylar');
     await usuario.click(botao);
     await waitFor(() => expect(screen.queryByText('Gerando relatório')).toBeNull());
   });

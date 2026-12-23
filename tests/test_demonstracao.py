@@ -124,7 +124,7 @@ import os
 from pathlib import Path
 from exemplos.demonstracao.ambiente import ligar
 from nucleo.database import TTransaction
-ligar(Path(os.environ["DIACERTO_DEMO_PASTA"]))
+ligar(Path(os.environ["PYLAR_DEMO_PASTA"]))
 for banco, coluna, tabela in (
     ("permission", "id", "system_users"),
     ("communication", "substr(created_at, 1, 10)", "system_post"),
@@ -136,8 +136,8 @@ for banco, coluna, tabela in (
 
 
 def _rodar(*argumentos: str, pasta: Path, banco: str) -> str:
-    ambiente = {**os.environ, "DIACERTO_DEMO_PASTA": str(pasta), "DIACERTO_DEMO_BANCO": banco}
-    ambiente.pop("DIACERTO_SEED", None)
+    ambiente = {**os.environ, "PYLAR_DEMO_PASTA": str(pasta), "PYLAR_DEMO_BANCO": banco}
+    ambiente.pop("PYLAR_SEED", None)
     feito = subprocess.run(
         [sys.executable, "-X", "utf8", *argumentos],
         cwd=RAIZ,
@@ -260,7 +260,7 @@ def test_janela_fechada_no_x_nao_derruba_o_banco_e_a_proxima_abre(tmp_path: Path
         fechada = subprocess.run(
             [sys.executable, "-X", "utf8", "-c", _FECHAR_NO_X, str(pasta)],
             cwd=RAIZ,
-            env={**os.environ, "DIACERTO_DEMO_PASTA": str(pasta), "DIACERTO_DEMO_BANCO": "postgres"},
+            env={**os.environ, "PYLAR_DEMO_PASTA": str(pasta), "PYLAR_DEMO_BANCO": "postgres"},
             creationflags=subprocess.CREATE_NEW_CONSOLE,
             startupinfo=escondida,
         )

@@ -1,7 +1,7 @@
 [project]
-name = "diacerto-backend"
+name = "pylar"
 version = "0.1.0"
-description = "Backend do Diacerto. O pacote nucleo é derivado do Adianti Framework (ver LICENSE-ORIGEM)."
+description = "Molde de sistemas em Python + React. Derivado do Adianti Framework, nos mesmos termos (ver LICENSE)."
 requires-python = ">=3.12"
 dependencies = [
     "cryptography>=46",

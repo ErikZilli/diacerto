@@ -23,8 +23,8 @@ def ligar(pasta: Path) -> None:
     chave = pasta / "seed.txt"  # as chaves do 2FA são cifradas com ela: precisa ser a mesma na outra partida
     if not chave.exists():
         chave.write_text(secrets.token_hex(32), "ascii")
-    os.environ["DIACERTO_SEED"] = chave.read_text("ascii").strip()
-    if os.environ.get("DIACERTO_DEMO_BANCO") == "postgres":
+    os.environ["PYLAR_SEED"] = chave.read_text("ascii").strip()
+    if os.environ.get("PYLAR_DEMO_BANCO") == "postgres":
         bancos = abrir_postgres(pasta, BANCOS)
     else:
         bancos = {nome: {"type": "sqlite", "name": str(pasta / f"{nome}.db")} for nome in BANCOS}
@@ -33,7 +33,7 @@ def ligar(pasta: Path) -> None:
     iniciar()
     config = AdiantiApplicationConfig.get()
     config["general"].update(
-        url=os.environ.get("DIACERTO_DEMO_URL", ""),  # sem ele não sai link de recuperação de senha
+        url=os.environ.get("PYLAR_DEMO_URL", ""),  # sem ele não sai link de recuperação de senha
         error_log=str(pasta / "erros.log"),
         mail_dir=str(pasta / "emails"),
         request_log="1",

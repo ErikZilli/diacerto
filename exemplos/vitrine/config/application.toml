@@ -1,7 +1,7 @@
 # Exemplo para rodar só nesta máquina: sem login e sem HTTPS.
 [general]
 application = "exemplo"
-title = "Diacerto"
+title = "Pylar"
 language = "pt"
 timezone = "America/Sao_Paulo"
 debug = "0"

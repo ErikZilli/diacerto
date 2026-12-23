@@ -226,7 +226,7 @@ test: { include: ['tests/nucleo-react/**/*.test.{ts,tsx}'], setupFiles: ['tests/
 ## Fica de fora
 - Mudar o nome de classe, de método ou de pacote.
 - Os apoios soltos de `app/model` (`apoio.py`, `ligacoes.py`, `administradores.py`): o pedido é só sobre `control`.
-- Os módulos do Diacerto: nascem depois, já em `app/control`, `app/model` e `app/service`.
+- Os módulos de cada sistema: nascem depois, já em `app/control`, `app/model` e `app/service`.
 
 ## O que saiu diferente
 - **Vite:** `exemplos/servidor-falso` não entrou em `server.fs.allow`: o navegador nunca lê essa pasta, só o próprio Vite. Entrou `optimizeDeps.entries = ['index.html']`, para ele não procurar dependências nos `.html` das demonstrações.
