@@ -234,6 +234,8 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 
 `notifications` (sino) e `messages` (envelope) têm o mesmo formato. `icon` no item e `actions`, os botões do fim da lista, são opcionais.
 
+`theme`, opcional, é o visual: `main_mode` e `menu_mode` (`light` ou `dark`), `main_mode_switch` e `menu_mode_switch` (mostra o botão; a escolha vai por `SystemThemeController::on_save`), `menu_dark_color`, `menu_light_color`, `box_layout` e `stylesheet` (só `/temas/<nome>.css`). Sem login, `main_mode` é o `login_mode` da configuração.
+
 Com login, a casca e todo envelope trazem `csrf_token` (seção 1). Sem login, `user`, `notifications`, `messages` e `toolbar` não vêm, a não ser que a casca do servidor os liste em `public` (demonstração, com dado fictício). `user.menu` também vem filtrado por permissão.
 
 A rota responde 200 também sem login: nesse caso `menu` vem vazio e `home` aponta para a tela de login. `menu` já vem filtrado por permissão. `related` são as classes que mantêm o item aceso. `toolbar` é uma lista de nós. `user.menu` é uma lista de `{label, icon, action}`. `footer.items` é uma lista de nós, no meio do rodapé. `routes` (opcional) é `{"system-user-list": {"class", "method"}}`: com ela o cliente usa `/system-user-list?key=1` no lugar de `/?class=...`. Item de `TDropDown` com `url` abre outro site em aba nova.

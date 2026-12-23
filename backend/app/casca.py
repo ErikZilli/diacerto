@@ -22,6 +22,7 @@ from app.model.admin.SystemPermission import SystemPermission
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from app.service.log.acesso import quem_personifica
 from app.service.system.SystemPhotoService import SystemPhotoService
+from app.service.system.SystemThemeService import SystemThemeService
 from nucleo.core import AdiantiApplicationConfig, AdiantiCoreApplication
 from nucleo.core.permissao import classe_de_login
 from nucleo.registry import TSession
@@ -56,7 +57,11 @@ def casca() -> dict[str, Any]:
 def _casca() -> dict[str, Any]:
     geral = AdiantiApplicationConfig.get().get("general", {})
     nome = str(geral.get("title") or "")
-    partes: dict[str, Any] = {"app": {"name": nome}, "company": {"name": nome}}
+    partes: dict[str, Any] = {
+        "app": {"name": nome},
+        "company": {"name": nome},
+        "theme": SystemThemeService.get_data(),
+    }
     if not ApplicationAuthenticationService.check_session():
         if str(geral.get("public_view")) != "1":
             return {**partes, "footer": {"left": nome}, "menu": [], "home": {"class": classe_de_login()}}

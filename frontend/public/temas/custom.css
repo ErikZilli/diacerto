@@ -1,0 +1,6 @@
+/* CSS próprio desta instalação (o custom.css da origem). Carrega depois de todos os outros, então vence.
+   Outro nome de arquivo: general.theme em backend/app/config/application.toml. As cores e medidas estão no começo de
+   frontend/src/estilos/base.css. light-dark(clara, escura) dá uma cor para cada modo. Exemplo:
+
+   :root { --azul-cheio: #0f766e; --azul: light-dark(#0f766e, #5eead4); --menu-escuro: #10312e; }
+*/

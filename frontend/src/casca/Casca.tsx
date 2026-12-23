@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { GRAVA } from '../engine/contrato.ts';
 import type { Avisador as DadosDoAvisador, Casca as DadosDaCasca, Migalha } from '../engine/contrato.ts';
 import { useMotor } from '../engine/Motor.tsx';
 import { LinkDeAcao } from '../ui/base/LinkDeAcao.tsx';
@@ -7,6 +8,7 @@ import { TIcon } from '../ui/base/TIcon.tsx';
 import { Filhos } from '../ui/Desenho.tsx';
 import { semAcento } from '../util/texto.ts';
 import { Marca } from './Marca.tsx';
+import type { Modo, useTema } from './tema.ts';
 
 const LARGURA_CELULAR = 820;
 
@@ -22,7 +24,20 @@ function Submenu({ aberto, children }: { aberto: boolean; children: ReactNode })
   return <ul {...useRecolher<HTMLUListElement>(aberto)}>{children}</ul>;
 }
 
-function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
+type ModoDaTela = ReturnType<typeof useTema>;
+
+/** Liga e desliga o modo escuro, da tela ou do menu, e grava na pessoa. */
+function ModoEscuro({ modo, rotulo, campo, trocar }: { modo: Modo; rotulo: string; campo: 'main_mode' | 'menu_mode'; trocar: (novo: Modo) => void }) {
+  const { executar } = useMotor();
+  const mudar = () => {
+    const novo = modo === 'dark' ? 'light' : 'dark';
+    trocar(novo);
+    void executar({ class: 'SystemThemeController', method: 'on_save', params: { [campo]: novo }, ...GRAVA });
+  };
+  return <button type="button" role="switch" aria-checked={modo === 'dark'} aria-label={rotulo} title={rotulo} className="barra-botao modo" onClick={mudar}><TIcon icone="fas:circle-half-stroke" /></button>;
+}
+
+function Menu({ casca, classe, tema }: { casca: DadosDaCasca; classe: string; tema: ModoDaTela }) {
   const [busca, setBusca] = useState('');
   const [fechados, setFechados] = useState<Record<string, boolean>>({});
   const ativo = achar(casca, classe)?.item;
@@ -32,7 +47,7 @@ function Menu({ casca, classe }: { casca: DadosDaCasca; classe: string }) {
     .filter((g) => g.items.length);
   return (
     <>
-      <p className="menu-titulo">MENU</p>
+      <div className="menu-titulo"><p>MENU</p>{casca.theme?.menu_mode_switch && <ModoEscuro modo={tema.menu} rotulo="Menu escuro" campo="menu_mode" trocar={(menu) => tema.trocar({ menu })} />}</div>
       <label className="menu-busca">
         <TIcon icone="fas:magnifying-glass" />
         <input type="search" placeholder="Buscar no menu" aria-label="Buscar no menu" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -117,7 +132,7 @@ export function Trilha({ casca }: { casca: DadosDaCasca }) {
   );
 }
 
-export function Casca({ casca, children }: { casca: DadosDaCasca; children: ReactNode }) {
+export function Casca({ casca, tema, children }: { casca: DadosDaCasca; tema: ModoDaTela; children: ReactNode }) {
   const { executar, pagina } = useMotor();
   // No computador o menu começa aberto; no celular ele abre por cima da página.
   const [recolhido, setRecolhido] = useState(false);
@@ -135,7 +150,7 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
     <div className={`casca ${recolhido ? 'recolhida' : ''} ${gaveta ? 'gaveta' : ''}`}>
       <aside className="lateral">
         <div className="marca"><Marca />{casca.app.name}</div>
-        <Menu casca={casca} classe={pagina?.class ?? ''} />
+        <Menu casca={casca} classe={pagina?.class ?? ''} tema={tema} />
       </aside>
       <div className="veu" onClick={() => setGaveta(false)} />
       <div className="area">
@@ -145,9 +160,10 @@ export function Casca({ casca, children }: { casca: DadosDaCasca; children: Reac
           {!!casca.toolbar?.length && <span className="ferramentas"><Filhos nos={casca.toolbar} /></span>}
           {messages && <Avisador rotulo="Mensagens" icone="fas:envelope" vazio="Nenhuma mensagem nova." dados={messages} />}
           {notifications && <Avisador rotulo="Avisos" icone="fas:bell" vazio="Nenhum aviso." dados={notifications} />}
+          {casca.theme?.main_mode_switch && <ModoEscuro modo={tema.tela} rotulo="Modo escuro" campo="main_mode" trocar={(tela) => tema.trocar({ tela })} />}
           {user && (
             <Suspenso rotulo={`Usuário ${user.name}`} className="estreito"
-              botao={<><TIcon icone="fas:circle-user" /><span className="usuario">{user.name}</span><TIcon icone="fas:caret-down" className="usuario" /></>}>
+              botao={<>{user.photo ? <span className="foto-da-pessoa"><img className="imagem" src={user.photo} alt="" /></span> : <TIcon icone="fas:circle-user" />}<span className="usuario">{user.name}</span><TIcon icone="fas:caret-down" className="usuario" /></>}>
               <p>{user.email}{user.role && <><br />{user.role}</>}</p>
               {!!user.menu?.length && <hr />}
               {user.menu?.map((m) => <button key={m.label} type="button" onClick={() => void executar(m.action)}><TIcon icone={m.icon} /> {m.label}</button>)}

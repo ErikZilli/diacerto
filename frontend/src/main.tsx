@@ -11,5 +11,7 @@ import './estilos/movimento.css';
 import './estilos/impressao.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { comecarTema } from './casca/tema.ts';
 
+comecarTema();
 createRoot(document.getElementById('app')!).render(<App />);

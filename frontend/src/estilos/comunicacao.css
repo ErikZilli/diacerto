@@ -4,7 +4,7 @@
 .coluna-lateral .botao { width: 100%; margin-bottom: 8px; }
 .lista-de-links { display: grid; gap: 2px; }
 .coluna-lateral .lista-de-links .link { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: 6px; color: var(--tinta); text-decoration: none; overflow-wrap: anywhere; }
-.coluna-lateral .lista-de-links .link:hover { background: #f3f5f8; }
+.coluna-lateral .lista-de-links .link:hover { background: light-dark(#f3f5f8, #2a3037); }
 .coluna-lateral .lista-de-links .link.atual { background: var(--azul-claro); color: var(--azul-2); font-weight: 600; }
 .coluna-lateral .lista-de-links .link .ico { color: inherit; }
 .dados { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0 0 16px; }

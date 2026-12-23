@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Casca, Trilha } from './casca/Casca.tsx';
+import { useTema } from './casca/tema.ts';
 import { registrarFuncao } from './engine/funcoes.ts';
 import { ProvedorDoMotor, useMotor } from './engine/Motor.tsx';
 import { rolagemAoTopo } from './ui/base/movimento.ts';
@@ -14,6 +15,7 @@ import './ui/registro.ts';
 function Conteudo() {
   const { pagina, casca, ocupado, janelas } = useMotor();
   const main = useRef<HTMLElement>(null);
+  const tema = useTema(casca?.theme);
   const anterior = useRef<{ classe: string; foco: string } | null>(null);
   const classe = pagina?.class;
   // Dentro de um TPageFrame só interessa a página.
@@ -51,7 +53,7 @@ function Conteudo() {
   return (
     <>
       <div className="carregando" hidden={!ocupado} />
-      {comCasca ? <Casca casca={casca}>{conteudo}</Casca> : conteudo}
+      {comCasca ? <Casca casca={casca} tema={tema}>{conteudo}</Casca> : conteudo}
       {bloqueio && <div className="bloqueio" role="status"><p>{bloqueio}</p></div>}
       <Janelas />
       <Dialogos />{!janelas.length && <Avisos />}<Despejos />

@@ -1,16 +1,21 @@
 /* CSS próprio, a partir de design/mockup-adianti.html. Cor, fonte e raio só pelos tokens. */
+/* Claro e escuro saem do mesmo lugar: light-dark() olha o color-scheme de onde a cor é usada. Por isso o menu,
+   que tem modo próprio, só troca o color-scheme dele. As cores "-cheio" ficam atrás de texto branco. */
 :root {
   color-scheme: light;
   --fonte: "Source Sans 3 Variable", "Segoe UI", sans-serif;
-  --tinta: #25292e; --tinta-2: #5a626b; --tinta-3: #6b737c;
-  --fundo: #f2f3f7; --cartao: #fff; --pe: #fafbfc;
-  --linha: #dcdfe4; --linha-campo: #cfd4da; --linha-botao: #d3d7dd; --linha-cartao: #d9dce1;
-  --azul: #2b6cd0; --azul-2: #235bb3; --azul-claro: #eaf1fc; --foco: #7facf0;
-  --verde: #1d7f50; --vermelho: #bb303b; --laranja: #b86e00; --amarelo: #ffc63d; --sol: #ffb224;
-  --menu: #2c3137; --menu-texto: #c5cad1; --menu-ativo: #3b78d8;
+  --tinta: light-dark(#25292e, #e4e8ec); --tinta-2: light-dark(#5a626b, #aeb6bf); --tinta-3: light-dark(#6b737c, #97a0aa);
+  --fundo: light-dark(#f2f3f7, #14171a); --cartao: light-dark(#fff, #1e2226); --pe: light-dark(#fafbfc, #22272c);
+  --linha: light-dark(#dcdfe4, #343b43); --linha-campo: light-dark(#cfd4da, #454e58); --linha-botao: light-dark(#d3d7dd, #454e58); --linha-cartao: light-dark(#d9dce1, #30373e);
+  --azul: light-dark(#2b6cd0, #82b1f7); --azul-2: light-dark(#235bb3, #a9c8f8); --azul-claro: light-dark(#eaf1fc, #1f3350); --foco: light-dark(#7facf0, #5b8edb);
+  --verde: light-dark(#1d7f50, #5cc492); --vermelho: light-dark(#bb303b, #f08a92); --laranja: light-dark(#b86e00, #f0a94e); --amarelo: #ffc63d; --sol: #ffb224;
+  --azul-cheio: #2b6cd0; --azul-2-cheio: #235bb3; --verde-cheio: #1d7f50; --vermelho-cheio: #bb303b; --laranja-cheio: #b86e00;
+  --menu: light-dark(var(--menu-claro, #fff), var(--menu-escuro, #2c3137)); --menu-texto: light-dark(#4d555e, #c5cad1); --menu-forte: light-dark(#191d21, #fff); --menu-ativo: light-dark(#2b6cd0, #3b78d8);
   --raio: 7px; --raio-campo: 6px;
-  --sombra: 0 8px 16px #2b2b2b14; --sombra-alta: 0 10px 26px #0000002b;
+  --sombra: 0 8px 16px light-dark(#2b2b2b14, #0003); --sombra-alta: 0 10px 26px light-dark(#0000002b, #0009);
 }
+:root[data-tema="dark"] { color-scheme: dark; }
+@media print { :root, :root[data-tema="dark"] { color-scheme: light; } }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; }
 body { background: var(--fundo); color: var(--tinta); font: 16px/1.45 var(--fonte); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
@@ -22,7 +27,7 @@ button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
 [hidden] { display: none !important; }
 .ico { width: 1.25em; text-align: center; flex: none; }
-.cor-blue { color: var(--azul); } .cor-red { color: #c0353f; } .cor-green { color: #1d8a55; } .cor-orange { color: var(--laranja); } .cor-gray { color: var(--tinta-3); }
+.cor-blue { color: var(--azul); } .cor-red { color: light-dark(#c0353f, #f08a92); } .cor-green { color: light-dark(#1d8a55, #5cc492); } .cor-orange { color: var(--laranja); } .cor-gray { color: var(--tinta-3); }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .multilinha { white-space: pre-line; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; } }

@@ -133,12 +133,12 @@ Limites desta auditoria:
 
 | Tela ou parte | Recurso | Onde está na origem | Situação | Observação |
 |---|---|---|---|---|
-| Tema | Modo escuro da tela inteira, com a escolha guardada por pessoa | app/templates/adminbs5/layout.html (`global_theme_switch`), app/templates/adminbs5/js/theme.js (`toggleGlobalTheme`), `theme.main_mode` | **FALTA** | `base.css` só tem cores claras. `has_main_mode_switch` e `main_mode` estão no toml, sem uso. Inclui levar o tema às páginas em quadro |
-| Tema | Modo claro ou escuro só do menu, guardado por pessoa | app/templates/adminbs5/layout.html (`menu_theme_switch`), app/templates/adminbs5/js/theme.js (`toggleMenuTheme`), `theme.menu_mode` | **FALTA** | `has_menu_mode_switch` e `menu_mode` estão no toml, sem uso |
-| Tema | Cor do menu pela configuração | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.menu_dark_color` e `menu_light_color` | **FALTA** | As chaves nem existem no toml |
-| Tema | Gráficos trocam de cor com o tema | app/templates/adminbs5/js/theme.js (`updateChartsMode`) | **FALTA** | Depende do modo escuro |
-| Tema | Página em caixa, com margem dos lados | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.box_layout` | **FALTA** | Chave no toml, sem uso |
-| Tema | Arquivo próprio para o cliente mudar o visual | app/templates/adminbs5/custom.css | **FALTA** | Não há arquivo de personalização carregado por último |
+| Tema | Modo escuro da tela inteira, com a escolha guardada por pessoa | app/templates/adminbs5/layout.html (`global_theme_switch`), app/templates/adminbs5/js/theme.js (`toggleGlobalTheme`), `theme.main_mode` | Igual | Escolha por pessoa no servidor (`SystemThemeService`, `permission/0009`): na origem fica só no navegador. Vale também para páginas em quadro e outras abas |
+| Tema | Modo claro ou escuro só do menu, guardado por pessoa | app/templates/adminbs5/layout.html (`menu_theme_switch`), app/templates/adminbs5/js/theme.js (`toggleMenuTheme`), `theme.menu_mode` | Igual | Botão ao lado de MENU, também guardado por pessoa |
+| Tema | Cor do menu pela configuração | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.menu_dark_color` e `menu_light_color` | Igual | Com a cor conferida antes de ir para a tela |
+| Tema | Gráficos trocam de cor com o tema | app/templates/adminbs5/js/theme.js (`updateChartsMode`) | Igual | As cores saem dos mesmos tokens, sem redesenhar |
+| Tema | Página em caixa, com margem dos lados | app/templates/adminbs5/js/theme.js (`setThemeOptions`), `theme.box_layout` | Igual | 1200 px, como na origem |
+| Tema | Arquivo próprio para o cliente mudar o visual | app/templates/adminbs5/custom.css | Igual | `frontend/public/temas/custom.css`, carregado por último. Outro nome em `general.theme` |
 | Tema | Fonte Source Sans e tokens de cor, raio e tamanho | app/templates/adminbs5/theme.css, fonts/ | Igual | Source Sans 3 e tokens em `frontend/src/estilos/base.css`. O visual é próprio, pelo mockup aprovado |
 | Menu | Grupos que abrem e fecham, ícones e item atual aceso | app/templates/adminbs5/layout.html, app/templates/adminbs5/js/theme.js (`connectMenu`, `findQueryStringMenuItem`) | Igual |  |
 | Menu | Busca | app/control/SearchBox.php, app/templates/adminbs5/js/theme.js (`collapseLeftSearchPanel`) | Diferente de propósito | Uma busca no menu e outra no topo (`has_program_search`). No celular fica só a do menu |

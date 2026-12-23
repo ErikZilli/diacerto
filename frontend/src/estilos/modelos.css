@@ -7,8 +7,8 @@
 .modelo blockquote { margin: 0; display: grid; gap: 8px; color: var(--tinta-2); }
 .modelo > .jumbotron, .modelo > .list-group, .modelo > .panel { width: 100%; }
 .info-box { display: flex; align-items: center; gap: 14px; padding: 14px; }
-.info-box-icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--raio-campo); font-size: 22px; background: var(--azul); color: #fff; }
-.info-box-icon.bg-green { background: var(--verde); } .info-box-icon.bg-red { background: var(--vermelho); } .info-box-icon.bg-orange { background: var(--laranja); } .info-box-icon.bg-gray { background: #5a626b; }
+.info-box-icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: var(--raio-campo); font-size: 22px; background: var(--azul-cheio); color: #fff; }
+.info-box-icon.bg-green { background: var(--verde-cheio); } .info-box-icon.bg-red { background: var(--vermelho-cheio); } .info-box-icon.bg-orange { background: var(--laranja-cheio); } .info-box-icon.bg-gray { background: #5a626b; }
 .info-box-content { display: grid; }
 .info-box-text { color: var(--tinta-2); }
 .info-box-number { font-size: 22px; font-weight: 600; line-height: 1.2; }

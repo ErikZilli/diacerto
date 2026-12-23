@@ -276,3 +276,28 @@ test('o menu, os submenus, a cortina e os diálogos se movem como na origem', as
   expect(await x()).toBeLessThanOrEqual(0);
   await expect(menu).toBeHidden();
 });
+
+test('modo escuro da tela e do menu ficam com a pessoa', async ({ page }) => {
+  await entrar(page);
+  const fundo = (alvo: string) => page.locator(alvo).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const clara = await fundo('.barra');
+  await page.getByRole('switch', { name: 'Modo escuro' }).click();
+  await expect(page.getByRole('switch', { name: 'Modo escuro' })).toBeChecked();
+  expect(await fundo('.barra')).not.toBe(clara);
+  const menuEscuro = await fundo('.lateral');
+  await page.getByRole('switch', { name: 'Menu escuro' }).click();
+  expect(await fundo('.lateral')).not.toBe(menuEscuro);
+  await page.waitForLoadState('networkidle');
+
+  // outro navegador da mesma pessoa: nada guardado nele, vem do servidor
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Modo escuro' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Menu escuro' })).not.toBeChecked();
+  expect(await fundo('.barra')).not.toBe(clara);
+
+  await page.getByRole('switch', { name: 'Modo escuro' }).click();
+  await page.getByRole('switch', { name: 'Menu escuro' }).click();
+  expect(await fundo('.barra')).toBe(clara);
+  await page.waitForLoadState('networkidle');
+});

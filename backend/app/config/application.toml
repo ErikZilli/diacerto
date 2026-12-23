@@ -4,6 +4,7 @@
 [general]
 application = "diacerto"
 title = "Diacerto"
+theme = "custom" # CSS próprio, carregado depois de todos: frontend/public/temas/custom.css. Vazio: nenhum
 timezone = "America/Sao_Paulo"
 language = "pt"
 seed = "${DIACERTO_SEED}" # 32 caracteres ou mais: python -c "import secrets; print(secrets.token_hex(32))". Não troque depois: as chaves do 2FA são cifradas com ela
@@ -109,7 +110,10 @@ header_display = "visible"
 footer_display = "visible"
 
 [template.theme]
-login_mode = "light"
+# "light" ou "dark". Com o botão ligado (has_main_mode_switch, has_menu_mode_switch), cada pessoa escolhe o dela
+login_mode = "light" # telas de quem ainda não entrou
 menu_mode = "dark"
 main_mode = "light"
-box_layout = "0"
+menu_dark_color = "" # cor do menu em cada modo, como "rgb(29 45 83)" ou "#1d2d53". Vazio: a de fábrica
+menu_light_color = ""
+box_layout = "0" # "1": páginas com no máximo 1200 px, no meio da tela
