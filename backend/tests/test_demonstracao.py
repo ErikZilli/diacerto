@@ -42,6 +42,31 @@ lista = str(tela("SystemUnitUsersList"))
 assert "Bruno Reis" in lista and "Davi Lopes" not in lista
 """
 
+# abre mensagens, e por isso roda uma vez só, no fim: as não lidas mudam
+_CONVERSAR = """
+import re
+import sys
+from fastapi.testclient import TestClient
+from demonstracao.servidor import app
+from tests.apoio_telas import Navegador, erros
+tela = Navegador(TestClient(app, base_url="https://localhost"), sys.argv[1])
+assert not erros(tela.entrar("admin"))
+casca = tela.casca()
+assert "aluguel-loja-centro" not in str(tela("SystemDriveList"))  # está dentro de Contratos
+mensagem = casca["messages"]["items"][1]["action"]["params"]["id"]
+aberta = str(tela("SystemMessageFormView", "on_view", id=mensagem))
+[anexo] = set(re.findall(r"/engine/download[?]signed=[^'&]+", aberta))
+baixado = tela.cliente.get(anexo)
+assert baixado.status_code == 200 and "Fornecedor B" in baixado.text, baixado.status_code
+for pasta, esperado in (("archived", "Entrega de novembro"), ("trash", "Teste"), ("sent", "Inventário")):
+    assert esperado in str(tela("SystemMessageList", f"filter_{pasta}")), pasta
+tela("LoginForm", "on_logout", static="1")
+assert not erros(tela.entrar("ana"))
+[aviso] = [m for m in tela.casca()["messages"]["items"] if "Davi" in m["label"]]
+todos = tela("SystemMessageForm", "on_reply_all", id=aviso["action"]["params"]["id"])
+assert not erros(todos) and "Davi Lopes" in str(todos)  # é da outra loja: só por estar na conversa
+"""
+
 # todos os logins da demonstração entram ao mesmo tempo, várias vezes: o SQLite só deixa um gravar por vez
 _ENTRAR_JUNTOS = """
 import sys
@@ -91,8 +116,15 @@ def test_demonstracao_abre_com_dados_e_a_segunda_vez_so_troca_a_senha(tmp_path: 
     segunda = _rodar("-m", "demonstracao", str(pasta), pasta=pasta)
     assert "Dados fictícios criados" not in segunda and _senha(segunda) != _senha(primeira)
     _rodar("-c", _NAVEGAR, _senha(segunda), pasta=pasta)
+    _rodar("-c", _CONVERSAR, _senha(segunda), pasta=pasta)
     with sqlite3.connect(pasta / "permission.db") as conn:
         assert conn.execute("SELECT count(*) FROM system_users").fetchone() == (7,)
+    with sqlite3.connect(pasta / "communication.db") as conn:  # as notícias não saem todas do mesmo dia
+        for tabela, quantos in (("system_post", 3), ("system_post_comment", 3)):
+            [(dias,)] = conn.execute(f"SELECT count(DISTINCT substr(created_at, 1, 10)) FROM {tabela}")
+            assert dias == quantos, tabela
+    # os anexos ficam na pasta da demonstração, e não na do projeto
+    assert len(list((pasta / "files" / "system").rglob("*.*"))) == 4
     # a senha não fica em nenhum arquivo da pasta
     for arquivo in pasta.rglob("*"):
         assert not arquivo.is_file() or _senha(segunda).encode() not in arquivo.read_bytes(), arquivo.name

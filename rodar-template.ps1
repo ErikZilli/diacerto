@@ -52,7 +52,8 @@ function Wait-Servidor([string]$url, $processo, [string]$log) {
 }
 
 # o que a demonstração cria: -Novo só apaga isto
-$criados = 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'anexos', 'saida', 'web', 'cache',
+$criados = 'permission.db', 'communication.db', 'log.db', 'seed.txt', 'erros.log', 'emails', 'files', 'tmp',
+  'anexos', 'saida', 'web', 'cache',
   'servidor.log', 'servidor-saida.log', 'tela.log', 'tela-saida.log'
 
 function Get-Trava {

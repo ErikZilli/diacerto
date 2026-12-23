@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import sys
 from pathlib import Path
 
 from app.database.migracoes import BANCOS
@@ -14,7 +15,10 @@ from nucleo.database import TConnection
 
 def ligar(pasta: Path) -> None:
     """Bancos, chave, anexos, e-mails simulados e erros: tudo dentro de `pasta`."""
+    pasta = pasta.resolve()
     pasta.mkdir(parents=True, exist_ok=True)
+    sys.path[:] = [os.path.abspath(caminho) for caminho in sys.path]
+    os.chdir(pasta)  # os anexos vão para files/ e tmp/, a partir da pasta atual
     chave = pasta / "seed.txt"  # as chaves do 2FA são cifradas com ela: precisa ser a mesma na outra partida
     if not chave.exists():
         chave.write_text(secrets.token_hex(32), "ascii")
