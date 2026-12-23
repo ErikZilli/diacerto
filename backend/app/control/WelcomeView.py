@@ -7,14 +7,16 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from app.lib.util.ApplicationTranslator import _t
 from nucleo.control import TPage
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.registry import TSession
-from nucleo.widget.base import TElement
-from nucleo.widget.container import TPanelGroup
+from nucleo.widget.template import THtmlRenderer
+
+_MODELO = Path(__file__).resolve().parents[1] / "resources" / "jumbotron.html"
 
 
 class WelcomeView(TPage):
@@ -22,6 +24,5 @@ class WelcomeView(TPage):
         super().__init__(param)
         self.set_page_title(_t("Welcome"))
         texto = AdiantiApplicationConfig.get().get("general", {}).get("welcome_message") or ""
-        painel = TPanelGroup(f"{_t('Welcome')}, {TSession.get_value('username')}")
-        painel.add(TElement.tag("p", str(texto)))
-        self.add(painel)
+        titulo = f"{_t('Welcome')}, {TSession.get_value('username')}"
+        self.add(THtmlRenderer.create(_MODELO, {"title": titulo, "content": str(texto)}))

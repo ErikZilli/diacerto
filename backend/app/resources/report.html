@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{language}">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<style>
+@page { margin: {top_margin}px 25px {bottom_margin}px; }
+{styles}
+* { font-size: {font_size}; }
+header { position: fixed; top: -{header_offset}px; left: 0; right: 0; height: {header_size}px; padding: 5px; border: 1px solid {header_border_color}; border-radius: 5px; background: {header_background}; }
+footer { position: fixed; bottom: -{footer_offset}px; left: 0; right: 0; height: {footer_size}px; padding: 5px; border: 1px solid {footer_border_color}; border-radius: 5px; background: {footer_background}; }
+.table-striped > tbody > tr:nth-of-type(odd) { background: {row_background}; }
+</style>
+</head>
+<body>
+{header}{footer}
+<main>{content}</main>
+</body>
+</html>

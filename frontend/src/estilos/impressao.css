@@ -1,0 +1,11 @@
+/* Ctrl+P em qualquer tela: só o conteúdo, sem menu, barra, botões nem busca. */
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff; font-size: 12px; }
+  .lateral, .barra, .rodape, .trilha, .veu, .aviso-da-casca, .carregando, .botao, .botao-icone, .paginacao, .abas, .cartao-topo input { display: none !important; }
+  .casca, .area, main { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  .cartao, .modelo .panel, .jumbotron, .list-group { box-shadow: none; break-inside: auto; }
+  .grade-rolagem, .rolagem, .rolagem-lateral { overflow: visible !important; max-height: none !important; }
+  .grade-rolagem th { position: static !important; }
+  table { width: 100% !important; } thead { display: table-header-group; } tr { break-inside: avoid; }
+}

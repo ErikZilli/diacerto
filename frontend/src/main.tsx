@@ -5,6 +5,8 @@ import './estilos/casca.css';
 import './estilos/componentes.css';
 import './estilos/pecas.css';
 import './estilos/comunicacao.css';
+import './estilos/modelos.css';
+import './estilos/impressao.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 
