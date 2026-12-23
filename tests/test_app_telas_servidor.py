@@ -220,10 +220,10 @@ def test_dados_do_banco_mostra_busca_ordena_e_pagina(admin: Navegador) -> None:
         and "log.system_sql_log" in texto(vazio)
     )
     tabela = "permission.system_program"
-    alvo = destino(admin("SystemDataBrowser", "on_search", table=tabela, search="LOG DE", static="1"))
+    alvo = destino(admin("SystemDataBrowser", "on_search", table=tabela, search="SQL LOG", static="1"))
     achados = admin(alvo["class"], alvo["method"], **alvo["params"])
     pagina = texto(achados["page"])
-    assert "Log de SQL" in pagina and "Boas-vindas" not in pagina
+    assert "System Sql Log" in pagina and "Welcome View" not in pagina
     primeira = admin("SystemDataBrowser", "on_reload", table=tabela, order="id", direction="desc")
     segunda = admin("SystemDataBrowser", "on_reload", table=tabela, order="id", direction="desc", page="2")
     assert "SystemAuthLogList" in texto(primeira["page"]) and "SystemAuthLogList" not in texto(
@@ -245,8 +245,8 @@ def test_dados_do_banco_filtra_por_uma_coluna(admin: Navegador) -> None:
         return navegacao["count"], navegacao["action"]["params"]
 
     assert buscar("id", "1") == (1, {"table": tabela, "search": "1", "column": "id"})  # e não o 10 e o 11
-    assert buscar("name", "log de")[0] > 1
-    assert buscar("controller", "log de")[0] == 0
+    assert buscar("name", "request log")[0] > 1
+    assert buscar("controller", "request log")[0] == 0
     # trocou de tabela: a coluna que não existe nela sai do filtro
     assert "column" not in buscar("controller", "admin", "permission.system_users")[1]
     for coluna in ("password", "id; DROP TABLE system_users", "nao_existe"):

@@ -9,7 +9,7 @@ Convenções: chaves em snake_case, iguais aos setters do Python (`set_max_lengt
 
 ## 1. Pedido
 
-`POST /engine?class=AssinanteList&method=on_reload` (mais `&static=1` quando a ação for estática)
+`POST /engine?class=ClienteList&method=on_reload` (mais `&static=1` quando a ação for estática)
 
 ```json
 {
@@ -36,10 +36,10 @@ O envelope é o mesmo em qualquer status HTTP:
   "version": 1,
   "request_id": "9f2c1a7e",
   "page": {
-    "class": "AssinanteList",
-    "title": "Assinantes",
+    "class": "ClienteList",
+    "title": "Clientes",
     "layout": "shell",
-    "breadcrumb": [ { "label": "Cadastros" }, { "label": "Assinantes" } ],
+    "breadcrumb": [ { "label": "Cadastros" }, { "label": "Clientes" } ],
     "tree": { "type": "TPage", "children": [] }
   },
   "commands": [],
@@ -67,7 +67,7 @@ O envelope é o mesmo em qualquer status HTTP:
 ## 3. Ação (`TAction`)
 
 ```json
-{ "class": "AssinanteForm", "method": "on_edit", "params": { "id": 603 }, "static": false, "post": false }
+{ "class": "ClienteForm", "method": "on_edit", "params": { "id": 603 }, "static": false, "post": false }
 ```
 
 - `post: true` manda os dados do formulário em volta. Padrão por componente: `TButton` (`add_action`) `true`; `TActionLink`, `TDataGridAction`, colunas e paginação `false`; ações de campo (`change_action`, `exit_action`) `true`, e devem ser estáticas.
@@ -117,8 +117,8 @@ Etiquetas de status usam `TElement` com classe `label label-success`, `label-dan
 {
   "type": "BootstrapFormBuilder",
   "props": {
-    "name": "form_assinante",
-    "title": "Editar assinante",
+    "name": "form_cliente",
+    "title": "Editar cliente",
     "current_page": 0,
     "field_sizes": null,
     "tab_action": null,
@@ -133,7 +133,7 @@ Etiquetas de status usam `TElement` com classe `label label-success`, `label-dan
     ],
     "actions": [
       { "type": "TButton", "props": { "name": "btn_salvar", "label": "Salvar", "icon": "fa:save", "class": "btn-primary",
-        "action": { "class": "AssinanteForm", "method": "on_save", "params": {}, "post": true } } }
+        "action": { "class": "ClienteForm", "method": "on_save", "params": {}, "post": true } } }
     ]
   }
 }
@@ -162,16 +162,16 @@ Máscara de `TEntry`: `9` dígito, `A` letra ou dígito, `S` letra, demais carac
 **`TDataGrid`** e **`BootstrapDatagridWrapper`** (mesmas `props`):
 ```json
 {
-  "id": "datagrid_assinantes",
+  "id": "datagrid_clientes",
   "columns": [
     { "name": "id", "label": "Id", "align": "center", "width": 50, "sorted": "desc", "auto_hide": 820,
-      "action": { "class": "AssinanteList", "method": "on_reload", "params": { "order": "id", "direction": "asc" } } }
+      "action": { "class": "ClienteList", "method": "on_reload", "params": { "order": "id", "direction": "asc" } } }
   ],
   "actions": [ { "label": "Editar", "icon": "far:edit blue" } ],
   "action_side": "left",
   "rows": [
     { "id": "603", "cells": { "id": 603, "nome": "Tatiana Esteves" },
-      "actions": [ { "class": "AssinanteForm", "method": "on_edit", "params": { "id": 603 } } ] }
+      "actions": [ { "class": "ClienteForm", "method": "on_edit", "params": { "id": 603 } } ] }
   ],
   "footer": { "valor": "R$ 599,00" },
   "empty_message": null
@@ -215,19 +215,19 @@ Exemplo: `{ "command": "toast", "kind": "success", "text": "Registro salvo" }`. 
 ```json
 {
   "app": { "name": "Pylar" },
-  "company": { "name": "Estúdio Fôlego", "subtitle": "Pilates e ioga online" },
-  "home": { "class": "AssinanteList" },
+  "company": { "name": "Empresa Exemplo", "subtitle": "Dados fictícios" },
+  "home": { "class": "ClienteList" },
   "menu": [
     { "label": "Cadastros", "icon": "fas:folder-open", "items": [
-      { "label": "Assinantes", "icon": "fas:users", "action": { "class": "AssinanteList" }, "related": ["AssinanteForm"] }
+      { "label": "Clientes", "icon": "fas:users", "action": { "class": "ClienteList" }, "related": ["ClienteForm"] }
     ] }
   ],
   "menu_note": "Demonstração com dados fictícios.",
   "toolbar": [],
-  "notifications": { "count": 20, "items": [ { "label": "Joana Prates", "text": "Suspensa", "action": {} } ] },
+  "notifications": { "count": 20, "items": [ { "label": "Joana Prates", "text": "Suspenso", "action": {} } ] },
   "messages": { "count": 1, "items": [], "actions": [ { "label": "Ver todas", "icon": "fas:inbox", "action": {} } ] },
   "user": { "name": "Renata Sales", "email": "renata@exemplo.com.br", "role": "Administradora", "photo": "/stub.png", "menu": [] },
-  "footer": { "left": "Estúdio Fôlego", "right": "Pylar, demonstração." }
+  "footer": { "left": "Empresa Exemplo", "right": "Pylar, demonstração." }
 }
 ```
 `notice`, opcional, é `{text, icon, action: {label, icon, action}}`: a faixa embaixo da barra, só no celular, onde o nome no topo não aparece. O template usa para quem está na conta de outra pessoa.
@@ -273,7 +273,7 @@ O upload exige o mesmo cabeçalho `X-Requested-With: nucleo`. O servidor guarda 
 
 ## 10. Janela (`TWindow`)
 ```json
-"page": { "class": "PlanoSeek", "title": "Escolher plano", "target": "window", "window": { "width": 700, "height": 420 }, "tree": {} }
+"page": { "class": "PacoteSeek", "title": "Escolher pacote", "target": "window", "window": { "width": 700, "height": 420 }, "tree": {} }
 ```
 - `target: "window"` abre por cima da tela atual, sem mexer no endereço. A mesma classe troca o conteúdo da janela aberta (paginação do seek); outra classe empilha.
 - Página sem `target` fecha as janelas e troca a tela.
@@ -349,7 +349,7 @@ Todos aceitam as props comuns da seção 4. Os que têm `items` usam `[[chave, r
 "search_input": "input_search",
 "actions": [ { "kind": "group", "label": "Ações", "icon": "fas:bars", "items": [ { "header": "Registro" }, { "label": "Ver", "icon": "fas:eye" }, { "separator": true } ] } ],
 "rows": [
-  { "kind": "group", "level": 0, "label": "Plano: Completo" },
+  { "kind": "group", "level": 0, "label": "Pacote: Completo" },
   { "id": 1, "cells": {}, "search_text": "1 ana",
     "edits": { "valor": { "value": "99,90", "action": { "class": "X", "method": "on_inline_edit", "params": { "key": 1 }, "static": true } } },
     "popover": { "title": "Ana", "content": ["Cliente desde 2024"], "side": "top" },
@@ -477,7 +477,7 @@ O servidor lê o arquivo do modelo, converte para nós permitidos e manda modelo
       { "type": "TElement", "props": { "tag": "p" }, "children": ["{{descricao}}: {{valor}}"] } ] },
     "{{grade}}"
   ],
-  "data": { "pessoa": { "nome": "Joana" }, "itens": [ { "descricao": "Aula", "valor": "R$ 59,90" } ] },
+  "data": { "pessoa": { "nome": "Joana" }, "itens": [ { "descricao": "Visita", "valor": "R$ 59,90" } ] },
   "components": { "grade": { "type": "TDataGrid", "props": {} } }
 } }
 ```

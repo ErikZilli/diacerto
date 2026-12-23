@@ -41,11 +41,15 @@ class SearchBox(TPage):
 
     @staticmethod
     def get_programs() -> dict[str, str]:
-        """`{classe: nome}`, em ordem de nome."""
+        """`{classe: rótulo do menu}`, em ordem de rótulo.
+
+        A origem mostra o nome do programa, que fica no banco em inglês. O do menu já vem no idioma da pessoa.
+        """
         with transacao("permission"):
             programas = SystemUser(TSession.get_value("userid")).get_programs_list()
         no_menu = _acoes(AdiantiMenuBuilder.parse(_MENU))
-        return {classe: nome for classe, nome in programas.items() if classe in no_menu}
+        achados = {classe: str(no_menu[classe]["label"]) for classe in programas if classe in no_menu}
+        return dict(sorted(achados.items(), key=lambda item: item[1]))
 
     @classmethod
     def load_program(cls, param: Any) -> None:
@@ -55,15 +59,15 @@ class SearchBox(TPage):
         if classe not in cls.get_programs():
             raise PermissaoNegadaError(_t("Permission denied"))
         TUniqueSearch.clear_field(_FORM, _CAMPO)  # pronta para a próxima busca
-        acao = _acoes(AdiantiMenuBuilder.parse(_MENU))[classe]
+        acao = _acoes(AdiantiMenuBuilder.parse(_MENU))[classe]["action"]
         AdiantiCoreApplication.load_page(classe, acao.get("method"), acao.get("params"))
 
 
 def _acoes(itens: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """`{classe: ação}` de cada item do menu, em qualquer nível."""
+    """`{classe: item}` de cada item do menu que abre uma tela, em qualquer nível."""
     achadas: dict[str, dict[str, Any]] = {}
     for item in itens:
         if acao := item.get("action"):
-            achadas.setdefault(acao["class"], acao)
+            achadas.setdefault(acao["class"], item)
         achadas = {**_acoes(item.get("items") or []), **achadas}
     return achadas

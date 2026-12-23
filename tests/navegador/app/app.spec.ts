@@ -30,7 +30,7 @@ const entrar = async (page: Page, print = '') => {
   await page.locator('input[type=password]').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
   const unidade = page.getByRole('dialog', { name: 'Escolha a unidade' });
-  await unidade.getByRole('combobox').selectOption({ label: 'Unidade A' });
+  await unidade.getByRole('combobox').selectOption({ label: 'Unit A' });
   if (print) await page.screenshot({ path: fileURLToPath(new URL(`${print.replace('01', '01b')}-unidade.png`, pasta)), animations: 'disabled' });
   await unidade.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('button', { name: 'Administração' }).or(page.getByRole('button', { name: 'Abrir ou fechar o menu' })).first()).toBeVisible();

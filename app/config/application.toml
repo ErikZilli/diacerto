@@ -56,7 +56,7 @@ public_classes = [
 # ids criados por app/database/dados_iniciais.py
 admin_groups = ["1"]
 # O que o gestor de unidade pode dar a alguém, por id. Ele só alcança (edita, troca a senha, entra como a pessoa)
-# quem tem todos os grupos e papéis nestas listas. De fábrica, o 2: "Usuários", o grupo comum, sem administração.
+# quem tem todos os grupos e papéis nestas listas. De fábrica, o 2: "Template - Users", o grupo comum, sem administração.
 # Quem ganhar outro grupo sai do alcance dele até o grupo entrar aqui. Papéis: nenhum, então quem tem um papel
 # também fica fora. Grupo ou papel que abre tela de administração é ignorado mesmo na lista.
 allowed_unit_groups = ["2"]

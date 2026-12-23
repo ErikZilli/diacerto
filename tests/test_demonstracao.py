@@ -32,7 +32,7 @@ for classe, metodo, esperado in (
     ("SystemUserList", "", "Elisa Moura"),
     ("SystemUnitList", "", "Papelaria Praia"),
     ("SystemMessageList", "filter_inbox", "Pedido de cadernos"),
-    ("SystemNotificationList", "", "Contrato para assinar"),
+    ("SystemNotificationList", "", "Mensagem nova"),
     ("SystemDriveList", "", "Lista de compras"),
     ("SystemWikiSearchList", "on_reload", "Como pedir férias"),
     ("SystemPostFeedView", "", "Horário de fim de ano"),

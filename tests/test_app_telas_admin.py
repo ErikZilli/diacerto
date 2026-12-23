@@ -111,7 +111,7 @@ def test_lista_abre_filtra_e_leva_ao_cadastro(admin: Navegador, lista: str, cada
 
 
 def test_busca_rapida_conta_os_filtros_e_limpa(admin: Navegador) -> None:
-    achados = admin("SystemProgramList", "on_search", name="papel")
+    achados = admin("SystemProgramList", "on_search", name="role list")
     assert len(linhas(achados)) == 1 and "Filtros (1)" in json.dumps(achados["page"], ensure_ascii=False)
     assert len(linhas(admin("SystemProgramList"))) == 1  # a busca fica guardada
     assert len(linhas(admin("SystemProgramList", "on_clear_filters"))) == 10
@@ -280,7 +280,7 @@ def test_acoes_da_lista_de_usuarios(admin: Navegador) -> None:
 
 def test_entrar_como_outra_pessoa(admin: Navegador) -> None:
     bia = criar("bia")
-    admin("SystemProgramList", "on_search", name="papel")
+    admin("SystemProgramList", "on_search", name="role list")
     assert destino(admin("SystemUserList", "on_impersonation", id=bia))["class"] == "EmptyPage"
     assert admin.casca()["user"]["name"] == "Bia (aberta por admin)"
     admin("SystemUserList")
