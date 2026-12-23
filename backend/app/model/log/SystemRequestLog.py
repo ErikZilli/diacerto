@@ -39,6 +39,7 @@ class SystemRequestLog(TRecord):
             "request_headers",
             "request_body",
             "request_duration",
+            "response_status",
         ):
             self.add_attribute(coluna)
 

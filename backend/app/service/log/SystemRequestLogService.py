@@ -65,6 +65,7 @@ class SystemRequestLogService:
                     "request_headers": json.dumps(cabecalhos, ensure_ascii=False) if web else None,
                     "request_body": corpo[:_CORPO_MAXIMO],
                     "request_duration": int((duration or 0) * 1000),
+                    "response_status": requisicao.status if web else None,
                 }
             )
         return str(registro.id)

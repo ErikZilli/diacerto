@@ -34,6 +34,7 @@ class SystemRequestLogList(ListaDeLog):
             "endpoint", "Endpoint", "center", some_em=820, transformador=lambda v: str(v or "").upper()
         )
         self._coluna("request_method", _t("Method"), "center", ordena=False, some_em=820)
+        self._coluna("response_status", _t("Status"), "center", some_em=820)
         self._coluna("request_duration", f"{_t('Duration')} (ms)", "center")
         self._acao(_t("Request Log"), ["SystemRequestLogView", "on_load"], "fas:search blue")
         self._acao(

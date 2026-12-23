@@ -22,6 +22,7 @@ from app.model.admin.SystemUnit import SystemUnit
 from app.model.admin.SystemUser import SystemUser
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.apoio import onde
+from app.model.log.SystemAccessNotificationLog import SystemAccessNotificationLog
 from app.model.log.SystemAuthLog import SystemAuthLog
 from app.model.log.SystemChangeLog import SystemChangeLog
 from app.model.log.SystemRequestLog import SystemRequestLog
@@ -108,6 +109,11 @@ def usuario(login: str = "ana") -> SystemUser:
     achado = SystemUser.new_from_login(login)
     assert achado is not None
     return achado
+
+
+def usuario_id(login: str) -> int:
+    with TTransaction.open("permission"):
+        return int(usuario(login).id)
 
 
 def mudar(**dados: Any) -> None:
@@ -225,6 +231,56 @@ def test_o_que_derruba_a_sessao_derruba_o_codigo(rest: Sistema, mudanca: Callabl
     assert rest("GET", UNIDADES)[0] == 200
     mudanca()
     assert rest("GET", UNIDADES)[0] == 401
+
+
+def _direto_no_banco(comando: str) -> Callable[[], None]:
+    def mudar_no_banco() -> None:
+        with TTransaction.open("permission") as conn:
+            conn.exec(f"UPDATE system_users SET {comando} WHERE login = 'ana'")
+
+    return mudar_no_banco
+
+
+def test_desfazer_a_mudanca_nao_traz_o_codigo_de_volta(rest: Sistema) -> None:
+    da_bia = rest.entrar("bia").codigo
+    # pelas telas o código é apagado na hora: não depende de alguém tentar usar no intervalo
+    for muda, desfaz in (
+        (_desativar, lambda: mudar(active="Y")),
+        (_ligar_duas_etapas, lambda: mudar(otp_secret=None)),
+    ):
+        rest.entrar()
+        muda()
+        assert [codigo.system_user_id for codigo in codigos()] == [usuario_id("bia")]
+        desfaz()
+        assert rest("GET", UNIDADES)[0] == 401
+    # direto no banco, cai na primeira recusa
+    for comando, volta in (("active = 'N'", "active = 'Y'"), ("otp_secret = 'x'", "otp_secret = NULL")):
+        rest.entrar()
+        _direto_no_banco(comando)()
+        assert rest("GET", UNIDADES)[0] == 401
+        _direto_no_banco(volta)()
+        assert rest("GET", UNIDADES)[0] == 401
+    mudar(phone="48 99999-0000", active="Y")  # outra mudança não derruba
+    rest.entrar()
+    mudar(phone="48 98888-0000", active="Y")
+    assert rest("GET", UNIDADES)[0] == 200
+    assert rest("GET", UNIDADES, codigo=da_bia)[0] == 403
+
+
+def test_criar_codigo_avisa_a_pessoa(rest: Sistema, config_do_app: dict[str, Any]) -> None:
+    def avisos() -> list[Any]:
+        with TTransaction.open("log"):
+            return SystemAccessNotificationLog.order_by("id").load()
+
+    mudar(email="ana@exemplo.com.br")
+    rest.entrar()
+    assert not avisos()
+    config_do_app["general"]["notification_login"] = "1"
+    rest.entrar()
+    assert rest.pedir(senha="errada")[0] == 401
+    rest("GET", UNIDADES)
+    [aviso] = avisos()
+    assert (aviso.email, aviso.login) == ("ana@exemplo.com.br", "ana") and aviso.ip_address
 
 
 def test_passou_do_maximo_o_mais_antigo_cai(rest: Sistema, config_do_app: dict[str, Any]) -> None:
@@ -432,6 +488,38 @@ def test_pedido_errado_nao_vira_erro_500(rest: Sistema) -> None:
     assert rest.cliente.options("/rest").json()["status"] == "error"
 
 
+def test_filtro_malformado_responde_400(rest: Sistema, bancos: Any) -> None:
+    rest.entrar()
+    enorme = 10**30
+    ruins: list[Any] = [
+        "[" * 5000,
+        [["id", "=", 1]] * 51,
+        [["id", "in", list(range(1001))]],
+        [["id", "in", list(range(600))], ["id", "not in", list(range(600))]],
+        [["id", "=", enorme]],
+        [["id", "in", [1, enorme]]],
+        [["id", "between", [-enorme, enorme]]],
+    ]
+    for ruim in ruins:
+        for verbo, metodo in (("POST", "load_all"), ("POST", "count_all"), ("POST", "delete_all")):
+            status, texto = rest(verbo, UNIDADES, metodo, {"filters": ruim})
+            assert status == 400 and len(texto) < 250, (str(ruim)[:60], status, texto)
+    assert rest("GET", UNIDADES, filters="[" * 5000)[0] == 400
+    assert rest("GET", UNIDADES, offset="9" * 30)[0] == rest("GET", UNIDADES, offset="9" * 19)[0] == 400
+    assert rest("GET", UNIDADES, offset=5000) == (200, [])
+    assert rest("PUT", UNIDADES, corpo={"id": enorme, "name": "x"})[0] == 400
+    # o SQLite compara número com texto; o PostgreSQL não
+    esperado = 200 if _eh_sqlite() else 400
+    assert rest("GET", UNIDADES, filters=json.dumps([["id", "like", "1%"]]))[0] == esperado
+    assert rest("GET", UNIDADES, filters=json.dumps([["id", "=", "abc"]]))[0] == esperado
+    assert rest("GET", UNIDADES, filters=json.dumps([["id", "=", 1]] * 50))[0] == 200
+
+
+def _eh_sqlite() -> bool:
+    with TTransaction.open("permission"):
+        return bool(TTransaction.get_database_info()["type"] == "sqlite")
+
+
 def test_lista_sem_limite_para_no_maximo(rest: Sistema, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(RecordServiceExample, "MAX_LIMIT", 1)
     with TTransaction.open("permission"):
@@ -451,6 +539,48 @@ def test_o_log_de_requisicoes_nao_guarda_senha_nem_codigo(
     assert [(r.endpoint, r.class_name, r.login) for r in registros][-1] == ("rest", UNIDADES, "ana")
     tudo = str([r.to_array() for r in registros])
     assert SENHA not in tudo and rest.codigo not in tudo
+
+
+def test_recusa_entra_no_log_de_requisicoes(rest: Sistema, config_do_app: dict[str, Any]) -> None:
+    config_do_app["general"]["request_log"] = "1"
+    rest.entrar()
+    rest("GET", UNIDADES)
+    rest("DELETE", UNIDADES, id=1)
+    rest("GET", "SystemUser")
+    rest("GET", UNIDADES, codigo="inventado")
+    rest.pedir(senha="Segredo#999")
+    injecao = "(SELECT login FROM system_request_log)"
+    rest("GET", injecao, "NOESC:1")
+    for classe in (UNIDADES, "SystemUser"):  # metade de um emoji
+        rest.cliente.post(
+            f"/rest?class={classe}",
+            content='{"name": "\\ud83d"}',
+            headers={"Authorization": f"Bearer {rest.codigo}"},
+        )
+    config_do_app["rest"]["requests_per_minute"] = 1
+    rest("GET", UNIDADES)
+    with TTransaction.open("log"):
+        linhas = SystemRequestLog.order_by("id").load()
+    assert [(n.response_status, n.class_name or "", n.login or "") for n in linhas] == [
+        (200, ENTRADA, "ana"),
+        (200, UNIDADES, "ana"),
+        (409, UNIDADES, "ana"),
+        (403, "SystemUser", "ana"),
+        (401, UNIDADES, ""),
+        (401, ENTRADA, ""),
+        (403, "", "ana"),  # o texto que seria SQL não chega ao banco
+        (400, "", "ana"),
+        (403, "", "ana"),
+        (429, UNIDADES, "ana"),
+    ]
+    tudo = str([n.to_array() for n in linhas])
+    assert "Segredo#999" not in tudo and "inventado" not in tudo and rest.codigo not in tudo
+
+
+def test_log_fora_do_ar_nao_troca_a_resposta(rest: Sistema, config_do_app: dict[str, Any]) -> None:
+    rest.entrar()
+    config_do_app["general"].update(request_log="1", request_log_service="NaoExiste")
+    assert rest("DELETE", UNIDADES, id=1)[0] == 409
 
 
 # --- limite de pedidos e chave geral ----------------------------------------------------------------------

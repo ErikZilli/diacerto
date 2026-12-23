@@ -13,12 +13,14 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 
 from __future__ import annotations
 
+import logging
 import math
 import sqlite3
 import threading
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable
+from contextlib import suppress
 from typing import Any
 
 import psycopg
@@ -45,6 +47,7 @@ from nucleo.core.rede import rede_de
 from nucleo.registry.tsession import TSession
 from nucleo.service.adianti_rest_service import AdiantiRestService
 
+_log = logging.getLogger("nucleo.engine")
 _t = AdiantiCoreTranslator.translate
 ROTA = "/rest"
 _JANELA = 60.0
@@ -109,6 +112,7 @@ def registrar(
             params, dict(request.headers), str(request.base_url), request.url.query, request.method, ip
         ) as requisicao:
             requisicao.rest = True
+            inicio = time.perf_counter()
             try:
                 classe = _texto(params.get("class"))
                 metodo = _texto(params.get("method")) or "handle"
@@ -125,6 +129,7 @@ def registrar(
                 return _responder(200, "success", para_json(dados))
             except Exception as erro:
                 requisicao.status = _status(erro)
+                _registrar_recusa(time.perf_counter() - inicio)
                 if isinstance(erro, BancoError) and requisicao.status != 500:
                     texto = _t("The database refused the data. Check the values and what depends on them")
                 else:
@@ -132,6 +137,18 @@ def registrar(
                 return resposta_de_erro(
                     requisicao.status, texto, erro.espera if isinstance(erro, MuitosPedidosError) else None
                 )
+
+
+def _registrar_recusa(duracao: float) -> None:
+    """Quem testa senha, código ou permissão também aparece no log de requisições. Só não entra quem passou do
+    limite do endereço: gravar cada pedido dele encheria o banco. Falha aqui não troca a resposta."""
+    try:
+        # recusado cedo, o pedido ainda não passou pelo filtro, e um `(SELECT` iria para o banco como SQL
+        with suppress(PedidoInvalidoError):  # o que não vira UTF-8 sai do pedido, e a linha fica sem ele
+            AdiantiCoreApplication.filter_input()
+        AdiantiCoreApplication._registrar_requisicao("rest", duracao)
+    except Exception:
+        _log.exception("O pedido recusado não entrou no log de requisições")
 
 
 def resposta_de_erro(status: int, mensagem: str, espera: int | None = None) -> Response:

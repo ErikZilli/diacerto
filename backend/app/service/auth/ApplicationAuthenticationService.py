@@ -342,6 +342,7 @@ class ApplicationAuthenticationService:
         if falta is not LoginStep.DONE:
             raise PermissaoNegadaError(_t("Open the system in the browser first: there is a pending step"))
         cls._sessao_do_pedido(usuario, unit_id)
+        SystemAccessNotificationLogService.register_login()  # antes: sem o aviso na fila não há código
         return SystemRestTokenService.create(
             usuario.id, TSession.get_value("userunitid"), marca_da_senha(usuario)
         )
@@ -351,8 +352,17 @@ class ApplicationAuthenticationService:
         """Abre a sessão da pessoa só para este pedido, com as permissões que ela tem agora.
 
         O código cai junto com a sessão do navegador: senha ou segundo fator trocado, conta desativada ou
-        unidade perdida.
+        unidade perdida. Recusado, é apagado: não volta a valer se a mudança for desfeita. A troca feita pelas
+        telas já o apaga na hora (SystemUser); isto pega a que foi feita direto no banco.
         """
+        try:
+            cls._abrir_com_codigo(token)
+        except NaoAutenticadoError:
+            SystemRestTokenService.discard(token)
+            raise
+
+    @classmethod
+    def _abrir_com_codigo(cls, token: str) -> None:
         with transacao("permission"):
             registro = SystemRestTokenService.find(token)
             usuario = SystemUser.find(registro.system_user_id) if registro else None

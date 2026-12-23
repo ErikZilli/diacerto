@@ -54,6 +54,12 @@ class SystemRestTokenService:
         return achado if achado is not None and str(achado.expires_at) > agora_texto() else None
 
     @staticmethod
+    def discard(token: str) -> None:
+        """Apaga um código recusado. Não faz nada se ele não existe."""
+        with transacao("permission"):
+            onde(SystemRestToken, token_hash=_hash(token)).delete()
+
+    @staticmethod
     def revoke(user_id: Any, id: Any = None) -> int:
         """Tira um código da pessoa ou, sem `id`, todos. Vale no pedido seguinte."""
         with transacao("permission"):

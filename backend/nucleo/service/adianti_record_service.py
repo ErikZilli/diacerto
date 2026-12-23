@@ -11,13 +11,14 @@ Modificado em 2026: portado de PHP para Python por Erik Zilli.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from typing import Any, ClassVar
 
 from nucleo.core.adianti_core_application import AdiantiCoreApplication
 from nucleo.core.adianti_core_translator import AdiantiCoreTranslator
 from nucleo.core.contexto import requisicao_atual
-from nucleo.core.excecoes import NaoEncontradoError, NucleoError
+from nucleo.core.excecoes import BancoError, NaoEncontradoError, NucleoError
 from nucleo.core.permissao import abre_por_link, exige_permissao_de, metodo_web
 from nucleo.database import TCriteria, TFilter, TRepository, TTransaction
 from nucleo.database.trecord import TRecord, resolver_classe
@@ -28,6 +29,10 @@ _t = AdiantiCoreTranslator.translate
 _COMUNS = frozenset(("=", "!=", "<>", "<", ">", "<=", ">=", "like", "not like", "ilike", "not ilike"))
 _DE_LISTA = frozenset(("in", "not in"))
 _NULOS = frozenset(("is", "is not"))
+_MAXIMO_DE_FILTROS = 50
+_MAXIMO_DE_VALORES = 1000  # somando as listas de `in`: cada banco tem um máximo por comando
+_MAIOR_INTEIRO = 2**63 - 1
+_COMPARACAO_IMPOSSIVEL = frozenset(("42883", "42804"))  # não existe este operador para estes tipos
 _QUE_ALTERAM = frozenset(("PUT", "PATCH"))
 Param = Mapping[str, Any]
 
@@ -83,7 +88,7 @@ class AdiantiRecordService(AdiantiRestService):
     @exige_permissao_de("load")
     def load_all(self, param: Param) -> list[dict[str, Any]]:
         """`offset`, `limit`, `order`, `direction` e `filters` (`[[coluna, operador, valor]]`)."""
-        with TTransaction.open(self.DATABASE):
+        with _filtro_que_o_banco_entende(), TTransaction.open(self.DATABASE):
             objetos = TRepository(self._modelo()).load(self._criterio(param, True), False)
             return [self._mostrar(objeto) for objeto in objetos]
 
@@ -94,7 +99,7 @@ class AdiantiRecordService(AdiantiRestService):
         Um por um, pelo `delete` do modelo: as regras dele valem e o log de alterações diz o que havia. Sem
         filtro é erro: na origem apagaria a tabela inteira.
         """
-        with TTransaction.open(self.DATABASE):
+        with _filtro_que_o_banco_entende(), TTransaction.open(self.DATABASE):
             criterio = self._criterio(param, False)
             if criterio.is_empty():
                 raise NucleoError(_t("Invalid parameter (^1) in ^2", "filters", "delete_all()"))
@@ -106,7 +111,7 @@ class AdiantiRecordService(AdiantiRestService):
     @abre_por_link
     @exige_permissao_de("load")
     def count_all(self, param: Param) -> int:
-        with TTransaction.open(self.DATABASE):
+        with _filtro_que_o_banco_entende(), TTransaction.open(self.DATABASE):
             return TRepository(self._modelo()).count(self._criterio(param, False))
 
     @metodo_web
@@ -167,6 +172,8 @@ class AdiantiRecordService(AdiantiRestService):
                     texto = str(param[nome])
                     if not (texto.isascii() and texto.isdigit()):
                         raise _invalido(texto, nome)
+                    if len(texto) > 18:  # o banco não conta até lá
+                        raise _invalido(texto, nome)
                     criterio.set_property(nome, int(texto))
             limite = criterio.get_property("limit")
             if limite is None:
@@ -181,7 +188,23 @@ def _verbo() -> str:
 
 
 def _invalido(valor: Any, onde: str) -> NucleoError:
-    return NucleoError(_t("Invalid parameter (^1) in ^2", str(valor), onde))
+    return NucleoError(_t("Invalid parameter (^1) in ^2", str(valor)[:100], onde))
+
+
+def _grande_demais(valor: Any) -> bool:
+    """Número que nenhum dos bancos guarda em coluna de número inteiro."""
+    return isinstance(valor, int) and abs(valor) > _MAIOR_INTEIRO
+
+
+@contextmanager
+def _filtro_que_o_banco_entende() -> Iterator[None]:
+    """`like` em coluna de número, por exemplo: o PostgreSQL não compara, e o erro é de quem pediu."""
+    try:
+        yield
+    except BancoError as erro:
+        if erro.sqlstate not in _COMPARACAO_IMPOSSIVEL:
+            raise
+        raise NucleoError(_t("The filter does not fit the type of the column")) from None
 
 
 def _simples(nome: str) -> bool:
@@ -190,7 +213,7 @@ def _simples(nome: str) -> bool:
 
 def _id(param: Param) -> Any:
     id = param.get("id")
-    if id in (None, "") or not is_scalar(id):
+    if id in (None, "") or not is_scalar(id) or _grande_demais(id):
         raise _invalido(id, "id")
     return id
 
@@ -200,12 +223,16 @@ def _filtros(valor: Any) -> list[Any]:
     if isinstance(valor, str) and valor:
         try:
             valor = json.loads(valor)
-        except ValueError:
+        except (ValueError, RecursionError):  # o segundo: milhares de colchetes, um dentro do outro
             raise _invalido(valor, "filters") from None
     if not valor:
         return []
     if not isinstance(valor, list) or any(not isinstance(f, list | tuple) or len(f) != 3 for f in valor):
         raise _invalido(valor, "filters")
+    if len(valor) > _MAXIMO_DE_FILTROS:
+        raise NucleoError(_t("Too many items in ^1. The maximum is ^2", "filters", _MAXIMO_DE_FILTROS))
+    if sum(len(f[2]) for f in valor if isinstance(f[2], list | tuple)) > _MAXIMO_DE_VALORES:
+        raise NucleoError(_t("Too many items in ^1. The maximum is ^2", "in", _MAXIMO_DE_VALORES))
     return valor
 
 
@@ -213,6 +240,8 @@ def _filtro(coluna: str, operador: Any, valor: Any) -> TFilter:
     """O valor é sempre dado: `NOESC:` e `(SELECT` vindos de fora não viram SQL."""
     operador = " ".join(str(operador).lower().split())
     eh_lista = isinstance(valor, list | tuple) and all(is_scalar(item) for item in valor)
+    if any(_grande_demais(item) for item in (valor if eh_lista else [valor])):
+        raise _invalido(valor, "filters")
     if operador in _NULOS and valor in (None, ""):
         return TFilter(coluna, operador, None, literal=True)
     if operador == "between" and eh_lista and len(valor) == 2:

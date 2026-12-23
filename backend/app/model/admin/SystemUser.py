@@ -25,6 +25,7 @@ from app.model.admin.SystemUserGroup import SystemUserGroup
 from app.model.admin.SystemUserOldPassword import SystemUserOldPassword
 from app.model.admin.SystemUserProgram import SystemUserProgram
 from app.model.admin.SystemUserRole import SystemUserRole
+from app.model.admin.SystemUserTheme import SystemUserTheme
 from app.model.admin.SystemUserUnit import SystemUserUnit
 from app.model.administradores import manter_administrador
 from app.model.apoio import onde
@@ -82,6 +83,21 @@ class SystemUser(SystemChangeLogTrait, TRecord):
     def get_unit(self) -> SystemUnit | None:
         return SystemUnit.find(self.system_unit_id) if self.system_unit_id else None
 
+    def on_after_store(self, objeto: Any) -> None:
+        """Conta desativada, senha trocada ou segundo fator ligado ou desligado: os códigos do REST são
+        apagados. Só recusar não basta, porque eles voltariam a valer quando a mudança fosse desfeita."""
+        from app.service.auth.SystemRestTokenService import SystemRestTokenService  # precisa deste modelo
+
+        super().on_after_store(objeto)
+        antes, depois = self._antes, dict(objeto)
+        mudou = any(
+            (depois[coluna] or None) != (antes.get(coluna) or None)
+            for coluna in ("active", "password", "otp_secret")
+            if coluna in depois
+        )
+        if antes and mudou:
+            SystemRestTokenService.revoke(self.id)
+
     # --- cópia e exclusão ----------------------------------------------------------------------------
 
     def clone_user(self, with_access: bool = True) -> None:
@@ -134,7 +150,7 @@ class SystemUser(SystemChangeLogTrait, TRecord):
         with manter_administrador():
             for ligacao in _LIGACOES:
                 apagar(ligacao, system_user_id=id)
-            for tabela in (SystemUserOldPassword, SystemPasswordReset, SystemRestToken):
+            for tabela in (SystemUserOldPassword, SystemPasswordReset, SystemRestToken, SystemUserTheme):
                 onde(tabela, system_user_id=id).delete()
             apagados = super().delete(id)
         if pessoa is not None:

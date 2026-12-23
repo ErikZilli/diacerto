@@ -442,6 +442,14 @@ MENSAGENS: dict[str, tuple[str, str]] = {
         "O filtro alcança mais de ^1 registros. Restrinja mais",
         "El filtro alcanza más de ^1 registros. Restrínjalo más",
     ),
+    "Too many items in ^1. The maximum is ^2": (
+        "Itens demais em ^1. O máximo é ^2",
+        "Demasiados elementos en ^1. El máximo es ^2",
+    ),
+    "The filter does not fit the type of the column": (
+        "O filtro não serve para o tipo da coluna",
+        "El filtro no sirve para el tipo de la columna",
+    ),
     "Warning": (
         "Atenção",
         "Atención",

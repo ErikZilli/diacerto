@@ -44,6 +44,7 @@ class SystemRequestLogView(TPage):
             (_t("Port"), registro.server_port),
             (_t("Address"), registro.request_uri),
             (_t("Method"), registro.request_method),
+            (_t("Status"), registro.response_status),
             (f"{_t('Duration')} (ms)", registro.request_duration),
         ):
             ficha.add_fields([TLabel(rotulo)], [TLabel(str(valor if valor not in (None, "") else "-"))])
