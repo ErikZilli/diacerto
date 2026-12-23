@@ -584,7 +584,14 @@ O que muda em relação à origem:
 - **A entrada confere o que a tela confere:** tentativas, segundo fator (`code`) e unidade (`unit_id`). Termos por aceitar e senha vencida se resolvem no navegador. Login e senha só no corpo do pedido.
 - **Só classe que herda de `AdiantiRestService`**, e só com o programa liberado. Tela não roda por aqui.
 - **`GET` só lê.** Método próprio que só lê leva `@abre_por_link`; os outros pedem `POST`.
-- **`PUT` só altera o que existe** (404). `load_all` sem `limit` devolve até `MAX_LIMIT` (1000).
+- **`POST` nunca escolhe o código:** o `id` recebido é ignorado e o registro é sempre novo. Alterar é só por `PUT` ou `PATCH`, com `id` que existe (404).
+- **`delete_all` pede a permissão de `delete`; `load_all` e `count_all`, a de `load`.** Quem pode gravar e não pode ler recebe só o `id` de volta.
+- **`delete_all` apaga um por um**, pelo `delete` do modelo: as regras dele valem e o log de alterações guarda o que havia. Passou de `MAX_LIMIT` (1000), recusa. `load_all` sem `limit` devolve até `MAX_LIMIT`.
+- **`get_scope`, `on_create` e `on_before_remove`** são ganchos novos do `AdiantiRecordService`. O primeiro diz que registros a pessoa alcança. O `RecordServiceExample` usa os três: só as unidades da própria pessoa, e nada para quem está na conta de outra.
+- **Código recusado ou derrubado é apagado:** reativar a conta ou desligar o segundo fator não o traz de volta.
+- **Criar um código gera o aviso de acesso** (`notification_login`), como entrar pela tela.
+- **Pedido recusado entra no log de requisições**, com o código HTTP (`response_status`, também nas telas). Ficam fora o que passou do limite por endereço, que encheria o banco, e o corpo que nem é JSON ou é grande demais.
+- **Filtro:** até 50, com até 1000 valores somando as listas. Malformado ou sem sentido para a coluna, 400.
 - **Limite de pedidos** por pessoa e por endereço, em `[rest]`: passou, 429 com `Retry-After`. A conta fica na memória de cada processo.
 - **Resposta** no formato da origem, `{"status", "data"}`, com o código HTTP certo: 400, 401, 403, 404, 409, 429 ou 500, este sem detalhe.
 - Endereço amigável, como `/users/3` do `htaccess-dist`, não entrou: use `/rest?class=...&id=3`.

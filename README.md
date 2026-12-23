@@ -134,10 +134,11 @@ curl -X POST "http://127.0.0.1:8019/rest?class=ApplicationAuthenticationRestServ
   -H "Content-Type: application/json" -d '{"login": "ana", "password": "..."}'
 curl "http://127.0.0.1:8019/rest?class=RecordServiceExample" -H "Authorization: Bearer <código>"
 ```
-- O serviço é uma classe curta: veja `backend/app/service/rest/RecordServiceExample.py`. `GET` lê, `POST` cria, `PUT` altera e `DELETE` apaga.
+- O serviço é uma classe curta: veja `backend/app/service/rest/RecordServiceExample.py`. `GET` lê, `POST` cria (o `id` recebido é ignorado), `PUT` e `PATCH` alteram e `DELETE` apaga. O exemplo só alcança as unidades da própria pessoa: no seu serviço, diga em `get_scope` o que cada um alcança. Sem isso, quem tem o programa mexe na tabela inteira.
 - O serviço só atende quem tem o programa: cadastre a classe em **Programas** e dê a um grupo.
-- O código faz só o que a pessoa pode, e cai se ela trocar a senha, for desativada ou sair da unidade. `revoke_token` e `revoke_all_tokens` cancelam na hora.
+- O código faz só o que a pessoa pode, e cai se ela trocar a senha, for desativada, mexer no segundo fator ou sair da unidade, e não volta se a mudança for desfeita. `revoke_token` e `revoke_all_tokens` cancelam na hora.
 - Limites e prazo ficam em `[rest]`, no `application.toml`. `enabled = "0"` fecha o `/rest`.
+- Publicado, use só com `https`: a senha e o código vão no pedido.
 
 `npm run app` testa as telas no navegador, com bancos temporários, e refaz os prints de `design/prints-app/`.
 

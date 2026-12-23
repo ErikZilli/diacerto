@@ -45,6 +45,24 @@ class AdiantiRecordService(AdiantiRestService):
     # Registros por vez em load_all. Quem não manda `limit` recebe até isto; para o resto, use `offset`
     MAX_LIMIT: ClassVar[int] = 1000
 
+    # --- o que cada serviço pode mudar ---
+
+    def get_scope(self) -> TFilter | None:
+        """Só os registros deste filtro existem para quem pede: ler, listar, contar, alterar e apagar.
+
+        Sem ele, quem tem o programa alcança a tabela inteira, a não ser que o modelo tenha PREFILTERS. Para
+        fechar o serviço, lance PermissaoNegadaError. É chamado em todo pedido, com a transação aberta.
+        """
+        return None
+
+    def on_create(self, record: TRecord) -> None:
+        """Depois de criar, na mesma transação."""
+
+    def on_before_remove(self, record: TRecord) -> None:
+        """Antes de apagar cada um, na mesma transação."""
+
+    # --- chamados pelo pedido ---
+
     @abre_por_link
     def load(self, param: Param) -> dict[str, Any]:
         with TTransaction.open(self.DATABASE):
@@ -53,7 +71,7 @@ class AdiantiRecordService(AdiantiRestService):
     @metodo_web
     def delete(self, param: Param) -> None:
         with TTransaction.open(self.DATABASE):
-            self._achar(param).delete()
+            self._apagar(self._achar(param))
 
     @metodo_web
     def store(self, param: Param) -> dict[str, Any]:
@@ -78,8 +96,12 @@ class AdiantiRecordService(AdiantiRestService):
             }
             if altera:
                 campos[chave] = self._achar({"id": id}, False)[chave]
+            else:
+                self.get_scope()  # quem não pode usar o serviço também não cria
             objeto.from_array(campos)
             objeto.store()
+            if not altera:
+                self.on_create(objeto)
             if verbo and not AdiantiCoreApplication.pode_executar(type(self).__name__, "load"):
                 return {"id": objeto[chave]}
             return self._mostrar(objeto)
@@ -101,12 +123,12 @@ class AdiantiRecordService(AdiantiRestService):
         """
         with _filtro_que_o_banco_entende(), TTransaction.open(self.DATABASE):
             criterio = self._criterio(param, False)
-            if criterio.is_empty():
+            if not _filtros(param.get("filters")):  # o critério já pode ter o do serviço
                 raise NucleoError(_t("Invalid parameter (^1) in ^2", "filters", "delete_all()"))
             repositorio = TRepository(self._modelo())
             if repositorio.count(criterio) > self.MAX_LIMIT:
                 raise NucleoError(_t("The filter reaches more than ^1 records. Narrow it", self.MAX_LIMIT))
-            return sum(objeto.delete() for objeto in repositorio.load(criterio))
+            return sum(self._apagar(objeto) for objeto in repositorio.load(criterio))
 
     @abre_por_link
     @exige_permissao_de("load")
@@ -140,9 +162,19 @@ class AdiantiRecordService(AdiantiRestService):
 
     def _achar(self, param: Param, call_object_load: bool = True) -> TRecord:
         id, modelo = _id(param), self._modelo()
-        if modelo.find(id) is None:
+        achado, alcance = modelo.find(id), self.get_scope()
+        if achado is not None and alcance is not None:
+            criterio = TCriteria()
+            criterio.add(TFilter(modelo.PRIMARYKEY, "=", achado.get_primary_key_value(), literal=True))
+            criterio.add(alcance)
+            achado = achado if TRepository(modelo).count(criterio) else None
+        if achado is None:
             raise NaoEncontradoError(_t("Object ^1 not found in ^2", id, type(self).__name__))
         return modelo(id, call_object_load)
+
+    def _apagar(self, objeto: TRecord) -> int:
+        self.on_before_remove(objeto)
+        return objeto.delete()
 
     def _colunas(self, objeto: TRecord) -> set[str] | None:
         """Colunas que o serviço mostra. None se nem ele nem o modelo dizem quais são."""
@@ -161,6 +193,8 @@ class AdiantiRecordService(AdiantiRestService):
             return nome
 
         criterio = TCriteria()
+        if (alcance := self.get_scope()) is not None:
+            criterio.add(alcance)
         for filtro in _filtros(param.get("filters")):
             criterio.add(_filtro(coluna(filtro[0]), filtro[1], filtro[2]))
         if com_pagina:

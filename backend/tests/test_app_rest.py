@@ -488,6 +488,49 @@ def test_pedido_errado_nao_vira_erro_500(rest: Sistema) -> None:
     assert rest.cliente.options("/rest").json()["status"] == "error"
 
 
+def test_exemplo_so_alcanca_as_unidades_da_pessoa(rest: Sistema) -> None:
+    with TTransaction.open("permission"):
+        alheia = SystemUnit.create({"name": "Alheia"}).id
+    rest.entrar()
+    minha = rest("POST", UNIDADES, corpo={"name": "Minha"})[1]["id"]
+    assert [u["id"] for u in rest("GET", UNIDADES, order="id")[1]] == [1, minha]
+    assert rest("GET", UNIDADES, "count_all") == (200, 2)
+    for verbo in ("GET", "PUT", "PATCH", "DELETE"):
+        assert rest(verbo, UNIDADES, corpo=None if verbo == "GET" else {"name": "x"}, id=alheia)[0] == 404
+    filtro = json.dumps([["id", "=", alheia]])
+    assert rest("GET", UNIDADES, filters=filtro) == (200, [])
+    assert rest("DELETE", UNIDADES, filters=filtro) == (200, 0)
+    assert rest("DELETE", UNIDADES)[0] == 400  # sem filtro, nem as dela
+    with TTransaction.open("permission"):
+        assert SystemUnit(alheia).name == "Alheia"
+        onde(SystemUserUnit, system_user_id=usuario("bia").id).delete()
+        usuario("bia").add_system_user_unit(SystemUnit(minha))
+    assert rest("DELETE", UNIDADES, id=minha)[0] == 409  # há outra pessoa nela, e a ligação da Ana fica
+    assert rest("GET", UNIDADES, id=minha)[0] == 200
+    for gancho in ("get_scope", "on_create", "on_before_remove"):
+        assert rest("POST", UNIDADES, gancho)[0] == 404
+
+
+def test_exemplo_nao_atende_quem_usa_a_conta_de_outra_pessoa(rest: Sistema, navegador: Navegador) -> None:
+    navegador.entrar("ana", SENHA)
+    navegador(UNIDADES, "load_all", static="1")
+    assert navegador.status == 200
+    navegador.entrar()
+    navegador.casca()
+    navegador("SystemUserList", "on_impersonation", id=usuario_id("ana"))
+    pedidos: list[tuple[str, dict[str, Any]]] = [
+        ("load_all", {}),
+        ("load", {"id": 1}),
+        ("delete", {"id": 1}),
+        ("store", {"data": {"name": "Nova"}}),
+    ]
+    for metodo, param in pedidos:
+        navegador(UNIDADES, metodo, static="1", **param)
+        assert navegador.status == 403, metodo
+    with TTransaction.open("permission"):
+        assert not onde(SystemUnit, name="Nova").count()
+
+
 def test_filtro_malformado_responde_400(rest: Sistema, bancos: Any) -> None:
     rest.entrar()
     enorme = 10**30
@@ -521,10 +564,9 @@ def _eh_sqlite() -> bool:
 
 
 def test_lista_sem_limite_para_no_maximo(rest: Sistema, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(RecordServiceExample, "MAX_LIMIT", 1)
-    with TTransaction.open("permission"):
-        SystemUnit.create({"name": "Praia"})
     rest.entrar()
+    assert rest("POST", UNIDADES, corpo={"name": "Praia"})[0] == 200
+    monkeypatch.setattr(RecordServiceExample, "MAX_LIMIT", 1)
     assert len(rest("GET", UNIDADES)[1]) == 1 and rest("GET", UNIDADES, "count_all")[1] >= 2
 
 
