@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -154,7 +155,8 @@ def test_lista_de_avisos(ana: Navegador) -> None:
 # --- mensagens -----------------------------------------------------------------------------------------
 
 
-def test_enviar_para_dois_com_anexo(ana: Navegador) -> None:
+def test_enviar_para_dois_com_anexo(ana: Navegador, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)  # os anexos ficam em files/, a partir da pasta atual
     [campo] = nos(ana("SystemMessageForm", "on_clear")["page"], "TMultiFile")
     envio = ana.cliente.post(
         f"/engine/upload?class={campo['props']['service']['class']}",
@@ -179,6 +181,7 @@ def test_enviar_para_dois_com_anexo(ana: Navegador) -> None:
     [link] = [n for n in nos(aberta["page"], "TElement") if n.get("props", {}).get("tag") == "a"]
     assert link["children"] == ["nota.txt"]
     assert ana.cliente.get(link["props"]["attributes"]["href"]).content == b"conteudo"
+    assert len(list((tmp_path / "files/system/messages").rglob("*_nota.txt"))) == 1
 
 
 @pytest.mark.parametrize("falta", ["system_user_to_id", "subject", "message"])
