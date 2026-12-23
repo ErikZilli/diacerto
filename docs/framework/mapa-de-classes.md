@@ -369,7 +369,7 @@ Regra geral: `camelCase` vira `snake_case`, com os mesmos parâmetros e a mesma 
 - A entrada tem etapas (código, termos, senha vencida, unidade), e a senha não volta ao navegador entre elas. O login pendente vale 10 minutos. As unidades só aparecem depois da senha certa.
 - Bloqueio por tentativas (`login_max_attempts`, `login_lock_minutes`) por login e IP, por login e por IP, no lugar do `sleep(2)` e do recaptcha.
 - Recuperação de senha: código aleatório, de uso único, com prazo (`password_reset_minutes`). No banco fica só o hash. A resposta é a mesma, exista ou não o login.
-- Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica cifrada no banco (AES-256-GCM, com chave derivada do `DIACERTO_SEED`) e presa ao usuário. `python -m app.database` cifra as que estavam em texto. Trocar o seed obriga todos a ligar o segundo fator de novo (`sem-2fa`).
+- Segundo fator: só liga depois de um código certo, e cada código vale uma vez. A chave fica cifrada no banco (AES-256-GCM, com chave derivada do `PYLAR_SEED`) e presa ao usuário. `python -m app.database` cifra as que estavam em texto. Trocar o seed obriga todos a ligar o segundo fator de novo (`sem-2fa`).
 - A sessão cai quando a senha muda, quando a conta é desativada e, com `concurrent_sessions = "0"`, quando a pessoa entra em outro aparelho.
 
 **Consultas**
@@ -685,5 +685,5 @@ O que muda em relação à origem:
 - `TDateValidator` confere a máscara inteira e aceita vazio. `TStrongPasswordValidator` pede 10 caracteres (a origem, 6) e recusa palavra comum com enfeite, como `Senha@1234`. A lista está em `app/config/senhas-comuns.txt`.
 
 **Configuração**
-- `debug` e o cadastro público (`user_register`) começam desligados. `general.seed` vem da variável `DIACERTO_SEED`.
+- `debug` e o cadastro público (`user_register`) começam desligados. `general.seed` vem da variável `PYLAR_SEED`.
 - "Logout" sai do `menu.xml` e vai para `user.menu` da casca. Os menus não têm as páginas de exemplo repetidas.

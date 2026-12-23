@@ -183,7 +183,7 @@ test: { include: ['tests/nucleo-react/**/*.test.{ts,tsx}'], setupFiles: ['tests/
 
 ### Documentos
 - `README.md`: comandos (`cd backend` e `cd frontend` somem), caminhos e a seção do React.
-- `inventario-template.md`: a coluna "Aqui" inteira. `mapa-de-classes.md`, `contrato-json.md`, `framework/README.md` e `05-arquitetura.md` (hoje no repositório do Diacerto): caminhos citados.
+- `inventario-template.md`: a coluna "Aqui" inteira. `mapa-de-classes.md`, `contrato-json.md`, `framework/README.md` e `05-arquitetura.md` (hoje no repositório do primeiro sistema): caminhos citados.
 - `docs/revisao/`: **não muda.** São registros datados. O README ganha uma linha avisando que os caminhos antigos estão no de-para deste plano.
 
 ## Ordem, em um commit só

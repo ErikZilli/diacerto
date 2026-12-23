@@ -322,20 +322,23 @@ def test_tmail(bancos: Any) -> None:
 # --- configuração --------------------------------------------------------------------------------------
 
 
-def test_o_nome_antigo_do_seed_ainda_vale_com_aviso(
+def test_os_nomes_antigos_das_variaveis_ainda_valem_com_aviso(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """As chaves do 2FA são cifradas com ele: quem só atualizou o código não pode perder o acesso."""
-    from partida import aceitar_nome_antigo
+    from partida import aceitar_nomes_antigos
 
     monkeypatch.delenv("PYLAR_SEED", raising=False)
     monkeypatch.setenv("DIACERTO_SEED", "a" * 32)
-    aceitar_nome_antigo()
-    assert os.environ["PYLAR_SEED"] == "a" * 32
+    monkeypatch.setenv("PYLAR_DEMO_BANCO", "apagar")  # para o monkeypatch desfazer no fim
+    monkeypatch.delenv("PYLAR_DEMO_BANCO")
+    monkeypatch.setenv("DIACERTO_DEMO_BANCO", "postgres")
+    aceitar_nomes_antigos()
+    assert os.environ["PYLAR_SEED"] == "a" * 32 and os.environ["PYLAR_DEMO_BANCO"] == "postgres"
     assert "PYLAR_SEED" in caplog.text and "a" * 32 not in caplog.text
     caplog.clear()
     monkeypatch.setenv("PYLAR_SEED", "n" * 32)  # com os dois, vale o novo, sem aviso
-    aceitar_nome_antigo()
+    aceitar_nomes_antigos()
     assert os.environ["PYLAR_SEED"] == "n" * 32 and not caplog.text
 
 

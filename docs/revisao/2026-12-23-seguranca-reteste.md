@@ -82,7 +82,7 @@
 - **Onde:** `app/service/auth/SystemUnitManagerService.py:57-70`.
 - **O que acontece:** o alcance só exclui quem administra. Um grupo fora de `allowed_unit_groups`, como "Financeiro", não impede o gestor de trocar a senha da pessoa ou entrar como ela.
 - **Reproduzido:** com `allowed_unit_groups` vazio, a gestora trocou a senha de uma colega do grupo "Financeiro" e entrou com a conta dela.
-- **Impacto:** a lista de grupos permitidos limita o que o gestor dá, mas não o que ele alcança. Pesa mais quando o Diacerto tiver telas de cobrança e Pix.
+- **Impacto:** a lista de grupos permitidos limita o que o gestor dá, mas não o que ele alcança. Pesa mais quando um sistema tiver telas de cobrança e Pix.
 - **Conformidade:** falta decidir. O mapa só exclui quem administra, então o código segue a regra escrita.
 - **Correção:** se não for de propósito, recusar senha, e-mail, login e personificação quando a pessoa tiver grupo, papel ou programa direto que o gestor não possa dar nem tenha. Ver, ativar e desativar podem continuar. Se for de propósito, escrever no mapa e no comentário de `application.toml`.
 
@@ -92,7 +92,7 @@
 - **Onde:** `nucleo/core/sigilo.py:7-15`.
 - **Testado na função:** `rest_key` e `chave_api` agora são escondidos. `accesskey`, `restkey`, `encryptionkey`, `chaveapi`, `bearer`, `pfx` e `certificado` não são.
 - **Impacto:** uma coluna com esse nome aparece em "Dados do banco" e no log de SQL. Nas tabelas do template não achei nenhuma.
-- **Correção:** incluir `(access|rest|encryption|signing|master)_?key`, `chave_?(api|privada|secreta)`, `bearer`, `pfx` e `certificado`. Para o que é do Diacerto, declarar as colunas secretas no próprio modelo, com o `get_secret_columns` que já existe.
+- **Correção:** incluir `(access|rest|encryption|signing|master)_?key`, `chave_?(api|privada|secreta)`, `bearer`, `pfx` e `certificado`. Para o que é de cada sistema, declarar as colunas secretas no próprio modelo, com o `get_secret_columns` que já existe.
 
 ### 6. Cinco testes falham no último commit
 - **Onde:** `nucleo/util/html_seguro.py:91`, `tests/test_app_revisao_comunicacao.py:56-59`.

@@ -1,3 +1,6 @@
+/* Derivado do Adianti Framework (Adianti Solutions Ltd.), licença no LICENSE-ORIGEM
+   Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
+   Modificado em 2026: refeito para o Pylar por Erik Zilli. */
 /* Recipientes */
 .pilha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

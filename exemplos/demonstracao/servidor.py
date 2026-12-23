@@ -10,7 +10,9 @@ from app.lib.util.registro_de_erros import ligar as ligar_registro
 from app.service.auth.ApplicationAuthenticationService import ApplicationAuthenticationService
 from exemplos.demonstracao.ambiente import ligar, ligar_log_de_sql
 from nucleo.engine import criar_app
+from partida import aceitar_nomes_antigos
 
+aceitar_nomes_antigos()
 ligar(Path(os.environ["PYLAR_DEMO_PASTA"]))
 ligar_log_de_sql()
 ligar_registro()

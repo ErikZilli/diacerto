@@ -11,11 +11,12 @@ from app.database.migracoes import BANCOS
 from exemplos.demonstracao.postgres import abrir as abrir_postgres
 from nucleo.core import AdiantiApplicationConfig
 from nucleo.database import TConnection
-from partida import iniciar
+from partida import aceitar_nomes_antigos, iniciar
 
 
 def ligar(pasta: Path) -> None:
     """Bancos, chave, anexos, e-mails simulados e erros: tudo dentro de `pasta`."""
+    aceitar_nomes_antigos()
     pasta = pasta.resolve()
     pasta.mkdir(parents=True, exist_ok=True)
     sys.path[:] = [os.path.abspath(caminho) for caminho in sys.path]

@@ -16,6 +16,8 @@ Para ver funcionando, na raiz do projeto, no PowerShell, com Python 3.12 e Node.
 powershell -ExecutionPolicy Bypass -File rodar-template.ps1
 ```
 
+O primeiro sistema feito com o Pylar é o **Diacerto**, que fica em outro repositório.
+
 ## Para quem vem do Adianti
 As classes têm o mesmo nome. Os métodos trocam `onReload` por `on_reload`.
 
@@ -203,7 +205,7 @@ $env:PYLAR_SEED = "<32 caracteres ou mais>"   # .venv\Scripts\python -c "import 
 $env:NUCLEO_BACKEND = "http://127.0.0.1:8019"
 npm run dev        # abra http://127.0.0.1:5180
 ```
-Já usava a variável com o nome antigo, `DIACERTO_SEED`? Ela ainda vale por um tempo, com aviso no log. Troque só o nome: o valor continua o mesmo.
+Já usava as variáveis com o nome antigo, `DIACERTO_*`? Elas ainda valem por um tempo, com aviso no log. Troque só o nome: os valores continuam os mesmos.
 
 ### REST: outro sistema usando os dados
 O endereço é `/rest`, no servidor Python. Primeiro troca login e senha por um código de acesso, que vale 3 horas; depois manda o código em cada pedido:
