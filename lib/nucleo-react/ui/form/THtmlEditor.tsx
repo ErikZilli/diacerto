@@ -7,6 +7,7 @@ import type { No } from '../../engine/contrato.ts';
 import { limparHtml } from '../../util/html.ts';
 import { urlSegura } from '../../util/url.ts';
 import { TIcon } from '../base/TIcon.tsx';
+import { lerFormato, MARCAVEIS, type Formato } from './formatoDoTexto.ts';
 import { CaixaDoCampo, medida, texto, useCampo } from './TField.tsx';
 import { _t } from '../../util/idioma.ts';
 
@@ -39,6 +40,17 @@ export function THtmlEditor({ no }: { no: No }) {
   const [fonte, setFonte] = useState<string | null>(null);
   const arquivo = useRef<HTMLInputElement>(null);
   const [tamanho, setTamanho] = useState(0);
+  const [formato, setFormato] = useState<Formato | null>(null);
+
+  /** A barra mostra o formato de onde está o cursor. Fora do texto, fica como estava, como na origem. */
+  const lerBarra = () => {
+    const novo = area.current && lerFormato(area.current);
+    if (novo) setFormato((antigo) => (JSON.stringify(antigo) === JSON.stringify(novo) ? antigo : novo));
+  };
+  useEffect(() => {
+    document.addEventListener('selectionchange', lerBarra);
+    return () => document.removeEventListener('selectionchange', lerBarra);
+  }, []);
 
   /** Lembra onde a pessoa estava, enquanto a seleção ainda é dentro do texto. */
   const lembrarSelecao = () => { const s = getSelection(); if (s?.rangeCount && area.current?.contains(s.anchorNode)) selecao.current = s.getRangeAt(0).cloneRange(); };
@@ -130,6 +142,7 @@ export function THtmlEditor({ no }: { no: No }) {
     emitido.current = vazio ? '' : limparHtml(el.innerHTML).replaceAll(VAZIO, '');
     setTamanho(el.textContent?.length ?? 0);
     c.mudar(emitido.current);
+    lerBarra();
   };
 
   // Só reescreve quando o valor veio de fora: reescrever durante a digitação perderia o cursor.
@@ -138,6 +151,7 @@ export function THtmlEditor({ no }: { no: No }) {
     area.current.innerHTML = limparHtml(c.valor);
     emitido.current = c.valor;
     selecao.current = null;
+    setFormato(null);
     setTamanho(area.current.textContent?.length ?? 0);
   }, [c.valor]);
 
@@ -160,7 +174,7 @@ export function THtmlEditor({ no }: { no: No }) {
   };
 
   const cabeInteiro = (html: string) => !p.max_length || (new DOMParser().parseFromString(html, 'text/html').body.textContent?.length ?? 0) <= p.max_length;
-  const botao = ([comando, rotulo, icone]: Botao) => <button key={comando} type="button" title={_t(rotulo)} aria-label={_t(rotulo)} onClick={() => { voltarSelecao(); comandar(comando); }}><TIcon icone={icone} /></button>;
+  const botao = ([comando, rotulo, icone]: Botao) => <button key={comando} type="button" title={_t(rotulo)} aria-label={_t(rotulo)} aria-pressed={MARCAVEIS.has(comando) ? !!formato?.ligados.includes(comando) : undefined} onClick={() => { voltarSelecao(); comandar(comando); }}><TIcon icone={icone} /></button>;
   const abrir = (qual: NonNullable<typeof painel>, rotulo: string, icone: string) => <button type="button" title={rotulo} aria-label={rotulo} aria-expanded={painel === qual} onClick={() => { setLink(''); setPainel(painel === qual ? null : qual); }}><TIcon icone={icone} /></button>;
 
   return (
@@ -171,13 +185,13 @@ export function THtmlEditor({ no }: { no: No }) {
             {!codigo && (
               <>
                 {HISTORIA.map(botao)}
-                <Escolher rotulo={_t('Estilo do texto')} titulo={_t('Estilo')} itens={[['p', _t('Texto')], ['h2', _t('Título')], ['h3', _t('Subtítulo')], ['blockquote', _t('Citação')], ['pre', _t('Código')]]} aoEscolher={(v) => { voltarSelecao(); comandar('formatBlock', v); }} />
+                <Escolher rotulo={_t('Estilo do texto')} titulo={_t('Estilo')} atual={formato?.estilo} itens={[['p', _t('Texto')], ['h2', _t('Título')], ['h3', _t('Subtítulo')], ['blockquote', _t('Citação')], ['pre', _t('Código')]]} aoEscolher={(v) => { voltarSelecao(); comandar('formatBlock', v); }} />
                 {LETRA.map(botao)}
-                <Escolher rotulo={_t('Fonte')} itens={FONTES.map((f) => [f, f, { fontFamily: f }])} aoEscolher={(v) => comandarCss('fontName', v)} />
-                <Escolher rotulo={_t('Tamanho')} itens={TAMANHOS.map((t) => [`${t}px`, String(t)])} aoEscolher={mudarTamanho} />
+                <Escolher rotulo={_t('Fonte')} atual={formato?.fonte} itens={FONTES.map((f) => [f, f, { fontFamily: f }])} aoEscolher={(v) => comandarCss('fontName', v)} />
+                <Escolher rotulo={_t('Tamanho')} atual={formato?.tamanho} itens={TAMANHOS.map((t) => [`${t}px`, String(t)])} aoEscolher={mudarTamanho} />
                 {abrir('cor', _t('Cor'), 'fas:palette')}
                 {PARAGRAFO.map(botao)}
-                <Escolher rotulo={_t('Altura da linha')} titulo={_t('Altura')} itens={ALTURAS.map((a) => [a, a])} aoEscolher={mudarAltura} />
+                <Escolher rotulo={_t('Altura da linha')} titulo={_t('Altura')} atual={formato?.altura} itens={ALTURAS.map((a) => [a, a])} aoEscolher={mudarAltura} />
                 {abrir('tabela', _t('Tabela'), 'fas:table')}
                 {abrir('link', _t('Link'), 'fas:link')}
                 <button type="button" title={_t('Imagem')} aria-label={_t('Imagem')} onClick={() => arquivo.current!.click()}><TIcon icone="far:image" /></button>
@@ -213,7 +227,7 @@ export function THtmlEditor({ no }: { no: No }) {
           onBlur={(e) => { const limpo = limparHtml(e.target.value); setFonte(null); if (cabeInteiro(limpo)) c.mudar(limpo); }} />}
         <div ref={area} id={c.id} hidden={codigo} role="textbox" aria-multiline="true" className="editor-area" contentEditable={!c.travado} suppressContentEditableWarning style={{ height: medida(p.height) }}
           {...c.aria} aria-label={c.rotulo} aria-disabled={c.travado || undefined} data-placeholder={c.valor ? undefined : c.p.placeholder}
-          onInput={emitir} onBeforeInput={antes} onPaste={colar} onDrop={(e) => e.preventDefault()}
+          onInput={emitir} onKeyUp={lerBarra} onBeforeInput={antes} onPaste={colar} onDrop={(e) => e.preventDefault()}
           onBlur={lembrarSelecao} />
         {passou && <small className="editor-conta editor-passou" role="alert">{_t('Texto grande demais: ^1 KB. O limite é de ^2 KB, contando as imagens.', Math.ceil(bytes / 1024), Math.floor(p.max_bytes! / 1024))}</small>}
         {!!p.max_length && <small className="editor-conta">{_t('^1 de ^2', tamanho, p.max_length)}</small>}
@@ -222,11 +236,13 @@ export function THtmlEditor({ no }: { no: No }) {
   );
 }
 
-/** Lista da barra: escolher aplica, e ela volta a mostrar o nome. */
-function Escolher({ rotulo, titulo = rotulo, itens, aoEscolher }: { rotulo: string; titulo?: string; itens: [valor: string, texto: string, estilo?: CSSProperties][]; aoEscolher: (v: string) => void }) {
+/** Lista da barra: mostra o valor de onde está o cursor, ou o nome dela quando não há um só. */
+function Escolher({ rotulo, titulo = rotulo, atual = '', itens, aoEscolher }: { rotulo: string; titulo?: string; atual?: string; itens: [valor: string, texto: string, estilo?: CSSProperties][]; aoEscolher: (v: string) => void }) {
+  const valor = itens.find(([v]) => v.toLowerCase() === atual.toLowerCase())?.[0] ?? atual;
   return (
-    <select aria-label={rotulo} title={rotulo} value="" onChange={(e) => aoEscolher(e.target.value)}>
+    <select aria-label={rotulo} title={rotulo} value={valor} onChange={(e) => aoEscolher(e.target.value)}>
       <option value="" hidden>{titulo}</option>
+      {valor && !itens.some(([v]) => v === valor) && <option value={valor} hidden>{valor.replace(/px$| Variable$/, '')}</option>}
       {itens.map(([v, t, style]) => <option key={v} value={v} style={style}>{t}</option>)}
     </select>
   );

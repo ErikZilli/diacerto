@@ -158,6 +158,7 @@ Limites desta auditoria:
 | Mensagens | Pastas, marcadores, filtro, contatos e escrever | app/control/communication/messages/SystemMessageList.php | Igual |  |
 | Mensagens | Ler, responder, encaminhar, arquivar, excluir, restaurar, marcar e baixar anexo | app/control/communication/messages/SystemMessageFormView.php | Igual | Mais Responder a todos |
 | Mensagens | Enviar a várias pessoas, com anexos | app/control/communication/messages/SystemMessageForm.php | Igual | Limite de pessoas, de envios e de espaço, de propósito |
+| Editor de texto | Botões marcados e listas com o valor de onde está o cursor | lib/adianti/include/components/thtmleditor/ (`updateCurrentStyle`) | Igual | Seleção com valores misturados deixa a lista com o nome dela |
 | Editor de texto | Fonte e tamanho da letra | lib/adianti/include/components/thtmleditor/ (`fontname`, `fontsize`) | Igual | As mesmas listas da origem |
 | Editor de texto | Cor do texto e do fundo | lib/adianti/include/components/thtmleditor/ (`color`) | Igual | Com cor livre e Sem cor |
 | Editor de texto | Tabela, linha horizontal e altura da linha | lib/adianti/include/components/thtmleditor/ (`table`, `hr`, `height`) | Igual | Quadro de até 10 por 10, com mouse ou setas |

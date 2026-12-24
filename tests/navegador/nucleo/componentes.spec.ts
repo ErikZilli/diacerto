@@ -99,3 +99,81 @@ test('campos altos começam na mesma linha, e o rótulo fica na altura do começ
   expect(linhas.length).toBeGreaterThan(0);
   for (const topos of linhas) expect(Math.max(...topos) - Math.min(...topos)).toBeLessThanOrEqual(1);
 });
+
+test('editor: a barra mostra o formato de onde está o cursor', async ({ page }) => {
+  await page.goto('/?class=ExemploCampos');
+  await page.getByRole('tab', { name: 'Texto e número' }).click();
+  const editor = page.getByRole('textbox', { name: 'Página' });
+  const botao = (nome: string) => page.getByRole('button', { name: nome, exact: true });
+  const marcado = (nome: string, sim = true) => expect(botao(nome), nome).toHaveAttribute('aria-pressed', String(sim));
+  const lista = (nome: string) => page.getByRole('toolbar').getByRole('combobox', { name: nome, exact: true });
+  await marcado('Negrito', false);
+  await expect(botao('Desfazer')).not.toHaveAttribute('aria-pressed');
+
+  // clicar em cada trecho do texto
+  await editor.getByText('negrito').click();
+  await marcado('Negrito');
+  await marcado('Itálico', false);
+  await marcado('Alinhar à esquerda');
+  await editor.getByText('itálico').click();
+  await marcado('Itálico');
+  await marcado('Negrito', false);
+  await editor.getByText('Título de exemplo').click();
+  await expect(lista('Estilo do texto')).toHaveValue('h3');
+  await editor.getByText('Segundo item').click();
+  await marcado('Lista');
+  await expect(lista('Estilo do texto')).toHaveValue('p');
+
+  // sair da lista, ligar o negrito antes de digitar e mover o cursor com o teclado
+  await editor.press('Control+End');
+  await editor.press('Enter');
+  await editor.press('Enter');
+  await marcado('Lista', false);
+  await editor.pressSequentially('normal ');
+  await editor.press('Control+b');
+  await marcado('Negrito');
+  await editor.pressSequentially('forte');
+  await marcado('Negrito');
+  await editor.press('Home');
+  await marcado('Negrito', false);
+  await editor.press('End');
+  await marcado('Negrito');
+  await botao('Negrito').click();
+  await marcado('Negrito', false);
+
+  await botao('Centralizar').click();
+  await marcado('Centralizar');
+  await marcado('Alinhar à esquerda', false);
+  await botao('Lista numerada').click();
+  await marcado('Lista numerada');
+  await botao('Lista numerada').click();
+  await marcado('Lista numerada', false);
+
+  // fonte, tamanho e altura: na seleção, no que vai ser digitado e no texto misturado
+  await editor.press('End'); // o navegador deixa o cursor no começo ao tirar a lista
+  await editor.press('Shift+Home');
+  await lista('Fonte').selectOption('Verdana');
+  await lista('Tamanho').selectOption('24');
+  await lista('Altura da linha').selectOption('2.0');
+  await expect(lista('Fonte')).toHaveValue('Verdana');
+  await expect(lista('Tamanho')).toHaveValue('24px');
+  await expect(lista('Altura da linha')).toHaveValue('2.0');
+  await editor.press('Control+a');
+  await expect(lista('Fonte')).toHaveValue('');
+  await expect(lista('Tamanho')).toHaveValue('');
+  await editor.getByText('Texto com').click();
+  await expect(lista('Fonte')).toHaveValue('Source Sans 3 Variable');
+  await expect(lista('Tamanho')).toHaveValue('16px');
+  await marcado('Centralizar', false);
+  await editor.press('End');
+  await lista('Fonte').selectOption('Arial');
+  await expect(lista('Fonte')).toHaveValue('Arial');
+  await editor.pressSequentially('x');
+  await expect(lista('Fonte')).toHaveValue('Arial');
+
+  // sair do texto não apaga a barra
+  await page.getByRole('textbox', { name: 'Resumo' }).click();
+  await expect(lista('Fonte')).toHaveValue('Arial');
+  await botao('Tela cheia').click();
+  await marcado('Tela cheia');
+});
